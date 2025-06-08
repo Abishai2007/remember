@@ -3,7 +3,8 @@ import 'package:flutter/services.dart';
 import 'typograph_controller.dart';
 
 /// Custom TextInputFormatter that works with TypographController to implement
-/// auto-continuation of bullets and quotes, and auto-closing of formatting markers.
+/// auto-continuation of bullets and quotes, auto-closing of formatting markers,
+/// and auto-spacing after certain characters at the beginning of lines.
 class TypographFormatter extends TextInputFormatter {
   /// The controller to work with
   final TypographController controller;
@@ -22,8 +23,13 @@ class TypographFormatter extends TextInputFormatter {
       return newValue;
     }
 
-    // Handle auto-completion of formatting markers
+    // Handle auto-spacing after certain characters at the beginning of lines
     if (oldValue.text.length < newValue.text.length) {
+      final result = _handleBeginningLineCharacters(oldValue, newValue);
+      if (result != newValue) {
+        return result;
+      }
+
       final inserted = newValue.text
           .substring(oldValue.selection.start, newValue.selection.end);
 
@@ -48,6 +54,16 @@ class TypographFormatter extends TextInputFormatter {
     return newValue;
   }
 
+  /// Checks if the position is at the start of a line
+  bool _isAtLineStart(String text, int position) {
+    return position == 0 || text[position - 1] == '\n';
+  }
+
+  /// Returns a RegExp pattern for matching line-starting markers (bullets and quotes)
+  RegExp _getLineStartMarkersPattern() {
+    return RegExp(r'^(\s*)[-•|>](\s*)');
+  }
+
   /// Handles pressing Enter key - continues bullets and quotes if needed
   TextEditingValue _handleEnterKey(
     TextEditingValue oldValue,
@@ -66,16 +82,15 @@ class TypographFormatter extends TextInputFormatter {
     final lineBeforeCursor = oldValue.text.substring(lineStart, cursorPos);
 
     // Check if line starts with bullet or quote marker
-    final bulletMatch = RegExp(r'^(\s*)[-•](\s+)').firstMatch(lineBeforeCursor);
-    final quoteMatch = RegExp(r'^(\s*)[>|](\s+)').firstMatch(lineBeforeCursor);
+    final markerPattern = _getLineStartMarkersPattern();
+    final markerMatch = markerPattern.firstMatch(lineBeforeCursor);
 
     // If no marker found, return normal behavior
-    if (bulletMatch == null && quoteMatch == null) return newValue;
+    if (markerMatch == null) return newValue;
 
     // If the line only contains the marker and whitespace,
     // remove the marker (exit the list/quote)
-    if ((bulletMatch != null && bulletMatch.end == lineBeforeCursor.length) ||
-        (quoteMatch != null && quoteMatch.end == lineBeforeCursor.length)) {
+    if (markerMatch.end == lineBeforeCursor.length) {
       // Remove the line break and the marker
       final textBeforeCursor = oldValue.text.substring(0, lineStart);
       final textAfterCursor = oldValue.text.substring(cursorPos);
@@ -86,17 +101,9 @@ class TypographFormatter extends TextInputFormatter {
       );
     }
 
-    // Continue the bullet or quote
-    String marker = '';
-    if (bulletMatch != null) {
-      // Keep the same indentation, bullet type, and spacing
-      marker =
-          '${bulletMatch.group(1)!}${bulletMatch.group(0)![bulletMatch.group(1)!.length]}${bulletMatch.group(2)!}';
-    } else if (quoteMatch != null) {
-      // Keep the same indentation, quote type, and spacing
-      marker =
-          '${quoteMatch.group(1)!}${quoteMatch.group(0)![quoteMatch.group(1)!.length]}${quoteMatch.group(2)!}';
-    }
+    // Continue the marker
+    // Keep the same indentation, marker type, and spacing
+    final marker = '${markerMatch.group(1)!}${lineBeforeCursor[markerMatch.group(1)!.length]}${markerMatch.group(2)!}';
 
     // Insert the marker after the newline
     final newTextBeforeCursor =
@@ -225,5 +232,49 @@ class TypographFormatter extends TextInputFormatter {
         offset: newValue.selection.baseOffset,
       ),
     );
+  }
+
+  /// Handles auto-spacing after certain characters at the beginning of lines
+  TextEditingValue _handleBeginningLineCharacters(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    // Set of characters that should trigger auto-spacing at the beginning of a line
+    final autoSpaceChars = {'•', '-', '|', '>'};
+
+    // Check if a single character was inserted
+    if (newValue.text.length == oldValue.text.length + 1 &&
+        newValue.selection.baseOffset == oldValue.selection.baseOffset + 1) {
+
+      final insertedCharPos = oldValue.selection.baseOffset;
+      if (insertedCharPos >= 0 && insertedCharPos < newValue.text.length) {
+        final insertedChar = newValue.text[insertedCharPos];
+
+        // Check if it's one of our target characters
+        if (autoSpaceChars.contains(insertedChar)) {
+          // Check if it's at the beginning of a line
+          bool atLineStart = _isAtLineStart(newValue.text, insertedCharPos);
+
+          if (atLineStart) {
+            // Check if there's not already a space after it
+            bool noSpaceAfter = insertedCharPos == newValue.text.length - 1 ||
+                               newValue.text[insertedCharPos + 1] != ' ';
+
+            if (noSpaceAfter) {
+              // Insert a space after the character
+              final beforeChar = newValue.text.substring(0, insertedCharPos + 1);
+              final afterChar = newValue.text.substring(insertedCharPos + 1);
+
+              return TextEditingValue(
+                text: beforeChar + ' ' + afterChar,
+                selection: TextSelection.collapsed(offset: insertedCharPos + 2),
+              );
+            }
+          }
+        }
+      }
+    }
+
+    return newValue;
   }
 }
