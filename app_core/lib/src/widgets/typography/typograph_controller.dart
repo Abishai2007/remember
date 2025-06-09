@@ -563,6 +563,7 @@ class TypographController extends TextEditingController {
     spans.add(TextSpan(
       text: marker,
       style: baseStyle.copyWith(
+        fontWeight: FontWeight.bold,
         color: baseStyle.color?.withValues(alpha: 0.64) ?? Colors.grey.withValues(alpha: 0.64),
       ),
     ));
