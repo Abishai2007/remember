@@ -250,7 +250,68 @@ class TextService {
   }
 
   /// Returns the first character of a word, preserving any formatting markers
+  /// Handles all official Typogram markers
   String _getFormattedFirstChar(String word) {
+    if (word.isEmpty) return '';
+
+    // Handle bullet markers: '- text', '•text', '-text', '• text'
+    if (word.startsWith('-') || word.startsWith('•')) {
+      // If it's just the marker, return it as-is
+      if (word.length == 1) return word;
+
+      // Check if there's a space after the marker
+      bool hasSpace = word.length > 1 && word[1] == ' ';
+      int contentStart = hasSpace ? 2 : 1;
+
+      // If the content after bullet/space is formatted text
+      if (contentStart < word.length && '*#_~[{'.contains(word[contentStart])) {
+        // Preserve the bullet+space and get the first formatted character
+        String prefix = word.substring(0, contentStart);
+        String remainingText = word.substring(contentStart);
+        String formattedChar = _getFormattedFirstCharInternal(remainingText);
+        return prefix + formattedChar;
+      }
+
+      // Simple case with no formatting: "- text" -> "- t" or "•text" -> "•t"
+      if (contentStart < word.length) {
+        return word.substring(0, contentStart) + word.substring(contentStart, contentStart + 1);
+      }
+
+      return word; // Just the marker with nothing after it
+    }
+
+    // Handle quote markers: '> text', '| text', '|text', '>text'
+    if (word.startsWith('>') || word.startsWith('|')) {
+      // If it's just the marker, return it as-is
+      if (word.length == 1) return word;
+
+      // Check if there's a space after the marker
+      bool hasSpace = word.length > 1 && word[1] == ' ';
+      int contentStart = hasSpace ? 2 : 1;
+
+      // If the content after quote/space is formatted text
+      if (contentStart < word.length && '*#_~[{'.contains(word[contentStart])) {
+        // Preserve the quote+space and get the first formatted character
+        String prefix = word.substring(0, contentStart);
+        String remainingText = word.substring(contentStart);
+        String formattedChar = _getFormattedFirstCharInternal(remainingText);
+        return prefix + formattedChar;
+      }
+
+      // Simple case with no formatting: "> text" -> "> t" or "|text" -> "|t"
+      if (contentStart < word.length) {
+        return word.substring(0, contentStart) + word.substring(contentStart, contentStart + 1);
+      }
+
+      return word; // Just the marker with nothing after it
+    }
+
+    // Handle standard formatting markers
+    return _getFormattedFirstCharInternal(word);
+  }
+
+  /// Internal helper to process formatting markers
+  String _getFormattedFirstCharInternal(String word) {
     if (word.isEmpty) return '';
 
     // Find the first character that's not a formatting marker
