@@ -689,8 +689,8 @@ class TypographController extends TextEditingController {
         onPressed: () => _insertAtCursor('|'),
       ),
       ContextMenuButtonItem(
-        // Escape symbol - Using more universal escape representation
-        label: '*#_✓',  // Backslash with checkmark (indicating "escaped" character)
+        // Escape symbol
+        label: '#*-',
         onPressed: () => _showEscapeSymbolDialog(context),
       ),
     ]);

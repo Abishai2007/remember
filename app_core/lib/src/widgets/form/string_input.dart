@@ -3,6 +3,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 
 class StringInput extends StatelessWidget {
@@ -60,6 +61,11 @@ class StringInput extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // On web, disable the browser's context menu to ensure we show Flutter's menu
+    if (kIsWeb) {
+      BrowserContextMenu.disableContextMenu();
+    }
+
     return TextFormField(
       key: fieldKey,
       decoration: DefaultInputDecoration(
@@ -89,7 +95,8 @@ class StringInput extends StatelessWidget {
       onSaved: ((value) =>
           onSaved != null ? onSaved!(value!.isNotEmpty ? value : null) : null),
       onFieldSubmitted: onFieldSubmitted,
-      contextMenuBuilder: contextMenuBuilder,
+      // If no context menu builder is provided, use the default one which shows Flutter's standard menu items
+      contextMenuBuilder: contextMenuBuilder ?? _defaultContextMenuBuilder,
     );
   }
 
@@ -101,6 +108,14 @@ class StringInput extends StatelessWidget {
         fieldKey!.currentState!.didChange(result);
       },
       itemBuilder: builder,
+    );
+  }
+
+  // Default context menu builder that uses Flutter's standard menu items
+  Widget _defaultContextMenuBuilder(BuildContext context, EditableTextState editableTextState) {
+    return AdaptiveTextSelectionToolbar.buttonItems(
+      anchors: editableTextState.contextMenuAnchors,
+      buttonItems: editableTextState.contextMenuButtonItems,
     );
   }
 }
