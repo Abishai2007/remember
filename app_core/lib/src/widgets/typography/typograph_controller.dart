@@ -57,9 +57,6 @@ class TypographController extends TextEditingController {
     // Result spans
     List<TextSpan> spans = [];
 
-    // Current position in text
-    int pos = 0;
-
     // Current style stack (to handle nested styles)
     final styleStack = <TextFormatStyle>[];
 
