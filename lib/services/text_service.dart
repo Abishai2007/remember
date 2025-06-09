@@ -226,7 +226,9 @@ class TextService {
         result = collectedWords.first;
         break;
       case 1:
-        result = collectedWords.first.substring(0, 1);
+        String word = collectedWords.first;
+        // Simple combined check for formatted single characters
+        result = _getFormattedFirstChar(word);
         break;
       default:
         return '';
@@ -245,6 +247,42 @@ class TextService {
     }
 
     return '$result…';
+  }
+
+  /// Returns the first character of a word, preserving any formatting markers
+  String _getFormattedFirstChar(String word) {
+    if (word.isEmpty) return '';
+
+    // Find the first character that's not a formatting marker
+    int contentStart = 0;
+    while (contentStart < word.length && '*#_~[{'.contains(word[contentStart])) {
+      contentStart++;
+    }
+
+    if (contentStart >= word.length) {
+      return word.substring(0, 1); // All markers, just return the first one
+    }
+
+    // Get all opening markers
+    String openingMarkers = word.substring(0, contentStart);
+
+    // Get the first actual character
+    String firstChar = word.substring(contentStart, contentStart + 1);
+
+    // Determine closing markers (in reverse order of opening markers)
+    String closingMarkers = '';
+    for (int i = openingMarkers.length - 1; i >= 0; i--) {
+      switch (openingMarkers[i]) {
+        case '*': closingMarkers += '*'; break;
+        case '#': closingMarkers += '#'; break;
+        case '_': closingMarkers += '_'; break;
+        case '~': closingMarkers += '~'; break;
+        case '[': closingMarkers += ']'; break;
+        case '{': closingMarkers += '}'; break;
+      }
+    }
+
+    return openingMarkers + firstChar + closingMarkers;
   }
 
   /// Marks the word at the specified index in the `marked` list.
