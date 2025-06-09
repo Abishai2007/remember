@@ -435,28 +435,70 @@ void main() {
       expect(beginning, 't…');
     });
 
-    test('should handle short text', () {
-      const text = 'A test.';
-      final beginning = textService.beginning(text);
-      expect(beginning, 'A …');
-    });
+    group('formatting markers', () {
+      test('should preserve basic formatting markers with first character', () {
+        expect(textService.beginning('*bold*'), '*b*…');
+        expect(textService.beginning('#italic#'), '#i#…');
+        expect(textService.beginning('_underlined_'), '_u_…');
+        expect(textService.beginning('~strikethrough~'), '~s~…');
+        expect(textService.beginning('[small]'), '[s]…');
+        expect(textService.beginning('{reference}'), '{r}…');
+      });
 
-    test('should handle text with less than 5 words', () {
-      const text = 'This is test.';
-      final beginning = textService.beginning(text);
-      expect(beginning, 'This …');
-    });
+      test('should handle nested formatting markers', () {
+        expect(textService.beginning('*#bold italic#*'), '*#bold …');
+        expect(textService.beginning('_*underlined bold*_'), '_*underlined …');
+        expect(textService.beginning('~[strikethrough small]~'), '~[strikethrough ]…');
+      });
 
-    test('should handle text with exactly 5 words', () {
-      const text = 'This is a simple test.';
-      final beginning = textService.beginning(text);
-      expect(beginning, 'This is …');
-    });
+      test('should handle bullet points without formatting', () {
+        expect(textService.beginning('- text'), '- t…');
+        expect(textService.beginning('• text'), '• t…');
+        expect(textService.beginning('-text'), '-t…');
+        expect(textService.beginning('•text'), '•t…');
+      });
 
-    test('should handle text with more than 5 words', () {
-      const text = 'This is a simple test for the beginning method.';
-      final beginning = textService.beginning(text);
-      expect(beginning, 'This is a …');
+      test('should handle quote markers without formatting', () {
+        expect(textService.beginning('> text'), '> t…');
+        expect(textService.beginning('| text'), '| t…');
+        expect(textService.beginning('>text'), '>t…');
+        expect(textService.beginning('|text'), '|t…');
+      });
+
+      test('should handle bullet points with formatting', () {
+        expect(textService.beginning('- *bold*'), '- *b*…');
+        expect(textService.beginning('• #italic#'), '• #i#…');
+        expect(textService.beginning('- _underlined_'), '- _u_…');
+        expect(textService.beginning('• ~strikethrough~'), '• ~s~…');
+      });
+
+      test('should handle quote markers with formatting', () {
+        expect(textService.beginning('> *bold*'), '> *b*…');
+        expect(textService.beginning('| #italic#'), '| #i#…');
+        expect(textService.beginning('> _underlined_'), '> _u_…');
+        expect(textService.beginning('| ~strikethrough~'), '| ~s~…');
+      });
+
+      test('should handle bullet points with nested formatting', () {
+        expect(textService.beginning('- *#bold italic#*'), '- *#bold …');
+        expect(textService.beginning('• _*underlined bold*_'), '• _*underlined …');
+      });
+
+      test('should handle formatting when truncating text', () {
+        expect(textService.beginning('*bold* text normal'), '*bold* …');
+        expect(textService.beginning('#italic# more words here'), '#italic# more …');
+        expect(textService.beginning('- *bold* some other text'), '- *bold* …');
+        expect(textService.beginning('| #italic# additional content'), '| #italic# …');
+      });
+
+      test('should handle edge cases', () {
+        expect(textService.beginning(''), '…');
+        expect(textService.beginning('*'), '*…');
+        expect(textService.beginning('-'), '-…');
+        expect(textService.beginning('|'), '|…');
+        expect(textService.beginning('**'), '*…');
+        expect(textService.beginning('*#*'), '*…');
+      });
     });
   });
 
