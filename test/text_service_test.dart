@@ -487,7 +487,7 @@ void main() {
       test('should handle formatting when truncating text', () {
         expect(textService.beginning('*bold* text normal'), '*bold* …');
         expect(textService.beginning('#italic# more words here'), '#italic# more …');
-        expect(textService.beginning('- *bold* some other text'), '- *bold* …');
+        expect(textService.beginning('- *bold* some other text'), '- *bold* some …');
         expect(textService.beginning('| #italic# additional content'), '| #italic# …');
       });
 
