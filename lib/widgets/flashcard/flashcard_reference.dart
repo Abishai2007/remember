@@ -128,7 +128,7 @@ class FlashcardReference extends FlashcardLayout {
                 labelStyle: TextStyle(
                     color: withTags ? Colors.white : Colors.transparent),
                 backgroundColor:
-                    withTags ? Colors.grey[600]?.withValues(alpha: 0.5) : null,
+                    withTags ? Colors.grey[500]?.withValues(alpha: 0.5) : null,
               ),
             )
             .toList());
