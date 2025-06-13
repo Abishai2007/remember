@@ -51,14 +51,14 @@ class FlashcardReference extends FlashcardLayout {
               children: <Widget>[
                 if (run.verse.source != null) ...[
                   _source(),
-                  const SizedBox(height: 8.0, width: double.infinity),
+                  const SizedBox(height: 6.0, width: double.infinity),
                 ],
                 _title(ctx, textDirection),
                 const SizedBox(height: 8.0, width: double.infinity),
                 _subtitle(ctx, textDirection, withSubtitle),
-                const SizedBox(height: 0.0, width: double.infinity),
+                const SizedBox(height: 4.0, width: double.infinity),
                 _tags(ctx, withTags),
-                const SizedBox(height: 0.0, width: double.infinity),
+                const SizedBox(height: 2.0, width: double.infinity),
                 withBeginning
                     ? _beginning(account)
                     : Opacity(opacity: 0.0, child: _beginning(account)),
@@ -128,7 +128,7 @@ class FlashcardReference extends FlashcardLayout {
                 labelStyle: TextStyle(
                     color: withTags ? Colors.white : Colors.transparent),
                 backgroundColor:
-                    withTags ? Colors.grey[500]?.withValues(alpha: 0.38) : null,
+                    withTags ? Colors.grey[600]?.withValues(alpha: 0.5) : null,
               ),
             )
             .toList());
@@ -163,7 +163,7 @@ class FlashcardReference extends FlashcardLayout {
     return Center(
         child: Ink(
             decoration: ShapeDecoration(
-                color: AppTheme.dark.colorScheme.surface.withValues(alpha: 0.12),
+                color: AppTheme.dark.colorScheme.surface.withValues(alpha: 0.24),
                 shape: const CircleBorder()),
             child: IconButton(
                 iconSize: 28,

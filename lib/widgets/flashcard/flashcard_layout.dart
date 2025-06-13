@@ -85,7 +85,7 @@ abstract class FlashcardLayout extends StatelessWidget {
     return run.verse.image != null
         ? [
             const Shadow(
-              blurRadius: 8.0,
+              blurRadius: 4.0,
               color: Colors.black,
               offset: Offset(0.0, 1.0),
             ),
