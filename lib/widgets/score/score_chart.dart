@@ -1,5 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'dart:math' as math;
 
 class ScoreChart extends StatelessWidget {
   final List<BarChartGroupData> barGroups;
@@ -22,18 +23,36 @@ class ScoreChart extends StatelessWidget {
     final textColor = Theme.of(context).colorScheme.onSurface;
     final goalColor = Theme.of(context).colorScheme.secondaryContainer;
 
+    // Find the maximum value of all bars to ensure proper scaling
+    final maxBarValue = barGroups.isEmpty
+        ? 0.0
+        : barGroups
+            .map((group) => group.barRods.map((rod) => rod.toY).reduce((a, b) => a > b ? a : b))
+            .reduce((a, b) => a > b ? a : b);
+
+    // Set the maxY value based on the higher of the goal or the maximum bar value
+    final calculatedMaxY = goal > 0
+        ? math.max(goal.toDouble(), maxBarValue)
+        : maxBarValue > 0
+            ? maxBarValue
+            : null;
+
+    // Add some padding to ensure bars don't touch the top
+    final effectiveMaxY = calculatedMaxY != null ? (calculatedMaxY * 1.1).ceilToDouble() : null;
+
     return Padding(
       padding: const EdgeInsets.all(16),
       child: BarChart(
         BarChartData(
           alignment: BarChartAlignment.center,
-          maxY: goal > 0 ? (goal * 1.5).ceilToDouble() : null,
+          maxY: effectiveMaxY,
           barTouchData: BarTouchData(
             enabled: true,
             touchTooltipData: BarTouchTooltipData(
-              tooltipBgColor: Theme.of(context).colorScheme.surface.withOpacity(0.8),
+              tooltipBorder: BorderSide.none,
               tooltipPadding: const EdgeInsets.all(8),
               tooltipMargin: 8,
+              getTooltipColor: (_) => Theme.of(context).colorScheme.surface.withOpacity(0.8),
               getTooltipItem: (group, groupIndex, rod, rodIndex) {
                 return BarTooltipItem(
                   rod.toY.round().toString(),
