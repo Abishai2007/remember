@@ -21,6 +21,7 @@ class _GlobalSearchState extends State<GlobalSearch> {
         builder: (BuildContext ctx, CollectionsState state) {
       return AppBar(
           elevation: 0,
+          scrolledUnderElevation: 0,
           title: Row(children: [
             _clearSearchBtn(ctx, state),
             const SizedBox(width: 8.0),
