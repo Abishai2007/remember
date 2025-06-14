@@ -35,7 +35,9 @@ abstract class FlashcardLayout extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         onTap: onTap as void Function()?,
         onLongPress: onLongPress,
-        child: Theme(data: AppTheme.dark.copyWith(canvasColor: Colors.transparent), child: content(ctx)),
+        child: Theme(
+            data: AppTheme.dark.copyWith(canvasColor: Colors.transparent),
+            child: content(ctx)),
       ),
     ));
     return Card(
@@ -52,17 +54,18 @@ abstract class FlashcardLayout extends StatelessWidget {
     // todo: get default color from account setting
     return Stack(children: [
       Container(
-          color: run.verse.color ?? AppColor.base, margin: const EdgeInsets.all(1.0)),
+          color: run.verse.color ?? AppColor.base,
+          margin: const EdgeInsets.all(1.0)),
       BackgroundUtil.lightGradientLayer(begin: gradientBegin, end: gradientEnd)
     ]);
   }
 
   Widget blurredImageBackground() {
     return Blur(
-        blur: 2.5,
-        blurColor: Colors.black,
-        child: imageBackground(),
-      );
+      blur: 2.5,
+      blurColor: Colors.black,
+      child: imageBackground(),
+    );
   }
 
   Widget imageBackground() {
@@ -71,7 +74,8 @@ abstract class FlashcardLayout extends StatelessWidget {
         image: DecorationImage(
             fit: BoxFit.cover,
             image: CachedNetworkImageProvider(
-              run.verse.image!,  // todo: if isWeb use CORS proxy, encode URL as query param using Uri.encodeComponent
+              run.verse
+                  .image!, // todo: if isWeb use CORS proxy, encode URL as query param using Uri.encodeComponent
             )),
       ),
     );
@@ -84,10 +88,20 @@ abstract class FlashcardLayout extends StatelessWidget {
   List<Shadow> textShadows() {
     return run.verse.image != null
         ? [
-            const Shadow(
-              blurRadius: 4.0,
-              color: Colors.black,
-              offset: Offset(0.0, 1.0),
+            Shadow(
+              blurRadius: 12.0,
+              color: Colors.grey[800]!.withValues(alpha: 0.9),
+              offset: Offset(0.0, 2.0),
+            ),
+            Shadow(
+              blurRadius: 8.0,
+              color: Colors.grey[800]!.withValues(alpha: 0.8),
+              offset: Offset(1.0, 1.0),
+            ),
+            Shadow(
+              blurRadius: 6.0,
+              color: Colors.grey[800]!.withValues(alpha: 0.8),
+              offset: Offset(-1.0, 0.0),
             ),
           ]
         : [];

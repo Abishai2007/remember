@@ -27,7 +27,7 @@ class AnimatedIconButton extends AnimatedWidget {
     return Center(
       child: Ink(
         decoration: ShapeDecoration(
-            color: AppTheme.dark.colorScheme.surface.withValues(alpha: 0.24),
+            color: Colors.grey[800]!.withValues(alpha: 0.24),
             shape: const CircleBorder()),
         child: IconButton(
             iconSize: 32,

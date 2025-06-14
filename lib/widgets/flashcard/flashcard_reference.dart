@@ -56,7 +56,7 @@ class FlashcardReference extends FlashcardLayout {
                 _title(ctx, textDirection),
                 const SizedBox(height: 8.0, width: double.infinity),
                 _subtitle(ctx, textDirection, withSubtitle),
-                const SizedBox(height: 4.0, width: double.infinity),
+                const SizedBox(height: 6.0, width: double.infinity),
                 _tags(ctx, withTags),
                 const SizedBox(height: 2.0, width: double.infinity),
                 withBeginning
@@ -79,7 +79,8 @@ class FlashcardReference extends FlashcardLayout {
                     top: 0,
                     bottom: 0,
                     child: Center(child: VoiceRecorder(key: voiceRecorderKey)))
-                : Positioned(bottom: 0, child: VoiceRecorder(key: voiceRecorderKey))
+                : Positioned(
+                    bottom: 0, child: VoiceRecorder(key: voiceRecorderKey))
         ]));
   }
 
@@ -127,8 +128,11 @@ class FlashcardReference extends FlashcardLayout {
                 ),
                 labelStyle: TextStyle(
                     color: withTags ? Colors.white : Colors.transparent),
-                backgroundColor:
-                    withTags ? Colors.grey[500]?.withValues(alpha: 0.5) : null,
+                backgroundColor: withTags
+                    ? run.verse.image != null
+                        ? Colors.grey[600]?.withValues(alpha: 0.64)
+                        : Colors.grey[500]?.withValues(alpha: 0.38)
+                    : null,
               ),
             )
             .toList());
@@ -136,7 +140,10 @@ class FlashcardReference extends FlashcardLayout {
 
   Widget _beginning(CurrentAccount account) {
     final p = AppTheme.dark.textTheme.bodyLarge?.copyWith(
-        height: 1.5, fontSize: 16.0, fontFamily: account.font);
+        height: 1.5,
+        fontSize: 16.0,
+        fontFamily: account.font,
+        shadows: textShadows());
     return Directionality(
       textDirection: account.languageDirection,
       child: Typogram(
@@ -163,7 +170,7 @@ class FlashcardReference extends FlashcardLayout {
     return Center(
         child: Ink(
             decoration: ShapeDecoration(
-                color: AppTheme.dark.colorScheme.surface.withValues(alpha: 0.24),
+                color: Colors.grey[800]!.withValues(alpha: 0.24),
                 shape: const CircleBorder()),
             child: IconButton(
                 iconSize: 28,
