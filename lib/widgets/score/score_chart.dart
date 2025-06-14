@@ -69,19 +69,31 @@ class ScoreChart extends StatelessWidget {
             bottomTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: true,
-                reservedSize: labelRotation > 0 ? 40 : 28,
+                reservedSize: labelRotation > 0 ? 80 : 40, // Increased from 60 to 80 for rotated labels
+                interval: 1,
                 getTitlesWidget: (value, meta) {
                   final index = value.toInt();
                   if (index < 0 || index >= titles.length) {
                     return const SizedBox.shrink();
                   }
-                  return Transform.rotate(
-                    angle: labelRotation * 3.14159 / 180,
-                    child: Text(
-                      titles[index],
-                      style: TextStyle(
-                        color: textColor.withOpacity(0.64),
-                        fontSize: 12,
+
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 8.0),
+                    child: Transform.rotate(
+                      angle: labelRotation * math.pi / 180,
+                      alignment: Alignment.center,
+                      child: SizedBox(
+                        width: 80, // Increased from 50 to 80 to accommodate longer texts
+                        child: Text(
+                          titles[index],
+                          style: TextStyle(
+                            color: textColor.withOpacity(0.64),
+                            fontSize: 12,
+                          ),
+                          textAlign: TextAlign.center,
+                          maxLines: 1, // Ensure text doesn't wrap
+                          overflow: TextOverflow.visible, // Allow text to overflow its container
+                        ),
                       ),
                     ),
                   );
