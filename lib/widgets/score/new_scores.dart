@@ -186,28 +186,96 @@ class _NewScoresState extends State<NewScores> {
                     ],
                   ),
 
-                  // Segmented button for view toggle
-                  SegmentedButton<ScoreViewType>(
-                    segments: [
-                      ButtonSegment<ScoreViewType>(
-                        value: ScoreViewType.day,
-                        icon: const Icon(Icons.calendar_view_day),
-                        label: Text(L10n.of(ctx).t8('Scores.view.daily')),
-                      ),
-                      ButtonSegment<ScoreViewType>(
-                        value: ScoreViewType.week,
-                        icon: const Icon(Icons.calendar_view_week),
-                        label: Text(L10n.of(ctx).t8('Scores.view.weekly')),
-                      ),
-                    ],
-                    selected: {_viewType},
-                    onSelectionChanged: (Set<ScoreViewType> newSelection) {
-                      setState(() {
-                        _viewType = newSelection.first;
-                      });
-                    },
-                    style: ButtonStyle(
-                      visualDensity: VisualDensity.compact,
+                  // Improved view toggle with animated container and custom styling
+                  Container(
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: Theme.of(ctx).colorScheme.surfaceVariant.withOpacity(0.5),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Stack(
+                      children: [
+                        // Animated selection indicator
+                        AnimatedPositioned(
+                          duration: const Duration(milliseconds: 250),
+                          curve: Curves.easeInOut,
+                          left: _viewType == ScoreViewType.day ? 0 : 36,
+                          top: 0,
+                          bottom: 0,
+                          width: 36,
+                          child: Container(
+                            margin: const EdgeInsets.all(2),
+                            decoration: BoxDecoration(
+                              color: Theme.of(ctx).colorScheme.secondaryContainer,
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                          ),
+                        ),
+                        // Toggle buttons
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            // Daily view button
+                            Tooltip(
+                              message: L10n.of(ctx).t8('Scores.view.day'),
+                              child: InkWell(
+                                borderRadius: const BorderRadius.horizontal(
+                                  left: Radius.circular(20),
+                                  right: Radius.zero,
+                                ),
+                                onTap: () {
+                                  if (_viewType != ScoreViewType.day) {
+                                    setState(() {
+                                      _viewType = ScoreViewType.day;
+                                    });
+                                  }
+                                },
+                                child: Container(
+                                  width: 36,
+                                  height: 36,
+                                  alignment: Alignment.center,
+                                  child: Icon(
+                                    Icons.calendar_view_day,
+                                    size: 20,
+                                    color: _viewType == ScoreViewType.day
+                                        ? Theme.of(ctx).colorScheme.onSecondaryContainer
+                                        : Theme.of(ctx).colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            // Weekly view button
+                            Tooltip(
+                              message: L10n.of(ctx).t8('Scores.view.week'),
+                              child: InkWell(
+                                borderRadius: const BorderRadius.horizontal(
+                                  left: Radius.zero,
+                                  right: Radius.circular(20),
+                                ),
+                                onTap: () {
+                                  if (_viewType != ScoreViewType.week) {
+                                    setState(() {
+                                      _viewType = ScoreViewType.week;
+                                    });
+                                  }
+                                },
+                                child: Container(
+                                  width: 36,
+                                  height: 36,
+                                  alignment: Alignment.center,
+                                  child: Icon(
+                                    Icons.calendar_view_week,
+                                    size: 20,
+                                    color: _viewType == ScoreViewType.week
+                                        ? Theme.of(ctx).colorScheme.onSecondaryContainer
+                                        : Theme.of(ctx).colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
                 ],

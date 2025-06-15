@@ -14,6 +14,7 @@ class ScoresScreen extends StatelessWidget {
     return DefaultTabController(
       length: 3,
       child: Scaffold(
+        backgroundColor: Theme.of(ctx).colorScheme.surfaceContainerLow,
         appBar: AppBar(
           titleSpacing: screenSize(ctx) != ScreenSize.small ? 16.0 : 0.0,
           title: Column(
