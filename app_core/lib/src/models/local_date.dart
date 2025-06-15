@@ -91,6 +91,22 @@ class LocalDate implements Comparable<LocalDate> {
     return DateFormat.Md().format(toDateTimeUtc());
   }
 
+  /// Returns the first day of the week (Sunday) that contains this date
+  LocalDate startOfWeek() {
+    final dateTime = toDateTimeUtc();
+    // Calculate how many days to subtract to get to Sunday (first day of week)
+    // Sunday is 7 in DateTime's weekday (DateTime uses 1 for Monday, 7 for Sunday)
+    // But we want Sunday as day 0, so we use modulo 7
+    final daysToSubtract = dateTime.weekday % 7;
+    final startOfWeekDate = dateTime.subtract(Duration(days: daysToSubtract));
+    return LocalDate(startOfWeekDate.year, startOfWeekDate.month, startOfWeekDate.day);
+  }
+
+  /// Format the date in a short format (e.g., "Jan 1")
+  String formatShortDate(Locale locale) {
+    return DateFormat.MMMd(locale.toLanguageTag()).format(toDateTimeUtc());
+  }
+
   @override
   int compareTo(LocalDate other) => epochDay.compareTo(other.epochDay);
 }

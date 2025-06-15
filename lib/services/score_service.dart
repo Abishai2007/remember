@@ -62,6 +62,17 @@ class ScoreService {
     return result;
   }
 
+  Map<String, WeekScore> rangeWeeks(Map<String, WeekScore> scores, int length) {
+    var date = I<DateService>().today.startOfWeek() - (length * 7);
+    final result = <String, WeekScore>{};
+    for (int i = 0; i <= length; i++) {
+      final key = date.formatIso();
+      result[key] = WeekScore(date, scores[key]?.change ?? 0);
+      date = date + 7; // Move to next week
+    }
+    return result;
+  }
+
   Future<bool> goalReached(List<ScoreEntity> scores, LocalDate today) async {
     final goal = I<CurrentAccount>().dailyGoal;
     final args = HasReachedGoalArgs(scores, today, goal);
