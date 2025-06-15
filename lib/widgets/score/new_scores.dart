@@ -53,7 +53,7 @@ class _NewScoresState extends State<NewScores> {
 
   Widget _buildDayView(BuildContext ctx, EntitiesLoadSuccess<ScoreEntity> state) {
     final dayScores = ScoreService()
-        .rangeDays(ScoreUtil.scoreDays(state.items), 7)
+        .rangeDays(ScoreUtil.scoreDays(state.items), 6) // Changed from 7 to 6
         .values
         .toList();
     final weekScore = ScoreService()
@@ -64,17 +64,45 @@ class _NewScoresState extends State<NewScores> {
       dayScores,
       weekScore,
       L10n.of(ctx).t8('Scores.newest.summary'),
-      (score, _) => score.date == DateService().today
-          ? L10n.of(ctx).t8('Days.today')
-          : score.date.formatDayOfWeek(L10n.of(ctx).locale),
+      (score, _) => score.date.formatDayOfWeek(L10n.of(ctx).locale),
     );
   }
 
   Widget _buildWeekView(BuildContext ctx, EntitiesLoadSuccess<ScoreEntity> state) {
-    final weekScores = ScoreService()
-        .rangeWeeks(ScoreUtil.scoreWeeks(state.items), 7)
-        .values
-        .toList();
+    // Get all day scores
+    final allDayScores = ScoreUtil.scoreDays(state.items);
+
+    // Create a new map for our custom week scores
+    final customWeekScores = <String, WeekScore>{};
+    final today = DateService().today;
+
+    // Create 7 weekly periods, each representing 7 days
+    for (int i = 0; i < 7; i++) {
+      // Calculate the range for this week (7 days)
+      // For week 0 (most recent): Today to (today-6)
+      // For week 1: (today-7) to (today-13)
+      // For week 2: (today-14) to (today-20)
+      // And so on...
+      final weekEndDate = today - (i * 7);
+      final weekStartDate = weekEndDate - 6; // 7 days total (inclusive of end date)
+      final weekKey = weekStartDate.formatIso();
+
+      // Sum up the scores for the 7 days of this week
+      int weekTotal = 0;
+      for (int j = 0; j < 7; j++) {
+        final dayDate = weekStartDate + j;
+        final dayKey = dayDate.formatIso();
+        weekTotal += allDayScores[dayKey]?.change ?? 0;
+      }
+
+      // Store the week score with the start date
+      customWeekScores[weekKey] = WeekScore(weekStartDate, weekTotal);
+    }
+
+    // Convert to a list and reverse to get most recent first
+    final weekScores = customWeekScores.values.toList().reversed.toList();
+
+    // Calculate total score from all weeks
     final totalScore = ScoreService()
         .totalScore(weekScores.map((score) => score.change).toList());
 
@@ -83,9 +111,16 @@ class _NewScoresState extends State<NewScores> {
       weekScores,
       totalScore,
       L10n.of(ctx).t8('Scores.newest.weekly'),
-      (score, _) => score.startDate == DateService().today.startOfWeek()
-          ? L10n.of(ctx).t8('Weeks.thisWeek')
-          : score.startDate.formatShortDate(L10n.of(ctx).locale),
+      (score, index) {
+        // Label each bar with the end date of its period
+        final weekStartDate = score.startDate;
+        final weekEndDate = weekStartDate + 6;
+
+        // For the most recent week (index 0), use today's date
+        // For other weeks, use the end date of that week
+        return weekEndDate.formatShortDate(L10n.of(ctx).locale);
+      },
+      weekMode: true,
     );
   }
 
@@ -94,8 +129,9 @@ class _NewScoresState extends State<NewScores> {
     List<T> data,
     int totalScore,
     String summaryText,
-    String Function(T, int?) domainFn,
-  ) {
+    String Function(T, int?) domainFn, {
+    bool weekMode = false,
+  }) {
     return Column(
       children: [
         const SizedBox(height: 8),
@@ -152,7 +188,10 @@ class _NewScoresState extends State<NewScores> {
                   },
                   colorFn: (score, _) {
                     final value = score is DayScore ? score.change : (score is WeekScore ? score.change : 0);
-                    return value >= I<CurrentAccount>().dailyGoal
+                    final goal = weekMode
+                        ? I<CurrentAccount>().dailyGoal * 7
+                        : I<CurrentAccount>().dailyGoal;
+                    return value >= goal
                         ? Theme.of(ctx).colorScheme.secondary
                         : Theme.of(ctx).colorScheme.tertiary;
                   },
@@ -161,7 +200,7 @@ class _NewScoresState extends State<NewScores> {
                     return value > 0;
                   },
                   labelRotation: 30,
-                  goal: I<CurrentAccount>().dailyGoal,
+                  goal: weekMode ? I<CurrentAccount>().dailyGoal * 7 : I<CurrentAccount>().dailyGoal,
                   barWidth: barWidth,
                 );
               },
