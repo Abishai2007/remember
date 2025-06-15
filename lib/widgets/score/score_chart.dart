@@ -188,6 +188,7 @@ class ScoreChart extends StatelessWidget {
     int labelRotation = 0,
     int goal = 0,
     Key? key,
+    double barWidth = 20,
   }) {
     final barGroups = <BarChartGroupData>[];
     final titles = <String>[];
@@ -204,7 +205,7 @@ class ScoreChart extends StatelessWidget {
             BarChartRodData(
               toY: value.toDouble(),
               color: colorFn(item, i),
-              width: 20,
+              width: barWidth,
               borderRadius: const BorderRadius.only(
                 topLeft: Radius.circular(4),
                 topRight: Radius.circular(4),

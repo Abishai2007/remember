@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -39,18 +41,32 @@ class NewScores extends StatelessWidget {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(4, 4, 4, 32),
-                  child: ScoreChart.fromScores<DayScore>(
-                    data: dayScores,
-                    domainFn: (score, _) => score.date == DateService().today
-                        ? L10n.of(ctx).t8('Days.today')
-                        : score.date.formatDayOfWeek(L10n.of(ctx).locale),
-                    measureFn: (score, _) => score.change,
-                    colorFn: (score, _) => score.change >= I<CurrentAccount>().dailyGoal
-                        ? Theme.of(ctx).colorScheme.secondary
-                        : Theme.of(ctx).colorScheme.tertiary,
-                    shouldShowLabel: (score, _) => score.change > 0,
-                    labelRotation: 30,
-                    goal: I<CurrentAccount>().dailyGoal,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      // Calculate dynamic bar width based on available width
+                      // Minimum width is 20, max is 60
+                      final dataCount = dayScores.length;
+                      final availableWidth = constraints.maxWidth;
+                      // Allocate about 70% of available width for actual bars
+                      final totalBarAreaWidth = availableWidth * 0.7;
+                      // Calculate width per bar, with some spacing in mind
+                      double barWidth = math.min(60, math.max(20, totalBarAreaWidth / dataCount - 10));
+
+                      return ScoreChart.fromScores<DayScore>(
+                        data: dayScores,
+                        domainFn: (score, _) => score.date == DateService().today
+                            ? L10n.of(ctx).t8('Days.today')
+                            : score.date.formatDayOfWeek(L10n.of(ctx).locale),
+                        measureFn: (score, _) => score.change,
+                        colorFn: (score, _) => score.change >= I<CurrentAccount>().dailyGoal
+                            ? Theme.of(ctx).colorScheme.secondary
+                            : Theme.of(ctx).colorScheme.tertiary,
+                        shouldShowLabel: (score, _) => score.change > 0,
+                        labelRotation: 30,
+                        goal: I<CurrentAccount>().dailyGoal,
+                        barWidth: barWidth,
+                      );
+                    },
                   ),
                 ),
               ),
