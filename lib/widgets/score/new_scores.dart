@@ -39,11 +39,16 @@ class _NewScoresState extends State<NewScores> {
         if (state is EntitiesLoadInProgress<ScoreEntity>) {
           return const LoadingIndicator();
         } else if (state is EntitiesLoadSuccess<ScoreEntity>) {
-          if (_viewType == ScoreViewType.day) {
-            return _buildDayView(ctx, state);
-          } else {
-            return _buildWeekView(ctx, state);
-          }
+          return Card(
+            margin: const EdgeInsets.all(16),
+            elevation: 2,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: _viewType == ScoreViewType.day
+                ? _buildDayView(ctx, state)
+                : _buildWeekView(ctx, state),
+          );
         } else {
           return const SizedBox.shrink();
         }
@@ -134,36 +139,150 @@ class _NewScoresState extends State<NewScores> {
   }) {
     return Column(
       children: [
-        const SizedBox(height: 8),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              totalScore.toString(),
-              style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: Theme.of(ctx).colorScheme.secondary),
-            ),
-            const SizedBox(width: 10),
-            IconButton(
-              icon: Icon(
-                _viewType == ScoreViewType.day
-                    ? Icons.calendar_view_day
-                    : Icons.calendar_view_week,
-                size: 20,
-                color: Theme.of(ctx).colorScheme.secondary,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+          child: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  // Score display with animation
+                  TweenAnimationBuilder<int>(
+                    tween: IntTween(begin: 0, end: totalScore),
+                    duration: const Duration(milliseconds: 800),
+                    builder: (context, value, child) {
+                      return Row(
+                        children: [
+                          Icon(
+                            Icons.stars_rounded,
+                            color: Theme.of(ctx).colorScheme.secondary,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            value.toString(),
+                            style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: Theme.of(ctx).colorScheme.secondary),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+
+                  // Segmented button for view toggle
+                  SegmentedButton<ScoreViewType>(
+                    segments: [
+                      ButtonSegment<ScoreViewType>(
+                        value: ScoreViewType.day,
+                        icon: const Icon(Icons.calendar_view_day),
+                        label: Text(L10n.of(ctx).t8('Scores.view.daily')),
+                      ),
+                      ButtonSegment<ScoreViewType>(
+                        value: ScoreViewType.week,
+                        icon: const Icon(Icons.calendar_view_week),
+                        label: Text(L10n.of(ctx).t8('Scores.view.weekly')),
+                      ),
+                    ],
+                    selected: {_viewType},
+                    onSelectionChanged: (Set<ScoreViewType> newSelection) {
+                      setState(() {
+                        _viewType = newSelection.first;
+                      });
+                    },
+                    style: ButtonStyle(
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
+                ],
               ),
-              onPressed: _toggleViewType,
-              tooltip: _viewType == ScoreViewType.day
-                  ? L10n.of(ctx).t8('Scores.view.week')
-                  : L10n.of(ctx).t8('Scores.view.day'),
-            ),
-          ],
+
+              const SizedBox(height: 8),
+
+              // Summary text with tooltip
+              Tooltip(
+                message: weekMode
+                    ? L10n.of(ctx).t8('Scores.weekly.tooltip')
+                    : L10n.of(ctx).t8('Scores.daily.tooltip'),
+                child: Text(
+                  summaryText,
+                  style: Theme.of(ctx).textTheme.bodyMedium,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+
+              // Goal progress indicator
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 8.0),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final dailyGoal = I<CurrentAccount>().dailyGoal;
+                    final weeklyGoal = dailyGoal * 7;
+
+                    // Use weekly goal for both views, as requested
+                    final goal = weekMode ? 7 * weeklyGoal : weeklyGoal;
+                    final progress = totalScore / goal;
+                    final isAchieved = totalScore >= goal;
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              L10n.of(ctx).t8('Scores.goal.progress'),
+                              style: Theme.of(ctx).textTheme.bodySmall,
+                            ),
+                            Text(
+                              '${totalScore}/${goal}',
+                              style: Theme.of(ctx).textTheme.bodySmall!.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: isAchieved
+                                    ? Theme.of(ctx).colorScheme.secondary
+                                    : Theme.of(ctx).colorScheme.onSurface,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Stack(
+                          children: [
+                            // Background bar
+                            Container(
+                              height: 8,
+                              width: constraints.maxWidth,
+                              decoration: BoxDecoration(
+                                color: Theme.of(ctx).colorScheme.surfaceVariant,
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                            ),
+                            // Progress bar
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 500),
+                              curve: Curves.easeOutCubic,
+                              height: 8,
+                              width: constraints.maxWidth * math.min(1.0, progress),
+                              decoration: BoxDecoration(
+                                color: isAchieved
+                                    ? Theme.of(ctx).colorScheme.secondary
+                                    : Theme.of(ctx).colorScheme.tertiary,
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+
+              const Divider(height: 24),
+            ],
+          ),
         ),
-        Text(
-          summaryText,
-          style: Theme.of(ctx).textTheme.bodyMedium,
-        ),
+
+        // Chart section
         Expanded(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(4, 4, 4, 32),
@@ -178,29 +297,40 @@ class _NewScoresState extends State<NewScores> {
                 // Calculate width per bar, with some spacing in mind
                 double barWidth = math.min(60, math.max(20, totalBarAreaWidth / dataCount - 10));
 
+                // Calculate the goal values
+                final dailyGoal = I<CurrentAccount>().dailyGoal;
+                final weeklyGoal = dailyGoal * 7;
+
+                // For progress bar: Use weekly goal for daily view, 7*weekly goal for weekly view
+                final progressBarGoal = weekMode ? 7 * weeklyGoal : weeklyGoal;
+
+                // For chart: Use daily goal for daily view, weekly goal for weekly view
+                final chartGoal = weekMode ? weeklyGoal : dailyGoal;
+
                 return ScoreChart.fromScores<T>(
                   data: data,
                   domainFn: domainFn,
-                  measureFn: (score, _) {
-                    if (score is DayScore) return score.change;
-                    if (score is WeekScore) return score.change;
-                    return 0;
+                  measureFn: (score, idx) {
+                    return score is DayScore
+                        ? score.change
+                        : (score is WeekScore ? score.change : 0);
                   },
                   colorFn: (score, _) {
-                    final value = score is DayScore ? score.change : (score is WeekScore ? score.change : 0);
-                    final goal = weekMode
-                        ? I<CurrentAccount>().dailyGoal * 7
-                        : I<CurrentAccount>().dailyGoal;
-                    return value >= goal
+                    final scoreValue = score is DayScore
+                        ? score.change
+                        : (score is WeekScore ? score.change : 0);
+                    return scoreValue >= chartGoal
                         ? Theme.of(ctx).colorScheme.secondary
                         : Theme.of(ctx).colorScheme.tertiary;
                   },
                   shouldShowLabel: (score, _) {
-                    final value = score is DayScore ? score.change : (score is WeekScore ? score.change : 0);
+                    final value = score is DayScore
+                        ? score.change
+                        : (score is WeekScore ? score.change : 0);
                     return value > 0;
                   },
                   labelRotation: 30,
-                  goal: weekMode ? I<CurrentAccount>().dailyGoal * 7 : I<CurrentAccount>().dailyGoal,
+                  goal: chartGoal,
                   barWidth: barWidth,
                 );
               },
