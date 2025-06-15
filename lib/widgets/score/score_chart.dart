@@ -37,8 +37,8 @@ class ScoreChart extends StatelessWidget {
             ? maxBarValue
             : null;
 
-    // Add some padding to ensure bars don't touch the top
-    final effectiveMaxY = calculatedMaxY != null ? (calculatedMaxY * 1.1).ceilToDouble() : null;
+    // Add a small padding (10%) to ensure bars don't touch the top
+    final effectiveMaxY = calculatedMaxY != null ? (calculatedMaxY * 1.1) : null;
 
     return Padding(
       padding: const EdgeInsets.all(16),
@@ -104,6 +104,8 @@ class ScoreChart extends StatelessWidget {
               sideTitles: SideTitles(
                 showTitles: true,
                 reservedSize: 40,
+                maxIncluded: false,
+                minIncluded: false,
                 getTitlesWidget: (value, meta) {
                   if (value == 0) return const SizedBox.shrink();
                   return Text(
@@ -139,7 +141,6 @@ class ScoreChart extends StatelessWidget {
           gridData: FlGridData(
             show: true,
             drawVerticalLine: false,
-            horizontalInterval: 5,
             getDrawingHorizontalLine: (value) {
               return FlLine(
                 color: textColor.withOpacity(0.12),
