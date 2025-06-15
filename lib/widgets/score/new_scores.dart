@@ -145,28 +145,45 @@ class _NewScoresState extends State<NewScores> {
             children: [
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Score display with animation
-                  TweenAnimationBuilder<int>(
-                    tween: IntTween(begin: 0, end: totalScore),
-                    duration: const Duration(milliseconds: 800),
-                    builder: (context, value, child) {
-                      return Row(
-                        children: [
-                          Icon(
-                            Icons.stars_rounded,
-                            color: Theme.of(ctx).colorScheme.secondary,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            value.toString(),
-                            style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: Theme.of(ctx).colorScheme.secondary),
-                          ),
-                        ],
-                      );
-                    },
+                  // Score display with animation and summary text
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      TweenAnimationBuilder<int>(
+                        tween: IntTween(begin: 0, end: totalScore),
+                        duration: const Duration(milliseconds: 800),
+                        builder: (context, value, child) {
+                          return Row(
+                            children: [
+                              Icon(
+                                Icons.stars_rounded,
+                                color: Theme.of(ctx).colorScheme.secondary,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                value.toString(),
+                                style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: Theme.of(ctx).colorScheme.secondary),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                      // Summary text with tooltip placed under the score
+                      Tooltip(
+                        message: weekMode
+                            ? L10n.of(ctx).t8('Scores.weekly.tooltip')
+                            : L10n.of(ctx).t8('Scores.daily.tooltip'),
+                        child: Text(
+                          summaryText,
+                          style: Theme.of(ctx).textTheme.bodyMedium,
+                          textAlign: TextAlign.start,
+                        ),
+                      ),
+                    ],
                   ),
 
                   // Segmented button for view toggle
@@ -196,86 +213,77 @@ class _NewScoresState extends State<NewScores> {
                 ],
               ),
 
-              const SizedBox(height: 8),
-
-              // Summary text with tooltip
-              Tooltip(
-                message: weekMode
-                    ? L10n.of(ctx).t8('Scores.weekly.tooltip')
-                    : L10n.of(ctx).t8('Scores.daily.tooltip'),
-                child: Text(
-                  summaryText,
-                  style: Theme.of(ctx).textTheme.bodyMedium,
-                  textAlign: TextAlign.center,
-                ),
-              ),
+              const SizedBox(height: 16),
 
               // Goal progress indicator
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 8.0),
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final dailyGoal = I<CurrentAccount>().dailyGoal;
-                    final weeklyGoal = dailyGoal * 7;
+              if (I<CurrentAccount>().dailyGoal > 0)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 8.0),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final dailyGoal = I<CurrentAccount>().dailyGoal;
+                      final weeklyGoal = dailyGoal * 7;
 
-                    // Use weekly goal for both views, as requested
-                    final goal = weekMode ? 7 * weeklyGoal : weeklyGoal;
-                    final progress = totalScore / goal;
-                    final isAchieved = totalScore >= goal;
+                      // Use weekly goal for both views, as requested
+                      final goal = weekMode ? 7 * weeklyGoal : weeklyGoal;
 
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              L10n.of(ctx).t8('Scores.goal.progress'),
-                              style: Theme.of(ctx).textTheme.bodySmall,
-                            ),
-                            Text(
-                              '${totalScore}/${goal}',
-                              style: Theme.of(ctx).textTheme.bodySmall!.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: isAchieved
-                                    ? Theme.of(ctx).colorScheme.secondary
-                                    : Theme.of(ctx).colorScheme.onSurface,
+                      // Prevent division by zero and NaN values
+                      final progress = goal > 0 ? (totalScore / goal) : 0.0;
+                      final isAchieved = totalScore >= goal;
+
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                L10n.of(ctx).t8('Scores.goal.progress'),
+                                style: Theme.of(ctx).textTheme.bodySmall,
                               ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        Stack(
-                          children: [
-                            // Background bar
-                            Container(
-                              height: 8,
-                              width: constraints.maxWidth,
-                              decoration: BoxDecoration(
-                                color: Theme.of(ctx).colorScheme.surfaceVariant,
-                                borderRadius: BorderRadius.circular(4),
+                              Text(
+                                '${totalScore}/${goal}',
+                                style: Theme.of(ctx).textTheme.bodySmall!.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: isAchieved
+                                      ? Theme.of(ctx).colorScheme.secondary
+                                      : Theme.of(ctx).colorScheme.onSurface,
+                                ),
                               ),
-                            ),
-                            // Progress bar
-                            AnimatedContainer(
-                              duration: const Duration(milliseconds: 500),
-                              curve: Curves.easeOutCubic,
-                              height: 8,
-                              width: constraints.maxWidth * math.min(1.0, progress),
-                              decoration: BoxDecoration(
-                                color: isAchieved
-                                    ? Theme.of(ctx).colorScheme.secondary
-                                    : Theme.of(ctx).colorScheme.tertiary,
-                                borderRadius: BorderRadius.circular(4),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Stack(
+                            children: [
+                              // Background bar
+                              Container(
+                                height: 8,
+                                width: constraints.maxWidth,
+                                decoration: BoxDecoration(
+                                  color: Theme.of(ctx).colorScheme.surfaceVariant,
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    );
-                  },
+                              // Progress bar
+                              AnimatedContainer(
+                                duration: const Duration(milliseconds: 500),
+                                curve: Curves.easeOutCubic,
+                                height: 8,
+                                width: constraints.maxWidth * math.min(1.0, progress),
+                                decoration: BoxDecoration(
+                                  color: isAchieved
+                                      ? Theme.of(ctx).colorScheme.secondary
+                                      : Theme.of(ctx).colorScheme.tertiary,
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      );
+                    },
+                  ),
                 ),
-              ),
 
               const Divider(height: 24),
             ],
