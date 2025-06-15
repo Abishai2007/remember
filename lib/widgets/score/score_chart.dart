@@ -81,7 +81,7 @@ class ScoreChart extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 8.0),
                     child: Transform.rotate(
                       angle: labelRotation * math.pi / 180,
-                      alignment: Alignment.center,
+                      alignment: Alignment.bottomCenter,
                       child: SizedBox(
                         width: 80, // Increased from 50 to 80 to accommodate longer texts
                         child: Text(
@@ -90,7 +90,7 @@ class ScoreChart extends StatelessWidget {
                             color: textColor.withOpacity(0.64),
                             fontSize: 12,
                           ),
-                          textAlign: TextAlign.center,
+                          textAlign: TextAlign.start,
                           maxLines: 1, // Ensure text doesn't wrap
                           overflow: TextOverflow.visible, // Allow text to overflow its container
                         ),
