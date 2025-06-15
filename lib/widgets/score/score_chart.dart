@@ -78,12 +78,12 @@ class ScoreChart extends StatelessWidget {
                   }
 
                   return Padding(
-                    padding: const EdgeInsets.only(top: 8.0),
+                    padding: const EdgeInsets.only(top: 12.0),
                     child: Transform.rotate(
                       angle: labelRotation * math.pi / 180,
                       alignment: Alignment.bottomCenter,
                       child: SizedBox(
-                        width: 80, // Increased from 50 to 80 to accommodate longer texts
+                        width: 80, // Increase to accommodate longer texts
                         child: Text(
                           titles[index],
                           style: TextStyle(
