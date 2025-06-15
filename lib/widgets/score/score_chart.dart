@@ -7,10 +7,10 @@ import 'dart:math' as math;
 const double kDefaultPadding = 16.0;
 const double kChartTooltipPadding = 8.0;
 const double kChartTooltipMargin = 8.0;
-const double kLabelPadding = 12.0;
-const double kLabelWidth = 80.0;
+const double kLabelPadding = 16.0;
+const double kLabelWidth = 120.0;
 const double kTitleReservedSize = 40.0;
-const double kRotatedLabelReservedSize = 80.0;
+const double kRotatedLabelReservedSize = 120.0;
 const double kFontSize = 12.0;
 const double kTopPadding = 10.0; // For the 10% padding to maxY
 const List<int> kDashArray = [5, 5];
@@ -138,11 +138,18 @@ class ScoreChart extends StatelessWidget {
     final goalColor = Theme.of(context).colorScheme.secondaryContainer;
     final effectiveMaxY = _calculateMaxY();
 
+    // Increase right padding to accommodate the last label
     return Padding(
-      padding: const EdgeInsets.all(kDefaultPadding),
+      padding: const EdgeInsets.fromLTRB(
+        kDefaultPadding,
+        kDefaultPadding,
+        kDefaultPadding + 32.0, // Additional 24px padding on the right
+        kDefaultPadding
+      ),
       child: BarChart(
         BarChartData(
-          alignment: BarChartAlignment.center,
+          alignment: BarChartAlignment.spaceAround, // Changed from center to spaceAround to reduce edge spacing
+          minY: 0, // Explicitly set minY to ensure consistent spacing
           maxY: effectiveMaxY,
           barTouchData: BarTouchData(
             enabled: true,
