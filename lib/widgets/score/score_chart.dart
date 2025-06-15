@@ -7,10 +7,10 @@ import 'dart:math' as math;
 const double kDefaultPadding = 16.0;
 const double kChartTooltipPadding = 8.0;
 const double kChartTooltipMargin = 8.0;
-const double kLabelPadding = 16.0;
+const double kLabelPadding = 32.0;
 const double kLabelWidth = 120.0;
 const double kTitleReservedSize = 40.0;
-const double kRotatedLabelReservedSize = 120.0;
+const double kRotatedLabelReservedSize = 40.0;
 const double kFontSize = 12.0;
 const double kTopPadding = 10.0; // For the 10% padding to maxY
 const List<int> kDashArray = [5, 5];
@@ -199,10 +199,10 @@ class ScoreChart extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.only(top: kLabelPadding),
+      padding: const EdgeInsets.only(top: 0, left: 80),
       child: Transform.rotate(
         angle: labelRotation * math.pi / 180,
-        alignment: Alignment.bottomCenter,
+        alignment: Alignment.bottomLeft,
         child: SizedBox(
           width: kLabelWidth,
           child: Text(
@@ -263,11 +263,15 @@ class ScoreChart extends StatelessWidget {
           minIncluded: false,
           getTitlesWidget: (value, meta) {
             if (value == 0) return const SizedBox.shrink();
-            return Text(
-              value.toInt().toString(),
-              style: TextStyle(
-                color: textColor.withValues(alpha: 0.64),
-                fontSize: kFontSize,
+            return Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Text(
+                value.toInt().toString(),
+                style: TextStyle(
+                  color: textColor.withValues(alpha: 0.64),
+                  fontSize: kFontSize,
+                ),
+                textAlign: TextAlign.right,
               ),
             );
           },
