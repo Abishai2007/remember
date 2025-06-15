@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
 // Constants for chart styling
-const double kDefaultPadding = 16.0;
+const double kDefaultPadding = 0.0;
 const double kChartTooltipPadding = 8.0;
 const double kChartTooltipMargin = 8.0;
 const double kLabelPadding = 32.0;
@@ -140,15 +140,10 @@ class ScoreChart extends StatelessWidget {
 
     // Increase right padding to accommodate the last label
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        kDefaultPadding,
-        kDefaultPadding,
-        kDefaultPadding + 32.0, // Additional 24px padding on the right
-        kDefaultPadding
-      ),
+      padding: const EdgeInsets.only(right: 32.0),
       child: BarChart(
         BarChartData(
-          alignment: BarChartAlignment.spaceAround, // Changed from center to spaceAround to reduce edge spacing
+          alignment: BarChartAlignment.spaceEvenly, // Changed from center to spaceAround to reduce edge spacing
           minY: 0, // Explicitly set minY to ensure consistent spacing
           maxY: effectiveMaxY,
           barTouchData: BarTouchData(
