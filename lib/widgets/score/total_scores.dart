@@ -92,7 +92,7 @@ class TotalScores extends StatelessWidget {
   List<PieChartSectionData> _generatePieChartSections(
       List<int> scores, List<int> levels, BuildContext context) {
     final total = scores.reduce((a, b) => a + b);
-    final radius = math.min(100, (MediaQuery.of(context).size.width - 80) / 2);
+    final radius = math.max(0, math.min(100, (MediaQuery.of(context).size.width - 80) / 2));
 
     return List.generate(scores.length, (index) {
       final score = scores[index];

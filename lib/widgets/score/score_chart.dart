@@ -1,22 +1,34 @@
+import 'package:app_core/app_core.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
+
+// Constants for chart styling
+const double kDefaultPadding = 16.0;
+const double kChartTooltipPadding = 8.0;
+const double kChartTooltipMargin = 8.0;
+const double kLabelPadding = 12.0;
+const double kLabelWidth = 80.0;
+const double kTitleReservedSize = 40.0;
+const double kRotatedLabelReservedSize = 80.0;
+const double kFontSize = 12.0;
+const double kTopPadding = 10.0; // For the 10% padding to maxY
+const List<int> kDashArray = [5, 5];
 
 class ScoreChart extends StatelessWidget {
   final List<BarChartGroupData> barGroups;
   final List<String> titles;
   final int labelRotation;
   final int goal;
-  final Color Function(int) colorFn;
 
   const ScoreChart({
     super.key,
     required this.barGroups,
     required this.titles,
-    required this.colorFn,
     this.labelRotation = 0,
     this.goal = 0,
-  });
+  }) : assert(barGroups.length == titles.length,
+            'barGroups.length must equal titles.length to prevent index out-of-bounds errors');
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +39,11 @@ class ScoreChart extends StatelessWidget {
     final maxBarValue = barGroups.isEmpty
         ? 0.0
         : barGroups
-            .map((group) => group.barRods.map((rod) => rod.toY).reduce((a, b) => a > b ? a : b))
+            .map((group) => group.barRods.isEmpty
+                ? 0.0
+                : group.barRods
+                    .map((rod) => rod.toY)
+                    .reduce((a, b) => a > b ? a : b))
             .reduce((a, b) => a > b ? a : b);
 
     // Set the maxY value based on the higher of the goal or the maximum bar value
@@ -38,10 +54,11 @@ class ScoreChart extends StatelessWidget {
             : null;
 
     // Add a small padding (10%) to ensure bars don't touch the top
-    final effectiveMaxY = calculatedMaxY != null ? (calculatedMaxY * 1.1) : null;
+    final effectiveMaxY =
+        calculatedMaxY != null ? (calculatedMaxY * 1.1) : null;
 
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(kDefaultPadding),
       child: BarChart(
         BarChartData(
           alignment: BarChartAlignment.center,
@@ -50,9 +67,10 @@ class ScoreChart extends StatelessWidget {
             enabled: true,
             touchTooltipData: BarTouchTooltipData(
               tooltipBorder: BorderSide.none,
-              tooltipPadding: const EdgeInsets.all(8),
-              tooltipMargin: 8,
-              getTooltipColor: (_) => Theme.of(context).colorScheme.surface.withOpacity(0.8),
+              tooltipPadding: const EdgeInsets.all(kChartTooltipPadding),
+              tooltipMargin: kChartTooltipMargin,
+              getTooltipColor: (_) =>
+                  Theme.of(context).colorScheme.surface.withValues(alpha: 0.8),
               getTooltipItem: (group, groupIndex, rod, rodIndex) {
                 return BarTooltipItem(
                   rod.toY.round().toString(),
@@ -69,7 +87,9 @@ class ScoreChart extends StatelessWidget {
             bottomTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: true,
-                reservedSize: labelRotation > 0 ? 80 : 40, // Increased from 60 to 80 for rotated labels
+                reservedSize: labelRotation > 0
+                    ? kRotatedLabelReservedSize
+                    : kTitleReservedSize,
                 interval: 1,
                 getTitlesWidget: (value, meta) {
                   final index = value.toInt();
@@ -78,21 +98,23 @@ class ScoreChart extends StatelessWidget {
                   }
 
                   return Padding(
-                    padding: const EdgeInsets.only(top: 12.0),
+                    padding: const EdgeInsets.only(top: kLabelPadding),
                     child: Transform.rotate(
                       angle: labelRotation * math.pi / 180,
                       alignment: Alignment.bottomCenter,
                       child: SizedBox(
-                        width: 80, // Increase to accommodate longer texts
+                        width: kLabelWidth,
+                        // Increase to accommodate longer texts
                         child: Text(
                           titles[index],
                           style: TextStyle(
-                            color: textColor.withOpacity(0.64),
-                            fontSize: 12,
+                            color: textColor.withValues(alpha: 0.64),
+                            fontSize: kFontSize,
                           ),
                           textAlign: TextAlign.start,
                           maxLines: 1, // Ensure text doesn't wrap
-                          overflow: TextOverflow.visible, // Allow text to overflow its container
+                          overflow: TextOverflow
+                              .visible, // Allow text to overflow its container
                         ),
                       ),
                     ),
@@ -111,8 +133,8 @@ class ScoreChart extends StatelessWidget {
                   return Text(
                     value.toInt().toString(),
                     style: TextStyle(
-                      color: textColor.withOpacity(0.64),
-                      fontSize: 12,
+                      color: textColor.withValues(alpha: 0.64),
+                      fontSize: kFontSize,
                     ),
                   );
                 },
@@ -129,11 +151,11 @@ class ScoreChart extends StatelessWidget {
             show: true,
             border: Border(
               bottom: BorderSide(
-                color: textColor.withOpacity(0.12),
+                color: textColor.withValues(alpha: 0.12),
                 width: 1,
               ),
               left: BorderSide(
-                color: textColor.withOpacity(0.12),
+                color: textColor.withValues(alpha: 0.12),
                 width: 1,
               ),
             ),
@@ -143,9 +165,9 @@ class ScoreChart extends StatelessWidget {
             drawVerticalLine: false,
             getDrawingHorizontalLine: (value) {
               return FlLine(
-                color: textColor.withOpacity(0.12),
+                color: textColor.withValues(alpha: 0.12),
                 strokeWidth: 1,
-                dashArray: [5, 5],
+                dashArray: kDashArray,
               );
             },
           ),
@@ -156,17 +178,17 @@ class ScoreChart extends StatelessWidget {
                       y: goal.toDouble(),
                       color: goalColor,
                       strokeWidth: 2,
-                      dashArray: [5, 5],
+                      dashArray: kDashArray,
                       label: HorizontalLineLabel(
-                        show: true,
-                        alignment: Alignment.topRight,
-                        padding: const EdgeInsets.only(bottom: 5, right: 5),
-                        style: TextStyle(
-                          color: goalColor,
-                          fontWeight: FontWeight.bold,
-                        ),
-                        labelResolver: (line) => 'Goal',
-                      ),
+                          show: true,
+                          alignment: Alignment.topRight,
+                          padding: const EdgeInsets.only(bottom: 5, right: 5),
+                          style: TextStyle(
+                            color: goalColor,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          labelResolver: (line) =>
+                              L10n.of(context).t8('Scores.goal.title')),
                     ),
                   ],
                 )
@@ -221,7 +243,6 @@ class ScoreChart extends StatelessWidget {
       key: key,
       barGroups: barGroups,
       titles: titles,
-      colorFn: (i) => i < data.length ? colorFn(data[i], i) : Colors.grey,
       labelRotation: labelRotation,
       goal: goal,
     );
