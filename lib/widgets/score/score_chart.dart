@@ -135,7 +135,7 @@ class ScoreChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textColor = Theme.of(context).colorScheme.onSurface;
-    final goalColor = Theme.of(context).colorScheme.secondaryContainer;
+    final goalColor = Theme.of(context).colorScheme.tertiary;
     final effectiveMaxY = _calculateMaxY();
 
     // Increase right padding to accommodate the last label
@@ -324,18 +324,9 @@ class ScoreChart extends StatelessWidget {
           color: goalColor,
           strokeWidth: 2,
           dashArray: kDashArray,
-          label: HorizontalLineLabel(
-              show: true,
-              alignment: Alignment.topRight,
-              padding: const EdgeInsets.only(bottom: 5, right: 5),
-              style: TextStyle(
-                color: goalColor,
-                fontWeight: FontWeight.bold,
-              ),
-              labelResolver: (line) =>
-                  L10n.of(context).t8('Scores.goal.title')),
         )
       ],
     );
   }
 }
+
