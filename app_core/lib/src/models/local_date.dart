@@ -102,7 +102,11 @@ class LocalDate implements Comparable<LocalDate> {
     return LocalDate(startOfWeekDate.year, startOfWeekDate.month, startOfWeekDate.day);
   }
 
-  /// Format the date in a short format (e.g., "Jan 1")
+  /// Format the date in a standard format suitable for display
+  String formatDate(Locale locale) {
+    return DateFormat.yMMMd(locale.toLanguageTag()).format(toDateTimeUtc());
+  }
+
   String formatShortDate(Locale locale) {
     return DateFormat.MMMd(locale.toLanguageTag()).format(toDateTimeUtc());
   }

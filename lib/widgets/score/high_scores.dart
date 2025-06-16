@@ -5,6 +5,7 @@ import 'package:repository/repository.dart';
 
 import '../../blocs/blocs.dart';
 import '../widgets.dart';
+import 'animated_score_display.dart';
 
 class HighScores extends StatelessWidget {
   const HighScores({super.key});
@@ -16,44 +17,105 @@ class HighScores extends StatelessWidget {
         if (state is EntitiesLoadInProgress<ScoreEntity>) {
           return const LoadingIndicator();
         } else if (state is EntitiesLoadSuccess<ScoreEntity>) {
-          var highScores = ScoreUtil.highScores(state.items);
-          return ListView.separated(
-            padding: const EdgeInsets.all(16),
-            itemCount: highScores.length,
-            itemBuilder: (ctx, i) => Row(
-              children: [
-                Container(
-                  alignment: Alignment.center,
-                  width: 48,
-                  child: Text(
-                    (i + 1).toString(),
-                    style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
-                        color: Theme.of(ctx).textTheme.headlineLarge!.color),
-                  ),
-                ),
-                Container(
-                  alignment: Alignment.centerRight,
-                  width: 128,
-                  child: Text(
-                    highScores[i].change.toString(),
-                    style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: Theme.of(ctx).colorScheme.secondary),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Text(
-                  FromToday(L10n.of(ctx)).format2Lines(highScores[i].date),
-                  style: Theme.of(ctx).textTheme.bodyMedium,
-                ),
-              ],
+          // Get high scores as DayScore objects
+          final highScores = ScoreUtil.highScores(state.items);
+          return Card(
+            margin: const EdgeInsets.all(16),
+            elevation: 2,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
             ),
-            separatorBuilder: (ctx, i) => const Divider(thickness: 1),
+            child: _buildHighScoresList(context, highScores),
           );
         } else {
           return const SizedBox.shrink();
         }
       },
+    );
+  }
+
+  Widget _buildHighScoresList(BuildContext context, List<DayScore> highScores) {
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+      itemCount: highScores.length,
+      itemBuilder: (ctx, i) => _buildScoreItem(ctx, highScores[i], i),
+      separatorBuilder: (ctx, i) => const Divider(thickness: 1),
+    );
+  }
+
+  Widget _buildScoreItem(BuildContext context, DayScore score, int index) {
+    final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+    final primaryColor = Theme.of(context).colorScheme.primary;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8.0),
+      child: Row(
+        children: [
+          // Rank number with circle background
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Theme.of(context).colorScheme.primary.withOpacity(0.9),
+              boxShadow: [
+                BoxShadow(
+                  color: Theme.of(context).shadowColor.withOpacity(0.1),
+                  blurRadius: 2,
+                  offset: const Offset(0, 1),
+                ),
+              ],
+            ),
+            child: Center(
+              child: Text(
+                (index + 1).toString(),
+                style: Theme.of(context).textTheme.bodyLarge!.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ),
+          const SizedBox(width: 16),
+          // Score with animation
+          Container(
+            alignment: Alignment.centerRight,
+            width: isLandscape ? 120 : 100,
+            child: AnimatedScoreDisplay(
+              score: score.change,
+              icon: Icons.stars_rounded,
+              color: Theme.of(context).colorScheme.secondary,
+              textStyle: Theme.of(context).textTheme.headlineSmall!.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+              isTopScore: index == 0,
+              spacing: 4,
+            ),
+          ),
+          const SizedBox(width: 16),
+          // Date with weekday on one line and the rest on another
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  score.date.formatDayOfWeek(L10n.of(context).locale),
+                  style: Theme.of(context).textTheme.bodyMedium,
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                ),
+                Text(
+                  score.date.formatDate(L10n.of(context).locale),
+                  style: Theme.of(context).textTheme.bodySmall!.copyWith(
+                    color: Theme.of(context).textTheme.bodySmall!.color!.withOpacity(0.7),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

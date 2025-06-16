@@ -8,6 +8,7 @@ import 'package:repository/repository.dart';
 
 import '../../blocs/blocs.dart';
 import '../widgets.dart';
+import 'animated_score_display.dart';
 
 enum ScoreViewType { day, week }
 
@@ -20,14 +21,6 @@ class NewScores extends StatefulWidget {
 
 class _NewScoresState extends State<NewScores> {
   ScoreViewType _viewType = ScoreViewType.day;
-
-  void _toggleViewType() {
-    setState(() {
-      _viewType = _viewType == ScoreViewType.day
-          ? ScoreViewType.week
-          : ScoreViewType.day;
-    });
-  }
 
   @override
   Widget build(BuildContext ctx) {
@@ -260,26 +253,14 @@ class _NewScoresState extends State<NewScores> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        TweenAnimationBuilder<int>(
-          tween: IntTween(begin: 0, end: totalScore),
-          duration: const Duration(milliseconds: 800),
-          builder: (context, value, child) {
-            return Row(
-              children: [
-                Icon(
-                  Icons.stars_rounded,
-                  color: Theme.of(ctx).colorScheme.secondary,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  value.toString(),
-                  style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: Theme.of(ctx).colorScheme.secondary),
-                ),
-              ],
-            );
-          },
+        AnimatedScoreDisplay(
+          score: totalScore,
+          icon: Icons.stars_rounded,
+          color: Theme.of(ctx).colorScheme.secondary,
+          textStyle: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+          spacing: 8,
         ),
       ],
     );
