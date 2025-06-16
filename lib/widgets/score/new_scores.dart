@@ -171,14 +171,14 @@ class _NewScoresState extends State<NewScores> {
                 _buildLandscapeHeader(
                   ctx,
                   totalScore,
-                  L10n.of(ctx).t8('Scores.newest.calendar_summary'),
+                  L10n.of(ctx).t8('Scores.newest.calendar'),
                   false
                 )
               else
                 _buildPortraitHeader(
                   ctx,
                   totalScore,
-                  L10n.of(ctx).t8('Scores.newest.calendar_summary'),
+                  L10n.of(ctx).t8('Scores.newest.calendar'),
                   false
                 ),
 

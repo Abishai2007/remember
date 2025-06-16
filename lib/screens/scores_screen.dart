@@ -17,16 +17,7 @@ class ScoresScreen extends StatelessWidget {
         backgroundColor: Theme.of(ctx).colorScheme.surfaceContainerLow,
         appBar: AppBar(
           titleSpacing: screenSize(ctx) != ScreenSize.small ? 16.0 : 0.0,
-          title: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(L10n.of(ctx).t8('Scores.title')),
-              Text(
-                L10n.of(ctx).t8('Scores.summary'),
-                style: TextStyle(fontSize: 14.0, color: AppTheme.appBar.foregroundColor),
-              ),
-            ],
-          ),
+          title: Text(L10n.of(ctx).t8('Scores.title.full')),
         ),
         body: Column(
           children: [
@@ -34,11 +25,10 @@ class ScoresScreen extends StatelessWidget {
               labelColor: Theme.of(ctx).colorScheme.primary,
               indicatorColor: Theme.of(ctx).colorScheme.primary,
               indicatorWeight: 3,
-              isScrollable: true, // Allow scrolling for more tabs
               tabs: [
-                Tab(text: L10n.of(ctx).t8('Scores.newest.title')),
-                Tab(text: L10n.of(ctx).t8('Scores.highest.title')),
-                Tab(text: L10n.of(ctx).t8('Scores.total.title')),
+                _buildScrollableTab(ctx, 'Scores.newest.title'),
+                _buildScrollableTab(ctx, 'Scores.total.title'),
+                _buildScrollableTab(ctx, 'Scores.highest.title'),
               ],
             ),
             Divider(
@@ -51,8 +41,8 @@ class ScoresScreen extends StatelessWidget {
                 child: TabBarView(
                   children: [
                     NewScores(),
-                    HighScores(),
                     TotalScores(),
+                    HighScores(),
                   ],
                 ),
               ),
@@ -60,6 +50,23 @@ class ScoresScreen extends StatelessWidget {
           ],
         ),
         drawer: size == ScreenSize.small ? NavDrawer() : null,
+      ),
+    );
+  }
+
+  Widget _buildScrollableTab(BuildContext ctx, String key) {
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 150), // Limit max width
+      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+      child: Tab(
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Text(
+            L10n.of(ctx).t8(key),
+            overflow: TextOverflow.visible, // Allow text to overflow
+            softWrap: false, // Prevent text from wrapping to the next line
+          ),
+        ),
       ),
     );
   }

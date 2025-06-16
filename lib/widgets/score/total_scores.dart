@@ -131,7 +131,7 @@ class TotalScores extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 16.0),
               child: Text(
-                "Words by Retention Level",
+                L10n.of(context).t8('Scores.total.message'),
                 style: Theme.of(context).textTheme.titleSmall!.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
