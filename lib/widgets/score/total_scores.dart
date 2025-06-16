@@ -1,4 +1,3 @@
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'dart:math' as math;
@@ -10,6 +9,7 @@ import 'package:repository/repository.dart';
 
 import '../../services/score_service.dart';
 import '../../util/verse_util.dart';
+import 'animated_score_display.dart';
 
 class TotalScores extends StatelessWidget {
   const TotalScores({super.key});
@@ -27,61 +27,25 @@ class TotalScores extends StatelessWidget {
               .mapVersesToBoxKnown(state.verses, VerseOrder.ALPHABET);
           final levelScores = ScoreService().scoreLevels(knownVerses);
           final totalScore = ScoreService().totalScore(levelScores);
-          return Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            const SizedBox(
-              height: 8,
-            ),
-            Text(
-              totalScore.toString(),
-              style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: Theme.of(ctx).colorScheme.secondary),
-            ),
-            Text(
-              L10n.of(ctx).t8('Scores.total.summary'),
-              style: Theme.of(ctx).textTheme.bodyMedium,
-            ),
-            Expanded(
-                child: Padding(
-                    padding: const EdgeInsets.fromLTRB(4, 4, 4, 32),
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        // Filter out zero scores to avoid empty segments
-                        final filteredScores = <int>[];
-                        final filteredLevels = <int>[];
-                        for (int i = 0; i < levelScores.length; i++) {
-                          if (levelScores[i] > 0) {
-                            filteredScores.add(levelScores[i]);
-                            filteredLevels.add(i + 1); // Level is 1-based
-                          }
-                        }
 
-                        return filteredScores.isEmpty
-                            ? Center(
-                                child: Text(
-                                  L10n.of(ctx).t8('Scores.no_data'),
-                                  style: Theme.of(ctx).textTheme.bodyLarge,
-                                ),
-                              )
-                            : PieChart(
-                                PieChartData(
-                                  sectionsSpace: 2,
-                                  centerSpaceRadius: 40,
-                                  sections: _generatePieChartSections(
-                                    filteredScores,
-                                    filteredLevels,
-                                    context,
-                                  ),
-                                  pieTouchData: PieTouchData(
-                                    touchCallback: (FlTouchEvent event, pieTouchResponse) {
-                                      // Add touch interactivity if needed
-                                    },
-                                  ),
-                                ),
-                              );
-                      },
-                    ))),
-          ]);
+          // Filter out zero scores to avoid empty segments
+          final filteredScores = <int>[];
+          final filteredLevels = <int>[];
+          for (int i = 0; i < levelScores.length; i++) {
+            if (levelScores[i] > 0) {
+              filteredScores.add(levelScores[i]);
+              filteredLevels.add(i + 1); // Level is 1-based
+            }
+          }
+
+          return Card(
+            margin: const EdgeInsets.all(16),
+            elevation: 2,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: _buildScoreContent(ctx, filteredScores, filteredLevels, totalScore),
+          );
         } else {
           return const SizedBox.shrink();
         }
@@ -89,61 +53,229 @@ class TotalScores extends StatelessWidget {
     );
   }
 
-  List<PieChartSectionData> _generatePieChartSections(
-      List<int> scores, List<int> levels, BuildContext context) {
-    final total = scores.reduce((a, b) => a + b);
-    final radius = math.max(0, math.min(100, (MediaQuery.of(context).size.width - 80) / 2));
+  Widget _buildScoreContent(BuildContext context, List<int> scores, List<int> levels, int totalScore) {
+    final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
 
-    return List.generate(scores.length, (index) {
-      final score = scores[index];
-      final level = levels[index];
-      final percentage = (score / total * 100).toStringAsFixed(1);
+    return Column(
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(16, isLandscape ? 8 : 16, 16, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Header with score display
+              _buildHeader(context, totalScore),
 
-      return PieChartSectionData(
-        color: VerseUtil.color(level),
-        value: score.toDouble(),
-        title: '$percentage%',
-        titlePositionPercentageOffset: 0.55,
-        radius: radius.toDouble(),
-        titleStyle: TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.bold,
-          color: Colors.white,
-          shadows: [
-            Shadow(
-              color: Colors.black,
-              blurRadius: 2,
-            ),
-          ],
+              const Divider(height: 24),
+            ],
+          ),
         ),
-        badgeWidget: _buildLevelBadge(level, context),
-        badgePositionPercentageOffset: 1.1,
-      );
-    });
+
+        // Chart section
+        Expanded(
+          child: scores.isEmpty
+              ? Center(
+                  child: Text(
+                    L10n.of(context).t8('Scores.no_data'),
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
+                )
+              : Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                  child: _buildChart(context, scores, levels),
+                ),
+        ),
+      ],
+    );
   }
 
-  Widget _buildLevelBadge(int level, BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: VerseUtil.color(level).withOpacity(0.9),
-        borderRadius: BorderRadius.circular(8),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black26,
-            blurRadius: 3,
-            offset: const Offset(0, 1),
+  Widget _buildHeader(BuildContext context, int totalScore) {
+    return Row(
+      children: [
+        // Score display with animation
+        AnimatedScoreDisplay(
+          score: totalScore,
+          icon: Icons.stars_rounded,
+          color: Theme.of(context).colorScheme.secondary,
+          textStyle: Theme.of(context).textTheme.headlineMedium!.copyWith(
+            fontWeight: FontWeight.w700,
           ),
-        ],
-      ),
-      child: Text(
-        '${L10n.of(context).t8('Verse.level')} $level',
-        style: TextStyle(
-          color: Colors.white,
-          fontSize: 12,
-          fontWeight: FontWeight.bold,
+          spacing: 8,
         ),
-      ),
+
+        const SizedBox(width: 12),
+
+        // Summary text
+        Expanded(
+          child: Text(
+            L10n.of(context).t8('Scores.total.summary'),
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildChart(BuildContext context, List<int> scores, List<int> levels) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Calculate appropriate bar width based on available height
+        final dataCount = scores.length;
+        final availableHeight = constraints.maxHeight;
+        final barHeight = math.min(40, math.max(20, availableHeight / (dataCount + 1) - 8));
+
+        return HorizontalBarChart(
+          data: List.generate(scores.length, (index) =>
+            ScoreBarData(
+              value: scores[index].toDouble(),
+              label: '${L10n.of(context).t8('Verse.level')} ${levels[index]}',
+              color: VerseUtil.color(levels[index]),
+            )
+          ),
+          barHeight: barHeight.toDouble(),
+          showValues: true,
+          formatValue: (value) => value.toInt().toString(),
+          animationDuration: const Duration(milliseconds: 600),
+        );
+      },
+    );
+  }
+}
+
+/// Data model for a single score bar
+class ScoreBarData {
+  final double value;
+  final String label;
+  final Color color;
+
+  const ScoreBarData({
+    required this.value,
+    required this.label,
+    required this.color,
+  });
+}
+
+/// A horizontal bar chart for displaying score data
+class HorizontalBarChart extends StatelessWidget {
+  final List<ScoreBarData> data;
+  final double barHeight;
+  final bool showValues;
+  final String Function(double)? formatValue;
+  final Duration animationDuration;
+
+  const HorizontalBarChart({
+    super.key,
+    required this.data,
+    this.barHeight = 30,
+    this.showValues = true,
+    this.formatValue,
+    this.animationDuration = const Duration(milliseconds: 500),
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    // Sort data by level in descending order (greatest to lowest)
+    final sortedData = List<ScoreBarData>.from(data)
+      ..sort((a, b) => _extractLevelNumber(b.label).compareTo(_extractLevelNumber(a.label)));
+
+    // Calculate the maximum value for scaling
+    final maxValue = sortedData.isNotEmpty
+        ? sortedData.map((item) => item.value).reduce((a, b) => math.max(a, b))
+        : 0.0;
+
+    return ListView.separated(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      itemCount: sortedData.length,
+      // Reduce the spacing between bars
+      separatorBuilder: (_, __) => const SizedBox(height: 8),
+      itemBuilder: (context, index) {
+        final item = sortedData[index];
+        return _buildBarItem(context, item, maxValue);
+      },
+    );
+  }
+
+  // Helper method to extract level number from label
+  int _extractLevelNumber(String label) {
+    // Extract numeric part from the label (e.g., "Level 3" -> 3)
+    final regex = RegExp(r'\d+');
+    final match = regex.firstMatch(label);
+    return match != null ? int.parse(match.group(0)!) : 0;
+  }
+
+  Widget _buildBarItem(BuildContext context, ScoreBarData item, double maxValue) {
+    final percentage = maxValue > 0 ? item.value / maxValue : 0.0;
+    final textColor = Theme.of(context).colorScheme.onSurface;
+    final valueFormatter = formatValue ?? ((value) => value.toString());
+
+    return Row(
+      children: [
+        // Bar label
+        SizedBox(
+          width: 100,
+          child: Text(
+            item.label,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: textColor,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+
+        const SizedBox(width: 8),
+
+        // Bar and value
+        Expanded(
+          child: Stack(
+            alignment: Alignment.centerLeft,
+            children: [
+              // Background bar
+              Container(
+                height: barHeight,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+
+              // Animated value bar
+              AnimatedContainer(
+                duration: animationDuration,
+                curve: Curves.easeOutCubic,
+                height: barHeight,
+                width: percentage * (MediaQuery.of(context).size.width - 160),
+                decoration: BoxDecoration(
+                  color: item.color,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+
+              // Value label
+              if (showValues)
+                Positioned(
+                  right: 8,
+                  child: Text(
+                    valueFormatter(item.value),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: textColor,
+                      shadows: [
+                        Shadow(
+                          color: Colors.white,
+                          blurRadius: 2,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
