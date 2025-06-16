@@ -124,18 +124,37 @@ class TotalScores extends StatelessWidget {
         final availableHeight = constraints.maxHeight;
         final barHeight = math.min(40, math.max(20, availableHeight / (dataCount + 1) - 8));
 
-        return HorizontalBarChart(
-          data: List.generate(scores.length, (index) =>
-            ScoreBarData(
-              value: scores[index].toDouble(),
-              label: '${L10n.of(context).t8('Verse.level')} ${levels[index]}',
-              color: VerseUtil.color(levels[index]),
-            )
-          ),
-          barHeight: barHeight.toDouble(),
-          showValues: true,
-          formatValue: (value) => value.toInt().toString(),
-          animationDuration: const Duration(milliseconds: 600),
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Add title with Level information
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16.0),
+              child: Text(
+                "Words by Retention Level",
+                style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+
+            // Chart
+            Expanded(
+              child: HorizontalBarChart(
+                data: List.generate(scores.length, (index) =>
+                  ScoreBarData(
+                    value: scores[index].toDouble(),
+                    label: '${levels[index]}', // Only show the level number
+                    color: VerseUtil.color(levels[index]),
+                  )
+                ),
+                barHeight: barHeight.toDouble(),
+                showValues: true,
+                formatValue: (value) => value.toInt().toString(),
+                animationDuration: const Duration(milliseconds: 600),
+              ),
+            ),
+          ],
         );
       },
     );
@@ -208,24 +227,32 @@ class HorizontalBarChart extends StatelessWidget {
     final textColor = Theme.of(context).colorScheme.onSurface;
     final valueFormatter = formatValue ?? ((value) => value.toString());
 
+    // Extract level number for styling
+    final levelNumber = _extractLevelNumber(item.label);
+
     return Row(
       children: [
-        // Bar label
-        SizedBox(
-          width: 100,
+        // Styled bar label - similar to "Verses by Level" in MemoryRetentionMap
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            color: item.color.withOpacity(0.2),
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: item.color, width: 1),
+          ),
           child: Text(
-            item.label,
+            levelNumber.toString(), // Just show the number
             style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-              color: textColor,
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+              color: item.color,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
         ),
 
-        const SizedBox(width: 8),
+        const SizedBox(width: 12),
 
         // Bar and value
         Expanded(
