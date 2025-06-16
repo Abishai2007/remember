@@ -233,22 +233,27 @@ class HorizontalBarChart extends StatelessWidget {
     return Row(
       children: [
         // Styled bar label - similar to "Verses by Level" in MemoryRetentionMap
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          decoration: BoxDecoration(
-            color: item.color.withOpacity(0.2),
-            borderRadius: BorderRadius.circular(6),
-            border: Border.all(color: item.color, width: 1),
-          ),
-          child: Text(
-            levelNumber.toString(), // Just show the number
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.bold,
-              color: item.color,
+        SizedBox(
+          width: 40, // Fixed width for all level labels
+          child: Center(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: item.color.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: item.color, width: 1),
+              ),
+              child: Text(
+                levelNumber.toString(), // Just show the number
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  color: item.color,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
         ),
 
