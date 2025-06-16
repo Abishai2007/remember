@@ -5,8 +5,8 @@ import 'dart:math' as math;
 
 // Constants for chart styling
 const double kDefaultPadding = 0.0;
-const double kChartTooltipPadding = 8.0;
-const double kChartTooltipMargin = 8.0;
+const double kChartTooltipPadding = 0.0;
+const double kChartTooltipMargin = 2.0;
 const double kLabelPadding = 32.0;
 const double kLabelWidth = 120.0;
 const double kTitleReservedSize = 40.0;
