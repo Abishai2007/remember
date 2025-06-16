@@ -10,7 +10,7 @@ import '../../blocs/blocs.dart';
 import '../widgets.dart';
 import 'animated_score_display.dart';
 
-enum ScoreViewType { day, week }
+enum ScoreViewType { day, week, calendar }
 
 class NewScores extends StatefulWidget {
   const NewScores({super.key});
@@ -37,7 +37,9 @@ class _NewScoresState extends State<NewScores> {
             ),
             child: _viewType == ScoreViewType.day
                 ? _buildDayView(ctx, state)
-                : _buildWeekView(ctx, state),
+                : _viewType == ScoreViewType.week
+                    ? _buildWeekView(ctx, state)
+                    : _buildCalendarView(ctx, state),
           );
         } else {
           return const SizedBox.shrink();
@@ -119,6 +121,255 @@ class _NewScoresState extends State<NewScores> {
         return weekEndDate.formatShortDate(L10n.of(ctx).locale);
       },
       weekMode: true,
+    );
+  }
+
+  Widget _buildCalendarView(
+      BuildContext ctx, EntitiesLoadSuccess<ScoreEntity> state) {
+    // Get all day scores
+    final allDayScores = ScoreUtil.scoreDays(state.items);
+    final today = DateService().today;
+
+    // Calculate the range for the calendar view
+    final startDate = today - 27; // 28 days including today
+
+    // Calculate the end date of the calendar view
+    // This should be the Saturday of the week containing today
+    final endOfWeek = _getEndOfWeek(today);
+
+    // Start with the Sunday that is 5 weeks before the end of the week
+    final firstSunday = endOfWeek - 34; // 5 weeks (35 days) back from end of week
+
+    // Calculate the total score for the past 28 days (including today)
+    int totalScore = 0;
+    for (int i = 0; i <= 27; i++) {
+      final date = today - i;
+      final dateKey = date.formatIso();
+      totalScore += allDayScores[dateKey]?.change ?? 0;
+    }
+
+    // Get current month name
+    final months = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+    final currentMonth = months[today.toDateTimeLocal().month - 1];
+
+    // Detect if we're in landscape mode
+    final isLandscape = MediaQuery.of(ctx).orientation == Orientation.landscape;
+    final hasGoal = I<CurrentAccount>().dailyGoal > 0;
+
+    return Column(
+      children: [
+        // Header with total score, goal progress, and view toggle
+        Padding(
+          padding: EdgeInsets.fromLTRB(16, isLandscape ? 8 : 16, 16, 8),
+          child: Column(
+            children: [
+              // Header section with score display, goal progress, and view toggle
+              if (isLandscape && hasGoal)
+                _buildLandscapeHeader(
+                  ctx,
+                  totalScore,
+                  L10n.of(ctx).t8('Scores.newest.calendar_summary'),
+                  false
+                )
+              else
+                _buildPortraitHeader(
+                  ctx,
+                  totalScore,
+                  L10n.of(ctx).t8('Scores.newest.calendar_summary'),
+                  false
+                ),
+
+              // Goal progress indicator in portrait mode
+              if (!isLandscape && hasGoal)
+                _buildGoalProgressIndicator(ctx, totalScore, false),
+
+              // Divider with dynamic height
+              Divider(height: isLandscape ? 16 : 24),
+
+              // Month and year header
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      '$currentMonth ${today.toDateTimeLocal().year}',
+                      style: Theme.of(ctx).textTheme.titleMedium!.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Weekday headers
+              _buildWeekdayLabels(ctx),
+            ],
+          ),
+        ),
+
+        // Calendar grid
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+            child: _buildCalendarGrid(
+              ctx,
+              firstSunday,
+              today,
+              startDate,
+              allDayScores,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // Helper method to get the end of the week (Saturday) for a given date
+  LocalDate _getEndOfWeek(LocalDate date) {
+    final dateTime = date.toDateTimeLocal();
+    // Get days until Saturday (where Saturday is 6 and Sunday is 0)
+    final daysUntilSaturday = 6 - dateTime.weekday % 7;
+    return date + daysUntilSaturday;
+  }
+
+  Widget _buildWeekdayLabels(BuildContext ctx) {
+    final weekdayLabels = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceAround,
+      children: List.generate(
+        7,
+        (index) => Expanded(
+          child: Text(
+            weekdayLabels[index],
+            style: Theme.of(ctx).textTheme.bodySmall!.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCalendarGrid(
+    BuildContext ctx,
+    LocalDate firstSunday,
+    LocalDate today,
+    LocalDate startDate,
+    Map<String, DayScore> dayScores,
+  ) {
+    final dailyGoal = I<CurrentAccount>().dailyGoal;
+
+    return GridView.builder(
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 7, // 7 days per week
+        childAspectRatio: 1.0,
+        crossAxisSpacing: 4.0,
+        mainAxisSpacing: 4.0,
+      ),
+      itemCount: 35, // 5 weeks × 7 days
+      itemBuilder: (context, index) {
+        final date = firstSunday + index;
+        final dateKey = date.formatIso();
+        final score = dayScores[dateKey]?.change ?? 0;
+
+        // Determine if this date is in the active range (last 28 days)
+        final isInActiveRange = date >= startDate && date <= today;
+        final isToday = date == today;
+
+        // For dates in the active range, check if they reached the goal
+        final hasReachedGoal = isInActiveRange && score >= dailyGoal;
+        final hasScore = isInActiveRange && score > 0;
+
+        return _buildCalendarDayCell(
+          ctx,
+          date,
+          score,
+          isInActiveRange,
+          isToday,
+          hasReachedGoal,
+          hasScore,
+        );
+      },
+    );
+  }
+
+  Widget _buildCalendarDayCell(
+    BuildContext ctx,
+    LocalDate date,
+    int score,
+    bool isInActiveRange,
+    bool isToday,
+    bool hasReachedGoal,
+    bool hasScore,
+  ) {
+    // Determine the cell appearance based on conditions
+    Color backgroundColor;
+    Color textColor;
+
+    if (!isInActiveRange) {
+      // Disabled appearance for days outside the active range
+      backgroundColor = Theme.of(ctx).colorScheme.surfaceVariant.withOpacity(0.3);
+      textColor = Theme.of(ctx).colorScheme.onSurface.withOpacity(0.4);
+    } else if (hasReachedGoal) {
+      // Secondary color for days that reached the goal
+      backgroundColor = Theme.of(ctx).colorScheme.secondary.withOpacity(0.2);
+      textColor = Theme.of(ctx).colorScheme.onSurface;
+    } else if (hasScore) {
+      // Tertiary color for days with scores that didn't reach the goal
+      backgroundColor = Theme.of(ctx).colorScheme.tertiary.withOpacity(0.2);
+      textColor = Theme.of(ctx).colorScheme.onSurface;
+    } else {
+      // Default appearance for days without scores
+      backgroundColor = Theme.of(ctx).colorScheme.surface;
+      textColor = Theme.of(ctx).colorScheme.onSurface;
+    }
+
+    return Container(
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(8),
+        border: isToday
+            ? Border.all(
+                color: Theme.of(ctx).colorScheme.primary,
+                width: 2,
+              )
+            : null,
+      ),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // Day number
+            Text(
+              date.toDateTimeLocal().day.toString(),
+              style: Theme.of(ctx).textTheme.bodySmall!.copyWith(
+                fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
+                color: textColor,
+              ),
+            ),
+
+            // Score value - only show for days with scores to save space
+            if (isInActiveRange)
+              Text(
+                score > 0 ? score.toString() : '',
+                style: Theme.of(ctx).textTheme.bodySmall!.copyWith(
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                  color: hasReachedGoal
+                      ? Theme.of(ctx).colorScheme.secondary
+                      : Theme.of(ctx).colorScheme.tertiary,
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -280,9 +531,14 @@ class _NewScoresState extends State<NewScores> {
       builder: (context, constraints) {
         final dailyGoal = I<CurrentAccount>().dailyGoal;
         final weeklyGoal = dailyGoal * 7;
+        final calendarGoal = dailyGoal * 28; // 28 days for calendar view
 
-        // Use weekly goal for both views, as requested
-        final goal = weekMode ? 7 * weeklyGoal : weeklyGoal;
+        // Use appropriate goal based on view mode
+        final goal = weekMode
+            ? 7 * weeklyGoal
+            : _viewType == ScoreViewType.calendar
+                ? calendarGoal
+                : weeklyGoal;
 
         // Prevent division by zero and NaN values
         final progress = goal > 0 ? (totalScore / goal) : 0.0;
@@ -357,7 +613,11 @@ class _NewScoresState extends State<NewScores> {
           AnimatedPositioned(
             duration: const Duration(milliseconds: 250),
             curve: Curves.easeInOut,
-            left: _viewType == ScoreViewType.day ? 0 : 36,
+            left: _viewType == ScoreViewType.day
+                ? 0
+                : _viewType == ScoreViewType.week
+                    ? 36
+                    : 72, // 3 positions now
             top: 0,
             bottom: 0,
             width: 36,
@@ -379,7 +639,8 @@ class _NewScoresState extends State<NewScores> {
                 ScoreViewType.day,
                 Icons.calendar_view_day,
                 'Scores.view.day',
-                true
+                true,
+                false,
               ),
               // Weekly view button
               _buildToggleButton(
@@ -387,7 +648,17 @@ class _NewScoresState extends State<NewScores> {
                 ScoreViewType.week,
                 Icons.calendar_view_week,
                 'Scores.view.week',
-                false
+                false,
+                false,
+              ),
+              // Calendar view button
+              _buildToggleButton(
+                ctx,
+                ScoreViewType.calendar,
+                Icons.calendar_month,
+                'Scores.view.calendar',
+                false,
+                true,
               ),
             ],
           ),
@@ -402,14 +673,15 @@ class _NewScoresState extends State<NewScores> {
     ScoreViewType viewType,
     IconData icon,
     String tooltipKey,
-    bool isLeftButton
+    bool isLeftButton,
+    bool isRightButton,
   ) {
     return Tooltip(
       message: L10n.of(ctx).t8(tooltipKey),
       child: InkWell(
         borderRadius: BorderRadius.horizontal(
           left: Radius.circular(isLeftButton ? 20 : 0),
-          right: Radius.circular(isLeftButton ? 0 : 20),
+          right: Radius.circular(isRightButton ? 20 : 0),
         ),
         onTap: () {
           if (_viewType != viewType) {

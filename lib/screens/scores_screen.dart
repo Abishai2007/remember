@@ -12,7 +12,7 @@ class ScoresScreen extends StatelessWidget {
   Widget build(BuildContext ctx) {
     final size = screenSize(ctx);
     return DefaultTabController(
-      length: 3,
+      length: 4, // Updated to 4 tabs to include Memory Retention Map
       child: Scaffold(
         backgroundColor: Theme.of(ctx).colorScheme.surfaceContainerLow,
         appBar: AppBar(
@@ -34,10 +34,12 @@ class ScoresScreen extends StatelessWidget {
               labelColor: Theme.of(ctx).colorScheme.primary,
               indicatorColor: Theme.of(ctx).colorScheme.primary,
               indicatorWeight: 3,
+              isScrollable: true, // Allow scrolling for more tabs
               tabs: [
                 Tab(text: L10n.of(ctx).t8('Scores.newest.title')),
                 Tab(text: L10n.of(ctx).t8('Scores.highest.title')),
                 Tab(text: L10n.of(ctx).t8('Scores.total.title')),
+                Tab(text: L10n.of(ctx).t8('Scores.retention.title')),
               ],
             ),
             Divider(
@@ -52,6 +54,7 @@ class ScoresScreen extends StatelessWidget {
                     NewScores(),
                     HighScores(),
                     TotalScores(),
+                    MemoryRetentionMap(),
                   ],
                 ),
               ),
