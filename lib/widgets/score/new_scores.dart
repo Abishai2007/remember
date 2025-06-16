@@ -343,30 +343,34 @@ class _NewScoresState extends State<NewScores> {
       ),
       child: Center(
         child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.max,
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
+            const SizedBox.shrink(),
             // Day number
             Text(
               date.toDateTimeLocal().day.toString(),
               style: Theme.of(ctx).textTheme.bodySmall!.copyWith(
                 fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
                 color: textColor,
+                height: 1,
               ),
             ),
 
             // Score value - only show for days with scores to save space
-            if (isInActiveRange)
+            if (isInActiveRange && hasScore)
               Text(
-                score > 0 ? score.toString() : '',
+                score.toString(),
                 style: Theme.of(ctx).textTheme.bodySmall!.copyWith(
                   fontSize: 10,
                   fontWeight: FontWeight.bold,
                   color: hasReachedGoal
                       ? Theme.of(ctx).colorScheme.secondary
                       : Theme.of(ctx).colorScheme.tertiary,
+                  height: 1
                 ),
               ),
+            const SizedBox.shrink(),
           ],
         ),
       ),
