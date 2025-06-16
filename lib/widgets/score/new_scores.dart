@@ -369,6 +369,16 @@ class _NewScoresState extends State<NewScores> {
                       : Theme.of(ctx).colorScheme.tertiary,
                   height: 1
                 ),
+              )
+            // Show a dash for days in active range without a score
+            else if (isInActiveRange && !hasScore)
+              Text(
+                "–",  // em dash to indicate no score
+                style: Theme.of(ctx).textTheme.bodySmall!.copyWith(
+                  fontSize: 10,
+                  color: Theme.of(ctx).colorScheme.onSurface.withOpacity(0.5),
+                  height: 1
+                ),
               ),
             const SizedBox.shrink(),
           ],
