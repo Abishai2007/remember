@@ -83,8 +83,14 @@ class LocalDate implements Comparable<LocalDate> {
   }
 
   String yMMMd(Locale locale) {
-  return DateFormat.yMMMd(locale.toLanguageTag())
-      .format(toDateTimeUtc());
+    return DateFormat.yMMMd(locale.toLanguageTag())
+        .format(toDateTimeUtc());
+  }
+
+  /// Returns the month and year in the user's locale (e.g., "June 2025" in English or "Juni 2025" in German)
+  String yMMMM(Locale locale) {
+    return DateFormat.yMMMM(locale.toLanguageTag())
+        .format(toDateTimeUtc());
   }
 
   String Md() {

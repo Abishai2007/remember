@@ -110,8 +110,6 @@ class HighScores extends StatelessWidget {
 
         // Account info footer
         const ScoreInfoFooter(),
-
-        //const SizedBox(height: 8),
       ],
     );
   }

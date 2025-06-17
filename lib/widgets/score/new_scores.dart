@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:remem_me/services/score_service.dart';
 import 'package:repository/repository.dart';
 
@@ -130,6 +131,7 @@ class _NewScoresState extends State<NewScores> {
     // Get all day scores
     final allDayScores = ScoreUtil.scoreDays(state.items);
     final today = DateService().today;
+    final locale = L10n.of(ctx).locale;
 
     // Calculate the range for the calendar view
     final startDate = today - 27; // 28 days including today
@@ -138,8 +140,9 @@ class _NewScoresState extends State<NewScores> {
     // This should be the Saturday of the week containing today
     final endOfWeek = _getEndOfWeek(today);
 
-    // Start with the Sunday that is 5 weeks before the end of the week
-    final firstSunday = endOfWeek - 34; // 5 weeks (35 days) back from end of week
+    // Start with the Sunday that is 5 weeks before the end of week
+    final firstSunday =
+        endOfWeek - 34; // 5 weeks (35 days) back from end of week
 
     // Calculate the total score for the past 28 days (including today)
     int totalScore = 0;
@@ -149,12 +152,8 @@ class _NewScoresState extends State<NewScores> {
       totalScore += allDayScores[dateKey]?.change ?? 0;
     }
 
-    // Get current month name
-    final months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
-    ];
-    final currentMonth = months[today.toDateTimeLocal().month - 1];
+    // Get current month and year using LocalDate and proper localization
+    final currentMonthYear = today.yMMMM(locale);
 
     // Detect if we're in landscape mode
     final isLandscape = MediaQuery.of(ctx).orientation == Orientation.landscape;
@@ -169,44 +168,29 @@ class _NewScoresState extends State<NewScores> {
             children: [
               // Header section with score display, goal progress, and view toggle
               if (isLandscape && hasGoal)
-                _buildLandscapeHeader(
-                  ctx,
-                  totalScore,
-                  L10n.of(ctx).t8('Scores.newest.calendar'),
-                  false
-                )
+                _buildLandscapeHeader(ctx, totalScore,
+                    L10n.of(ctx).t8('Scores.newest.calendar'), false)
               else
-                _buildPortraitHeader(
-                  ctx,
-                  totalScore,
-                  L10n.of(ctx).t8('Scores.newest.calendar'),
-                  false
-                ),
+                _buildPortraitHeader(ctx, totalScore,
+                    L10n.of(ctx).t8('Scores.newest.calendar'), false),
 
               // Goal progress indicator in portrait mode
               if (!isLandscape && hasGoal)
                 _buildGoalProgressIndicator(ctx, totalScore, false),
 
               // Divider with dynamic height
-              Divider(height: isLandscape ? 16 : 24),
+              Divider(thickness: 0.5, height: 8),
 
-              // Month and year header
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      '$currentMonth ${today.toDateTimeLocal().year}',
-                      style: Theme.of(ctx).textTheme.titleMedium!.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
+              // Month and year header with proper localization
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  currentMonthYear,
+                  style: Theme.of(ctx).textTheme.bodySmall,
                 ),
               ),
 
-              // Weekday headers
+              // Weekday headers with localization
               _buildWeekdayLabels(ctx),
             ],
           ),
@@ -228,8 +212,6 @@ class _NewScoresState extends State<NewScores> {
 
         // Account info footer (calendar already shows date)
         const ScoreInfoFooter(showDate: false),
-
-        const SizedBox(height: 8),
       ],
     );
   }
@@ -243,7 +225,18 @@ class _NewScoresState extends State<NewScores> {
   }
 
   Widget _buildWeekdayLabels(BuildContext ctx) {
-    final weekdayLabels = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+    final locale = L10n.of(ctx).locale;
+
+    // Get localized weekday abbreviations using Intl package
+    // Start with Sunday (index 0) and get first letter of each day name
+    final weekdayLabels = List.generate(7, (index) {
+      // Create a DateTime for a day in 2023 where January 1st was a Sunday
+      // Then add index to get subsequent days of the week
+      final day = DateTime.utc(2023, 1, 1 + index);
+      // Format the day using E (abbreviated weekday) and take first letter
+      final dayName = DateFormat.E(locale.toLanguageTag()).format(day);
+      return dayName.substring(0, 1).toUpperCase();
+    });
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -253,8 +246,8 @@ class _NewScoresState extends State<NewScores> {
           child: Text(
             weekdayLabels[index],
             style: Theme.of(ctx).textTheme.bodySmall!.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+                  fontWeight: FontWeight.bold,
+                ),
             textAlign: TextAlign.center,
           ),
         ),
@@ -320,7 +313,8 @@ class _NewScoresState extends State<NewScores> {
 
     if (!isInActiveRange) {
       // Disabled appearance for days outside the active range
-      backgroundColor = Theme.of(ctx).colorScheme.surfaceVariant.withOpacity(0.3);
+      backgroundColor =
+          Theme.of(ctx).colorScheme.surfaceVariant.withOpacity(0.3);
       textColor = Theme.of(ctx).colorScheme.onSurface.withOpacity(0.4);
     } else if (hasReachedGoal) {
       // Secondary color for days that reached the goal
@@ -353,39 +347,37 @@ class _NewScoresState extends State<NewScores> {
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
             const SizedBox.shrink(),
-            // Day number
             Text(
               date.toDateTimeLocal().day.toString(),
               style: Theme.of(ctx).textTheme.bodySmall!.copyWith(
-                fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
-                color: textColor,
-                height: 1,
-              ),
+                    fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
+                    color: textColor,
+                    height: 1,
+                  ),
             ),
-
-            // Score value - only show for days with scores to save space
             if (isInActiveRange && hasScore)
-              Text(
-                score.toString(),
-                style: Theme.of(ctx).textTheme.bodySmall!.copyWith(
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                  color: hasReachedGoal
-                      ? Theme.of(ctx).colorScheme.secondary
-                      : Theme.of(ctx).colorScheme.tertiary,
-                  height: 1
+              // Score value - only show for days with scores to save space
+              if (isInActiveRange && hasScore)
+                Text(
+                  score.toString(),
+                  style: Theme.of(ctx).textTheme.bodySmall!.copyWith(
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      color: hasReachedGoal
+                          ? Theme.of(ctx).colorScheme.secondary
+                          : Theme.of(ctx).colorScheme.tertiary,
+                      height: 1),
+                )
+              // Show a dash for days in active range without a score
+              else if (isInActiveRange && !hasScore)
+                Text(
+                  "–", // em dash to indicate no score
+                  style: Theme.of(ctx).textTheme.bodySmall!.copyWith(
+                      fontSize: 10,
+                      color:
+                          Theme.of(ctx).colorScheme.onSurface.withOpacity(0.5),
+                      height: 1),
                 ),
-              )
-            // Show a dash for days in active range without a score
-            else if (isInActiveRange && !hasScore)
-              Text(
-                "–",  // em dash to indicate no score
-                style: Theme.of(ctx).textTheme.bodySmall!.copyWith(
-                  fontSize: 10,
-                  color: Theme.of(ctx).colorScheme.onSurface.withOpacity(0.5),
-                  height: 1
-                ),
-              ),
             const SizedBox.shrink(),
           ],
         ),
@@ -408,7 +400,8 @@ class _NewScoresState extends State<NewScores> {
     return Column(
       children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(16, isLandscape ? 8 : 16, 16, isLandscape ? 4 : 8),
+          padding: EdgeInsets.fromLTRB(
+              16, isLandscape ? 8 : 16, 16, isLandscape ? 4 : 8),
           child: Column(
             children: [
               // Header section with score display, goal progress, and view toggle
@@ -430,7 +423,8 @@ class _NewScoresState extends State<NewScores> {
         // Chart section
         Expanded(
           child: Padding(
-            padding: EdgeInsets.fromLTRB(4, isLandscape ? 0 : 4, 4, isLandscape ? 16 : 32),
+            padding: EdgeInsets.fromLTRB(
+                4, isLandscape ? 0 : 4, 4, isLandscape ? 16 : 32),
             child: _buildChart(ctx, data, totalScore, domainFn, weekMode),
           ),
         ),
@@ -440,19 +434,13 @@ class _NewScoresState extends State<NewScores> {
           // Only show date in day view as week view already shows dates
           showDate: !weekMode,
         ),
-
-        const SizedBox(height: 8),
       ],
     );
   }
 
   // Builds the header section for landscape mode with score, goal, and toggle in a row
   Widget _buildLandscapeHeader(
-    BuildContext ctx,
-    int totalScore,
-    String summaryText,
-    bool weekMode
-  ) {
+      BuildContext ctx, int totalScore, String summaryText, bool weekMode) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -482,11 +470,7 @@ class _NewScoresState extends State<NewScores> {
 
   // Builds the header section for portrait mode
   Widget _buildPortraitHeader(
-    BuildContext ctx,
-    int totalScore,
-    String summaryText,
-    bool weekMode
-  ) {
+      BuildContext ctx, int totalScore, String summaryText, bool weekMode) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -508,7 +492,8 @@ class _NewScoresState extends State<NewScores> {
   }
 
   // Helper method to build the summary text display
-  Widget _buildSummaryText(BuildContext ctx, String summaryText, {bool isCompact = false}) {
+  Widget _buildSummaryText(BuildContext ctx, String summaryText,
+      {bool isCompact = false}) {
     return Padding(
       padding: const EdgeInsets.only(top: 4.0),
       child: Text(
@@ -522,12 +507,8 @@ class _NewScoresState extends State<NewScores> {
   }
 
   // Builds the score display with animation
-  Widget _buildScoreDisplay(
-    BuildContext ctx,
-    int totalScore,
-    bool weekMode,
-    {bool isCompact = false}
-  ) {
+  Widget _buildScoreDisplay(BuildContext ctx, int totalScore, bool weekMode,
+      {bool isCompact = false}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -537,8 +518,8 @@ class _NewScoresState extends State<NewScores> {
           icon: Icons.stars_rounded,
           color: Theme.of(ctx).colorScheme.secondary,
           textStyle: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
+                fontWeight: FontWeight.w700,
+              ),
           spacing: 8,
         ),
       ],
@@ -546,15 +527,18 @@ class _NewScoresState extends State<NewScores> {
   }
 
   // Builds the goal progress indicator as a separate widget for portrait mode
-  Widget _buildGoalProgressIndicator(BuildContext ctx, int totalScore, bool weekMode) {
+  Widget _buildGoalProgressIndicator(
+      BuildContext ctx, int totalScore, bool weekMode) {
     return Padding(
-      padding: const EdgeInsets.only(top: 16.0, bottom: 12.0, left: 8.0, right: 8.0),
+      padding:
+          const EdgeInsets.only(top: 16.0, bottom: 12.0, left: 8.0, right: 8.0),
       child: _buildGoalProgressBar(ctx, totalScore, weekMode),
     );
   }
 
   // Builds the actual goal progress bar
-  Widget _buildGoalProgressBar(BuildContext ctx, int totalScore, bool weekMode) {
+  Widget _buildGoalProgressBar(
+      BuildContext ctx, int totalScore, bool weekMode) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final dailyGoal = I<CurrentAccount>().dailyGoal;
@@ -586,11 +570,11 @@ class _NewScoresState extends State<NewScores> {
                 Text(
                   '${totalScore}/${goal}',
                   style: Theme.of(ctx).textTheme.bodySmall!.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: isAchieved
-                        ? Theme.of(ctx).colorScheme.secondary
-                        : Theme.of(ctx).colorScheme.onSurface,
-                  ),
+                        fontWeight: FontWeight.bold,
+                        color: isAchieved
+                            ? Theme.of(ctx).colorScheme.secondary
+                            : Theme.of(ctx).colorScheme.onSurface,
+                      ),
                 ),
               ],
             ),
@@ -645,7 +629,8 @@ class _NewScoresState extends State<NewScores> {
                 ? 0
                 : _viewType == ScoreViewType.week
                     ? 36
-                    : 72, // 3 positions now
+                    : 72,
+            // 3 positions now
             top: 0,
             bottom: 0,
             width: 36,
@@ -735,13 +720,8 @@ class _NewScoresState extends State<NewScores> {
   }
 
   // Builds the chart section
-  Widget _buildChart<T>(
-    BuildContext ctx,
-    List<T> data,
-    int totalScore,
-    String Function(T, int?) domainFn,
-    bool weekMode
-  ) {
+  Widget _buildChart<T>(BuildContext ctx, List<T> data, int totalScore,
+      String Function(T, int?) domainFn, bool weekMode) {
     return LayoutBuilder(
       builder: (context, constraints) {
         // Calculate dynamic bar width based on available width
@@ -750,7 +730,8 @@ class _NewScoresState extends State<NewScores> {
         // Allocate about 70% of available width for actual bars
         final totalBarAreaWidth = availableWidth * 0.7;
         // Calculate width per bar, with some spacing in mind
-        double barWidth = math.min(60, math.max(20, totalBarAreaWidth / dataCount - 10));
+        double barWidth =
+            math.min(60, math.max(20, totalBarAreaWidth / dataCount - 10));
 
         // Calculate the goal values
         final dailyGoal = I<CurrentAccount>().dailyGoal;
@@ -789,4 +770,3 @@ class _NewScoresState extends State<NewScores> {
     );
   }
 }
-
