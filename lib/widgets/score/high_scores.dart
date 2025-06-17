@@ -20,13 +20,15 @@ class HighScores extends StatelessWidget {
         } else if (state is EntitiesLoadSuccess<ScoreEntity>) {
           // Get high scores as DayScore objects
           final highScores = ScoreUtil.highScores(state.items);
-          return Card(
-            margin: const EdgeInsets.all(16),
-            elevation: 2,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+          return SingleChildScrollView(
+            child: Card(
+              margin: const EdgeInsets.all(16),
+              elevation: 2,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: _buildHighScoresList(context, highScores),
             ),
-            child: _buildHighScoresList(context, highScores),
           );
         } else {
           return const SizedBox.shrink();
@@ -37,14 +39,15 @@ class HighScores extends StatelessWidget {
 
   Widget _buildHighScoresList(BuildContext context, List<DayScore> highScores) {
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Expanded(
-          child: ListView.separated(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-            itemCount: highScores.length,
-            itemBuilder: (ctx, i) => _buildScoreItem(ctx, highScores[i], i),
-            separatorBuilder: (ctx, i) => const Divider(thickness: 1),
-          ),
+        ListView.separated(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+          itemCount: highScores.length,
+          itemBuilder: (ctx, i) => _buildScoreItem(ctx, highScores[i], i),
+          separatorBuilder: (ctx, i) => const Divider(thickness: 1),
         ),
 
         // Account info footer (dates are already shown in high scores)
