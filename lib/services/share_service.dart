@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-// Import the share functionality using conditional imports
-import 'share/share.dart';
+// Import the platform-specific implementations
+import 'share/share.dart' as share;
 
 /// Service for capturing and sharing screenshots of widgets
 class ShareService {
@@ -12,6 +12,6 @@ class ShareService {
     String? text,
   }) async {
     // Delegate to the platform-specific implementation
-    await shareWidgetScreenshot(key, title: title, text: text);
+    await share.shareWidgetScreenshot(key, title: title, text: text);
   }
 }

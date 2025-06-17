@@ -1,7 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/widgets/widgets.dart';
-import 'package:remem_me/services/share_service.dart';
+import 'package:remem_me/services/share/share.dart' as share;
 
 import '../theme.dart';
 import '../util/build_context.dart';
@@ -30,7 +30,7 @@ class _ScoresScreenState extends State<ScoresScreen> {
           actions: [
             IconButton(
               icon: const Icon(Icons.share),
-              tooltip: L10n.of(ctx).t8('Share.chart'),
+              tooltip: L10n.of(ctx).t8('Scores.share'),
               onPressed: () => _shareCurrentTab(ctx),
             ),
           ],
@@ -96,7 +96,8 @@ class _ScoresScreenState extends State<ScoresScreen> {
 
     final text = '${L10n.of(context).t8('Share.message')} - $title';
 
-    ShareService.shareWidgetScreenshot(
+    // Call the shareWidgetScreenshot function directly from the share module
+    share.shareWidgetScreenshot(
       _screenshotKey,
       title: title,
       text: text,
