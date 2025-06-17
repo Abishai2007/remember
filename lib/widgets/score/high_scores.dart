@@ -55,9 +55,11 @@ class HighScores extends StatelessWidget {
             style: theme.textTheme.bodySmall,
           ),
         ),
+        if (crossAxisCount == 1)
+          const Divider(thickness: 0.5, height: 8, indent: 16, endIndent: 16),
         Expanded(
           child: GridView.builder(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
             itemCount: highScores.length,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: crossAxisCount,
