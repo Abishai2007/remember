@@ -39,13 +39,15 @@ class TotalScores extends StatelessWidget {
             }
           }
 
-          return Card(
-            margin: const EdgeInsets.all(16),
-            elevation: 2,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+          return SingleChildScrollView(
+            child: Card(
+              margin: const EdgeInsets.all(16),
+              elevation: 2,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: _buildScoreContent(ctx, filteredScores, filteredLevels, totalScore),
             ),
-            child: _buildScoreContent(ctx, filteredScores, filteredLevels, totalScore),
           );
         } else {
           return const SizedBox.shrink();
@@ -58,6 +60,7 @@ class TotalScores extends StatelessWidget {
     final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
 
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
         Padding(
           padding: EdgeInsets.fromLTRB(16, isLandscape ? 8 : 16, 16, 8),
@@ -73,19 +76,20 @@ class TotalScores extends StatelessWidget {
         ),
 
         // Chart section
-        Expanded(
-          child: scores.isEmpty
-              ? Center(
+        scores.isEmpty
+            ? Padding(
+                padding: const EdgeInsets.all(24.0),
+                child: Center(
                   child: Text(
                     L10n.of(context).t8('Scores.no_data'),
                     style: Theme.of(context).textTheme.bodyLarge,
                   ),
-                )
-              : Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-                  child: _buildChart(context, scores, levels),
                 ),
-        ),
+              )
+            : Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                child: _buildChart(context, scores, levels),
+              ),
 
         // Account and date info footer
         const ScoreInfoFooter(showDate: true),
@@ -123,46 +127,40 @@ class TotalScores extends StatelessWidget {
   }
 
   Widget _buildChart(BuildContext context, List<int> scores, List<int> levels) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        // Calculate appropriate bar width based on available height
-        final dataCount = scores.length;
-        final availableHeight = constraints.maxHeight;
-        final barHeight = math.min(40, math.max(20, availableHeight / (dataCount + 1) - 8));
+    // Calculate appropriate bar height
+    final dataCount = scores.length;
+    final barHeight = math.min(40.0, math.max(20.0, 200.0 / (dataCount + 1) - 8));
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Add title with Level information
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16.0),
-              child: Text(
-                L10n.of(context).t8('Scores.total.subtitle'),
-                style: Theme.of(context).textTheme.titleSmall!.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Add title with Level information
+        Padding(
+          padding: const EdgeInsets.only(bottom: 16.0),
+          child: Text(
+            L10n.of(context).t8('Scores.total.subtitle'),
+            style: Theme.of(context).textTheme.titleSmall!.copyWith(
+              fontWeight: FontWeight.bold,
             ),
+          ),
+        ),
 
-            // Chart
-            Expanded(
-              child: HorizontalBarChart(
-                data: List.generate(scores.length, (index) =>
-                  ScoreBarData(
-                    value: scores[index].toDouble(),
-                    label: '${levels[index]}', // Only show the level number
-                    color: VerseUtil.color(levels[index]),
-                  )
-                ),
-                barHeight: barHeight.toDouble(),
-                showValues: true,
-                formatValue: (value) => value.toInt().toString(),
-                animationDuration: const Duration(milliseconds: 600),
-              ),
-            ),
-          ],
-        );
-      },
+        // Chart - without using Expanded
+        HorizontalBarChart(
+          data: List.generate(scores.length, (index) =>
+            ScoreBarData(
+              value: scores[index].toDouble(),
+              label: '${levels[index]}', // Only show the level number
+              color: VerseUtil.color(levels[index]),
+            )
+          ),
+          barHeight: barHeight,
+          showValues: true,
+          formatValue: (value) => value.toInt().toString(),
+          animationDuration: const Duration(milliseconds: 600),
+        ),
+      ],
     );
   }
 }
@@ -208,15 +206,24 @@ class HorizontalBarChart extends StatelessWidget {
         ? sortedData.map((item) => item.value).reduce((a, b) => math.max(a, b))
         : 0.0;
 
-    return ListView.separated(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      itemCount: sortedData.length,
-      // Reduce the spacing between bars
-      separatorBuilder: (_, __) => const SizedBox(height: 8),
-      itemBuilder: (context, index) {
-        final item = sortedData[index];
-        return _buildBarItem(context, item, maxValue);
-      },
+    // Use Column instead of ListView to avoid nested scrolling issues
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const SizedBox(height: 8),
+        ...List.generate(sortedData.length, (index) {
+          final item = sortedData[index];
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _buildBarItem(context, item, maxValue),
+              if (index < sortedData.length - 1)
+                const SizedBox(height: 8),
+            ],
+          );
+        }),
+        const SizedBox(height: 8),
+      ],
     );
   }
 
