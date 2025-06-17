@@ -36,14 +36,60 @@ class HighScores extends StatelessWidget {
   }
 
   Widget _buildHighScoresList(BuildContext context, List<DayScore> highScores) {
+    final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isSmallScreen = screenWidth < 800; // Threshold for "small" screens
+
+    // Use 2 columns only on small screens in landscape mode
+    final crossAxisCount = (isLandscape && isSmallScreen) ? 2 : 1;
+
     return Column(
       children: [
         Expanded(
-          child: ListView.separated(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+          child: GridView.builder(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
             itemCount: highScores.length,
-            itemBuilder: (ctx, i) => _buildScoreItem(ctx, highScores[i], i),
-            separatorBuilder: (ctx, i) => const Divider(thickness: 1),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: crossAxisCount,
+              mainAxisExtent: 60, // Adjust this value to match your item height
+              mainAxisSpacing: 0, // Remove spacing to add divider manually
+              crossAxisSpacing: 16, // Add spacing between columns when in 2-column mode
+            ),
+            itemBuilder: (ctx, i) {
+              final Widget item = _buildScoreItem(ctx, highScores[i], i);
+
+              // Always add dividers, regardless of column count
+              // But don't add divider after the last item in each column
+              final bool isLastInColumn = i % crossAxisCount == crossAxisCount - 1;
+              final bool isLastRow = i >= highScores.length - crossAxisCount;
+
+              // For 1-column layout: add horizontal dividers
+              // For 2-column layout: add vertical dividers
+              if (crossAxisCount == 1) {
+                // Single column - add horizontal dividers except after the last item
+                final bool needsHorizontalDivider = i < highScores.length - 1;
+                return Column(
+                  children: [
+                    Expanded(child: item),
+                    if (needsHorizontalDivider) const Divider(thickness: 0.5, height: 1),
+                  ],
+                );
+              } else {
+                // Two columns - add vertical dividers between columns only
+                final bool needsVerticalDivider = !isLastInColumn;
+                return Row(
+                  children: [
+                    Expanded(child: item),
+                    if (needsVerticalDivider)
+                      const VerticalDivider(
+                        width: 1,
+                        thickness: 0.5,
+                        color: Colors.grey,
+                      ),
+                  ],
+                );
+              }
+            },
           ),
         ),
 
@@ -60,13 +106,13 @@ class HighScores extends StatelessWidget {
     final primaryColor = Theme.of(context).colorScheme.primary;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
+      padding: const EdgeInsets.symmetric(vertical: 4.0),
       child: Row(
         children: [
           // Rank number with circle background
           Container(
-            width: 36,
-            height: 36,
+            width: 30,
+            height: 30,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: Theme.of(context).colorScheme.primary.withOpacity(0.9),
@@ -81,7 +127,7 @@ class HighScores extends StatelessWidget {
             child: Center(
               child: Text(
                 (index + 1).toString(),
-                style: Theme.of(context).textTheme.bodyLarge!.copyWith(
+                style: Theme.of(context).textTheme.bodyMedium!.copyWith(
                   color: Colors.white,
                   fontWeight: FontWeight.w600,
                 ),
@@ -89,7 +135,6 @@ class HighScores extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 16),
           // Score with animation
           Container(
             alignment: Alignment.centerRight,
@@ -105,10 +150,12 @@ class HighScores extends StatelessWidget {
               spacing: 4,
             ),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 12),
           // Date with weekday on one line and the rest on another
           Expanded(
             child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
@@ -117,10 +164,12 @@ class HighScores extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   maxLines: 1,
                 ),
+                const SizedBox(height: 0), // Reduce spacing between text lines
                 Text(
                   score.date.formatDate(L10n.of(context).locale),
                   style: Theme.of(context).textTheme.bodySmall!.copyWith(
                     color: Theme.of(context).textTheme.bodySmall!.color!.withOpacity(0.7),
+                    height: 0.9, // Reduce line height
                   ),
                 ),
               ],
