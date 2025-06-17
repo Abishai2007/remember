@@ -34,43 +34,44 @@ class _ScoresScreenState extends State<ScoresScreen> {
               onPressed: () => _shareCurrentTab(ctx),
             ),
           ],
-          bottom: TabBar(
-            labelColor: Colors.white,
-            unselectedLabelColor: Colors.white70,
-            labelStyle: Theme.of(ctx).textTheme.bodySmall,
-            indicatorColor: Theme.of(ctx).colorScheme.primary,
-            indicatorWeight: 3,
-            overlayColor: MaterialStateProperty.resolveWith<Color?>(
-              (Set<MaterialState> states) {
-                if (states.contains(MaterialState.hovered)) {
-                  return Colors.white.withOpacity(0.1);
-                }
-                return null;
-              },
-            ),
-            onTap: (index) {
-              setState(() {
-                _currentTabIndex = index;
-              });
-            },
-            tabs: [
-              _buildScrollableTab(ctx, 'Scores.newest.title'),
-              _buildScrollableTab(ctx, 'Scores.total.title'),
-              _buildScrollableTab(ctx, 'Scores.highest.title'),
-            ],
-          ),
         ),
-        body: SafeArea(
-          child: RepaintBoundary(
-            key: _screenshotKey,
-            child: const TabBarView(
-              children: [
-                NewScores(),
-                TotalScores(),
-                HighScores(),
+        body: Column(
+          children: [
+            TabBar(
+              labelColor: Theme.of(ctx).colorScheme.primary,
+              indicatorColor: Theme.of(ctx).colorScheme.primary,
+              indicatorWeight: 3,
+              onTap: (index) {
+                setState(() {
+                  _currentTabIndex = index;
+                });
+              },
+              tabs: [
+                _buildScrollableTab(ctx, 'Scores.newest.title'),
+                _buildScrollableTab(ctx, 'Scores.total.title'),
+                _buildScrollableTab(ctx, 'Scores.highest.title'),
               ],
             ),
-          ),
+            Divider(
+              height: 0,
+              thickness: 1,
+              color: Theme.of(ctx).colorScheme.primary,
+            ),
+            Expanded(
+              child: SafeArea(
+                child: RepaintBoundary(
+                  key: _screenshotKey,
+                  child: const TabBarView(
+                    children: [
+                      NewScores(),
+                      TotalScores(),
+                      HighScores(),
+                    ],
+                  ),
+                ),
+              ),
+            )
+          ],
         ),
         drawer: size == ScreenSize.small ? NavDrawer() : null,
       ),
