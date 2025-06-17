@@ -9,6 +9,7 @@ import 'package:repository/repository.dart';
 import '../../blocs/blocs.dart';
 import '../widgets.dart';
 import 'animated_score_display.dart';
+import 'score_info_footer.dart';
 
 enum ScoreViewType { day, week, calendar }
 
@@ -224,6 +225,11 @@ class _NewScoresState extends State<NewScores> {
             ),
           ),
         ),
+
+        // Account info footer (calendar already shows date)
+        const ScoreInfoFooter(showDate: false),
+
+        const SizedBox(height: 8),
       ],
     );
   }
@@ -428,6 +434,14 @@ class _NewScoresState extends State<NewScores> {
             child: _buildChart(ctx, data, totalScore, domainFn, weekMode),
           ),
         ),
+
+        // Account and date info footer
+        ScoreInfoFooter(
+          // Only show date in day view as week view already shows dates
+          showDate: !weekMode,
+        ),
+
+        const SizedBox(height: 8),
       ],
     );
   }
@@ -775,3 +789,4 @@ class _NewScoresState extends State<NewScores> {
     );
   }
 }
+

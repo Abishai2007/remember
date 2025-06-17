@@ -6,6 +6,7 @@ import 'package:repository/repository.dart';
 import '../../blocs/blocs.dart';
 import '../widgets.dart';
 import 'animated_score_display.dart';
+import 'score_info_footer.dart';
 
 class HighScores extends StatelessWidget {
   const HighScores({super.key});
@@ -35,11 +36,22 @@ class HighScores extends StatelessWidget {
   }
 
   Widget _buildHighScoresList(BuildContext context, List<DayScore> highScores) {
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-      itemCount: highScores.length,
-      itemBuilder: (ctx, i) => _buildScoreItem(ctx, highScores[i], i),
-      separatorBuilder: (ctx, i) => const Divider(thickness: 1),
+    return Column(
+      children: [
+        Expanded(
+          child: ListView.separated(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+            itemCount: highScores.length,
+            itemBuilder: (ctx, i) => _buildScoreItem(ctx, highScores[i], i),
+            separatorBuilder: (ctx, i) => const Divider(thickness: 1),
+          ),
+        ),
+
+        // Account info footer (dates are already shown in high scores)
+        const ScoreInfoFooter(showDate: false),
+
+        const SizedBox(height: 8),
+      ],
     );
   }
 

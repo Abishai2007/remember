@@ -10,6 +10,7 @@ import 'package:repository/repository.dart';
 import '../../services/score_service.dart';
 import '../../util/verse_util.dart';
 import 'animated_score_display.dart';
+import 'score_info_footer.dart';
 
 class TotalScores extends StatelessWidget {
   const TotalScores({super.key});
@@ -85,6 +86,11 @@ class TotalScores extends StatelessWidget {
                   child: _buildChart(context, scores, levels),
                 ),
         ),
+
+        // Account and date info footer
+        const ScoreInfoFooter(showDate: true),
+
+        const SizedBox(height: 8),
       ],
     );
   }
