@@ -96,8 +96,8 @@ class TotalScores extends StatelessWidget {
                 ),
         ),
 
-        // Keep footer as is
-        const ScoreInfoFooter(showDate: true),
+        // Keep footer as is but update to use default constructor
+        const ScoreInfoFooter(),
       ],
     );
   }

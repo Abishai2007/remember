@@ -39,12 +39,38 @@ class HighScores extends StatelessWidget {
     final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
     final screenHeight = MediaQuery.of(context).size.height;
     final isSmallScreen = screenHeight < 640; // Threshold for "small" screens
+    final theme = Theme.of(context);
 
     // Use 2 columns only on small screens in landscape mode
     final crossAxisCount = (isLandscape && isSmallScreen) ? 2 : 1;
 
     return Column(
       children: [
+        // Add header section with subtitle
+        Padding(
+          padding: EdgeInsets.fromLTRB(16, isLandscape ? 8 : 12, 16, 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                L10n.of(context).t8('Scores.high.title'),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 4),
+
+              // Add subtitle explaining what the scores represent
+              Text(
+                L10n.of(context).t8('Scores.high.subtitle'),
+                style: theme.textTheme.bodySmall,
+              ),
+
+              const Divider(height: 12),
+            ],
+          ),
+        ),
+
         Expanded(
           child: GridView.builder(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
@@ -93,8 +119,8 @@ class HighScores extends StatelessWidget {
           ),
         ),
 
-        // Account info footer (dates are already shown in high scores)
-        const ScoreInfoFooter(showDate: false),
+        // Account info footer
+        const ScoreInfoFooter(),
 
         //const SizedBox(height: 8),
       ],

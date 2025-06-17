@@ -1,6 +1,5 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:remem_me/blocs/blocs.dart';
 
 /// A subtle footer widget to display account name and date information
@@ -33,10 +32,14 @@ class ScoreInfoFooter extends StatelessWidget {
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
     final colorScheme = theme.colorScheme;
+    final locale = L10n.of(context).locale;
 
-    final dateStr = showDate
-        ? ' • ${DateFormat('yyyy-MM-dd').format(customDate ?? DateTime.now())}'
-        : '';
+    // Get current date as DateTime, then convert to LocalDate
+    final dateTime = customDate ?? DateTime.now();
+    final localDate = LocalDate(dateTime.year, dateTime.month, dateTime.day);
+
+    // Always show the date in localized format
+    final dateStr = ' • ${localDate.formatDate(locale)}';
 
     final additionalStr = additionalText != null && additionalText!.isNotEmpty
         ? ' • $additionalText'
@@ -51,7 +54,7 @@ class ScoreInfoFooter extends StatelessWidget {
             child: Text(
               '${currentAccount.name}$dateStr$additionalStr',
               style: textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurface.withOpacity(0.6),
+                color: colorScheme.onSurface.withValues(alpha: 0.6),
                 fontStyle: FontStyle.italic,
               ),
               overflow: TextOverflow.ellipsis,
