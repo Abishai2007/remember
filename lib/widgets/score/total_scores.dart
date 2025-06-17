@@ -56,23 +56,32 @@ class TotalScores extends StatelessWidget {
 
   Widget _buildScoreContent(BuildContext context, List<int> scores, List<int> levels, int totalScore) {
     final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+    final theme = Theme.of(context);
 
     return Column(
       children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(16, isLandscape ? 8 : 16, 16, 8),
+          padding: EdgeInsets.fromLTRB(16, isLandscape ? 8 : 12, 16, 4),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Header with score display
               _buildHeader(context, totalScore),
+              const SizedBox(height: 8),
 
-              const Divider(height: 24),
+              // Use a more compact divider
+              Divider(height: 1),
+
+              // Add subtitle right after the divider with caption style
+              Text(
+                L10n.of(context).t8('Scores.total.subtitle'),
+                style: theme.textTheme.bodySmall,
+              ),
             ],
           ),
         ),
 
-        // Chart section
+        // Chart section - no need for subtitle here anymore
         Expanded(
           child: scores.isEmpty
               ? Center(
@@ -82,15 +91,13 @@ class TotalScores extends StatelessWidget {
                   ),
                 )
               : Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
                   child: _buildChart(context, scores, levels),
                 ),
         ),
 
-        // Account and date info footer
+        // Keep footer as is
         const ScoreInfoFooter(showDate: true),
-
-        const SizedBox(height: 8),
       ],
     );
   }
@@ -115,7 +122,7 @@ class TotalScores extends StatelessWidget {
         Expanded(
           child: Text(
             L10n.of(context).t8('Scores.total.summary'),
-            style: Theme.of(context).textTheme.bodyMedium,
+            style: Theme.of(context).textTheme.bodySmall,
           ),
         ),
       ],
@@ -123,46 +130,159 @@ class TotalScores extends StatelessWidget {
   }
 
   Widget _buildChart(BuildContext context, List<int> scores, List<int> levels) {
+    // Define constants for bar formatting
+    const animationDuration = Duration(milliseconds: 500);
+    const showValues = true;
+
     return LayoutBuilder(
       builder: (context, constraints) {
+        final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+        final screenHeight = MediaQuery.of(context).size.height;
+        final isSmallScreen = screenHeight < 640; // Threshold for "small" screens
+
+        // Use 2 columns only on small screens in landscape mode
+        final crossAxisCount = (isLandscape && isSmallScreen) ? 2 : 1;
+
         // Calculate appropriate bar width based on available height
         final dataCount = scores.length;
         final availableHeight = constraints.maxHeight;
-        final barHeight = math.min(40, math.max(20, availableHeight / (dataCount + 1) - 8));
+        final barHeight = math.min(40.0, math.max(20.0, availableHeight / (dataCount + (crossAxisCount == 1 ? 1 : 0.5)) - 8)).toDouble();
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Add title with Level information
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16.0),
-              child: Text(
-                L10n.of(context).t8('Scores.total.subtitle'),
-                style: Theme.of(context).textTheme.titleSmall!.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
+        // Sort data by level in descending order (greatest to lowest)
+        final sortedData = List<ScoreBarData>.from(
+          List.generate(scores.length, (index) =>
+            ScoreBarData(
+              value: scores[index].toDouble(),
+              label: '${levels[index]}', // Only show the level number
+              color: VerseUtil.color(levels[index]),
+            )
+          )
+        )..sort((a, b) => _extractLevelNumber(b.label).compareTo(_extractLevelNumber(a.label)));
 
-            // Chart
-            Expanded(
-              child: HorizontalBarChart(
-                data: List.generate(scores.length, (index) =>
-                  ScoreBarData(
-                    value: scores[index].toDouble(),
-                    label: '${levels[index]}', // Only show the level number
-                    color: VerseUtil.color(levels[index]),
-                  )
-                ),
-                barHeight: barHeight.toDouble(),
-                showValues: true,
-                formatValue: (value) => value.toInt().toString(),
-                animationDuration: const Duration(milliseconds: 600),
-              ),
-            ),
-          ],
+        // Calculate the maximum value for scaling
+        final maxValue = sortedData.isNotEmpty
+            ? sortedData.map((item) => item.value).reduce((a, b) => math.max(a, b))
+            : 0.0;
+
+        return GridView.builder(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          itemCount: sortedData.length,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: crossAxisCount,
+            mainAxisExtent: barHeight + 8, // Height of each item plus spacing
+            mainAxisSpacing: 0, // Spacing between rows
+            crossAxisSpacing: 16, // Spacing between columns when in 2-column mode
+          ),
+          itemBuilder: (context, index) {
+            return _buildBarItem(context, sortedData[index], maxValue, barHeight, showValues, animationDuration);
+          },
         );
       },
+    );
+  }
+
+  // Helper method to extract level number from label
+  int _extractLevelNumber(String label) {
+    // Extract numeric part from the label (e.g., "Level 3" -> 3)
+    final regex = RegExp(r'\d+');
+    final match = regex.firstMatch(label);
+    return match != null ? int.parse(match.group(0)!) : 0;
+  }
+
+  Widget _buildBarItem(BuildContext context, ScoreBarData item, double maxValue, double barHeight, bool showValues, Duration animationDuration) {
+    final percentage = maxValue > 0 ? item.value / maxValue : 0.0;
+    final textColor = Theme.of(context).colorScheme.onSurface;
+    // Define a default value formatter function
+    final formatValue = (double value) => value.toInt().toString();
+
+    // Extract level number for styling
+    final levelNumber = _extractLevelNumber(item.label);
+
+    // Calculate box size based on the barHeight
+    final boxSize = math.max(barHeight * 0.9, 20.0);
+    final fontSize = math.max(boxSize * 0.4, 10.0);
+
+    return Row(
+      children: [
+        // Styled bar label - similar to "Verses by Level" in MemoryRetentionMap
+        SizedBox(
+          width: boxSize + 8, // Dynamic width based on barHeight
+          child: Center(
+            child: Container(
+              width: boxSize,
+              height: boxSize,
+              decoration: BoxDecoration(
+                color: item.color.withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(boxSize * 0.15),
+                border: Border.all(color: item.color, width: 1),
+              ),
+              child: Center(
+                child: Text(
+                  levelNumber.toString(), // Just show the number
+                  style: TextStyle(
+                    fontSize: fontSize,
+                    fontWeight: FontWeight.bold,
+                    color: item.color,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+          ),
+        ),
+
+        const SizedBox(width: 12),
+
+        // Bar and value
+        Expanded(
+          child: Stack(
+            alignment: Alignment.centerLeft,
+            children: [
+              // Background bar
+              Container(
+                height: barHeight,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+
+              // Animated value bar
+              AnimatedContainer(
+                duration: animationDuration,
+                curve: Curves.easeOutCubic,
+                height: barHeight,
+                width: percentage * (MediaQuery.of(context).size.width - 160),
+                decoration: BoxDecoration(
+                  color: item.color,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+
+              // Value label
+              if (showValues)
+                Positioned(
+                  right: 8,
+                  child: Text(
+                    formatValue(item.value),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: textColor,
+                      shadows: [
+                        Shadow(
+                          color: Colors.white,
+                          blurRadius: 2,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -236,28 +356,35 @@ class HorizontalBarChart extends StatelessWidget {
     // Extract level number for styling
     final levelNumber = _extractLevelNumber(item.label);
 
+    // Calculate box size based on the barHeight
+    final boxSize = math.max(barHeight * 0.9, 20.0);
+    final fontSize = math.max(boxSize * 0.4, 10.0);
+
     return Row(
       children: [
         // Styled bar label - similar to "Verses by Level" in MemoryRetentionMap
         SizedBox(
-          width: 40, // Fixed width for all level labels
+          width: boxSize + 8, // Dynamic width based on barHeight
           child: Center(
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              width: boxSize,
+              height: boxSize,
               decoration: BoxDecoration(
-                color: item.color.withOpacity(0.2),
-                borderRadius: BorderRadius.circular(6),
+                color: item.color.withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(boxSize * 0.15),
                 border: Border.all(color: item.color, width: 1),
               ),
-              child: Text(
-                levelNumber.toString(), // Just show the number
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                  color: item.color,
+              child: Center(
+                child: Text(
+                  levelNumber.toString(), // Just show the number
+                  style: TextStyle(
+                    fontSize: fontSize,
+                    fontWeight: FontWeight.bold,
+                    color: item.color,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
             ),
           ),

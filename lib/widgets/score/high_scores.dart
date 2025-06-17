@@ -37,8 +37,8 @@ class HighScores extends StatelessWidget {
 
   Widget _buildHighScoresList(BuildContext context, List<DayScore> highScores) {
     final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isSmallScreen = screenWidth < 800; // Threshold for "small" screens
+    final screenHeight = MediaQuery.of(context).size.height;
+    final isSmallScreen = screenHeight < 640; // Threshold for "small" screens
 
     // Use 2 columns only on small screens in landscape mode
     final crossAxisCount = (isLandscape && isSmallScreen) ? 2 : 1;
@@ -96,7 +96,7 @@ class HighScores extends StatelessWidget {
         // Account info footer (dates are already shown in high scores)
         const ScoreInfoFooter(showDate: false),
 
-        const SizedBox(height: 8),
+        //const SizedBox(height: 8),
       ],
     );
   }

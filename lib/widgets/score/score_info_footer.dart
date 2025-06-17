@@ -43,7 +43,7 @@ class ScoreInfoFooter extends StatelessWidget {
         : '';
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
