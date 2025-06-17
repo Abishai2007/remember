@@ -1,12 +1,21 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/widgets/widgets.dart';
+import 'package:remem_me/services/share_service.dart';
 
 import '../theme.dart';
 import '../util/build_context.dart';
 
-class ScoresScreen extends StatelessWidget {
+class ScoresScreen extends StatefulWidget {
   const ScoresScreen({super.key});
+
+  @override
+  State<ScoresScreen> createState() => _ScoresScreenState();
+}
+
+class _ScoresScreenState extends State<ScoresScreen> {
+  final GlobalKey _screenshotKey = GlobalKey();
+  int _currentTabIndex = 0;
 
   @override
   Widget build(BuildContext ctx) {
@@ -18,6 +27,13 @@ class ScoresScreen extends StatelessWidget {
         appBar: AppBar(
           titleSpacing: screenSize(ctx) != ScreenSize.small ? 16.0 : 0.0,
           title: Text(L10n.of(ctx).t8('Scores.title')),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.share),
+              tooltip: L10n.of(ctx).t8('Share.chart'),
+              onPressed: () => _shareCurrentTab(ctx),
+            ),
+          ],
         ),
         body: Column(
           children: [
@@ -25,6 +41,11 @@ class ScoresScreen extends StatelessWidget {
               labelColor: Theme.of(ctx).colorScheme.primary,
               indicatorColor: Theme.of(ctx).colorScheme.primary,
               indicatorWeight: 3,
+              onTap: (index) {
+                setState(() {
+                  _currentTabIndex = index;
+                });
+              },
               tabs: [
                 _buildScrollableTab(ctx, 'Scores.newest.title'),
                 _buildScrollableTab(ctx, 'Scores.total.title'),
@@ -36,14 +57,17 @@ class ScoresScreen extends StatelessWidget {
               thickness: 1,
               color: Theme.of(ctx).colorScheme.primary,
             ),
-            const Expanded(
+            Expanded(
               child: SafeArea(
-                child: TabBarView(
-                  children: [
-                    NewScores(),
-                    TotalScores(),
-                    HighScores(),
-                  ],
+                child: RepaintBoundary(
+                  key: _screenshotKey,
+                  child: const TabBarView(
+                    children: [
+                      NewScores(),
+                      TotalScores(),
+                      HighScores(),
+                    ],
+                  ),
                 ),
               ),
             )
@@ -51,6 +75,31 @@ class ScoresScreen extends StatelessWidget {
         ),
         drawer: size == ScreenSize.small ? NavDrawer() : null,
       ),
+    );
+  }
+
+  void _shareCurrentTab(BuildContext context) {
+    String title;
+    switch (_currentTabIndex) {
+      case 0:
+        title = L10n.of(context).t8('Scores.newest.title');
+        break;
+      case 1:
+        title = L10n.of(context).t8('Scores.total.title');
+        break;
+      case 2:
+        title = L10n.of(context).t8('Scores.highest.title');
+        break;
+      default:
+        title = L10n.of(context).t8('Scores.title');
+    }
+
+    final text = '${L10n.of(context).t8('Share.message')} - $title';
+
+    ShareService.shareWidgetScreenshot(
+      _screenshotKey,
+      title: title,
+      text: text,
     );
   }
 
