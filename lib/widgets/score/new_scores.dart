@@ -272,6 +272,7 @@ class _NewScoresState extends State<NewScores> {
     final dailyGoal = I<CurrentAccount>().dailyGoal;
 
     return GridView.builder(
+      physics: NeverScrollableScrollPhysics(),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 7, // 7 days per week
         childAspectRatio: 1.0,
