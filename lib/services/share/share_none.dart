@@ -1,4 +1,3 @@
-// filepath: /Users/pes/IdeaProjects/rm_app/lib/services/share/share_none.dart
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 

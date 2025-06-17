@@ -1,4 +1,3 @@
-// filepath: /Users/pes/IdeaProjects/rm_app/lib/services/share/share_io.dart
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
