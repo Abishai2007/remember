@@ -17,7 +17,7 @@ class ScoresScreen extends StatelessWidget {
         backgroundColor: Theme.of(ctx).colorScheme.surfaceContainerLow,
         appBar: AppBar(
           titleSpacing: screenSize(ctx) != ScreenSize.small ? 16.0 : 0.0,
-          title: Text(L10n.of(ctx).t8('Scores.title.full')),
+          title: Text(L10n.of(ctx).t8('Scores.title')),
         ),
         body: Column(
           children: [

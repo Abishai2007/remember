@@ -131,7 +131,7 @@ class TotalScores extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 16.0),
               child: Text(
-                L10n.of(context).t8('Scores.total.message'),
+                L10n.of(context).t8('Scores.total.subtitle'),
                 style: Theme.of(context).textTheme.titleSmall!.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
