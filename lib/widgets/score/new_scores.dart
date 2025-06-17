@@ -158,12 +158,19 @@ class _NewScoresState extends State<NewScores> {
     // Detect if we're in landscape mode
     final isLandscape = MediaQuery.of(ctx).orientation == Orientation.landscape;
     final hasGoal = I<CurrentAccount>().dailyGoal > 0;
+    final screenHeight = MediaQuery.of(context).size.height;
+    final isSmallScreen = screenHeight < 640;
+    final monthYearText = Text(
+      currentMonthYear,
+      style: Theme.of(ctx).textTheme.bodySmall,
+      softWrap: false,
+    );
 
     return Column(
       children: [
         // Header with total score, goal progress, and view toggle
         Padding(
-          padding: EdgeInsets.fromLTRB(16, isLandscape ? 8 : 16, 16, 8),
+          padding: EdgeInsets.fromLTRB(16, isLandscape ? 8 : 16, 16, 0),
           child: Column(
             children: [
               // Header section with score display, goal progress, and view toggle
@@ -182,24 +189,64 @@ class _NewScoresState extends State<NewScores> {
               Divider(thickness: 0.5, height: 8),
 
               // Month and year header with proper localization
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  currentMonthYear,
-                  style: Theme.of(ctx).textTheme.bodySmall,
-                ),
-              ),
-
-              // Weekday headers with localization
-              _buildWeekdayLabels(ctx),
+              if (!isLandscape || !isSmallScreen)
+                Align(alignment: Alignment.centerLeft, child: monthYearText)
             ],
           ),
         ),
 
-        // Calendar grid
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+        // Calendar grid in expanded area with weekday labels
+        if (isLandscape && isSmallScreen)
+          Expanded(
+              child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                monthYearText,
+                Expanded(child: SizedBox.shrink()),
+                _buildCalendar(
+                    ctx, firstSunday, today, startDate, allDayScores, 320),
+                Expanded(child: SizedBox.shrink())
+              ],
+            ),
+          ))
+        else
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+              child: Center(
+                child: _buildCalendar(
+                    ctx, firstSunday, today, startDate, allDayScores, 480),
+              ),
+            ),
+          ),
+
+        // Account info footer (calendar already shows date)
+        const ScoreInfoFooter(showDate: false),
+      ],
+    );
+  }
+
+  Widget _buildCalendar(
+      BuildContext ctx,
+      LocalDate firstSunday,
+      LocalDate today,
+      LocalDate startDate,
+      Map<String, DayScore> allDayScores,
+      [double maxWidth = 400]) {
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maxWidth),
+      child: Column(
+        children: [
+          // Weekday labels
+          _buildWeekdayLabels(ctx),
+
+          // Small gap between labels and grid
+          const SizedBox(height: 4),
+
+          // Calendar grid
+          Expanded(
             child: _buildCalendarGrid(
               ctx,
               firstSunday,
@@ -208,11 +255,8 @@ class _NewScoresState extends State<NewScores> {
               allDayScores,
             ),
           ),
-        ),
-
-        // Account info footer (calendar already shows date)
-        const ScoreInfoFooter(showDate: false),
-      ],
+        ],
+      ),
     );
   }
 
