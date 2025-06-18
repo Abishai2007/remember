@@ -60,54 +60,75 @@ class HighScores extends StatelessWidget {
           const Divider(thickness: 0.5, height: 0, indent: 16, endIndent: 16)
         ],
         Expanded(
-          child: GridView.builder(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-            itemCount: highScores.length,
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: crossAxisCount,
-              mainAxisExtent: 60, // Adjust this value to match your item height
-              mainAxisSpacing: 0, // Remove spacing to add divider manually
-              crossAxisSpacing:
-                  16, // Add spacing between columns when in 2-column mode
-            ),
-            itemBuilder: (ctx, i) {
-              final Widget item = _buildScoreItem(ctx, highScores[i], i);
-
-              // Always add dividers, regardless of column count
-              // But don't add divider after the last item in each column
-              final bool isLastInColumn =
-                  i % crossAxisCount == crossAxisCount - 1;
-              final bool isLastRow = i >= highScores.length - crossAxisCount;
-
-              // For 1-column layout: add horizontal dividers
-              // For 2-column layout: add vertical dividers
-              if (crossAxisCount == 1) {
-                // Single column - add horizontal dividers except after the last item
-                final bool needsHorizontalDivider = i < highScores.length - 1;
-                return Column(
-                  children: [
-                    Expanded(child: item),
-                    if (needsHorizontalDivider)
-                      const Divider(thickness: 0.5, height: 1),
-                  ],
-                );
-              } else {
-                // Two columns - add vertical dividers between columns only
-                final bool needsVerticalDivider = !isLastInColumn;
-                return Row(
-                  children: [
-                    Expanded(child: item),
-                    if (needsVerticalDivider)
-                      const VerticalDivider(
-                        width: 1,
-                        thickness: 0.5,
-                        color: Colors.grey,
+          child: highScores.isEmpty
+              ? Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.analytics_outlined,
+                        size: 48,
+                        color: Theme.of(context).colorScheme.outline,
                       ),
-                  ],
-                );
-              }
-            },
-          ),
+                      const SizedBox(height: 16),
+                      Text(
+                        L10n.of(context).t8('Scores.no_data'),
+                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                )
+              : GridView.builder(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                  itemCount: highScores.length,
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: crossAxisCount,
+                    mainAxisExtent: 60, // Adjust this value to match your item height
+                    mainAxisSpacing: 0, // Remove spacing to add divider manually
+                    crossAxisSpacing:
+                        16, // Add spacing between columns when in 2-column mode
+                  ),
+                  itemBuilder: (ctx, i) {
+                    final Widget item = _buildScoreItem(ctx, highScores[i], i);
+
+                    // Always add dividers, regardless of column count
+                    // But don't add divider after the last item in each column
+                    final bool isLastInColumn =
+                        i % crossAxisCount == crossAxisCount - 1;
+                    final bool isLastRow = i >= highScores.length - crossAxisCount;
+
+                    // For 1-column layout: add horizontal dividers
+                    // For 2-column layout: add vertical dividers
+                    if (crossAxisCount == 1) {
+                      // Single column - add horizontal dividers except after the last item
+                      final bool needsHorizontalDivider = i < highScores.length - 1;
+                      return Column(
+                        children: [
+                          Expanded(child: item),
+                          if (needsHorizontalDivider)
+                            const Divider(thickness: 0.5, height: 1),
+                        ],
+                      );
+                    } else {
+                      // Two columns - add vertical dividers between columns only
+                      final bool needsVerticalDivider = !isLastInColumn;
+                      return Row(
+                        children: [
+                          Expanded(child: item),
+                          if (needsVerticalDivider)
+                            const VerticalDivider(
+                              width: 1,
+                              thickness: 0.5,
+                              color: Colors.grey,
+                            ),
+                        ],
+                      );
+                    }
+                  },
+                ),
         ),
 
         // Account info footer

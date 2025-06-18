@@ -83,9 +83,23 @@ class TotalScores extends StatelessWidget {
         Expanded(
           child: scores.isEmpty
               ? Center(
-                  child: Text(
-                    L10n.of(context).t8('Scores.no_data'),
-                    style: Theme.of(context).textTheme.bodyLarge,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.analytics_outlined,
+                        size: 48,
+                        color: Theme.of(context).colorScheme.outline,
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        L10n.of(context).t8('Scores.no_data'),
+                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
                   ),
                 )
               : Padding(
