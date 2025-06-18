@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:remem_me/services/share/share.dart' as share;
@@ -29,7 +30,9 @@ class _ScoresScreenState extends State<ScoresScreen> {
           title: Text(L10n.of(ctx).t8('Scores.title')),
           actions: [
             IconButton(
-              icon: const Icon(Icons.share),
+              icon: Icon(SystemUtil.isAppleSystem()
+                  ? CupertinoIcons.share
+                  : Icons.share_rounded),
               tooltip: L10n.of(ctx).t8('Scores.share'),
               onPressed: () => _shareCurrentTab(ctx),
             ),
