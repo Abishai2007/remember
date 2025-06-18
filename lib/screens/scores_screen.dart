@@ -94,7 +94,7 @@ class _ScoresScreenState extends State<ScoresScreen> {
         title = L10n.of(context).t8('Scores.title');
     }
 
-    final text = '${L10n.of(context).t8('Share.message')} - $title';
+    final text = '${L10n.of(context).t8('Scores.share.message')} - $title';
 
     // Call the shareWidgetScreenshot function directly from the share module
     share.shareWidgetScreenshot(
