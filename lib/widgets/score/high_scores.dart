@@ -49,14 +49,16 @@ class HighScores extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 2),
           child: Text(
             L10n.of(context).t8('Scores.highest.subtitle'),
             style: theme.textTheme.bodySmall,
           ),
         ),
-        if (crossAxisCount == 1)
-          const Divider(thickness: 0.5, height: 8, indent: 16, endIndent: 16),
+        if (crossAxisCount == 1) ...[
+          const SizedBox(height: 6),
+          const Divider(thickness: 0.5, height: 0, indent: 16, endIndent: 16)
+        ],
         Expanded(
           child: GridView.builder(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),

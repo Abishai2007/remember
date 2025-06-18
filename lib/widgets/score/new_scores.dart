@@ -190,7 +190,10 @@ class _NewScoresState extends State<NewScores> {
 
               // Month and year header with proper localization
               if (!isLandscape || !isSmallScreen)
-                Align(alignment: Alignment.centerLeft, child: monthYearText)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8.0),
+                  child: Align(alignment: Alignment.centerLeft, child: monthYearText),
+                )
             ],
           ),
         ),

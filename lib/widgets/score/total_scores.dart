@@ -67,12 +67,10 @@ class TotalScores extends StatelessWidget {
             children: [
               // Header with score display
               _buildHeader(context, totalScore),
-              const SizedBox(height: 8),
 
               // Use a more compact divider
-              Divider(height: 1),
+              Divider(height: 8),
 
-              // Add subtitle right after the divider with caption style
               Text(
                 L10n.of(context).t8('Scores.total.subtitle'),
                 style: theme.textTheme.bodySmall,
