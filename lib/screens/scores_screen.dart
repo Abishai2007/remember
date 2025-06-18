@@ -39,6 +39,7 @@ class _ScoresScreenState extends State<ScoresScreen> {
           children: [
             TabBar(
               labelColor: Theme.of(ctx).colorScheme.primary,
+              labelPadding: EdgeInsets.symmetric(horizontal: 2.0),
               indicatorColor: Theme.of(ctx).colorScheme.primary,
               indicatorWeight: 3,
               onTap: (index) {
@@ -106,8 +107,7 @@ class _ScoresScreenState extends State<ScoresScreen> {
 
   Widget _buildScrollableTab(BuildContext ctx, String key) {
     return Container(
-      constraints: const BoxConstraints(maxWidth: 150), // Limit max width
-      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+      //constraints: const BoxConstraints(maxWidth: 150), // Limit max width
       child: Tab(
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -121,3 +121,4 @@ class _ScoresScreenState extends State<ScoresScreen> {
     );
   }
 }
+

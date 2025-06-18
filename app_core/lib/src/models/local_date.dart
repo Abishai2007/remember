@@ -79,7 +79,7 @@ class LocalDate implements Comparable<LocalDate> {
 
   String formatDayOfWeek(Locale locale) {
     // Format the day of the week using DateFormat.EEEE (e.g., "viernes")
-    return DateFormat.EEEE(locale.toLanguageTag()).format(toDateTimeUtc());
+    return DateFormat.E(locale.toLanguageTag()).format(toDateTimeUtc());
   }
 
   String yMMMd(Locale locale) {

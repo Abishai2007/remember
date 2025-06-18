@@ -8,9 +8,9 @@ const double kDefaultPadding = 0.0;
 const double kChartTooltipPadding = 0.0;
 const double kChartTooltipMargin = 2.0;
 const double kLabelPadding = 32.0;
-const double kLabelWidth = 120.0;
+const double kLabelWidth = 80.0;
 const double kTitleReservedSize = 40.0;
-const double kRotatedLabelReservedSize = 40.0;
+const double kRotatedLabelReservedSize = 20.0;
 const double kFontSize = 12.0;
 const double kTopPadding = 10.0; // For the 10% padding to maxY
 const List<int> kDashArray = [5, 5];
@@ -194,10 +194,10 @@ class ScoreChart extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.only(top: 0, left: 80),
+      padding: const EdgeInsets.only(top: 20, left: 68),
       child: Transform.rotate(
         angle: labelRotation * math.pi / 180,
-        alignment: Alignment.bottomLeft,
+        alignment: Alignment.bottomCenter,
         child: SizedBox(
           width: kLabelWidth,
           child: Text(
