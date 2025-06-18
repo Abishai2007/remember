@@ -1,4 +1,4 @@
-import 'dart:math' as math;
+import 'dart:math' show min, max;
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
@@ -404,27 +404,26 @@ class _NewScoresState extends State<NewScores> {
             ),
             if (isInActiveRange && hasScore)
               // Score value - only show for days with scores to save space
-              if (isInActiveRange && hasScore)
-                Text(
-                  score.toString(),
-                  style: Theme.of(ctx).textTheme.bodySmall!.copyWith(
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                      color: hasReachedGoal
-                          ? Theme.of(ctx).colorScheme.secondary
-                          : Theme.of(ctx).colorScheme.tertiary,
-                      height: 1),
-                )
-              // Show a dash for days in active range without a score
-              else if (isInActiveRange && !hasScore)
-                Text(
-                  "–", // em dash to indicate no score
-                  style: Theme.of(ctx).textTheme.bodySmall!.copyWith(
-                      fontSize: 10,
-                      color:
-                          Theme.of(ctx).colorScheme.onSurface.withOpacity(0.5),
-                      height: 1),
-                ),
+              Text(
+                score.toString(),
+                style: Theme.of(ctx).textTheme.bodySmall!.copyWith(
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    color: hasReachedGoal
+                        ? Theme.of(ctx).colorScheme.secondary
+                        : Theme.of(ctx).colorScheme.tertiary,
+                    height: 1),
+              )
+            // Show a dash for days in active range without a score
+            else if (isInActiveRange)
+              Text(
+                "–", // em dash to indicate no score
+                style: Theme.of(ctx).textTheme.bodySmall!.copyWith(
+                    fontSize: 10,
+                    color:
+                        Theme.of(ctx).colorScheme.onSurface.withOpacity(0.5),
+                    height: 1),
+              ),
             const SizedBox.shrink(),
           ],
         ),
@@ -642,7 +641,7 @@ class _NewScoresState extends State<NewScores> {
                   duration: const Duration(milliseconds: 500),
                   curve: Curves.easeOutCubic,
                   height: 8,
-                  width: constraints.maxWidth * math.min(1.0, progress),
+                  width: constraints.maxWidth * min(1.0, progress),
                   decoration: BoxDecoration(
                     color: isAchieved
                         ? Theme.of(ctx).colorScheme.secondary
@@ -778,7 +777,7 @@ class _NewScoresState extends State<NewScores> {
         final totalBarAreaWidth = availableWidth * 0.7;
         // Calculate width per bar, with some spacing in mind
         double barWidth =
-            math.min(60, math.max(20, totalBarAreaWidth / dataCount - 10));
+            min(60, max(20, totalBarAreaWidth / dataCount - 10));
 
         // Calculate the goal values
         final dailyGoal = I<CurrentAccount>().dailyGoal;
