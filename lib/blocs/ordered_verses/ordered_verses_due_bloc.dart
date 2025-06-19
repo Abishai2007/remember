@@ -11,7 +11,7 @@ class OrderedVersesDueBloc extends OrderedVersesBloc {
 
   @override
   Future<List<Verse>> mapVersesToBox(List<Verse>? verses, VerseOrder order) {
-    final today = DateService().today;
+    final today = I<DateService>().today;
     return compute(VerseUtil.mapVersesToBoxDue, (verses: verses!, order: order, today: today));
   }
 

@@ -14,7 +14,7 @@ class OrderedVersesKnownBloc extends OrderedVersesBloc {
 
   @override
   Future<List<Verse>> mapVersesToBox(List<Verse>? verses, VerseOrder order) {
-    final today = DateService().today;
+    final today = I<DateService>().today;
     return compute(VerseUtil.mapVersesToBoxKnown, (verses: verses!, order: order, today: today));
   }
 
