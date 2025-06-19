@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
@@ -6,7 +7,6 @@ import 'package:remem_me/widgets/collection/collection.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 import 'package:share_plus/share_plus.dart';
-
 
 typedef OnImportCallback = Function(List<VerseEntity> verses);
 
@@ -68,7 +68,9 @@ class CollectionDetailScreen extends StatelessWidget {
   IconButton _btnShare(BuildContext ctx, CollectionDetailLoadSuccess state) {
     return IconButton(
         tooltip: L10n.of(ctx).t8('Collection.share'),
-        icon: const Icon(Icons.share_rounded),
+        icon: Icon(SystemUtil.isAppleSystem()
+            ? CupertinoIcons.share
+            : Icons.share_rounded),
         onPressed: () => _share(ctx, state));
   }
 

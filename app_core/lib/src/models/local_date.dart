@@ -79,16 +79,56 @@ class LocalDate implements Comparable<LocalDate> {
 
   String formatDayOfWeek(Locale locale) {
     // Format the day of the week using DateFormat.EEEE (e.g., "viernes")
-    return DateFormat.EEEE(locale.toLanguageTag()).format(toDateTimeUtc());
+    return DateFormat.E(locale.toLanguageTag()).format(toDateTimeUtc());
   }
 
   String yMMMd(Locale locale) {
-  return DateFormat.yMMMd(locale.toLanguageTag())
-      .format(toDateTimeUtc());
+    return DateFormat.yMMMd(locale.toLanguageTag())
+        .format(toDateTimeUtc());
+  }
+
+  /// Returns the month and year in the user's locale (e.g., "June 2025" in English or "Juni 2025" in German)
+  String yMMMM(Locale locale) {
+    return DateFormat.yMMMM(locale.toLanguageTag())
+        .format(toDateTimeUtc());
   }
 
   String Md() {
     return DateFormat.Md().format(toDateTimeUtc());
+  }
+
+  /// Returns the first day of the week (Sunday) that contains this date
+  LocalDate startOfWeek() {
+    final dateTime = toDateTimeUtc();
+    // Calculate how many days to subtract to get to Sunday (first day of week)
+    // Sunday is 7 in DateTime's weekday (DateTime uses 1 for Monday, 7 for Sunday)
+    // But we want Sunday as day 0, so we use modulo 7
+    final daysToSubtract = dateTime.weekday % 7;
+    final startOfWeekDate = dateTime.subtract(Duration(days: daysToSubtract));
+    return LocalDate(startOfWeekDate.year, startOfWeekDate.month, startOfWeekDate.day);
+  }
+
+  /// Format the date in a standard format suitable for display
+  String formatDate(Locale locale) {
+    return DateFormat.yMMMd(locale.toLanguageTag()).format(toDateTimeUtc());
+  }
+
+  String formatShortDate(Locale locale) {
+    return DateFormat.MMMd(locale.toLanguageTag()).format(toDateTimeUtc());
+  }
+
+  /// Subtracts the specified number of days from this date.
+  /// Returns a new LocalDate representing the result.
+  LocalDate minusDays(int days) {
+    return LocalDate.epoch(epochDay - days);
+  }
+
+  /// Returns the number of days between this date and the specified date.
+  /// If the specified date is after this date, the result is positive.
+  /// If the specified date is before this date, the result is negative.
+  /// If the dates are the same, the result is zero.
+  int daysSince(LocalDate other) {
+    return other.epochDay - epochDay;
   }
 
   @override

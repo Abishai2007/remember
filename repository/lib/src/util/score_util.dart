@@ -30,6 +30,25 @@ class DayScore extends Equatable {
   }
 }
 
+class WeekScore extends Equatable {
+  final LocalDate startDate;
+  final int change;
+
+  const WeekScore(this.startDate, this.change);
+
+  WeekScore operator +(int value) {
+    return WeekScore(startDate, change + value);
+  }
+
+  @override
+  List<Object?> get props => [startDate, change];
+
+  @override
+  String toString() {
+    return 'WeekScore { startDate: $startDate, change: $change }';
+  }
+}
+
 // Utility class for score calculations and manipulations
 // Do not create entities in its methods as they are used in isolates
 abstract class ScoreUtil {
@@ -60,6 +79,26 @@ abstract class ScoreUtil {
         result[key] = result[key]! + score.change;
       }
     }
+    return result;
+  }
+
+  static Map<String, WeekScore> scoreWeeks(Iterable<ScoreEntity> scores) {
+    final dayScores = scoreDays(scores);
+    final result = <String, WeekScore>{};
+
+    for (var entry in dayScores.entries) {
+      final dayScore = entry.value;
+      // Calculate the start of the week (Sunday) for this date
+      final startOfWeek = dayScore.date.startOfWeek();
+      final key = startOfWeek.formatIso();
+
+      if (result[key] == null) {
+        result[key] = WeekScore(startOfWeek, dayScore.change);
+      } else {
+        result[key] = result[key]! + dayScore.change;
+      }
+    }
+
     return result;
   }
 
