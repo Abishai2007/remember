@@ -81,6 +81,7 @@ class BoxFabRow extends StatelessWidget {
                             if (isNotEmpty) const BoxFabTts(),
                             if (hasRatingFab) const RatingFab(),
                             BoxFabAdd(backgroundColor: primary),
+                            // todo: BoxFabCollections
                           ],
                         );
                       case VerseBox.ALL:

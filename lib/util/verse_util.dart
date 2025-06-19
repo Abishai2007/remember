@@ -8,6 +8,10 @@ import 'package:repository/repository.dart';
 import '../models/book.dart';
 import '../models/verse.dart';
 
+// Record type definitions for isolate computations
+typedef VersesParams = ({List<Verse> verses, VerseOrder order});
+typedef VersesDatedParams = ({List<Verse> verses, VerseOrder order, LocalDate today});
+
 class FromEntitiesArgs {
   final Iterable<VerseEntity> entities;
   final Map<String, Book> books;
@@ -39,38 +43,31 @@ abstract class VerseUtil {
         .toList();
   }
 
-  static List<Verse> mapVersesToBoxAll(List<Verse> verses, VerseOrder order) {
-    // move to service
-    final result = verses.where((verse) {
-      return true;
-    }).toList();
-    result.sort(VerseUtil.compare(order));
+  static List<Verse> mapVersesToBoxAll(VersesParams params) {
+    final result = params.verses.where((verse) => true).toList();
+    result.sort(VerseUtil.compare(params.order));
     return result;
   }
 
-  static List<Verse> mapVersesToBoxNew(List<Verse> verses, VerseOrder order) {
-    final result = verses.where((verse) {
-      return verse.due == null;
-    }).toList();
-    result.sort(VerseUtil.compare(order));
+  static List<Verse> mapVersesToBoxNew(VersesParams params) {
+    final result = params.verses.where((verse) => verse.due == null).toList();
+    result.sort(VerseUtil.compare(params.order));
     return result;
   }
 
-  static List<Verse> mapVersesToBoxDue(List<Verse> verses, VerseOrder order) {
-    final today = DateService().today;
-    final result = verses.where((verse) {
-      return verse.due != null && today >= verse.due!;
-    }).toList();
-    result.sort(VerseUtil.compare(order));
+  static List<Verse> mapVersesToBoxDue(VersesDatedParams params) {
+    final result = params.verses
+        .where((verse) => verse.due != null && params.today >= verse.due!)
+        .toList();
+    result.sort(VerseUtil.compare(params.order));
     return result;
   }
 
-  static List<Verse> mapVersesToBoxKnown(List<Verse> verses, VerseOrder order) {
-    final today = DateService().today;
-    final result = verses.where((verse) {
-      return verse.due != null && verse.due! > today;
-    }).toList();
-    result.sort(VerseUtil.compare(order));
+  static List<Verse> mapVersesToBoxKnown(VersesDatedParams params) {
+    final result = params.verses
+        .where((verse) => verse.due != null && verse.due! > params.today)
+        .toList();
+    result.sort(VerseUtil.compare(params.order));
     return result;
   }
 

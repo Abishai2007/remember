@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
 
@@ -12,8 +13,8 @@ class OrderedVersesNewBloc extends OrderedVersesBloc {
 
 
   @override
-  mapVersesToBox(List<Verse>? verses, VerseOrder order) {
-    return VerseUtil.mapVersesToBoxNew(verses!, order);
+  Future<List<Verse>> mapVersesToBox(List<Verse>? verses, VerseOrder order) {
+    return compute(VerseUtil.mapVersesToBoxNew, (verses: verses!, order: order));
   }
 
   @override

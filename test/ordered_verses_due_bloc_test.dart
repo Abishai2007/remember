@@ -41,10 +41,10 @@ void main() {
     I.registerSingleton<CurrentAccount>(currentAccount);
   });
 
-
   setUp(() {
     // Create a mock instance
-    if(I.isRegistered<FilteredVersesBloc>()) I.unregister<FilteredVersesBloc>();
+    if (I.isRegistered<FilteredVersesBloc>())
+      I.unregister<FilteredVersesBloc>();
     filteredBloc = MockFilteredVerseBloc();
     verse = MockVerse();
     when(() => verse.reference).thenReturn('ref');
@@ -54,15 +54,21 @@ void main() {
     whenListen(
       filteredBloc,
       Stream.fromIterable([
-        FilteredVersesSuccess([verse], date: yesterday),
-        FilteredVersesSuccess([verse], date: today),
+        FilteredVersesSuccess(
+          [verse],
+          reviewedTodayFilter: ReviewedTodayFilter(yesterday),
+        ),
+        FilteredVersesSuccess(
+          [verse],
+          reviewedTodayFilter: ReviewedTodayFilter(today),
+        ),
       ]),
       initialState: FilterInProgress(),
     );
     I.registerSingleton<FilteredVersesBloc>(filteredBloc);
   });
 
-  group('OrderedVersesDueBloc', () {
+  group('OrderedVersesDueBloc', () {  // fixme
     blocTest(
       'does not emit on date change',
       build: () => OrderedVersesDueBloc(),

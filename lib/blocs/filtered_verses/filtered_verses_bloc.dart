@@ -44,7 +44,7 @@ class FilteredVersesBloc
             next is! FilteredVersesSuccess ||
             prev is FilteredVersesSuccess &&
                 listEquals(prev.filteredVerses, next.filteredVerses) &&
-                prev.date == next.date)
+                prev.reviewedTodayFilter.date == next.reviewedTodayFilter.date)
         .debounceTime(const Duration(seconds: 2))
         .listen((state) {
       if (state is FilteredVersesSuccess && !kIsWeb && Platform.isAndroid) {
@@ -58,7 +58,7 @@ class FilteredVersesBloc
     if (versesBloc.state is TaggedVersesSuccess) {
       return FilteredVersesSuccess(
         (versesBloc.state as TaggedVersesSuccess).verses,
-        date: DateService().today,
+        reviewedTodayFilter: ReviewedTodayFilter(DateService().today),
       );
     } else if (versesBloc.state is TaggedVersesInProgress) {
       return FilterInProgress();
@@ -108,7 +108,7 @@ class FilteredVersesBloc
             ? QueryFilter(event.query)
             : state.queryFilter,
         reviewedTodayFilter: event is ReviewedTodayFilterUpdated
-            ? ReviewedTodayFilter(event.value)
+            ? ReviewedTodayFilter(DateService().today, event.value)
             : state.reviewedTodayFilter,
         sharedFilter: event is SharedFilterUpdated
             ? SharedFilter(event.value)
@@ -137,7 +137,7 @@ class FilteredVersesBloc
             : const QueryFilter(),
         reviewedTodayFilter: state is FilteredVersesSuccess
             ? state.reviewedTodayFilter
-            : const ReviewedTodayFilter(),
+            : ReviewedTodayFilter(DateService().today),
         sharedFilter: state is FilteredVersesSuccess
             ? state.sharedFilter
             : const SharedFilter(),
@@ -161,7 +161,7 @@ class FilteredVersesBloc
       yield await compute(_filteredVersesLoadSuccess, (
         tagged: tagged,
         queryFilter: state.queryFilter,
-        reviewedTodayFilter: ReviewedTodayFilter(null),
+        reviewedTodayFilter: ReviewedTodayFilter(event.today, null),
         sharedFilter: state.sharedFilter,
       ));
     }
@@ -192,7 +192,6 @@ class FilteredVersesBloc
 
     return FilteredVersesSuccess(
       verses,
-      date: DateService().today,
       queryFilter: args.queryFilter,
       reviewedTodayFilter: reviewedTodayFilter,
       sharedFilter: sharedFilter,
@@ -201,9 +200,9 @@ class FilteredVersesBloc
 
   static ReviewedTodayFilter _adjustReviewedTodayFilter(
       List<Verse> verses, ReviewedTodayFilter filter) {
-    return verses.any((verse) => verse.review == DateService().today)
+    return verses.any((verse) => verse.review == filter.date) // Use passed today parameter
         ? filter
-        : const ReviewedTodayFilter(null);
+        : ReviewedTodayFilter(filter.date, null);
   }
 
   static SharedFilter _adjustSharedFilter(

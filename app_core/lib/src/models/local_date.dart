@@ -12,7 +12,7 @@ class LocalDate implements Comparable<LocalDate> {
             .difference(DateTime.utc(1970, 1, 1))
             .inDays;
 
-  LocalDate.epoch(this.epochDay);
+  const LocalDate.epoch(this.epochDay);
 
   // parses a string in the format 'yyyy-MM-dd' to a LocalDate
   LocalDate.parse(String isoString)
