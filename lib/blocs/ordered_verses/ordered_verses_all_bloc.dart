@@ -11,8 +11,8 @@ class OrderedVersesAllBloc extends OrderedVersesBloc {
       : super(box: VerseBox.ALL);
 
   @override
-  Future<List<Verse>> mapVersesToBox(List<Verse>? verses, VerseOrder order) {
-    return compute(VerseUtil.mapVersesToBoxAll, (verses: verses!, order: order));
+  Future<List<Verse>> mapVersesToBox(List<Verse> verses, VerseOrder order) {
+    return compute(VerseUtil.mapVersesToBoxAll, (verses: verses, order: order));
   }
 
   @override

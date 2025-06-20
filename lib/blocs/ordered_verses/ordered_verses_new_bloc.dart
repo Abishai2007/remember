@@ -13,8 +13,8 @@ class OrderedVersesNewBloc extends OrderedVersesBloc {
 
 
   @override
-  Future<List<Verse>> mapVersesToBox(List<Verse>? verses, VerseOrder order) {
-    return compute(VerseUtil.mapVersesToBoxNew, (verses: verses!, order: order));
+  Future<List<Verse>> mapVersesToBox(List<Verse> verses, VerseOrder order) {
+    return compute(VerseUtil.mapVersesToBoxNew, (verses: verses, order: order));
   }
 
   @override

@@ -126,7 +126,7 @@ abstract class OrderedVersesBloc
 
   VerseOrder get currentOrder;
 
-  Future<List<Verse>> mapVersesToBox(List<Verse>? verses, VerseOrder order);
+  Future<List<Verse>> mapVersesToBox(List<Verse> verses, VerseOrder order);
 
   @override
   Future<void> close() {
