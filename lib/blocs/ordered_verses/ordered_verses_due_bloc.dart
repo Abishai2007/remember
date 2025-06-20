@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
 
@@ -9,8 +10,9 @@ class OrderedVersesDueBloc extends OrderedVersesBloc {
   OrderedVersesDueBloc() : super(box: VerseBox.DUE);
 
   @override
-  List<Verse> mapVersesToBox(List<Verse>? verses, VerseOrder order) {
-    return VerseUtil.mapVersesToBoxDue(verses!, order);
+  Future<List<Verse>> mapVersesToBox(List<Verse> verses, VerseOrder order) {
+    final today = I<DateService>().today;
+    return compute(VerseUtil.mapVersesToBoxDue, (verses: verses, order: order, today: today));
   }
 
   @override

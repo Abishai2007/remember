@@ -15,7 +15,6 @@ class FilterFailure extends FilteredVersesState {}
 
 class FilteredVersesSuccess extends FilteredVersesState {
   final List<Verse> filteredVerses;
-  final LocalDate date;
   final QueryFilter queryFilter;
   final ReviewedTodayFilter reviewedTodayFilter;
   final SharedFilter sharedFilter;
@@ -23,9 +22,8 @@ class FilteredVersesSuccess extends FilteredVersesState {
 
   FilteredVersesSuccess(
     this.filteredVerses, {
-    required this.date,
+    required this.reviewedTodayFilter,
     this.queryFilter = const QueryFilter(),
-    this.reviewedTodayFilter = const ReviewedTodayFilter(),
     this.sharedFilter = const SharedFilter(),
     this.isUpdating = false,
   });
@@ -33,7 +31,6 @@ class FilteredVersesSuccess extends FilteredVersesState {
   @override
   List<Object?> get props => [
         filteredVerses,
-        date,
         queryFilter,
         reviewedTodayFilter,
         sharedFilter,
@@ -53,7 +50,6 @@ class FilteredVersesSuccess extends FilteredVersesState {
   }) =>
       FilteredVersesSuccess(
         this.filteredVerses,
-        date: date ?? this.date,
         queryFilter: queryFilter ?? this.queryFilter,
         reviewedTodayFilter: reviewedTodayFilter ?? this.reviewedTodayFilter,
         sharedFilter: sharedFilter ?? this.sharedFilter,
@@ -63,7 +59,7 @@ class FilteredVersesSuccess extends FilteredVersesState {
   @override
   String toString() {
     return 'FilteredVersesLoadSuccess { filteredVerses: '
-        '${filteredVerses.length}, date: $date, queryFilter: $queryFilter, '
+        '${filteredVerses.length}, queryFilter: $queryFilter, '
         'reviewedTodayFilter: $reviewedTodayFilter, sharedFilter: $sharedFilter, isUpdating: $isUpdating }';
   }
 }

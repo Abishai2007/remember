@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
-import 'package:remem_me/paths/home_paths.dart';
+import 'package:remem_me/paths/paths.dart';
 import 'package:remem_me/services/rating_service.dart';
 import 'package:remem_me/widgets/button/rating_fab.dart';
 import 'package:remem_me/widgets/widgets.dart';
@@ -78,7 +78,10 @@ class BoxFabRow extends StatelessWidget {
                         return ButtonRow(
                           left: [const HelpButton('verses/')],
                           center: [
-                            if (isNotEmpty) const BoxFabTts(),
+                            if (isNotEmpty)
+                              const BoxFabTts()
+                            else
+                              const BoxFabCollections(),
                             if (hasRatingFab) const RatingFab(),
                             BoxFabAdd(backgroundColor: primary),
                           ],
@@ -280,5 +283,25 @@ class BoxFabTts extends BoxFab {
       BlocProvider.of<SelectionBloc>(ctx).add(SelectionCleared());
     }
     return i;
+  }
+}
+
+class BoxFabCollections extends BoxFab {
+  const BoxFabCollections({super.key, super.backgroundColor});
+
+  @override
+  Widget buildWithBloc(BuildContext ctx, OrderedVersesBloc bloc) {
+    return FloatingActionButton(
+      key: const Key('collectionsBtn'),
+      heroTag: 'collectionsBtn',
+      onPressed: () {
+        BlocProvider.of<NavigationCubit>(ctx).go(CollectionsPath());
+      },
+      backgroundColor: backgroundColor,
+      tooltip: L10n.of(ctx).t8('Collections.title'),
+      child: const Icon(
+        Icons.collections_bookmark_rounded,
+      ),
+    );
   }
 }

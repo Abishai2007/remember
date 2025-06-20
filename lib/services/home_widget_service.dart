@@ -76,14 +76,14 @@ class HomeWidgetService {
     required String emptyMessage,
   }) {
     _log.fine('$runtimeType._updateStackWidget(${allVerses.length} verses)');
-    var verses = VerseUtil.mapVersesToBoxDue(allVerses, orderDue);
+    var verses = VerseUtil.mapVersesToBoxDue((verses: allVerses, order: orderDue, today: DateService().today));
     var box = VerseBox.DUE;
     if (verses.isEmpty) {
-      verses = VerseUtil.mapVersesToBoxKnown(allVerses, orderKnown);
+      verses = VerseUtil.mapVersesToBoxKnown((verses: allVerses, order: orderKnown, today: DateService().today));
       box = VerseBox.KNOWN;
     }
     if (verses.isEmpty) {
-      verses = VerseUtil.mapVersesToBoxNew(allVerses, orderNew);
+      verses = VerseUtil.mapVersesToBoxNew((verses: allVerses, order: orderNew));
       box = VerseBox.NEW;
     }
     return Future.wait<bool?>([

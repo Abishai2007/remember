@@ -40,27 +40,28 @@ class QueryFilter extends VerseFilter {
 
 class ReviewedTodayFilter extends VerseFilter {
   final bool? reviewedToday;
+  final LocalDate date;
 
-  const ReviewedTodayFilter([this.reviewedToday]);
+  const ReviewedTodayFilter(this.date, [this.reviewedToday]);
 
   @override
   bool appliesTo(Verse verse) => true; // Handled by isIncluded/isExcluded
 
   @override
   bool isIncluded(Verse verse) {
-    return reviewedToday == true && verse.review == DateService().today;
+    return reviewedToday == true && verse.review == date;
   }
 
   @override
   bool isExcluded(Verse verse) {
-    return reviewedToday == false && verse.review == DateService().today;
+    return reviewedToday == false && verse.review == date;
   }
 
   @override
-  String toString() => 'ReviewedTodayFilter { reviewedToday: $reviewedToday }';
+  String toString() => 'ReviewedTodayFilter { today: $date, reviewedToday: $reviewedToday }';
 
   @override
-  List<Object?> get props => [reviewedToday];
+  List<Object?> get props => [date, reviewedToday];
 }
 
 class SharedFilter extends VerseFilter {

@@ -92,7 +92,8 @@ abstract class OrderedVersesBloc
         final Account updatedAccount = currentAccountWithOrder(event.order);
         I<CurrentAccount>().setAccount(updatedAccount);
         I<AccountsBloc>().add(EntitiesUpdated([updatedAccount]));
-        yield OrderSuccess(event.order, mapVersesToBox(verses, event.order));
+        final result = await mapVersesToBox(verses, event.order);
+        yield OrderSuccess(event.order, result);
       } catch (e) {
         _log.fine('Cannot update verse order: $e');
         yield OrderFailure();
@@ -105,7 +106,8 @@ abstract class OrderedVersesBloc
   ) async* {
     final state = this.state;
     final order = (state is OrderSuccess) ? state.order : currentOrder;
-    yield OrderSuccess(order, mapVersesToBox(event.verses, order));
+    final result = await mapVersesToBox(event.verses, order);
+    yield OrderSuccess(order, result);
   }
 
   Stream<OrderedVersesState> mapVersesUpdatedToState() async* {
@@ -124,7 +126,7 @@ abstract class OrderedVersesBloc
 
   VerseOrder get currentOrder;
 
-  List<Verse> mapVersesToBox(List<Verse>? verses, VerseOrder order);
+  Future<List<Verse>> mapVersesToBox(List<Verse> verses, VerseOrder order);
 
   @override
   Future<void> close() {

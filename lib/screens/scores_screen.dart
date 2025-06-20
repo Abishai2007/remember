@@ -26,102 +26,90 @@ class _ScoresScreenState extends State<ScoresScreen> {
       child: Scaffold(
         backgroundColor: Theme.of(ctx).colorScheme.surfaceContainerLow,
         appBar: AppBar(
-          titleSpacing: screenSize(ctx) != ScreenSize.small ? 16.0 : 0.0,
-          title: Text(L10n.of(ctx).t8('Scores.title')),
-          actions: [
-            IconButton(
-              icon: Icon(SystemUtil.isAppleSystem()
-                  ? CupertinoIcons.share
-                  : Icons.share_rounded),
-              tooltip: L10n.of(ctx).t8('Scores.share'),
-              onPressed: () => _shareCurrentTab(ctx),
-            ),
-          ],
-        ),
-        body: Column(
-          children: [
-            TabBar(
-              labelColor: Theme.of(ctx).colorScheme.primary,
-              labelPadding: EdgeInsets.symmetric(horizontal: 2.0),
-              indicatorColor: Theme.of(ctx).colorScheme.primary,
-              indicatorWeight: 3,
-              onTap: (index) {
-                setState(() {
-                  _currentTabIndex = index;
-                });
-              },
-              tabs: [
-                _buildScrollableTab(ctx, 'Scores.newest.title'),
-                _buildScrollableTab(ctx, 'Scores.total.title'),
-                _buildScrollableTab(ctx, 'Scores.highest.title'),
-              ],
-            ),
-            Divider(
-              height: 0,
-              thickness: 1,
-              color: Theme.of(ctx).colorScheme.primary,
-            ),
-            Expanded(
-              child: SafeArea(
-                child: RepaintBoundary(
-                  key: _screenshotKey,
-                  child: const TabBarView(
-                    children: [
-                      NewScores(),
-                      TotalScores(),
-                      HighScores(),
-                    ],
-                  ),
-                ),
+            titleSpacing: screenSize(ctx) != ScreenSize.small ? 16.0 : 0.0,
+            title: Text(L10n.of(ctx).t8('Scores.title')),
+            actions: [
+              IconButton(
+                icon: Icon(SystemUtil.isAppleSystem()
+                    ? CupertinoIcons.share
+                    : Icons.share_rounded),
+                tooltip: L10n.of(ctx).t8('Scores.share'),
+                onPressed: () => _shareCurrentTab(ctx),
               ),
-            )
-          ],
-        ),
+            ]),
+        body: Column(children: [
+          TabBar(
+            labelColor: Theme.of(ctx).colorScheme.primary,
+            labelPadding: EdgeInsets.symmetric(horizontal: 2.0),
+            indicatorColor: Theme.of(ctx).colorScheme.primary,
+            indicatorWeight: 3,
+            onTap: (index) {
+              setState(() {
+                _currentTabIndex = index;
+              });
+            },
+            tabs: [
+              _buildScrollableTab(ctx, 'Scores.newest.title'),
+              _buildScrollableTab(ctx, 'Scores.total.title'),
+              _buildScrollableTab(ctx, 'Scores.highest.title'),
+            ],
+          ),
+          Divider(
+            height: 0,
+            thickness: 1,
+            color: Theme.of(ctx).colorScheme.primary,
+          ),
+          Expanded(
+              child: SafeArea(
+                  child: RepaintBoundary(
+                      key: _screenshotKey,
+                      child: const TabBarView(children: [
+                        NewScores(),
+                        TotalScores(),
+                        HighScores(),
+                      ])))),
+        ]),
         drawer: size == ScreenSize.small ? NavDrawer() : null,
       ),
     );
   }
 
-  void _shareCurrentTab(BuildContext context) {
-    String title;
+  void _shareCurrentTab(BuildContext ctx) {
+    String tabLabel;
     switch (_currentTabIndex) {
       case 0:
-        title = L10n.of(context).t8('Scores.newest.title');
+        tabLabel = L10n.of(ctx).t8('Scores.newest.title');
         break;
       case 1:
-        title = L10n.of(context).t8('Scores.total.title');
+        tabLabel = L10n.of(ctx).t8('Scores.total.title');
         break;
       case 2:
-        title = L10n.of(context).t8('Scores.highest.title');
+        tabLabel = L10n.of(ctx).t8('Scores.highest.title');
         break;
       default:
-        title = L10n.of(context).t8('Scores.title');
+        tabLabel = L10n.of(ctx).t8('Scores.title');
     }
-
-    final text = '${L10n.of(context).t8('Scores.share.message')} - $title';
+    final appName = L10n.of(ctx).t8('App.name');
+    final scoresTitle = L10n.of(ctx).t8('Scores.title');
+    final message = L10n.of(ctx).t8('Scores.share.message');
+    final localePath = L10n.of(ctx).t8('Documentation.path');
 
     // Call the shareWidgetScreenshot function directly from the share module
     share.shareWidgetScreenshot(
       _screenshotKey,
-      title: title,
-      text: text,
+      title: '$appName - $scoresTitle',
+      text: '$message - $tabLabel • https://www.remem.me/$localePath',
     );
   }
 
   Widget _buildScrollableTab(BuildContext ctx, String key) {
-    return Container(
-      //constraints: const BoxConstraints(maxWidth: 150), // Limit max width
-      child: Tab(
+    return Tab(
         child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Text(
-            L10n.of(ctx).t8(key),
-            overflow: TextOverflow.visible, // Allow text to overflow
-            softWrap: false, // Prevent text from wrapping to the next line
-          ),
-        ),
-      ),
-    );
+            scrollDirection: Axis.horizontal,
+            child: Text(
+              L10n.of(ctx).t8(key),
+              overflow: TextOverflow.visible, // Allow text to overflow
+              softWrap: false, // Prevent text from wrapping to the next line
+            )));
   }
 }
-
