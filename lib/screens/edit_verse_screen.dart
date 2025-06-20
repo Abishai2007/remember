@@ -309,6 +309,10 @@ class EditVerseScreenState
 
   List<Widget> _passageRows() {
     final currentValue = _passageKey.currentState?.value;
+    var font = widget.account.fontType.name;
+    if (widget.account.language.languageCode == 'he') {
+      font += 'Hebrew';
+    }
     return [
       if ((I<Settings>().getBool(Settings.TIP_VERSE_FORMAT) ?? true) &&
           (currentValue is String && currentValue.isNotEmpty)) ...[
@@ -328,7 +332,7 @@ class EditVerseScreenState
           l10nKey: 'Verse.passage',
           textDirection: widget.account.languageDirection,
           initialValue: widget.shared?.passage ?? widget.entity?.passage,
-          fontFamily: widget.account.fontType.name,
+          fontFamily: font,
           validator: Validators.compose([
             Validators.required<String?>(context),
             Validators.maxLength(context, 50000),

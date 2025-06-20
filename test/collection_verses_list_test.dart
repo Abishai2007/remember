@@ -87,7 +87,14 @@ void main() {
         ],
         description: '',
         publisher:
-            Publisher(1, 'pub', language: Locale('en'), langRef: Locale('en')),
+            Publisher(1, 'pub',
+                language: Locale('en'),
+                langRef: Locale('en'),
+                referenceIncluded: true,
+                topicPreferred: false,
+                canon: Canon.protestant,
+                fontType: FontType.Serif
+            ),
         created: LocalDate.today(),
       );
     });
@@ -179,7 +186,11 @@ void main() {
           verses: [],
           description: '',
           publisher: Publisher(1, 'pub',
-              language: Locale('en'), langRef: Locale('en')),
+              language: Locale('en'), langRef: Locale('en'),
+              referenceIncluded: true,
+              topicPreferred: false,
+              canon: Canon.protestant,
+              fontType: FontType.Serif),
           created: LocalDate.today());
       when(() => settings.getBool(Settings.TIP_COLLECTION_VERSE))
           .thenReturn(true);

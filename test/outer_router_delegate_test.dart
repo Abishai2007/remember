@@ -409,7 +409,12 @@ void main() {
           Future.value(Collection(1, 'label', 'name',
               description: 'descr',
               publisher: Publisher(1, 'pub',
-                  language: Locale('en'), langRef: Locale('en')),
+                  language: Locale('en'),
+                  langRef: Locale('en'),
+                  referenceIncluded: true,
+                  topicPreferred: false,
+                  canon: Canon.protestant,
+                  fontType: FontType.Serif),
               created: LocalDate.today())));
     });
 

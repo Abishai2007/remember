@@ -44,6 +44,7 @@ class ShareFlashcardBloc extends FlashcardBloc {
     try {
       yield FlashcardLoadInProgress();
       final verse = await _fetchShareVerse(event.id);
+      I<CurrentAccount>().setPublisher(verse.publisher);
       yield* mapLoadedToState(FlashcardLoaded(
           box: VerseBox.ALL,
           verses: [verse],
@@ -112,6 +113,7 @@ class ShareFlashcardBloc extends FlashcardBloc {
 
   @override
   Future<void> close() {
+    I<CurrentAccount>().setPublisher(null);
     _launchedSubscription.cancel();
     return super.close();
   }

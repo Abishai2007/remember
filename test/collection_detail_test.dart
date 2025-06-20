@@ -94,8 +94,16 @@ void main() {
       'Test',
       'Test Collection',
       description: 'This is a test collection.',
-      publisher: const Publisher(1, 'test',
-          language: Locale('en'), langRef: Locale('en')),
+      publisher: const Publisher(
+        1,
+        'test',
+        language: Locale('en'),
+        langRef: Locale('en'),
+        referenceIncluded: true,
+        topicPreferred: false,
+        canon: Canon.protestant,
+        fontType: FontType.Serif,
+      ),
       created: LocalDate(2010, 3, 24),
       verses: [
         Verse('r1', 'p1', id: 1, modified: 0, accountId: 1),

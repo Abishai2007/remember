@@ -64,12 +64,12 @@ class CurrentAccount extends Cubit<Account?> {
   }
 
   /// Sets the current publisher
-  /// needs to be set (and unset) by CollectionDetailBloc
+  /// needs to be set (and unset) by CollectionDetailBloc or ShareFlashcardBloc
   Future<void> setPublisher(Publisher? publisher) async {
     _publisher = publisher;
     if (publisher != null) {
       _publisherBooks = await BookService()
-          .loadBooks(publisher.langRef, Canon.protestant); // todo: canon
+          .loadBooks(publisher.langRef, publisher.canon);
     } else {
       _publisherBooks = null;
     }
@@ -94,11 +94,12 @@ class CurrentAccount extends Cubit<Account?> {
   }
 
   bool get topicPreferred {
-    return state != null && state!.topicPreferred;
+    return _publisher?.topicPreferred ?? state != null && state!.topicPreferred;
   }
 
   bool get referenceIncluded {
-    return state != null && state!.referenceIncluded;
+    return _publisher?.referenceIncluded ??
+        state != null && state!.referenceIncluded;
   }
 
   Locale get language {
@@ -146,11 +147,10 @@ class CurrentAccount extends Cubit<Account?> {
   }
 
   String get font {
-    var family = FontType.Serif.name;
-    if (state != null) {
-      family = state!.fontType.name;
-      if (state!.language.languageCode == 'he') family += 'Hebrew';
-    }
+    var family = _publisher?.fontType.name ??
+        state?.fontType.name ??
+        FontType.Serif.name;
+    if (language.languageCode == 'he') family += 'Hebrew';
     return family;
   }
 
