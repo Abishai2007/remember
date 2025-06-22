@@ -167,13 +167,13 @@ class VerseService {
 
   bool hasRange(String reference) {
     return reference.contains(
-        RegExp(r'\d+\s*' + VerseUtil.delimiter + r'\d*\s*[-〜一—][\d\s]*$'));
+        RegExp(r'\d+\s*' + VerseUtil.delimiter + r'\s*\d*\s*[-〜一—][\d\s]*$'));
   }
 
   int last(String reference) {
     final pattern = RegExp(r'(?<=\d+\s*' +
         VerseUtil.delimiter +
-        r'\d*\s*[-〜一—]\s*)\d+(?=\w*\s*$)');
+        r'\s*\d*\s*[-〜一—]\s*)\d+(?=\w*\s*$)');
     final match = pattern.firstMatch(reference);
     return match == null ? 0 : int.parse(match.group(0)!);
   }

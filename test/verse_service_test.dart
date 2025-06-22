@@ -283,5 +283,43 @@ void main() {
       final result = await VerseService().fromEntities(data);
       expect(result[0].rank, 0);
     });
+
+    test('last() should return the ending verse number from a range', () {
+      // Test with standard dash
+      expect(VerseService().last('John 1:3-5'), 5);
+      // Test with different dash types
+      expect(VerseService().last('John 1:3〜5'), 5);
+      expect(VerseService().last('John 1:3一5'), 5);
+      expect(VerseService().last('John 1:3—5'), 5);
+      // Test with spaces
+      expect(VerseService().last('John 1:3 - 5'), 5);
+      // Test with larger numbers
+      expect(VerseService().last('Psalm 119:100-105'), 105);
+      // Test with comma instead of colon
+      expect(VerseService().last('Psalm 37, 35-36'), 36);
+      // Test with no range
+      expect(VerseService().last('John 1:3'), 0);
+      // Test with invalid format
+      expect(VerseService().last('invalid reference'), 0);
+    });
+
+    test('hasRange() should detect if a reference contains a verse range', () {
+      // Test with standard dash
+      expect(VerseService().hasRange('John 1:3-5'), isTrue);
+      // Test with different dash types
+      expect(VerseService().hasRange('John 1:3〜5'), isTrue);
+      expect(VerseService().hasRange('John 1:3一5'), isTrue);
+      expect(VerseService().hasRange('John 1:3—5'), isTrue);
+      // Test with spaces
+      expect(VerseService().hasRange('John 1:3 - 5'), isTrue);
+      // Test with comma instead of colon
+      expect(VerseService().hasRange('Psalm 37, 35-36'), isTrue);
+      // Test with no range
+      expect(VerseService().hasRange('John 1:3'), isFalse);
+      // Test with invalid format
+      expect(VerseService().hasRange('invalid reference'), isFalse);
+      // Test with chapter range instead of verse range
+      expect(VerseService().hasRange('John 1-2'), isFalse);
+    });
   });
 }
