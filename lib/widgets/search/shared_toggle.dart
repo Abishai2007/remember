@@ -15,11 +15,11 @@ class SharedToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<FilteredVersesBloc, FilteredVersesState>(
         builder: (ctx, filteredState) {
-      final shared =
-          (filteredState as FilteredVersesSuccess).sharedFilter.shared;
       return FilterToggle(
         title: L10n.of(ctx).t8('Filter.shared'),
-        filterState: shared,
+        filterState: filteredState is FilteredVersesSuccess
+            ? filteredState.sharedFilter.shared
+            : null,
         items: verses,
         onToggle: (value) {
           BlocProvider.of<FilteredVersesBloc>(ctx)

@@ -8,17 +8,18 @@ import 'filter_toggle.dart';
 
 class ReviewedTodayToggle extends StatelessWidget {
   final Iterable<Verse> verses;
+
   const ReviewedTodayToggle(this.verses, {super.key});
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<FilteredVersesBloc, FilteredVersesState>(
         builder: (ctx, filteredState) {
-      final reviewedToday =
-          (filteredState as FilteredVersesSuccess).reviewedTodayFilter.reviewedToday;
       return FilterToggle(
         title: L10n.of(ctx).t8('Filter.reviewedToday'),
-        filterState: reviewedToday,
+        filterState: filteredState is FilteredVersesSuccess
+            ? (filteredState).reviewedTodayFilter.reviewedToday
+            : null,
         items: verses,
         onToggle: (value) {
           BlocProvider.of<FilteredVersesBloc>(ctx)
