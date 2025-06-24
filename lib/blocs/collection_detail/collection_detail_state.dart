@@ -22,16 +22,35 @@ class CollectionDetailLoadInProgress extends CollectionDetailState {
 class CollectionDetailLoadSuccess extends CollectionDetailState {
   final Collection collection;
   final bool isUpdating;
+  final bool loadingVerses;
+  final int versesLoaded;
+  final int totalVerses;
 
-  const CollectionDetailLoadSuccess(this.collection, {this.isUpdating = false});
+  const CollectionDetailLoadSuccess(
+    this.collection, {
+    this.isUpdating = false,
+    this.loadingVerses = false,
+    this.versesLoaded = 0,
+    this.totalVerses = 0,
+  });
 
   @override
-  List<Object?> get props => [collection, isUpdating];
+  List<Object?> get props => [collection, isUpdating, loadingVerses, versesLoaded, totalVerses];
 
-  CollectionDetailLoadSuccess copyWith(
-          {Collection? collection, bool? isUpdating}) =>
-      CollectionDetailLoadSuccess(collection ?? this.collection,
-          isUpdating: isUpdating ?? this.isUpdating);
+  CollectionDetailLoadSuccess copyWith({
+    Collection? collection,
+    bool? isUpdating,
+    bool? loadingVerses,
+    int? versesLoaded,
+    int? totalVerses,
+  }) =>
+      CollectionDetailLoadSuccess(
+        collection ?? this.collection,
+        isUpdating: isUpdating ?? this.isUpdating,
+        loadingVerses: loadingVerses ?? this.loadingVerses,
+        versesLoaded: versesLoaded ?? this.versesLoaded,
+        totalVerses: totalVerses ?? this.totalVerses,
+      );
 }
 
 // todo: general failure state mixin

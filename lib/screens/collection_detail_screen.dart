@@ -51,8 +51,13 @@ class CollectionDetailScreen extends StatelessWidget {
                                     children: [
                                       _collectionInfo(ctx, state),
                                       const Divider(thickness: 1.0, height: 0),
-                                      CollectionVersesList(
-                                          collection: state.collection),
+                                      if (state.loadingVerses && state.collection.verses.isEmpty)
+                                        _loadingIndicator(state)
+                                      else
+                                        CollectionVersesList(
+                                            collection: state.collection),
+                                      if (state.loadingVerses && state.collection.verses.isNotEmpty)
+                                        _loadingProgressFooter(state),
                                     ])),
                           ),
                         ),
@@ -91,5 +96,29 @@ class CollectionDetailScreen extends StatelessWidget {
         '${collectionState.collection.name}';
     Share.share('$WEB_URL/collections/${collectionState.collection.id}\n\n'
         '$subject');
+  }
+
+  Widget _loadingIndicator(CollectionDetailLoadSuccess state) {
+    return const Padding(
+      padding: EdgeInsets.all(16.0),
+      child: Center(
+        child: CircularProgressIndicator(),
+      ),
+    );
+  }
+
+  Widget _loadingProgressFooter(CollectionDetailLoadSuccess state) {
+    final progress = state.versesLoaded / state.totalVerses;
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          LinearProgressIndicator(value: progress),
+          const SizedBox(height: 8),
+          Text('Loading verses: ${state.versesLoaded}/${state.totalVerses}'),
+        ],
+      ),
+    );
   }
 }
