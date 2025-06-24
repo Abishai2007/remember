@@ -34,8 +34,8 @@ class CollectionsState extends Equatable {
     return CollectionsState(
         collections: collections ?? this.collections,
         fetchStatus: fetchStatus ?? this.fetchStatus,
-        nextCursor: nextCursor,
-        previousCursor: previousCursor,
+        nextCursor: nextCursor ?? this.nextCursor,
+        previousCursor: previousCursor ?? this.previousCursor,
         query: query ?? this.query,
     );
   }

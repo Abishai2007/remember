@@ -291,4 +291,78 @@ void main() {
       expect(true, true);
     });
   });
+
+  group('CollectionsState.copyWith behavior', () {
+    test('copyWith preserves nextCursor when not explicitly provided', () {
+      const originalCursor = 'original_cursor';
+      final originalState = CollectionsState(
+        nextCursor: originalCursor,
+        fetchStatus: Status.done,
+      );
+
+      // Call copyWith with only fetchStatus
+      final newState = originalState.copyWith(
+        fetchStatus: Status.active,
+      );
+
+      // Verify that nextCursor is preserved
+      expect(newState.nextCursor, equals(originalCursor));
+      expect(newState.fetchStatus, equals(Status.active));
+    });
+
+    test('copyWith preserves previousCursor when not explicitly provided', () {
+      const originalCursor = 'original_previous';
+      final originalState = CollectionsState(
+        previousCursor: originalCursor,
+        fetchStatus: Status.done,
+      );
+
+      // Call copyWith with only fetchStatus
+      final newState = originalState.copyWith(
+        fetchStatus: Status.active,
+      );
+
+      // Verify that previousCursor is preserved
+      expect(newState.previousCursor, equals(originalCursor));
+      expect(newState.fetchStatus, equals(Status.active));
+    });
+
+    test('intermediate state updates during fetch preserve cursor values', () {
+      // This test specifically targets the scenario in the bug
+      const cursor = 'bz0xNSZwPVRydWU=';
+      final originalState = CollectionsState(
+        collections: List.generate(5, (i) => Collection(
+          i,
+          'test-$i',
+          'Test Collection $i',
+          description: 'Test Description $i',
+          publisher: Publisher(
+            1,
+            'Test Publisher',
+            language: const Locale('en'),
+            langRef: const Locale('en'),
+            referenceIncluded: true,
+            topicPreferred: false,
+            canon: Canon.protestant,
+            fontType: FontType.Sans,
+          ),
+          created: LocalDate(2023, 6, 24),
+          downloads: 5,
+          size: 10,
+          verses: const [],
+        )),
+        nextCursor: cursor,
+        fetchStatus: Status.done,
+      );
+
+      // Simulate the first state update during _mapCollectionsFetchedToState
+      final intermediateState = originalState.copyWith(
+        fetchStatus: Status.active,
+      );
+
+      // Verify that nextCursor is preserved and hasReachedMax remains false
+      expect(intermediateState.nextCursor, equals(cursor));
+      expect(intermediateState.hasReachedMax, isFalse);
+    });
+  });
 }
