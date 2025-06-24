@@ -63,7 +63,9 @@ class EditVerseScreenState
       _includeNumbers = I<Settings>().getBool(Settings.INCLUDE_NUMBERS) ?? true;
       //errors = {'reference': ['not recognized']};
     });
-    I<BibleService>().init(widget.account.language).then((_) => _createQuery());
+    I<BibleService>()
+        .init(widget.account.language, checksApi: true)
+        .then((_) => _createQuery());
   }
 
   @override
