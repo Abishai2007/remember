@@ -63,8 +63,12 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
     }
   }
 
-  Future<List<Collection>> fetchCollections(Query query) {
-    return service.fetchCollections(query);
+  Future<Batch> fetchCollectionBatch(Query query, {String? cursor}) {
+    return service.fetchCollectionBatch(query, cursor: cursor);
+  }
+
+  Future<List<Collection>> fetchCollections(Query query, {String? cursor}) {
+    return service.fetchCollections(query, cursor: cursor);
   }
 
   Stream<CollectionsState> _mapSearchDisplayedToState(
@@ -83,12 +87,13 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
       CollectionsInitiated event) async* {
     yield CollectionsState(query: event.query, fetchStatus: Status.active);
     try {
-      final collections = await fetchCollections(event.query);
+      final batch = await fetchCollectionBatch(event.query);
       yield state.copyWith(
         query: event.query,
         fetchStatus: Status.done,
-        collections: collections,
-        hasReachedMax: service.hasReachedMax(collections.length),
+        collections: batch.results,
+        nextCursor: _extractCursor(batch.next),
+        previousCursor: _extractCursor(batch.previous),
       );
     } on Exception {
       yield state.copyWith(
@@ -104,19 +109,35 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
     } else {
       try {
         yield state.copyWith(fetchStatus: Status.active);
-        final collections = await service.fetchCollections(state.query,
-            offset: state.collections.length);
-        yield collections.isEmpty
-            ? state.copyWith(fetchStatus: Status.done, hasReachedMax: true)
-            : state.copyWith(
-                fetchStatus: Status.done,
-                collections: List.of(state.collections)..addAll(collections),
-                hasReachedMax: service.hasReachedMax(collections.length),
-              );
+        final batch = await service.fetchCollectionBatch(
+          state.query,
+          cursor: state.nextCursor,
+        );
+
+        if (batch.results.isEmpty) {
+          yield state.copyWith(
+            fetchStatus: Status.done,
+            nextCursor: null,
+          );
+        } else {
+          yield state.copyWith(
+            fetchStatus: Status.done,
+            collections: List.of(state.collections)..addAll(batch.results),
+            nextCursor: _extractCursor(batch.next),
+            previousCursor: _extractCursor(batch.previous),
+          );
+        }
       } on Exception {
         yield state.copyWith(fetchStatus: Status.broken);
       }
     }
+  }
+
+  String? _extractCursor(String? url) {
+    if (url == null) return null;
+
+    final uri = Uri.parse(url);
+    return uri.queryParameters['cursor'];
   }
 
   @override
@@ -130,7 +151,7 @@ class ImportedBloc extends CollectionsBloc {
   ImportedBloc();
 
   @override
-  Future<List<Collection>> fetchCollections(Query query) {
+  Future<List<Collection>> fetchCollections(Query query, {String? cursor}) {
     final account = I<CurrentAccount>().state;
     if (account != null) {
       return service.fetchImported(account);
