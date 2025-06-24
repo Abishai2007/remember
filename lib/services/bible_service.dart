@@ -24,6 +24,7 @@ class BibleService {
   late Map<String, BibleSite> sites;
   Map<String, BibleVersion>? versions;
   late Map<String, Map<String, String>> books;
+  int _api = 0;
 
   BibleService._internal();
 
@@ -31,17 +32,19 @@ class BibleService {
     return _instance;
   }
 
-  Future<void> init(Locale locale) async {
+  Future<void> init(Locale locale, {bool checksApi = false}) async {
     locale = TextUtil.bibleLocale(locale) ?? L10n.current.locale;
-    int newApi = await _fetchApiVersion();
-    final oldApi = I<Settings>().getInt(Settings.BIBLE_API) ?? 0;
-    if (newApi > oldApi || !TextUtil.localeScriptEqual(_locale, locale)) {
+    if(_api == 0 || checksApi) {
+      _api = await _fetchApiVersion();
+    }
+    int prevApi = I<Settings>().getInt(Settings.BIBLE_API) ?? 0;
+    if (_api > prevApi || !TextUtil.localeScriptEqual(_locale, locale)) {
       _locale = locale;
       var body = await _fetchPatterns(locale);
       books = _booksFromJson(body);
       sites = _sitesFromJson(body);
       versions = _versionsFromJson(body);
-      I<Settings>().putInt(Settings.BIBLE_API, newApi);
+      if (_api > prevApi) I<Settings>().putInt(Settings.BIBLE_API, _api);
     }
   }
 

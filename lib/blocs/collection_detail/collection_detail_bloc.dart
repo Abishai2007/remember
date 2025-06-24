@@ -66,17 +66,60 @@ class CollectionDetailBloc
       CollectionDetailLoaded event) async* {
     try {
       debugPrint('mapCollectionDetailLoadedToState');
+      // First fetch collection metadata without verses
       final collection = await service.fetchCollection(event.id);
       debugPrint('collection: ${collection.id}');
       await currentAccount.setPublisher(collection.publisher);
-      final rankedVerses = collection.verses
-          .map((verse) => verse.copyWith(
-              rank: VerseUtil.rank(verse.reference, currentAccount.books)))
-          .toList();
-      rankedVerses.sort(VerseUtil.compare(_detectedSortOrder(rankedVerses)));
-      debugPrint('rankedVerses: ${rankedVerses.length}');
+
+      // Create a copy of collection with empty verses list to display immediately
+      final List<Verse> initialVerses = collection.verses.isEmpty ? <Verse>[] : collection.verses.sublist(0, 0);
+      final totalVerses = collection.verses.length;
+
+      // Yield initial state with empty verses list but show we're loading verses
       yield CollectionDetailLoadSuccess(
-          collection.copyWith(verses: rankedVerses));
+          collection.copyWith(verses: initialVerses),
+          loadingVerses: true,
+          versesLoaded: 0,
+          totalVerses: totalVerses);
+
+      // Load verses in chunks
+      const int chunkSize = 50;
+      List<Verse> processedVerses = <Verse>[];
+
+      for (int i = 0; i < collection.verses.length; i += chunkSize) {
+        final endIndex = (i + chunkSize < collection.verses.length)
+            ? i + chunkSize
+            : collection.verses.length;
+
+        // Process this chunk of verses
+        final chunkVerses = collection.verses.sublist(i, endIndex);
+        final rankedChunkVerses = chunkVerses
+            .map((verse) => verse.copyWith(
+                rank: VerseUtil.rank(verse.reference, currentAccount.books)))
+            .toList();
+
+        processedVerses.addAll(rankedChunkVerses);
+        processedVerses.sort(VerseUtil.compare(_detectedSortOrder(processedVerses)));
+
+        // Yield updated state with processed verses so far
+        yield CollectionDetailLoadSuccess(
+            collection.copyWith(verses: processedVerses),
+            loadingVerses: endIndex < collection.verses.length,
+            versesLoaded: endIndex,
+            totalVerses: totalVerses);
+
+        // Add a small delay to allow UI to update
+        await Future.delayed(const Duration(milliseconds: 10));
+      }
+
+      // Yield final state with all verses loaded
+      debugPrint('rankedVerses: ${processedVerses.length}');
+      yield CollectionDetailLoadSuccess(
+          collection.copyWith(verses: processedVerses),
+          loadingVerses: false,
+          versesLoaded: totalVerses,
+          totalVerses: totalVerses);
+
     } on FetchException {
       I<NavigationCubit>().go(CollectionsPath());
       yield CollectionDetailLoadInProgress(event.id);

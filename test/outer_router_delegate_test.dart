@@ -160,7 +160,8 @@ void main() {
     I.registerSingleton<TtsService>(ttsService);
 
     final bibleService = MockBibleService();
-    when(() => bibleService.init(any())).thenAnswer((_) async {});
+    when(() => bibleService.init(any(), checksApi: any(named: 'checksApi')))
+        .thenAnswer((_) => Future<void>.value());
     when(() => bibleService.query(any(), any(), any())).thenReturn(null);
     I.registerSingleton<BibleService>(bibleService);
 

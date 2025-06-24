@@ -23,14 +23,14 @@ class CollectionService {
     httpClient = I<http.Client>();
   }
 
-  Future<List<Collection>> fetchCollections(Query query,
-      {offset = 0, Account? account}) async {
+  Future<Batch> fetchCollectionBatch(Query query,
+      {String? cursor, Account? account}) async {
     final params = {
       'search': query.search,
       'language': query.language,
       'ordering': _ordering(query.order),
-      'limit': _fetchLimit.toString(),
-      'offset': offset.toString()
+      // Always include cursor parameter to force cursor-based pagination
+      'cursor': cursor ?? '',
     };
     if (query.importedOnly && account != null) {
       params['imported_by'] = account.id.toString();
@@ -39,9 +39,15 @@ class CollectionService {
     final response = await httpClient.get(uri);
     if (response.statusCode == 200) {
       final body = json.decode(response.body);
-      return Batch.fromJson(body).results;
+      return Batch.fromJson(body);
     }
     throw FetchException(response.statusCode, 'Error fetching collections');
+  }
+
+  Future<List<Collection>> fetchCollections(Query query,
+      {String? cursor, Account? account}) async {
+    final batch = await fetchCollectionBatch(query, cursor: cursor, account: account);
+    return batch.results;
   }
 
   Future<List<Collection>> fetchImported(Account account) async {
@@ -75,7 +81,8 @@ class CollectionService {
         response.statusCode, 'Error fetching collection with id: $id');
   }
 
-  bool hasReachedMax(int collectionsCount) => collectionsCount < _fetchLimit;
+  bool hasNextPage(Batch batch) => batch.next != null;
+  bool hasPreviousPage(Batch batch) => batch.previous != null;
 
   String _ordering(CollectionOrder order) {
     switch (order) {
