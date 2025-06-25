@@ -6,23 +6,27 @@ class CollectionsState extends Equatable {
   final String? nextCursor;
   final String? previousCursor;
   final Query query;
-  final bool hasReachedMax;
 
   const CollectionsState({
     this.collections = const <Collection>[],
     this.fetchStatus = Status.none,
     this.nextCursor,
     this.previousCursor,
-    this.query = const Query(),  // todo: use account language
-    this.hasReachedMax = false,
+    this.query = const Query(), // todo: use account language
   });
 
   @override
-  List<Object?> get props => [collections, fetchStatus, nextCursor, previousCursor, query, hasReachedMax];
+  List<Object?> get props => [
+        collections,
+        fetchStatus,
+        nextCursor,
+        previousCursor,
+        query,
+      ];
 
   @override
   String toString() => 'CollectionsState { collections: ${collections.length}, '
-      'fetchStatus: $fetchStatus, hasReachedMax: $hasReachedMax, nextCursor: $nextCursor, query: $query }';
+      'fetchStatus: $fetchStatus, nextCursor: $nextCursor, query: $query }';
 
   CollectionsState copyWith({
     List<Collection>? collections,
@@ -30,15 +34,16 @@ class CollectionsState extends Equatable {
     String? nextCursor,
     String? previousCursor,
     Query? query,
-    bool? hasReachedMax,
+    List<String> nullValues = const [],
   }) {
     return CollectionsState(
-        collections: collections ?? this.collections,
-        fetchStatus: fetchStatus ?? this.fetchStatus,
-        nextCursor: nextCursor ?? this.nextCursor,
-        previousCursor: previousCursor ?? this.previousCursor,
-        query: query ?? this.query,
-        hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+      collections: collections ?? this.collections,
+      fetchStatus: fetchStatus ?? this.fetchStatus,
+      nextCursor: nextCursor ??
+          (nullValues.contains('nextCursor') ? null : this.nextCursor),
+      previousCursor: previousCursor ??
+          (nullValues.contains('previousCursor') ? null : this.previousCursor),
+      query: query ?? this.query,
     );
   }
 }

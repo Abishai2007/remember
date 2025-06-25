@@ -88,13 +88,18 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
     yield CollectionsState(query: event.query, fetchStatus: Status.active);
     try {
       final batch = await fetchCollectionBatch(event.query);
+      final nextCursor = _extractCursor(batch.next);
+      final previousCursor = _extractCursor(batch.previous);
       yield state.copyWith(
-        query: event.query,
-        fetchStatus: Status.done,
-        collections: batch.results,
-        nextCursor: _extractCursor(batch.next),
-        previousCursor: _extractCursor(batch.previous),
-      );
+          query: event.query,
+          fetchStatus: Status.done,
+          collections: batch.results,
+          nextCursor: nextCursor,
+          previousCursor: previousCursor,
+          nullValues: [
+            if (nextCursor == null) 'nextCursor',
+            if (previousCursor == null) 'previousCursor',
+          ]);
     } on Exception {
       yield state.copyWith(
         fetchStatus: Status.broken,
@@ -104,7 +109,7 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
 
   Stream<CollectionsState> _mapCollectionsFetchedToState() async* {
     debugPrint('_mapCollectionsFetchedToState: $state');
-    if (state.hasReachedMax) {
+    if (state.nextCursor == null) {
       yield state;
     } else {
       try {
@@ -117,17 +122,20 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
         if (batch.results.isEmpty) {
           yield state.copyWith(
             fetchStatus: Status.done,
-            hasReachedMax: true,
-            nextCursor: null,
+            nullValues: ['nextCursor'],
           );
         } else {
+          final nextCursor = _extractCursor(batch.next);
+          final previousCursor = _extractCursor(batch.previous);
           yield state.copyWith(
-            fetchStatus: Status.done,
-            collections: List.of(state.collections)..addAll(batch.results),
-            nextCursor: _extractCursor(batch.next),
-            previousCursor: _extractCursor(batch.previous),
-            hasReachedMax: batch.next == null,
-          );
+              fetchStatus: Status.done,
+              collections: List.of(state.collections)..addAll(batch.results),
+              nextCursor: nextCursor,
+              previousCursor: previousCursor,
+              nullValues: [
+                if (nextCursor == null) 'nextCursor',
+                if (previousCursor == null) 'previousCursor',
+              ]);
         }
       } on Exception {
         yield state.copyWith(fetchStatus: Status.broken);

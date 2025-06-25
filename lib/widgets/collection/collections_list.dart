@@ -60,7 +60,7 @@ class _CollectionsListState extends State<CollectionsList> {
                         : const BottomLoader()
                     : CollectionTile(state.collections[index]);
               },
-              itemCount: state.hasReachedMax
+              itemCount: state.nextCursor == null
                   ? state.collections.length
                   : state.collections.length + 1,
               controller: _scrollController,

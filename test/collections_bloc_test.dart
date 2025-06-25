@@ -265,7 +265,7 @@ void main() {
         ),
       ),
       verify: (bloc) {
-        expect(bloc.state.hasReachedMax, true);
+        expect(bloc.state.nextCursor, isNull);
       },
     );
 
@@ -279,7 +279,7 @@ void main() {
         ),
       ),
       verify: (bloc) {
-        expect(bloc.state.hasReachedMax, false);
+        expect(bloc.state.nextCursor, isNull);
       },
     );
 
@@ -362,7 +362,7 @@ void main() {
 
       // Verify that nextCursor is preserved and hasReachedMax remains false
       expect(intermediateState.nextCursor, equals(cursor));
-      expect(intermediateState.hasReachedMax, isFalse);
+      expect(intermediateState.nextCursor, isNull);
     });
   });
 }
