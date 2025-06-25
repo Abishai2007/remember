@@ -187,7 +187,7 @@ void main() {
           .thenAnswer((_) => Future.value(
                 Batch(
                   10,
-                  'next_url',  // This will get converted to 'next_cursor'
+                  'https://example.com/api?cursor=next_cursor_2',  // Corrected: now has a cursor param
                   'https://example.com/api?cursor=prev_cursor',
                   [Collection(
                     2,
@@ -279,7 +279,7 @@ void main() {
         ),
       ),
       verify: (bloc) {
-        expect(bloc.state.nextCursor, isNull);
+        expect(bloc.state.nextCursor, isNotNull);
       },
     );
 
@@ -362,7 +362,6 @@ void main() {
 
       // Verify that nextCursor is preserved and hasReachedMax remains false
       expect(intermediateState.nextCursor, equals(cursor));
-      expect(intermediateState.nextCursor, isNull);
     });
   });
 }

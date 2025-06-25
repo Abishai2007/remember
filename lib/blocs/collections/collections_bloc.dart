@@ -109,6 +109,28 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
 
   Stream<CollectionsState> _mapCollectionsFetchedToState() async* {
     debugPrint('_mapCollectionsFetchedToState: $state');
+    // If in broken state, always try a fresh fetch (like CollectionsInitiated)
+    if (state.fetchStatus == Status.broken) {
+      yield state.copyWith(fetchStatus: Status.active);
+      try {
+        final batch = await fetchCollectionBatch(state.query);
+        final nextCursor = _extractCursor(batch.next);
+        final previousCursor = _extractCursor(batch.previous);
+        yield state.copyWith(
+          fetchStatus: Status.done,
+          collections: batch.results,
+          nextCursor: nextCursor,
+          previousCursor: previousCursor,
+          nullValues: [
+            if (nextCursor == null) 'nextCursor',
+            if (previousCursor == null) 'previousCursor',
+          ],
+        );
+      } on Exception {
+        yield state.copyWith(fetchStatus: Status.broken);
+      }
+      return;
+    }
     if (state.nextCursor == null) {
       yield state;
     } else {
