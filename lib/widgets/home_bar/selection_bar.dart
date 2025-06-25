@@ -22,6 +22,51 @@ enum SelectionMenuAction {
   postpone,
 }
 
+/// Extension to provide menu item information
+extension SelectionMenuInfo on SelectionMenuAction {
+  IconData get icon {
+    switch (this) {
+      case SelectionMenuAction.selectAll:
+        return Icons.select_all_rounded;
+      case SelectionMenuAction.setTags:
+        return Icons.label_rounded;
+      case SelectionMenuAction.delete:
+        return Icons.delete_rounded;
+      case SelectionMenuAction.commit:
+        return Icons.launch_rounded;
+      case SelectionMenuAction.remembered:
+        return Icons.done_all_rounded;
+      case SelectionMenuAction.moveToNew:
+        return Icons.move_to_inbox_rounded;
+      case SelectionMenuAction.moveToDue:
+        return Icons.indeterminate_check_box_outlined;
+      case SelectionMenuAction.postpone:
+        return Icons.update_rounded;
+    }
+  }
+
+  String getTooltip(BuildContext context) {
+    switch (this) {
+      case SelectionMenuAction.selectAll:
+        return L10n.of(context).t8('Button.selectAll');
+      case SelectionMenuAction.setTags:
+        return L10n.of(context).t8('Tags.addAndRemove');
+      case SelectionMenuAction.delete:
+        return L10n.of(context).t8('Verses.delete');
+      case SelectionMenuAction.commit:
+        return L10n.of(context).t8('Verses.commit');
+      case SelectionMenuAction.remembered:
+        return L10n.of(context).t8('Verses.remembered');
+      case SelectionMenuAction.moveToNew:
+        return L10n.of(context).t8('Verses.moveToNew');
+      case SelectionMenuAction.moveToDue:
+        return L10n.of(context).t8('Verses.moveToDue');
+      case SelectionMenuAction.postpone:
+        return L10n.of(context).t8('Verses.postpone');
+    }
+  }
+}
+
 class SelectionBar extends StatelessWidget {
   late UndoBloc undoBloc;
   late VersesBloc versesBloc;
@@ -54,23 +99,16 @@ class SelectionBar extends StatelessWidget {
     return <Widget>[
       _btnSelectAll(ctx, selection),
       _btnSetTags(ctx, selection),
-      PopupMenuButton<SelectionMenuAction>(
-        icon: const Icon(Icons.more_vert_rounded),
-        onSelected: (SelectionMenuAction action) => _do(ctx, selection, action),
-        itemBuilder: (BuildContext context) {
-          final TabState state = I<TabBloc>().state;
-          return <PopupMenuItem<SelectionMenuAction>>[
-            if (state.isBoxed) ...[
-              if ([VerseBox.NEW].contains(state.box)) _itmCommit(ctx),
-              if ([VerseBox.DUE].contains(state.box)) _itmRemembered(ctx),
-              if ([VerseBox.KNOWN].contains(state.box)) _itmMoveToDue(ctx),
-              if ([VerseBox.DUE, VerseBox.KNOWN].contains(state.box)) _itmMoveToNew(ctx),
-            ],
-            if (!state.isBoxed || state.box != VerseBox.NEW)_itmPostpone(ctx),
-            _itmDelete(ctx),
-          ];
-        },
-      )
+      _buildPopupMenu(ctx, selection, [
+        if (I<TabBloc>().state.isBoxed) ...[
+          if ([VerseBox.NEW].contains(I<TabBloc>().state.box)) SelectionMenuAction.commit,
+          if ([VerseBox.DUE].contains(I<TabBloc>().state.box)) SelectionMenuAction.remembered,
+          if ([VerseBox.KNOWN].contains(I<TabBloc>().state.box)) SelectionMenuAction.moveToDue,
+          if ([VerseBox.DUE, VerseBox.KNOWN].contains(I<TabBloc>().state.box)) SelectionMenuAction.moveToNew,
+        ],
+        if (!I<TabBloc>().state.isBoxed || I<TabBloc>().state.box != VerseBox.NEW) SelectionMenuAction.postpone,
+        SelectionMenuAction.delete,
+      ])
     ];
   }
 
@@ -90,45 +128,65 @@ class SelectionBar extends StatelessWidget {
     );
   }
 
-  PopupMenuItem<SelectionMenuAction> _itmDelete(BuildContext ctx) {
-    return PopupMenuItem<SelectionMenuAction>(
-      value: SelectionMenuAction.delete,
-      child: Text(L10n.of(ctx).t8('Verses.delete')),
-    );
-  }
+  /// Builds a traditional popup menu with Material 3 styling
+  Widget _buildPopupMenu(
+    BuildContext ctx,
+    Map<int, Verse> selection,
+    List<SelectionMenuAction> actions
+  ) {
+    // Build menu items
+    final List<PopupMenuEntry<SelectionMenuAction>> menuItems = [];
 
-  PopupMenuItem<SelectionMenuAction> _itmCommit(BuildContext ctx) {
-    return PopupMenuItem<SelectionMenuAction>(
-      value: SelectionMenuAction.commit,
-      child: Text(L10n.of(ctx).t8('Verses.commit')),
-    );
-  }
+    // Add each menu item with dividers between logical groups
+    for (int i = 0; i < actions.length; i++) {
+      final action = actions[i];
 
-  PopupMenuItem<SelectionMenuAction> _itmRemembered(BuildContext ctx) {
-    return PopupMenuItem<SelectionMenuAction>(
-      value: SelectionMenuAction.remembered,
-      child: Text(L10n.of(ctx).t8('Verses.remembered')),
-    );
-  }
+      // Add logical dividers between action groups
+      if (i > 0) {
+        // Add divider before delete action
+        if (action == SelectionMenuAction.delete) {
+          menuItems.add(const PopupMenuDivider());
+        }
+        // Add divider after box-specific actions
+        if ((action == SelectionMenuAction.postpone &&
+            (actions[i-1] == SelectionMenuAction.moveToNew ||
+             actions[i-1] == SelectionMenuAction.moveToDue ||
+             actions[i-1] == SelectionMenuAction.remembered ||
+             actions[i-1] == SelectionMenuAction.commit))) {
+          menuItems.add(const PopupMenuDivider());
+        }
+      }
 
-  PopupMenuItem<SelectionMenuAction> _itmMoveToDue(BuildContext ctx) {
-    return PopupMenuItem<SelectionMenuAction>(
-      value: SelectionMenuAction.moveToDue,
-      child: Text(L10n.of(ctx).t8('Verses.moveToDue')),
-    );
-  }
+      // Create menu item with icon and text
+      menuItems.add(
+        PopupMenuItem<SelectionMenuAction>(
+          value: action,
+          child: Row(
+            children: [
+              Icon(
+                action.icon,
+                size: 22,
+              ),
+              const SizedBox(width: 12),
+              Text(
+                _getMenuItemText(ctx, action),
+                style: const TextStyle(fontSize: 16),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
 
-  PopupMenuItem<SelectionMenuAction> _itmMoveToNew(BuildContext ctx) {
-    return PopupMenuItem<SelectionMenuAction>(
-      value: SelectionMenuAction.moveToNew,
-      child: Text(L10n.of(ctx).t8('Verses.moveToNew')),
-    );
-  }
-
-  PopupMenuItem<SelectionMenuAction> _itmPostpone(BuildContext ctx) {
-    return PopupMenuItem<SelectionMenuAction>(
-      value: SelectionMenuAction.postpone,
-      child: Text(L10n.of(ctx).t8('Verses.postpone')),
+    // Create popup menu matching FlashcardScreen style
+    return PopupMenuButton<SelectionMenuAction>(
+      icon: const Icon(Icons.more_vert_rounded),
+      onSelected: (SelectionMenuAction action) => _do(ctx, selection, action),
+      tooltip: L10n.of(ctx).t8('Button.menu'),
+      itemBuilder: (BuildContext context) => menuItems,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
     );
   }
 
@@ -274,6 +332,29 @@ class SelectionBar extends StatelessWidget {
       versesBloc.add(EntitiesUpdated(updatedVerses, persist: false));
       undoBloc.add(
           UndoAdded([Undo(EntityAction.update, selection.values.toList())]));
+    }
+  }
+
+  String _getMenuItemText(BuildContext ctx, SelectionMenuAction action) {
+    switch (action) {
+      case SelectionMenuAction.selectAll:
+        return L10n.of(ctx).t8('Button.selectAll');
+      case SelectionMenuAction.setTags:
+        return L10n.of(ctx).t8('Tags.addAndRemove');
+      case SelectionMenuAction.delete:
+        return L10n.of(ctx).t8('Verses.delete');
+      case SelectionMenuAction.commit:
+        return L10n.of(ctx).t8('Verses.commit');
+      case SelectionMenuAction.remembered:
+        return L10n.of(ctx).t8('Verses.remembered');
+      case SelectionMenuAction.moveToDue:
+        return L10n.of(ctx).t8('Verses.moveToDue');
+      case SelectionMenuAction.moveToNew:
+        return L10n.of(ctx).t8('Verses.moveToNew');
+      case SelectionMenuAction.postpone:
+        return L10n.of(ctx).t8('Verses.postpone');
+      default:
+        return '';
     }
   }
 }

@@ -299,7 +299,7 @@ void main() {
       expect(onStudyCalled, isTrue);
     });
 
-    testWidgets('calls onShare callback when Share menu item is tapped',
+    testWidgets('calls onShare callback when Share is tapped',
         (tester) async {
       bool onShareCalled = false;
       mockOnShare(Verse verse) {
@@ -325,13 +325,21 @@ void main() {
 
       await tester.pumpWidget(buildWidget(onShare: mockOnShare));
 
-      // Open the popup menu
-      await tester.tap(find.byIcon(Icons.more_vert_rounded));
-      await tester.pumpAndSettle();
+      // First, try to find the share button directly in the app bar
+      final shareIconFinder = find.byTooltip('Verse.share.title');
 
-      // Tap the share menu item
-      await tester.tap(find.text('Verse.share.title'));
-      await tester.pumpAndSettle();
+      if (shareIconFinder.evaluate().isNotEmpty) {
+        // If share icon is found directly in the app bar, tap it
+        await tester.tap(shareIconFinder);
+        await tester.pumpAndSettle();
+      } else {
+        // Otherwise, try to find it in the popup menu
+        await tester.tap(find.byIcon(Icons.more_vert_rounded));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Verse.share.title'));
+        await tester.pumpAndSettle();
+      }
 
       expect(onShareCalled, isTrue);
     });

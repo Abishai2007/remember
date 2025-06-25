@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
@@ -15,6 +16,49 @@ import '../util/util.dart';
 
 // This is the type used by the popup menu.
 enum FlashcardMenuAction { edit, study, share, shareStop, tags, bible, help }
+
+/// Extension to provide menu item information
+extension FlashcardMenuInfo on FlashcardMenuAction {
+  IconData get icon {
+    switch (this) {
+      case FlashcardMenuAction.edit:
+        return Icons.edit_rounded;
+      case FlashcardMenuAction.study:
+        return Icons.school_rounded;
+      case FlashcardMenuAction.share:
+        return SystemUtil.isAppleSystem()
+            ? CupertinoIcons.share
+            : Icons.share_rounded;
+      case FlashcardMenuAction.shareStop:
+        return Icons.block;
+      case FlashcardMenuAction.tags:
+        return Icons.label_rounded;
+      case FlashcardMenuAction.bible:
+        return Icons.menu_book_rounded;
+      case FlashcardMenuAction.help:
+        return Icons.help_outline_rounded;
+    }
+  }
+
+  String getTooltip(BuildContext context) {
+    switch (this) {
+      case FlashcardMenuAction.edit:
+        return L10n.of(context).t8('Tooltip.edit');
+      case FlashcardMenuAction.study:
+        return L10n.of(context).t8('Tooltip.study');
+      case FlashcardMenuAction.share:
+        return L10n.of(context).t8('Tooltip.share');
+      case FlashcardMenuAction.shareStop:
+        return L10n.of(context).t8('Tooltip.shareStop');
+      case FlashcardMenuAction.tags:
+        return L10n.of(context).t8('Tooltip.tags');
+      case FlashcardMenuAction.bible:
+        return L10n.of(context).t8('Tooltip.bible');
+      case FlashcardMenuAction.help:
+        return L10n.of(context).t8('Tooltip.help');
+    }
+  }
+}
 
 /// Navigation endpoint for flashcards
 /// Listens for the current verse (which keeps changing during a reviewing process)
@@ -101,7 +145,12 @@ class FlashcardScreen extends StatelessWidget {
       if (run.reverse) TtsButton(verses: verses, index: index, box: run.box),
       if (run.verse is ShareVerse) _importButton(ctx, run),
       if (run.verse is! ShareVerse && !run.reverse && run.previous == null)
-        const HelpButton('study/'),
+        IconButton(
+            onPressed: () => onShare(run.verse),
+            tooltip: L10n.of(ctx).t8('Verse.share.title'),
+            icon: Icon(SystemUtil.isAppleSystem()
+                ? CupertinoIcons.share
+                : Icons.share_rounded)),
       _popupMenuButton(ctx, run)
     ];
   }
@@ -127,47 +176,94 @@ class FlashcardScreen extends StatelessWidget {
     return FutureBuilder(
         future: I<BibleService>().init(I<CurrentAccount>().language),
         builder: (context, snapshot) {
+          // Create list of available menu items based on conditions
+          final List<FlashcardMenuAction> availableActions = [
+            FlashcardMenuAction.study,
+            if (onEdit != null) FlashcardMenuAction.edit,
+            if (onEdit != null) FlashcardMenuAction.tags,
+            FlashcardMenuAction.share,
+            if (onShareStop != null && run.verse.shared != null)
+              FlashcardMenuAction.shareStop,
+            if (snapshot.connectionState == ConnectionState.done &&
+                _getUri(run.verse) != null)
+              FlashcardMenuAction.bible,
+            FlashcardMenuAction.help,
+          ];
+
+          // Group the menu items by category for better organization
+          final List<PopupMenuEntry<FlashcardMenuAction>> menuItems = [];
+
+          // Add each menu item with dividers between logical groups
+          for (int i = 0; i < availableActions.length; i++) {
+            final action = availableActions[i];
+
+            // Add dividers between logical groups
+            if (i > 0) {
+              // Add divider after edit/tags group
+              if (action == FlashcardMenuAction.share &&
+                  availableActions[i - 1] == FlashcardMenuAction.tags) {
+                menuItems.add(const PopupMenuDivider());
+              }
+              // Add divider before help
+              if (action == FlashcardMenuAction.help) {
+                menuItems.add(const PopupMenuDivider());
+              }
+            }
+
+            // Create menu item with icon and text
+            menuItems.add(
+              PopupMenuItem<FlashcardMenuAction>(
+                value: action,
+                child: Row(
+                  children: [
+                    Icon(
+                      action.icon,
+                      size: 22,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        _getMenuItemText(ctx, action),
+                        style: const TextStyle(fontSize: 16),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
+
           return PopupMenuButton<FlashcardMenuAction>(
             icon: const Icon(Icons.more_vert_rounded),
             onSelected: (FlashcardMenuAction action) => _do(ctx, run, action),
-            itemBuilder: (BuildContext context) =>
-                <PopupMenuEntry<FlashcardMenuAction>>[
-              PopupMenuItem<FlashcardMenuAction>(
-                value: FlashcardMenuAction.study,
-                child: Text(L10n.of(ctx).t8('Study.title')),
-              ),
-              if (onEdit != null)
-                PopupMenuItem<FlashcardMenuAction>(
-                  value: FlashcardMenuAction.edit,
-                  child: Text(L10n.of(ctx).t8('Button.edit')),
-                ),
-              if (onEdit != null)
-                PopupMenuItem<FlashcardMenuAction>(
-                  value: FlashcardMenuAction.tags,
-                  child: Text(L10n.of(ctx).t8('Tags.title')),
-                ),
-              PopupMenuItem<FlashcardMenuAction>(
-                value: FlashcardMenuAction.share,
-                child: Text(L10n.of(ctx).t8('Verse.share.title')),
-              ),
-              if (onShareStop != null && run.verse.shared != null)
-                PopupMenuItem<FlashcardMenuAction>(
-                  value: FlashcardMenuAction.shareStop,
-                  child: Text(L10n.of(ctx).t8('Verse.shareStop.title')),
-                ),
-              if (snapshot.connectionState == ConnectionState.done &&
-                  _getUri(run.verse) != null)
-                PopupMenuItem<FlashcardMenuAction>(
-                  value: FlashcardMenuAction.bible,
-                  child: Text(L10n.of(ctx).t8('Verse.bible')),
-                ),
-              PopupMenuItem<FlashcardMenuAction>(
-                value: FlashcardMenuAction.help,
-                child: Text(L10n.of(ctx).t8('Documentation.title')),
-              ),
-            ],
+            tooltip: L10n.of(ctx).t8('Button.menu'),
+            itemBuilder: (BuildContext context) => menuItems,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
           );
         });
+  }
+
+  // Helper method to get localized text for menu items
+  String _getMenuItemText(BuildContext ctx, FlashcardMenuAction action) {
+    switch (action) {
+      case FlashcardMenuAction.edit:
+        return L10n.of(ctx).t8('Button.edit');
+      case FlashcardMenuAction.study:
+        return L10n.of(ctx).t8('Study.title');
+      case FlashcardMenuAction.share:
+        return L10n.of(ctx).t8('Verse.share.title');
+      case FlashcardMenuAction.shareStop:
+        return L10n.of(ctx).t8('Verse.shareStop.title');
+      case FlashcardMenuAction.tags:
+        return L10n.of(ctx).t8('Tags.title');
+      case FlashcardMenuAction.bible:
+        return L10n.of(ctx).t8('Verse.bible');
+      case FlashcardMenuAction.help:
+        return L10n.of(ctx).t8('Documentation.title');
+    }
   }
 
   /// Perfoms actions initiated from the menu
