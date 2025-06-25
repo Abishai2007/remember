@@ -120,27 +120,53 @@ class _ProgressBarState extends State<ProgressBar> with SingleTickerProviderStat
             builder: (context, constraints) {
               final double availableWidth = constraints.maxWidth;
 
-              return Row(
-                children: [
-                  // Wrong section (red)
-                  Container(
-                    height: 4,
-                    width: availableWidth * (wrongValue / total),
-                    color: AppTheme.dark.colorScheme.tertiary,
-                  ),
-                  // To go section (transparent)
-                  Container(
-                    height: 4,
-                    width: availableWidth * (toGoValue / total),
-                    color: Colors.transparent,
-                  ),
-                  // Right section (green)
-                  Container(
-                    height: 4,
-                    width: availableWidth * (rightValue / total),
-                    color: AppTheme.dark.colorScheme.secondary,
-                  ),
-                ],
+              // Calculate widths
+              final double wrongWidth = availableWidth * (wrongValue / total);
+              final double toGoWidth = availableWidth * (toGoValue / total);
+              final double rightWidth = availableWidth * (rightValue / total);
+
+              // Instead of using Row with multiple containers, we'll use a Stack with
+              // individual containers with selective rounded corners
+              return SizedBox(
+                height: 4,
+                width: availableWidth,
+                child: Stack(
+                  children: [
+                    // Wrong section (red) - rounded on right side only
+                    if (wrongValue > 0)
+                      Positioned(
+                        left: 0,
+                        width: wrongWidth,
+                        height: 4,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: AppTheme.dark.colorScheme.tertiary,
+                            borderRadius: BorderRadius.only(
+                              topRight: Radius.circular(2),
+                              bottomRight: Radius.circular(2),
+                            ),
+                          ),
+                        ),
+                      ),
+
+                    // Right section (green) - rounded on left side only
+                    if (rightValue > 0)
+                      Positioned(
+                        right: 0,
+                        width: rightWidth,
+                        height: 4,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: AppTheme.dark.colorScheme.secondary,
+                            borderRadius: BorderRadius.only(
+                              topLeft: Radius.circular(2),
+                              bottomLeft: Radius.circular(2),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               );
             },
           );
