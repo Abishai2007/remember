@@ -6,6 +6,7 @@ class CollectionsState extends Equatable {
   final String? nextCursor;
   final String? previousCursor;
   final Query query;
+  final bool hasReachedMax;
 
   const CollectionsState({
     this.collections = const <Collection>[],
@@ -13,12 +14,11 @@ class CollectionsState extends Equatable {
     this.nextCursor,
     this.previousCursor,
     this.query = const Query(),  // todo: use account language
+    this.hasReachedMax = false,
   });
 
-  bool get hasReachedMax => nextCursor == null && collections.isNotEmpty;
-
   @override
-  List<Object?> get props => [collections, fetchStatus, nextCursor, previousCursor, query];
+  List<Object?> get props => [collections, fetchStatus, nextCursor, previousCursor, query, hasReachedMax];
 
   @override
   String toString() => 'CollectionsState { collections: ${collections.length}, '
@@ -30,6 +30,7 @@ class CollectionsState extends Equatable {
     String? nextCursor,
     String? previousCursor,
     Query? query,
+    bool? hasReachedMax,
   }) {
     return CollectionsState(
         collections: collections ?? this.collections,
@@ -37,6 +38,7 @@ class CollectionsState extends Equatable {
         nextCursor: nextCursor ?? this.nextCursor,
         previousCursor: previousCursor ?? this.previousCursor,
         query: query ?? this.query,
+        hasReachedMax: hasReachedMax ?? this.hasReachedMax,
     );
   }
 }

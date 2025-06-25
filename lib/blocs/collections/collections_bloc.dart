@@ -117,6 +117,7 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
         if (batch.results.isEmpty) {
           yield state.copyWith(
             fetchStatus: Status.done,
+            hasReachedMax: true,
             nextCursor: null,
           );
         } else {
@@ -125,6 +126,7 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
             collections: List.of(state.collections)..addAll(batch.results),
             nextCursor: _extractCursor(batch.next),
             previousCursor: _extractCursor(batch.previous),
+            hasReachedMax: batch.next == null,
           );
         }
       } on Exception {
