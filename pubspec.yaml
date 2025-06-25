@@ -1,6 +1,6 @@
 name: remem_me
 description: Open Source client for the popular Bible memory app Remember Me
-version: 6.7.12+1512
+version: 6.7.12+1513
 publish_to: none
 
 environment:
@@ -67,7 +67,7 @@ dependencies:
   flutter_web_plugins:
     sdk: flutter
   flutter_localized_locales: ^2.0.3
-  path_provider: ^2.0.2
+  path_provider: ^2.0.9
   path_provider_android: ^2.2.10
   path_provider_foundation: ^2.4.0
 
