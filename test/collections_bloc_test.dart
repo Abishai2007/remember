@@ -25,9 +25,11 @@ class MockMessageService extends Mock implements MessageService {}
 void main() {
   late MockCollectionService service;
   late MockCurrentAccount currentAccount;
+  const testLimit = 20; // Default limit used in CollectionsBloc
 
   setUpAll(() {
     registerFallbackValue(const Query());
+    registerFallbackValue(const Locale('en')); // Fallback for Locale
     TestWidgetsFlutterBinding.ensureInitialized();
     final settings = MockSettings();
     when(() => settings.deviceId).thenReturn(0);
@@ -43,10 +45,12 @@ void main() {
   group('bloc functionality', () {
     setUp(() {
       service = MockCollectionService();
-      // Mock fetchCollectionBatch instead of fetchCollections
-      when(() => service.fetchCollectionBatch(any()))
-          .thenAnswer((_) => Future.value(Batch(0, null, null, [])));
-      when(() => service.fetchCollections(any()))
+      when(() => service.fetchCollectionBatch(any(),
+              limit: any(named: 'limit'), offset: any(named: 'offset')))
+          .thenAnswer((_) => Future.value(Batch(0, []))); // Updated Batch
+      // Keep fetchCollections mock if it's still used by some legacy part or for simpler tests
+      when(() => service.fetchCollections(any(),
+              limit: any(named: 'limit'), offset: any(named: 'offset')))
           .thenAnswer((_) => Future.value([]));
       I.registerSingleton<CollectionService>(service);
     });
@@ -61,8 +65,8 @@ void main() {
       act: (bloc) => bloc.add(CollectionsInitiated(const Query())),
       wait: const Duration(milliseconds: 500), // wait for debounce
       expect: () => [
-        const CollectionsState(fetchStatus: Status.active),
-        const CollectionsState(fetchStatus: Status.done),
+        const CollectionsState(fetchStatus: Status.active, limit: testLimit),
+        const CollectionsState(fetchStatus: Status.done, limit: testLimit, offset: 0, collections: [], hasReachedMax: true),
       ],
     );
 
@@ -75,25 +79,25 @@ void main() {
       wait: const Duration(milliseconds: 500), // wait for debounce
       expect: () => [
         const CollectionsState(
-            query: Query(search: 'search'), fetchStatus: Status.active),
+            query: Query(search: 'search'), fetchStatus: Status.active, limit: testLimit),
         const CollectionsState(
-            query: Query(search: 'search'), fetchStatus: Status.done),
+            query: Query(search: 'search'), fetchStatus: Status.done, limit: testLimit, offset: 0, collections: [], hasReachedMax: true),
       ],
     );
 
     blocTest<CollectionsBloc, CollectionsState>(
       'closing search sets searchbar to invisible',
       build: () => CollectionsBloc(
-          initialState: const CollectionsState(query: Query(search: 'search'))),
+          initialState: const CollectionsState(query: Query(search: 'search'), limit: testLimit)),
       act: (bloc) {
         bloc.add(CollectionsInitiated(const Query(search: null)));
       },
       wait: const Duration(milliseconds: 500), // wait for debounce
       expect: () => [
         const CollectionsState(
-            query: Query(search: null), fetchStatus: Status.active),
+            query: Query(search: null), fetchStatus: Status.active, limit: testLimit),
         const CollectionsState(
-            query: Query(search: null), fetchStatus: Status.done),
+            query: Query(search: null), fetchStatus: Status.done, limit: testLimit, offset: 0, collections: [], hasReachedMax: true),
       ],
     );
   });
@@ -105,10 +109,9 @@ void main() {
 
     setUp(() {
       service = MockCollectionService();
-      when(() => service.fetchCollectionBatch(any()))
-          .thenAnswer((_) => Future.value(Batch(0, null, null, [])));
-      when(() => service.fetchCollections(any()))
-          .thenAnswer((_) => Future.value([]));
+      when(() => service.fetchCollectionBatch(any(),
+              limit: any(named: 'limit'), offset: any(named: 'offset')))
+          .thenAnswer((_) => Future.value(Batch(0, []))); // Updated Batch
       replicationBloc = MockReplicationBloc();
       connectivityCubit = MockConnectivityCubit();
       when(() => connectivityCubit.stream).thenAnswer((_) =>
@@ -126,29 +129,28 @@ void main() {
     blocTest<CollectionsBloc, CollectionsState>(
       'emits Status.done on reconnection',
       build: () => CollectionsBloc(
-        initialState: const CollectionsState(fetchStatus: Status.broken),
+        initialState: const CollectionsState(fetchStatus: Status.broken, limit: testLimit),
       ),
       wait: const Duration(milliseconds: 1000), // wait for debounce
       expect: () => [
-        const CollectionsState(fetchStatus: Status.active),
-        const CollectionsState(fetchStatus: Status.done, nextCursor: null),
+        const CollectionsState(fetchStatus: Status.active, limit: testLimit, offset:0),
+        const CollectionsState(fetchStatus: Status.done, limit: testLimit, offset: 0, collections: [], hasReachedMax: true),
       ],
     );
 
     blocTest<CollectionsBloc, CollectionsState>(
       'does not retry if not broken',
       build: () => CollectionsBloc(
-        initialState: const CollectionsState(fetchStatus: Status.none),
+        initialState: const CollectionsState(fetchStatus: Status.none, limit: testLimit),
       ),
       wait: const Duration(milliseconds: 500), // wait for debounce
       expect: () => [],
     );
   });
 
-  group('cursor-based pagination', () {
+  group('limit-offset pagination', () {
     late MockCollectionService service;
 
-    // Create a Publisher instance first since it's required for Collection
     final testPublisher = Publisher(
       1,
       'Test Publisher',
@@ -160,60 +162,37 @@ void main() {
       fontType: FontType.Sans,
     );
 
-    // Create a valid Collection instance
-    final testCollection = Collection(
-      1,
-      'test-collection',
-      'Test Collection',
-      description: 'Test Description',
-      publisher: testPublisher,
-      created: LocalDate(2023, 6, 24),
-      downloads: 5,
-      size: 10,
-      verses: const [],
-    );
+    final testCollectionsPage1 = List.generate(
+        testLimit,
+        (i) => Collection(
+              i,
+              'test-collection-$i',
+              'Test Collection $i',
+              description: 'Test Description $i',
+              publisher: testPublisher,
+              created: LocalDate(2023, 6, 24),
+              downloads: 5,
+              size: 10,
+              verses: const [],
+            ));
+    
+    final testCollectionsPage2 = List.generate(
+        testLimit ~/ 2, // Simulate a smaller second page
+        (i) => Collection(
+              i + testLimit, // Ensure unique IDs
+              'test-collection-page2-$i',
+              'Test Collection Page 2 $i',
+              description: 'Test Description Page 2 $i',
+              publisher: testPublisher,
+              created: LocalDate(2023, 6, 25),
+              downloads: 3,
+              size: 5,
+              verses: const [],
+            ));
+
 
     setUp(() {
       service = MockCollectionService();
-
-      // Mock initial batch with nextCursor
-      when(() => service.fetchCollectionBatch(any(), cursor: null))
-          .thenAnswer((_) => Future.value(
-                Batch(10, 'https://example.com/api?cursor=next_cursor', null, [testCollection]),
-              ));
-
-      // Mock next batch (when using the cursor)
-      when(() => service.fetchCollectionBatch(any(), cursor: 'next_cursor'))
-          .thenAnswer((_) => Future.value(
-                Batch(
-                  10,
-                  'next_url',  // This will get converted to 'next_cursor'
-                  'https://example.com/api?cursor=prev_cursor',
-                  [Collection(
-                    2,
-                    'second-collection',
-                    'Second Collection',
-                    description: 'Second Test Description',
-                    publisher: testPublisher,
-                    created: LocalDate(2023, 6, 25),
-                    downloads: 3,
-                    size: 5,
-                    verses: const [],
-                  )],
-                ),
-              ));
-
-      // Mock the fetchCollections for backward compatibility
-      when(() => service.fetchCollections(any(), cursor: any(named: 'cursor')))
-          .thenAnswer((invocation) async {
-        final cursor = invocation.namedArguments[#cursor] as String?;
-        final batch = await service.fetchCollectionBatch(
-          invocation.positionalArguments[0] as Query,
-          cursor: cursor,
-        );
-        return batch.results;
-      });
-
       I.registerSingleton<CollectionService>(service);
     });
 
@@ -222,46 +201,91 @@ void main() {
     });
 
     blocTest<CollectionsBloc, CollectionsState>(
-      'initial fetch sets nextCursor from backend response',
-      build: () => CollectionsBloc(),
+      'initial fetch sets offset and limit, determines hasReachedMax correctly (full page)',
+      build: () {
+        when(() => service.fetchCollectionBatch(any(),
+                limit: testLimit, offset: 0))
+            .thenAnswer((_) async => Batch(testCollectionsPage1.length, testCollectionsPage1));
+        return CollectionsBloc();
+      },
       act: (bloc) => bloc.add(CollectionsInitiated(const Query())),
-      wait: const Duration(milliseconds: 500), // wait for debounce
+      wait: const Duration(milliseconds: 500), 
       expect: () => [
-        const CollectionsState(fetchStatus: Status.active),
+        const CollectionsState(fetchStatus: Status.active, limit: testLimit, offset: 0),
         isA<CollectionsState>()
             .having((s) => s.fetchStatus, 'fetchStatus', Status.done)
-            .having((s) => s.collections.length, 'collections.length', 1)
-            .having((s) => s.nextCursor, 'nextCursor', 'next_cursor')
-            .having((s) => s.previousCursor, 'previousCursor', null),
+            .having((s) => s.collections.length, 'collections.length', testLimit)
+            .having((s) => s.offset, 'offset', 0)
+            .having((s) => s.limit, 'limit', testLimit)
+            .having((s) => s.hasReachedMax, 'hasReachedMax', false), // Fetched a full page
+      ],
+    );
+    
+    blocTest<CollectionsBloc, CollectionsState>(
+      'initial fetch sets offset and limit, determines hasReachedMax correctly (partial page)',
+      build: () {
+        final partialCollections = testCollectionsPage1.sublist(0, testLimit ~/2);
+        when(() => service.fetchCollectionBatch(any(),
+                limit: testLimit, offset: 0))
+            .thenAnswer((_) async => Batch(partialCollections.length, partialCollections));
+        return CollectionsBloc();
+      },
+      act: (bloc) => bloc.add(CollectionsInitiated(const Query())),
+      wait: const Duration(milliseconds: 500), 
+      expect: () => [
+        const CollectionsState(fetchStatus: Status.active, limit: testLimit, offset: 0),
+        isA<CollectionsState>()
+            .having((s) => s.fetchStatus, 'fetchStatus', Status.done)
+            .having((s) => s.collections.length, 'collections.length', testLimit ~/ 2)
+            .having((s) => s.offset, 'offset', 0)
+            .having((s) => s.limit, 'limit', testLimit)
+            .having((s) => s.hasReachedMax, 'hasReachedMax', true), // Fetched less than limit
       ],
     );
 
     blocTest<CollectionsBloc, CollectionsState>(
-      'fetching next page uses cursor and appends collections',
-      build: () => CollectionsBloc(
-        initialState: CollectionsState(
-          collections: [testCollection],
-          nextCursor: 'next_cursor',
-          fetchStatus: Status.done,
-        ),
-      ),
-      act: (bloc) => bloc.add(CollectionsFetched()),
-      wait: const Duration(milliseconds: 500), // wait for debounce
-      verify: (bloc) {
-        // Instead of checking specific states, verify the final state directly
-        expect(bloc.state.collections.length, equals(2));
-        expect(bloc.state.fetchStatus, equals(Status.done));
-        expect(bloc.state.nextCursor, isNotNull);
+      'fetching next page uses new offset, appends collections, and updates hasReachedMax',
+      build: () {
+        // Initial state: first page loaded
+        when(() => service.fetchCollectionBatch(any(),
+                limit: testLimit, offset: testLimit)) // Expect offset to be current offset + limit
+            .thenAnswer((_) async => Batch(testCollectionsPage2.length, testCollectionsPage2));
+        return CollectionsBloc(
+          initialState: CollectionsState(
+            collections: testCollectionsPage1,
+            offset: 0, // Initial offset before fetching next page
+            limit: testLimit,
+            fetchStatus: Status.done,
+            hasReachedMax: false, // Not yet reached max
+          ),
+        );
       },
+      act: (bloc) => bloc.add(CollectionsFetched()),
+      wait: const Duration(milliseconds: 500), 
+      expect: () => [
+         isA<CollectionsState>()
+              .having((s) => s.fetchStatus, 'fetchStatus', Status.active)
+              .having((s) => s.collections.length, 'collections.length', testLimit) // Old collections still there
+              .having((s) => s.offset, 'offset', 0) // Offset hasn't updated yet
+              .having((s) => s.hasReachedMax, 'hasReachedMax', false),
+         isA<CollectionsState>()
+            .having((s) => s.fetchStatus, 'fetchStatus', Status.done)
+            .having((s) => s.collections.length, 'collections.length', testLimit + testCollectionsPage2.length)
+            .having((s) => s.offset, 'offset', testLimit) // Offset updated
+            .having((s) => s.limit, 'limit', testLimit)
+            .having((s) => s.hasReachedMax, 'hasReachedMax', true), // Reached max as second page was not full
+      ]
     );
 
     blocTest<CollectionsBloc, CollectionsState>(
-      'hasReachedMax returns true when nextCursor is null',
+      'hasReachedMax returns true when last fetch was not a full page',
       build: () => CollectionsBloc(
         initialState: CollectionsState(
-          collections: [testCollection],
-          nextCursor: null,
+          collections: testCollectionsPage1.sublist(0, testLimit -1), // Not a full page
+          offset: 0,
+          limit: testLimit,
           fetchStatus: Status.done,
+          hasReachedMax: true, // Should be true if fetch brought less than limit
         ),
       ),
       verify: (bloc) {
@@ -270,99 +294,131 @@ void main() {
     );
 
     blocTest<CollectionsBloc, CollectionsState>(
-      'hasReachedMax returns false when nextCursor is not null',
-      build: () => CollectionsBloc(
-        initialState: CollectionsState(
-          collections: [testCollection],
-          nextCursor: 'next_cursor',
-          fetchStatus: Status.done,
-        ),
-      ),
+      'hasReachedMax returns false when last fetch was a full page and not explicitly set to true',
+       build: () {
+         // This scenario assumes the bloc determined hasReachedMax based on a full page fetch
+         // and there *could* be more.
+        return CollectionsBloc(
+          initialState: CollectionsState(
+            collections: testCollectionsPage1, // Full page
+            offset: 0,
+            limit: testLimit,
+            fetchStatus: Status.done,
+            hasReachedMax: false, 
+          ),
+        );
+      },
       verify: (bloc) {
         expect(bloc.state.hasReachedMax, false);
       },
     );
-
-    // We can't directly test private methods without reflection
-    // so we're relying on the behavior tests above
-    test('_extractCursor correctly parses cursor from URL', () {
-      final bloc = CollectionsBloc();
-      // We verify cursor extraction functionality through the tests above
-      expect(true, true);
-    });
   });
 
   group('CollectionsState.copyWith behavior', () {
-    test('copyWith preserves nextCursor when not explicitly provided', () {
-      const originalCursor = 'original_cursor';
+    test('copyWith preserves offset when not explicitly provided', () {
+      const originalOffset = 10;
       final originalState = CollectionsState(
-        nextCursor: originalCursor,
+        offset: originalOffset,
+        limit: testLimit,
         fetchStatus: Status.done,
       );
 
-      // Call copyWith with only fetchStatus
       final newState = originalState.copyWith(
         fetchStatus: Status.active,
       );
 
-      // Verify that nextCursor is preserved
-      expect(newState.nextCursor, equals(originalCursor));
+      expect(newState.offset, equals(originalOffset));
       expect(newState.fetchStatus, equals(Status.active));
+      expect(newState.limit, equals(testLimit)); // Ensure limit also preserved
     });
 
-    test('copyWith preserves previousCursor when not explicitly provided', () {
-      const originalCursor = 'original_previous';
+    test('copyWith preserves limit when not explicitly provided', () {
+      const originalLimit = 15;
       final originalState = CollectionsState(
-        previousCursor: originalCursor,
+        offset: 0,
+        limit: originalLimit,
         fetchStatus: Status.done,
       );
 
-      // Call copyWith with only fetchStatus
       final newState = originalState.copyWith(
         fetchStatus: Status.active,
       );
 
-      // Verify that previousCursor is preserved
-      expect(newState.previousCursor, equals(originalCursor));
+      expect(newState.limit, equals(originalLimit));
       expect(newState.fetchStatus, equals(Status.active));
+      expect(newState.offset, equals(0)); 
+    });
+    
+    test('copyWith updates offset correctly', () {
+      final originalState = CollectionsState(
+        offset: 0,
+        limit: testLimit,
+        fetchStatus: Status.done,
+      );
+
+      final newState = originalState.copyWith(
+        offset: 10,
+      );
+
+      expect(newState.offset, equals(10));
+      expect(newState.fetchStatus, equals(Status.done));
     });
 
-    test('intermediate state updates during fetch preserve cursor values', () {
-      // This test specifically targets the scenario in the bug
-      const cursor = 'bz0xNSZwPVRydWU=';
+    test('copyWith updates limit correctly', () {
+      final originalState = CollectionsState(
+        offset: 0,
+        limit: testLimit,
+        fetchStatus: Status.done,
+      );
+
+      final newState = originalState.copyWith(
+        limit: 10,
+      );
+
+      expect(newState.limit, equals(10));
+      expect(newState.fetchStatus, equals(Status.done));
+    });
+
+    test('copyWith preserves hasReachedMax when not explicitly provided', () {
+      final originalState = CollectionsState(
+        offset: 0,
+        limit: testLimit,
+        fetchStatus: Status.done,
+        hasReachedMax: true,
+      );
+
+      final newState = originalState.copyWith(
+        fetchStatus: Status.active,
+      );
+      expect(newState.hasReachedMax, isTrue);
+    });
+
+    // Test for when collections list is explicitly cleared with copyWith
+    test('copyWith clears collections and resets relevant pagination flags if collections is set to empty', () {
       final originalState = CollectionsState(
         collections: List.generate(5, (i) => Collection(
-          i,
-          'test-$i',
-          'Test Collection $i',
-          description: 'Test Description $i',
-          publisher: Publisher(
-            1,
-            'Test Publisher',
-            language: const Locale('en'),
-            langRef: const Locale('en'),
-            referenceIncluded: true,
-            topicPreferred: false,
-            canon: Canon.protestant,
-            fontType: FontType.Sans,
-          ),
-          created: LocalDate(2023, 6, 24),
-          downloads: 5,
-          size: 10,
-          verses: const [],
+          i, 'test-$i', 'Test Collection $i', description: 'Test Description $i',
+          publisher: Publisher(1, 'Test Publisher', language: const Locale('en'), langRef: const Locale('en'), referenceIncluded: true, topicPreferred: false, canon: Canon.protestant, fontType: FontType.Sans,),
+          created: LocalDate(2023, 6, 24), downloads: 5, size: 10, verses: const [],
         )),
-        nextCursor: cursor,
+        offset: 5,
+        limit: testLimit,
         fetchStatus: Status.done,
+        hasReachedMax: false,
       );
 
-      // Simulate the first state update during _mapCollectionsFetchedToState
-      final intermediateState = originalState.copyWith(
-        fetchStatus: Status.active,
+      // When collections are explicitly cleared (e.g., on a refresh/new query)
+      final newState = originalState.copyWith(
+        collections: [],
+        offset: 0, // Typically reset on such actions
+        hasReachedMax: false, // Typically reset
+        fetchStatus: Status.active // Example status change
       );
 
-      // Verify that nextCursor is preserved and hasReachedMax remains false
-      expect(intermediateState.nextCursor, equals(cursor));
-      expect(intermediateState.hasReachedMax, isFalse);
+      expect(newState.collections, isEmpty);
+      expect(newState.offset, 0);
+      expect(newState.hasReachedMax, isFalse); // Reset because query changed
+      expect(newState.fetchStatus, Status.active);
     });
   });
 }

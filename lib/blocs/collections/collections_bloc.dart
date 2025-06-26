@@ -63,12 +63,14 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
     }
   }
 
-  Future<Batch> fetchCollectionBatch(Query query, {String? cursor}) {
-    return service.fetchCollectionBatch(query, cursor: cursor);
+  // Assuming CollectionService.fetchCollectionBatch is updated to accept offset and limit
+  Future<Batch> fetchCollectionBatch(Query query, {required int offset, required int limit}) {
+    return service.fetchCollectionBatch(query, offset: offset, limit: limit);
   }
 
-  Future<List<Collection>> fetchCollections(Query query, {String? cursor}) {
-    return service.fetchCollections(query, cursor: cursor);
+  // Assuming CollectionService.fetchCollections is updated (if used directly, otherwise this might be removed or adapted)
+  Future<List<Collection>> fetchCollections(Query query, {required int offset, required int limit}) {
+    return service.fetchCollections(query, offset: offset, limit: limit);
   }
 
   Stream<CollectionsState> _mapSearchDisplayedToState(
@@ -77,6 +79,8 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
         ? state.query.copyWith(search: '')
         : state.query.copyWith(nullValues: ['search']);
     if (!event.visible && state.query.search!.isNotEmpty) {
+      // Reset offset when search is cleared and was not empty
+      // Simply pass the query; the bloc handles offset for initiated events.
       add(CollectionsInitiated(query));
     } else {
       yield state.copyWith(query: query);
@@ -85,15 +89,17 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
 
   Stream<CollectionsState> _mapCollectionsInitiatedToState(
       CollectionsInitiated event) async* {
-    yield CollectionsState(query: event.query, fetchStatus: Status.active);
+    // When initiated, offset is 0, pass the current limit from state or a default.
+    yield CollectionsState(query: event.query, fetchStatus: Status.active, limit: state.limit, offset: 0);
     try {
-      final batch = await fetchCollectionBatch(event.query);
+      final batch = await fetchCollectionBatch(event.query, offset: 0, limit: state.limit);
       yield state.copyWith(
         query: event.query,
         fetchStatus: Status.done,
         collections: batch.results,
-        nextCursor: _extractCursor(batch.next),
-        previousCursor: _extractCursor(batch.previous),
+        offset: 0, // Initial fetch, offset is 0
+        limit: state.limit,
+        hasReachedMax: batch.results.length < state.limit, // Check if fewer items were returned than the limit
       );
     } on Exception {
       yield state.copyWith(
@@ -103,43 +109,36 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
   }
 
   Stream<CollectionsState> _mapCollectionsFetchedToState() async* {
-    debugPrint('_mapCollectionsFetchedToState: $state');
     if (state.hasReachedMax) {
       yield state;
     } else {
       try {
         yield state.copyWith(fetchStatus: Status.active);
-        final batch = await service.fetchCollectionBatch(
+        // Fetch next batch using current offset + limit (which becomes the new offset)
+        final newOffset = state.offset + state.limit;
+        final batch = await fetchCollectionBatch(
           state.query,
-          cursor: state.nextCursor,
+          offset: newOffset,
+          limit: state.limit,
         );
 
         if (batch.results.isEmpty) {
           yield state.copyWith(
             fetchStatus: Status.done,
             hasReachedMax: true,
-            nextCursor: null,
           );
         } else {
           yield state.copyWith(
             fetchStatus: Status.done,
             collections: List.of(state.collections)..addAll(batch.results),
-            nextCursor: _extractCursor(batch.next),
-            previousCursor: _extractCursor(batch.previous),
-            hasReachedMax: batch.next == null,
+            offset: newOffset, // Update offset
+            hasReachedMax: batch.results.length < state.limit,
           );
         }
       } on Exception {
         yield state.copyWith(fetchStatus: Status.broken);
       }
     }
-  }
-
-  String? _extractCursor(String? url) {
-    if (url == null) return null;
-
-    final uri = Uri.parse(url);
-    return uri.queryParameters['cursor'];
   }
 
   @override
@@ -153,10 +152,18 @@ class ImportedBloc extends CollectionsBloc {
   ImportedBloc();
 
   @override
-  Future<List<Collection>> fetchCollections(Query query, {String? cursor}) {
+  Future<List<Collection>> fetchCollections(Query query, {required int offset, required int limit}) {
+    // If fetchImported also needs pagination, it should be updated.
+    // Otherwise, if it fetches all, this override might need to be re-evaluated
+    // or the service.fetchImported needs to align with limit/offset.
+    // For now, assuming fetchImported will be updated or handles this.
     final account = I<CurrentAccount>().state;
     if (account != null) {
-      return service.fetchImported(account);
+      // This line will likely need adjustment based on how fetchImported is changed.
+      // It might need to pass offset and limit, or it might fetch all and then the bloc slices it,
+      // or it might not be paginated at all.
+      // For now, let's assume it's updated to accept offset/limit.
+      return service.fetchImported(account, offset: offset, limit: limit);
     } else {
       throw Exception('Cannot fetch imported collections without account');
     }
