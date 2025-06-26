@@ -29,54 +29,30 @@ class CollectionService {
 
   Future<Batch> fetchCollectionBatch(Query query,
       {required int limit, required int offset, Account? account}) async {
-    final params = {
-      'search': query.search,
-      'language': query.language,
-      'ordering': _ordering(query.order),
+    final params = <String, String>{
       'limit': limit.toString(),
       'offset': offset.toString(),
     };
+
+    if (query.search?.isNotEmpty == true) params['search'] = query.search!;
+    if (query.language?.isNotEmpty == true) params['language'] = query.language!;
+    params['ordering'] = _ordering(query.order);
+
     if (query.importedOnly && account != null) {
       params['imported_by'] = account.id.toString();
     }
+
+    return _fetchBatch(params, 'Error fetching collections');
+  }
+
+  Future<Batch> _fetchBatch(Map<String, String> params, String errorMessage) async {
     final uri = await replicationUri('/v1/collections/', params);
     final response = await httpClient.get(uri);
     if (response.statusCode == 200) {
       final body = json.decode(response.body);
       return Batch.fromJson(body);
     }
-    throw FetchException(response.statusCode, 'Error fetching collections');
-  }
-
-  Future<List<Collection>> fetchCollections(Query query,
-      {required int limit, required int offset, Account? account}) async {
-    final batch = await fetchCollectionBatch(query, limit: limit, offset: offset, account: account);
-    return batch.results;
-  }
-
-  Future<List<Collection>> fetchImported(Account account, {required int limit, required int offset}) async {
-    final params = {
-      'imported_by': account.id.toString(),
-      'ordering': 'name',
-      'limit': limit.toString(),
-      'offset': offset.toString(),
-    };
-    final uri = await replicationUri('/v1/collections/', params);
-    final response = await httpClient.get(uri);
-    if (response.statusCode == 200) {
-      final body = json.decode(response.body);
-      if (body is Map && body.containsKey('results')) {
-        return (body['results'] as List).map((dynamic json) {
-          return Collection.fromJson(json);
-        }).toList();
-      } else if (body is List) {
-        return (body as List).map((dynamic json) {
-          return Collection.fromJson(json);
-        }).toList();
-      }
-      throw FetchException(response.statusCode, 'Unexpected response format for imported collections');
-    }
-    throw FetchException(response.statusCode, 'Error fetching imported collections');
+    throw FetchException(response.statusCode, errorMessage);
   }
 
   Future<Collection> fetchCollection(int id) async {

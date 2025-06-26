@@ -104,8 +104,8 @@ void main() {
     expect(batch.results, isEmpty); // Based on testJson
   });
 
-  // Test for fetchCollections to ensure it returns the results from fetchCollectionBatch
-  test('fetchCollections returns results from fetchCollectionBatch', () async {
+  // Test for fetchCollectionBatch to ensure it returns the correct batch structure
+  test('fetchCollectionBatch returns correct batch structure', () async {
     const testLimit = 15;
     const testOffset = 5;
 
@@ -114,13 +114,14 @@ void main() {
 
     final query = const Query(order: CollectionOrder.name);
 
-    // Call fetchCollections and verify it returns the results from the batch
-    final collections = await service.fetchCollections(query, limit: testLimit, offset: testOffset);
+    // Call fetchCollectionBatch and verify it returns the correct batch
+    final batch = await service.fetchCollectionBatch(query, limit: testLimit, offset: testOffset);
 
-    // Verify that the collections list matches what we expect from the batch results
-    expect(collections, isEmpty); // Based on testJson which has empty results
+    // Verify that the batch structure is correct
+    expect(batch.results, isEmpty); // Based on testJson which has empty results
+    expect(batch.count, testJson['count']);
 
-    // Verify that the HTTP client was called (this should work since we're using the same setup as the first test)
+    // Verify that the HTTP client was called
     verify(() => mockHttpClient.get(any())).called(1);
   });
 

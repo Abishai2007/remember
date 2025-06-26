@@ -6,7 +6,7 @@ class CollectionsState extends Equatable {
   final Query query;
   final bool hasReachedMax;
   final int offset;
-  final int limit; // You can set a default limit or make it configurable
+  final int limit;
 
   const CollectionsState({
     this.collections = const <Collection>[],
@@ -21,8 +21,8 @@ class CollectionsState extends Equatable {
   List<Object?> get props => [collections, fetchStatus, query, hasReachedMax, offset, limit];
 
   @override
-  String toString() => 'CollectionsState { collections: ${collections.length}, '
-      'fetchStatus: $fetchStatus, hasReachedMax: $hasReachedMax, offset: $offset, limit: $limit, query: $query }';
+  String toString() => 'CollectionsState(collections: ${collections.length}, '
+      'fetchStatus: $fetchStatus, hasReachedMax: $hasReachedMax, offset: $offset, limit: $limit, query: $query)';
 
   CollectionsState copyWith({
     List<Collection>? collections,

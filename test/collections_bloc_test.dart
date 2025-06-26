@@ -47,11 +47,7 @@ void main() {
       service = MockCollectionService();
       when(() => service.fetchCollectionBatch(any(),
               limit: any(named: 'limit'), offset: any(named: 'offset')))
-          .thenAnswer((_) => Future.value(Batch(0, []))); // Updated Batch
-      // Keep fetchCollections mock if it's still used by some legacy part or for simpler tests
-      when(() => service.fetchCollections(any(),
-              limit: any(named: 'limit'), offset: any(named: 'offset')))
-          .thenAnswer((_) => Future.value([]));
+          .thenAnswer((_) => Future.value(Batch(0, [])));
       I.registerSingleton<CollectionService>(service);
     });
 
@@ -175,7 +171,7 @@ void main() {
               size: 10,
               verses: const [],
             ));
-    
+
     final testCollectionsPage2 = List.generate(
         testLimit ~/ 2, // Simulate a smaller second page
         (i) => Collection(
@@ -220,7 +216,7 @@ void main() {
             .having((s) => s.hasReachedMax, 'hasReachedMax', false), // Fetched a full page
       ],
     );
-    
+
     blocTest<CollectionsBloc, CollectionsState>(
       'initial fetch sets offset and limit, determines hasReachedMax correctly (partial page)',
       build: () {
@@ -348,7 +344,7 @@ void main() {
       expect(newState.fetchStatus, equals(Status.active));
       expect(newState.offset, equals(0)); 
     });
-    
+
     test('copyWith updates offset correctly', () {
       final originalState = CollectionsState(
         offset: 0,
