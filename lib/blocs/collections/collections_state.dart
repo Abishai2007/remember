@@ -3,47 +3,42 @@ part of 'collections_bloc.dart';
 class CollectionsState extends Equatable {
   final Status fetchStatus;
   final List<Collection> collections;
-  final String? nextCursor;
-  final String? previousCursor;
   final Query query;
+  final bool hasReachedMax;
+  final int offset;
+  final int limit;
 
   const CollectionsState({
     this.collections = const <Collection>[],
     this.fetchStatus = Status.none,
-    this.nextCursor,
-    this.previousCursor,
-    this.query = const Query(), // todo: use account language
+    this.query = const Query(),
+    this.hasReachedMax = false,
+    this.offset = 0,
+    this.limit = 20,
   });
 
   @override
-  List<Object?> get props => [
-        collections,
-        fetchStatus,
-        nextCursor,
-        previousCursor,
-        query,
-      ];
+  List<Object?> get props => [collections, fetchStatus, query, hasReachedMax, offset, limit];
 
   @override
-  String toString() => 'CollectionsState { collections: ${collections.length}, '
-      'fetchStatus: $fetchStatus, nextCursor: $nextCursor, query: $query }';
+  String toString() => 'CollectionsState(collections: ${collections.length}, '
+      'fetchStatus: $fetchStatus, hasReachedMax: $hasReachedMax, offset: $offset, limit: $limit, query: $query)';
 
   CollectionsState copyWith({
     List<Collection>? collections,
     Status? fetchStatus,
-    String? nextCursor,
-    String? previousCursor,
     Query? query,
-    List<String> nullValues = const [],
+    bool? hasReachedMax,
+    int? offset,
+    int? limit,
   }) {
     return CollectionsState(
       collections: collections ?? this.collections,
       fetchStatus: fetchStatus ?? this.fetchStatus,
-      nextCursor: nextCursor ??
-          (nullValues.contains('nextCursor') ? null : this.nextCursor),
-      previousCursor: previousCursor ??
-          (nullValues.contains('previousCursor') ? null : this.previousCursor),
       query: query ?? this.query,
+      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+      offset: offset ?? this.offset,
+      limit: limit ?? this.limit,
     );
   }
 }
