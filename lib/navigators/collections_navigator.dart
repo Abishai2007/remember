@@ -66,18 +66,6 @@ class CollectionsNavigator extends InnerNavigator {
       },
       child: const CollectionsScreen());
 
-  Widget _importedScreen(BuildContext ctx) => BlocProvider<CollectionsBloc>(
-      create: (ctx) {
-        return ImportedBloc()
-          ..add(CollectionsInitiated(Query(
-              language: I
-                  .get<CurrentAccount>()
-                  .state
-                  ?.language
-                  .languageCode))); // todo: improve for Chinese
-      },
-      child: const ImportedScreen());
-
   Widget _detailScreen(BuildContext ctx, CollectionDetailPath path) {
     return const CollectionDetailScreen();
   }

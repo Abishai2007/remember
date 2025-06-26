@@ -63,15 +63,6 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
     }
   }
 
-  // Assuming CollectionService.fetchCollectionBatch is updated to accept offset and limit
-  Future<Batch> fetchCollectionBatch(Query query, {required int offset, required int limit}) {
-    return service.fetchCollectionBatch(query, offset: offset, limit: limit);
-  }
-
-  // Assuming CollectionService.fetchCollections is updated (if used directly, otherwise this might be removed or adapted)
-  Future<List<Collection>> fetchCollections(Query query, {required int offset, required int limit}) {
-    return service.fetchCollections(query, offset: offset, limit: limit);
-  }
 
   Stream<CollectionsState> _mapSearchDisplayedToState(
       SearchDisplayed event) async* {
@@ -92,7 +83,7 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
     // When initiated, offset is 0, pass the current limit from state or a default.
     yield CollectionsState(query: event.query, fetchStatus: Status.active, limit: state.limit, offset: 0);
     try {
-      final batch = await fetchCollectionBatch(event.query, offset: 0, limit: state.limit);
+      final batch = await service.fetchCollectionBatch(event.query, offset: 0, limit: state.limit);
       yield state.copyWith(
         query: event.query,
         fetchStatus: Status.done,
@@ -116,7 +107,7 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
         yield state.copyWith(fetchStatus: Status.active);
         // Fetch next batch using current offset + limit (which becomes the new offset)
         final newOffset = state.offset + state.limit;
-        final batch = await fetchCollectionBatch(
+        final batch = await service.fetchCollectionBatch(
           state.query,
           offset: newOffset,
           limit: state.limit,
@@ -145,27 +136,5 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
   Future<void> close() {
     _connectionSubscription?.cancel();
     return super.close();
-  }
-}
-
-class ImportedBloc extends CollectionsBloc {
-  ImportedBloc();
-
-  @override
-  Future<List<Collection>> fetchCollections(Query query, {required int offset, required int limit}) {
-    // If fetchImported also needs pagination, it should be updated.
-    // Otherwise, if it fetches all, this override might need to be re-evaluated
-    // or the service.fetchImported needs to align with limit/offset.
-    // For now, assuming fetchImported will be updated or handles this.
-    final account = I<CurrentAccount>().state;
-    if (account != null) {
-      // This line will likely need adjustment based on how fetchImported is changed.
-      // It might need to pass offset and limit, or it might fetch all and then the bloc slices it,
-      // or it might not be paginated at all.
-      // For now, let's assume it's updated to accept offset/limit.
-      return service.fetchImported(account, offset: offset, limit: limit);
-    } else {
-      throw Exception('Cannot fetch imported collections without account');
-    }
   }
 }

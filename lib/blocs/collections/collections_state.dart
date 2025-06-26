@@ -11,10 +11,10 @@ class CollectionsState extends Equatable {
   const CollectionsState({
     this.collections = const <Collection>[],
     this.fetchStatus = Status.none,
-    this.query = const Query(), // todo: use account language
+    this.query = const Query(),
     this.hasReachedMax = false,
     this.offset = 0,
-    this.limit = 20, // Default limit, adjust as needed
+    this.limit = 20,
   });
 
   @override
