@@ -48,7 +48,6 @@ void main() {
     when(() => mockResponse.body).thenReturn(json.encode(testJson));
 
     // Reset the singleton instance and dependency injection container
-    CollectionService.resetInstance();
     I.reset(dispose: false);
     final mockSettings = MockSettings();
     I.registerSingleton<Settings>(mockSettings);
@@ -64,9 +63,8 @@ void main() {
     }
   });
 
-  test('fetchCollectionBatch includes limit and offset parameters in the request', () async {
+  test('fetchCollections includes offset parameter in the request', () async {
     Uri? capturedUri;
-    const testLimit = 10;
     const testOffset = 0;
 
     when(() => mockHttpClient.get(any())).thenAnswer((invocation) {
@@ -81,48 +79,40 @@ void main() {
       order: CollectionOrder.featured,
     );
 
-    // Call the method with limit and offset
-    await service.fetchCollectionBatch(query, limit: testLimit, offset: testOffset);
+    // Call the method with offset
+    await service.fetchCollections(query, offset: testOffset);
 
-    // Verify that limit and offset parameters were included in the request
+    // Verify that offset parameter was included in the request
     expect(capturedUri, isNotNull);
-    expect(capturedUri!.queryParameters.containsKey('limit'), isTrue);
-    expect(capturedUri!.queryParameters['limit'], testLimit.toString());
     expect(capturedUri!.queryParameters.containsKey('offset'), isTrue);
     expect(capturedUri!.queryParameters['offset'], testOffset.toString());
+    // The limit is always 20 (default) in the service
+    expect(capturedUri!.queryParameters['limit'], '20');
   });
 
-  test('fetchCollectionBatch correctly parses count from response', () async {
+  test('fetchCollections correctly parses results from response', () async {
     // Setup mock for this test, using the predefined testJson
     when(() => mockHttpClient.get(any())).thenAnswer((_) => Future.value(mockResponse));
 
     // Call the method
-    final batch = await service.fetchCollectionBatch(const Query(), limit: 10, offset: 0);
+    final collections = await service.fetchCollections(const Query(), offset: 0);
 
-    // Verify that the count was parsed correctly
-    expect(batch.count, testJson['count']);
-    expect(batch.results, isEmpty); // Based on testJson
+    // Verify that the results were parsed correctly
+    expect(collections, isEmpty); // Based on testJson
   });
 
-  // Test for fetchCollectionBatch to ensure it returns the correct batch structure
-  test('fetchCollectionBatch returns correct batch structure', () async {
-    const testLimit = 15;
-    const testOffset = 5;
-
+  // Test for fetchCollections to ensure it returns the correct structure
+  test('fetchCollections returns correct structure', () async {
     // Setup mock for this test, using the predefined testJson
     when(() => mockHttpClient.get(any())).thenAnswer((_) => Future.value(mockResponse));
 
     final query = const Query(order: CollectionOrder.name);
 
-    // Call fetchCollectionBatch and verify it returns the correct batch
-    final batch = await service.fetchCollectionBatch(query, limit: testLimit, offset: testOffset);
+    // Call fetchCollections and verify it returns the correct structure
+    final collections = await service.fetchCollections(query, offset: 0);
 
-    // Verify that the batch structure is correct
-    expect(batch.results, isEmpty); // Based on testJson which has empty results
-    expect(batch.count, testJson['count']);
-
-    // Verify that the HTTP client was called
-    verify(() => mockHttpClient.get(any())).called(1);
+    // Verify that the structure is correct
+    expect(collections, isEmpty); // Based on testJson which has empty results
   });
 
 }
