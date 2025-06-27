@@ -93,6 +93,9 @@ class MockCollection extends Mock implements Collection {}
 class MockClient extends Mock implements http.Client {}
 
 void main() {
+  setUpAll(() {
+    I.registerSingleton<TextFocus>(TextFocus());
+  });
   MockClient client = MockClient();
   late OuterRouterDelegate routerDelegate;
   late MockNavigationCubit mockNavCubit;

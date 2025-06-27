@@ -38,6 +38,7 @@ void main() {
     when(() => settings.deviceId).thenReturn(0);
     when(() => settings.listenable(keys: any(named: 'keys')))
         .thenReturn(ValueNotifier(box));
+    I.registerSingleton<TextFocus>(TextFocus());
   });
 
   setUp(() {
