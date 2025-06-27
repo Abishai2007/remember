@@ -145,12 +145,7 @@ class FlashcardScreen extends StatelessWidget {
       if (run.reverse) TtsButton(verses: verses, index: index, box: run.box),
       if (run.verse is ShareVerse) _importButton(ctx, run),
       if (run.verse is! ShareVerse && !run.reverse && run.previous == null)
-        IconButton(
-            onPressed: () => onShare(run.verse),
-            tooltip: L10n.of(ctx).t8('Verse.share.title'),
-            icon: Icon(SystemUtil.isAppleSystem()
-                ? CupertinoIcons.share
-                : Icons.share_rounded)),
+        const HelpButton('study/'),
       _popupMenuButton(ctx, run)
     ];
   }
