@@ -1,3 +1,4 @@
+import 'dart:ui' as ui;
 import 'package:app_core/app_core.dart';
 import 'package:blur/blur.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -61,10 +62,15 @@ abstract class FlashcardLayout extends StatelessWidget {
   }
 
   Widget blurredImageBackground() {
-    return Blur(
-      blur: 2.5,
-      blurColor: Colors.black,
-      child: imageBackground(),
+    // Use RepaintBoundary with a unique key to cache the blur effect
+    // This prevents recalculation of the blur during animations
+    return RepaintBoundary(
+      key: ValueKey('blurred_${run.verse.image}'),
+      child: Blur(
+        blur: 2.5,
+        blurColor: Colors.black,
+        child: imageBackground(),
+      ),
     );
   }
 
