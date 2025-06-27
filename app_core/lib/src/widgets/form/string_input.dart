@@ -5,8 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
-
-class StringInput extends StatelessWidget {
+class StringInput extends StatefulWidget {
   final GlobalKey<FormFieldState>? fieldKey;
   final TextInputType? keyboardType;
   final List<TextInputFormatter>? inputFormatters;
@@ -60,6 +59,20 @@ class StringInput extends StatelessWidget {
       this.contextMenuBuilder});
 
   @override
+  State<StringInput> createState() => _StringInputState();
+}
+
+class _StringInputState extends State<StringInput> {
+  late final FocusNode _focusNode;
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode = widget.focusNode ?? FocusNode();
+    _focusNode.addListener(_onFocusChange);
+  }
+
+  @override
   Widget build(BuildContext context) {
     // On web, disable the browser's context menu to ensure we show Flutter's menu
     if (kIsWeb) {
@@ -67,55 +80,80 @@ class StringInput extends StatelessWidget {
     }
 
     return TextFormField(
-      key: fieldKey,
+      key: widget.fieldKey,
       decoration: DefaultInputDecoration(
-        iconData: iconData,
-        labelText: L10n.of(context).t8(l10nKey),
-        helperText:
-            l10nKeySummary != null ? L10n.of(context).t8(l10nKeySummary!) : '',
-        optionButton: optionBuilder != null
-            ? _optionButton(optionBuilder!, tooltip: optionTooltip)
+        iconData: widget.iconData,
+        labelText: L10n.of(context).t8(widget.l10nKey),
+        helperText: widget.l10nKeySummary != null
+            ? L10n.of(context).t8(widget.l10nKeySummary!)
+            : '',
+        optionButton: widget.optionBuilder != null
+            ? _optionButton(widget.optionBuilder!,
+                tooltip: widget.optionTooltip)
             : null,
-        actionButton: actionButton,
+        actionButton: widget.actionButton,
       ),
-      textDirection: textDirection,
-      autofillHints: autofillHints,
-      initialValue: controller == null ? initialValue ?? '' : null,
-      autofocus: autofocus ?? false,
-      keyboardType: keyboardType,
-      inputFormatters: inputFormatters,
-      maxLines: maxLines,
-      minLines: minLines,
-      obscureText: obscureText,
-      validator: validator,
-      autovalidateMode: autovalidateMode,
-      controller: controller,
-      focusNode: focusNode,
-      onChanged: onChanged,
-      onSaved: ((value) =>
-          onSaved != null ? onSaved!(value!.isNotEmpty ? value : null) : null),
-      onFieldSubmitted: onFieldSubmitted,
+      textDirection: widget.textDirection,
+      autofillHints: widget.autofillHints,
+      initialValue:
+          widget.controller == null ? widget.initialValue ?? '' : null,
+      autofocus: widget.autofocus ?? false,
+      keyboardType: widget.keyboardType,
+      inputFormatters: widget.inputFormatters,
+      maxLines: widget.maxLines,
+      minLines: widget.minLines,
+      obscureText: widget.obscureText,
+      validator: widget.validator,
+      autovalidateMode: widget.autovalidateMode,
+      controller: widget.controller,
+      focusNode: _focusNode,
+      onChanged: widget.onChanged,
+      onSaved: ((value) => widget.onSaved != null
+          ? widget.onSaved!(value!.isNotEmpty ? value : null)
+          : null),
+      onFieldSubmitted: widget.onFieldSubmitted,
       // If no context menu builder is provided, use the default one which shows Flutter's standard menu items
-      contextMenuBuilder: contextMenuBuilder ?? _defaultContextMenuBuilder,
+      contextMenuBuilder:
+          widget.contextMenuBuilder ?? _defaultContextMenuBuilder,
     );
   }
 
-  PopupMenuButton<String> _optionButton(OptionBuilder builder, {String? tooltip}) {
+  PopupMenuButton<String> _optionButton(OptionBuilder builder,
+      {String? tooltip}) {
     return PopupMenuButton<String>(
       tooltip: tooltip,
       icon: const Icon(Icons.arrow_drop_down),
       onSelected: (String result) {
-        fieldKey!.currentState!.didChange(result);
+        widget.fieldKey!.currentState!.didChange(result);
       },
       itemBuilder: builder,
     );
   }
 
   // Default context menu builder that uses Flutter's standard menu items
-  Widget _defaultContextMenuBuilder(BuildContext context, EditableTextState editableTextState) {
+  Widget _defaultContextMenuBuilder(
+      BuildContext context, EditableTextState editableTextState) {
     return AdaptiveTextSelectionToolbar.buttonItems(
       anchors: editableTextState.contextMenuAnchors,
       buttonItems: editableTextState.contextMenuButtonItems,
     );
+  }
+
+  void _onFocusChange() {
+    if (_focusNode.hasFocus) {
+      I<TextFocus>().addFocusKey(widget.l10nKey);
+    } else {
+      I<TextFocus>().removeFocusKey(widget.l10nKey);
+    }
+  }
+
+  @override
+  dispose() {
+    I<TextFocus>().removeFocusKey(widget.l10nKey);
+    _focusNode.removeListener(_onFocusChange);
+    if (widget.focusNode == null) {
+      _focusNode.dispose();
+    }
+    super.dispose();
   }
 }

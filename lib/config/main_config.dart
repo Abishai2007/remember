@@ -75,6 +75,7 @@ Future<void> mainConfig() async {
   I.registerSingleton<HomeWidgetService>(HomeWidgetService());
   Bloc.observer = SimpleBlocObserver();
   I.registerSingleton(ZoomCubit());
+  I.registerSingleton(TextFocus());
   await registerServices();
   runApp(App(key: UniqueKey()));
 }

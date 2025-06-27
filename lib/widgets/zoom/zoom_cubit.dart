@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:repository/repository.dart';
 
@@ -11,7 +12,7 @@ class ZoomCubit extends Cubit<double> {
   }
   
   void reset() {
-    _scaleFactor = Settings().getDouble(Settings.ZOOM_SCALE_FACTOR) ?? 1.0;
+    _scaleFactor = I<Settings>().getDouble(Settings.ZOOM_SCALE_FACTOR) ?? 1.0;
     emit(_scaleFactor);
   }
 
@@ -26,6 +27,6 @@ class ZoomCubit extends Cubit<double> {
 
   void end() {
     _scaleFactor = state;
-    Settings().putDouble(Settings.ZOOM_SCALE_FACTOR, _scaleFactor);
+    I<Settings>().putDouble(Settings.ZOOM_SCALE_FACTOR, _scaleFactor);
   }
 }
