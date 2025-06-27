@@ -80,45 +80,41 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
 
   Stream<CollectionsState> _mapCollectionsInitiatedToState(
       CollectionsInitiated event) async* {
-    yield state.copyWith(query: event.query, fetchStatus: Status.active, offset: 0);
+    yield CollectionsState(query: event.query, fetchStatus: Status.active);
     try {
-      final batch = await service.fetchCollectionBatch(event.query, offset: 0, limit: state.limit);
+      final collections = await service.fetchCollections(event.query);
       yield state.copyWith(
         query: event.query,
         fetchStatus: Status.done,
-        collections: batch.results,
-        offset: 0,
-        hasReachedMax: batch.results.length < state.limit,
+        collections: collections,
+        hasReachedMax: service.hasReachedMax(collections.length),
       );
     } on Exception {
-      yield state.copyWith(fetchStatus: Status.broken);
+      yield state.copyWith(
+        fetchStatus: Status.broken,
+      );
     }
   }
 
   Stream<CollectionsState> _mapCollectionsFetchedToState() async* {
-    if (state.hasReachedMax) return;
-
-    try {
-      yield state.copyWith(fetchStatus: Status.active);
-      final newOffset = state.offset + state.limit;
-      final batch = await service.fetchCollectionBatch(
-        state.query,
-        offset: newOffset,
-        limit: state.limit,
-      );
-
-      if (batch.results.isEmpty) {
-        yield state.copyWith(fetchStatus: Status.done, hasReachedMax: true);
-      } else {
-        yield state.copyWith(
-          fetchStatus: Status.done,
-          collections: List.of(state.collections)..addAll(batch.results),
-          offset: newOffset,
-          hasReachedMax: batch.results.length < state.limit,
-        );
+    debugPrint('_mapCollectionsFetchedToState: $state');
+    if (state.hasReachedMax) {
+      yield state;
+    } else {
+      try {
+        yield state.copyWith(fetchStatus: Status.active);
+        final collections = await service.fetchCollections(state.query,
+            offset: state.collections.length);
+        yield collections.isEmpty
+            ? state.copyWith(fetchStatus: Status.done, hasReachedMax: true)
+            : state.copyWith(
+                fetchStatus: Status.done,
+                collections: List.of(state.collections)..addAll(collections),
+                hasReachedMax: service.hasReachedMax(collections.length),
+              );
+      } on Exception {
+        yield state.copyWith(fetchStatus: Status.broken);
       }
-    } on Exception {
-      yield state.copyWith(fetchStatus: Status.broken);
     }
   }
 

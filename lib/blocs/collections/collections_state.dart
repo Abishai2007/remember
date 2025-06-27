@@ -3,42 +3,34 @@ part of 'collections_bloc.dart';
 class CollectionsState extends Equatable {
   final Status fetchStatus;
   final List<Collection> collections;
-  final Query query;
   final bool hasReachedMax;
-  final int offset;
-  final int limit;
+  final Query query;
 
   const CollectionsState({
     this.collections = const <Collection>[],
     this.fetchStatus = Status.none,
-    this.query = const Query(),
     this.hasReachedMax = false,
-    this.offset = 0,
-    this.limit = 20,
+    this.query = const Query(),
   });
 
   @override
-  List<Object?> get props => [collections, fetchStatus, query, hasReachedMax, offset, limit];
+  List<Object?> get props => [collections, fetchStatus, hasReachedMax, query];
 
   @override
-  String toString() => 'CollectionsState(collections: ${collections.length}, '
-      'fetchStatus: $fetchStatus, hasReachedMax: $hasReachedMax, offset: $offset, limit: $limit, query: $query)';
+  String toString() => 'CollectionsState { collections: ${collections.length}, '
+      'fetchStatus: $fetchStatus, hasReachedMax: $hasReachedMax, query: $query }';
 
   CollectionsState copyWith({
     List<Collection>? collections,
     Status? fetchStatus,
-    Query? query,
     bool? hasReachedMax,
-    int? offset,
-    int? limit,
+    Query? query,
   }) {
     return CollectionsState(
-      collections: collections ?? this.collections,
-      fetchStatus: fetchStatus ?? this.fetchStatus,
-      query: query ?? this.query,
-      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
-      offset: offset ?? this.offset,
-      limit: limit ?? this.limit,
+        collections: collections ?? this.collections,
+        fetchStatus: fetchStatus ?? this.fetchStatus,
+        hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+        query: query ?? this.query,
     );
   }
 }

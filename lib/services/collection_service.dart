@@ -8,6 +8,8 @@ import 'package:remem_me/models/collections/collections.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
 
+const _fetchLimit = 20;
+
 class CollectionService {
   static CollectionService? _instance;
   late http.Client httpClient;
@@ -21,38 +23,25 @@ class CollectionService {
     httpClient = I<http.Client>();
   }
 
-  // Add a method to reset the singleton for testing
-  @visibleForTesting
-  static void resetInstance() {
-    _instance = null;
-  }
-
-  Future<Batch> fetchCollectionBatch(Query query,
-      {required int limit, required int offset, Account? account}) async {
-    final params = <String, String>{
-      'limit': limit.toString(),
-      'offset': offset.toString(),
+  Future<List<Collection>> fetchCollections(Query query,
+      {offset = 0, Account? account}) async {
+    final params = {
+      'search': query.search,
+      'language': query.language,
+      'ordering': _ordering(query.order),
+      'limit': _fetchLimit.toString(),
+      'offset': offset.toString()
     };
-
-    if (query.search?.isNotEmpty == true) params['search'] = query.search!;
-    if (query.language?.isNotEmpty == true) params['language'] = query.language!;
-    params['ordering'] = _ordering(query.order);
-
     if (query.importedOnly && account != null) {
       params['imported_by'] = account.id.toString();
     }
-
-    return _fetchBatch(params, 'Error fetching collections');
-  }
-
-  Future<Batch> _fetchBatch(Map<String, String> params, String errorMessage) async {
     final uri = await replicationUri('/v1/collections/', params);
     final response = await httpClient.get(uri);
     if (response.statusCode == 200) {
       final body = json.decode(response.body);
-      return Batch.fromJson(body);
+      return Batch.fromJson(body).results;
     }
-    throw FetchException(response.statusCode, errorMessage);
+    throw FetchException(response.statusCode, 'Error fetching collections');
   }
 
   Future<Collection> fetchCollection(int id) async {
@@ -68,6 +57,8 @@ class CollectionService {
     throw FetchException(
         response.statusCode, 'Error fetching collection with id: $id');
   }
+
+  bool hasReachedMax(int collectionsCount) => collectionsCount < _fetchLimit;
 
   String _ordering(CollectionOrder order) {
     switch (order) {
