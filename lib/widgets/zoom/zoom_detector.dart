@@ -17,7 +17,6 @@ class ZoomDetector extends StatelessWidget {
     return StreamBuilder(
         stream: I<TextFocus>().stream,
         builder: (context, snapshot) {
-          _log.fine('ZoomDetector TextFocus_isActive = ${snapshot.data}');
           final enabled = snapshot.data != true;
           return GestureDetector(
               onScaleStart: enabled ? (details) => zoom.start() : null,

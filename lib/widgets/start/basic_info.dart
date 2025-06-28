@@ -8,50 +8,44 @@ import 'package:repository/repository.dart';
 
 import '../svg.dart';
 
-class BasicInfo extends StatefulWidget {
+class BasicInfo extends StatelessWidget {
   final void Function()? onRegister;
   final void Function()? onLogin;
 
   const BasicInfo({super.key, this.onRegister, this.onLogin});
 
   @override
-  State<BasicInfo> createState() => _BasicInfoState();
-}
-
-class _BasicInfoState extends State<BasicInfo> {
-  final ScrollController _scrollController = ScrollController();
-
-  @override
   Widget build(BuildContext context) {
-    return OrientationBuilder(builder: (context, orientation) {
-      return ValueListenableBuilder<Box>(
-          valueListenable:
-              I<Settings>().listenable(keys: [Settings.TIP_VERSES_RECOVER]),
-          builder: (context, bx, wdg) {
+    return ValueListenableBuilder<Box>(
+      valueListenable: I<Settings>().listenable(keys: [Settings.TIP_VERSES_RECOVER]),
+      builder: (context, box, child) {
+        final showTip = !kIsWeb && (I<Settings>().getBool(Settings.TIP_VERSES_RECOVER) ?? true);
+
+        return OrientationBuilder(
+          builder: (context, orientation) {
             return Scrollbar(
-              controller: _scrollController,
-              child: CustomScrollView(controller: _scrollController, slivers: [
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16.0, 0.0, 4.0, 0.0),
-                    child: !kIsWeb &&
-                            (I<Settings>()
-                                    .getBool(Settings.TIP_VERSES_RECOVER) ??
-                                true)
-                        ? TipRow.recover(context)
-                        : const SizedBox(height: 16.0),
-                  ),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  children: [
+                    if (showTip)
+                      TipRow.recover(context)
+                    else
+                      const SizedBox(height: 16.0),
+                    const SizedBox(height: 8),
+                    Center(
+                      child: orientation == Orientation.landscape
+                          ? _landscapeLayout(context)
+                          : _portraitLayout(context),
+                    ),
+                  ],
                 ),
-                SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Center(
-                        child: orientation == Orientation.landscape
-                            ? _landscapeLayout(context)
-                            : _portraitLayout(context)))
-              ]),
+              ),
             );
-          });
-    });
+          },
+        );
+      },
+    );
   }
 
   Widget _portraitLayout(BuildContext ctx) {
@@ -69,20 +63,18 @@ class _BasicInfoState extends State<BasicInfo> {
   Widget _landscapeLayout(BuildContext ctx) {
     return Row(
         mainAxisAlignment: MainAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: MainAxisSize.max,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(width: 16),
           _icon(),
-          Flexible(child: _text(ctx)),
+          const SizedBox(width: 16),
+          Expanded(child: _text(ctx)),
         ]);
   }
 
   Widget _icon() {
-    return Container(
-      color: Colors.transparent,
-      child: const SvgAsset('appicon', width: 160, height: 160),
-    );
+    return const SvgAsset('appicon', width: 160, height: 160);
   }
 
   Widget _text(BuildContext ctx) {
@@ -93,10 +85,29 @@ class _BasicInfoState extends State<BasicInfo> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _appSlogan(ctx),
-          _appName(ctx),
+          Text(
+            L10n.of(ctx).t8('App.slogan'),
+            style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
+              color: Theme.of(ctx).colorScheme.primary,
+              letterSpacing: -1.5,
+              fontSize: 28,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          Text(
+            L10n.of(ctx).t8('App.name'),
+            style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
+              fontSize: 36,
+              color: Theme.of(ctx).colorScheme.primary,
+            ),
+            textAlign: TextAlign.center,
+          ),
           const SizedBox(height: 8),
-          _appSummary(ctx),
+          Text(
+            L10n.of(ctx).t8('Start.summary'),
+            style: Theme.of(ctx).textTheme.titleMedium,
+            textAlign: TextAlign.center,
+          ),
           const SizedBox(height: 8),
           _btnRegister(ctx),
           const SizedBox(height: 8),
@@ -107,42 +118,13 @@ class _BasicInfoState extends State<BasicInfo> {
     );
   }
 
-  Text _appSlogan(BuildContext ctx) {
-    return Text(
-      L10n.of(ctx).t8('App.slogan'),
-      style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
-            color: Theme.of(ctx).colorScheme.primary,
-            letterSpacing: -1.5,
-            fontSize: 28,
-          ),
-      textAlign: TextAlign.center,
-    );
-  }
-
-  Text _appName(BuildContext ctx) {
-    return Text(
-      L10n.of(ctx).t8('App.name'),
-      style: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
-            fontSize: 36,
-            color: Theme.of(ctx).colorScheme.primary,
-          ),
-      textAlign: TextAlign.center,
-    );
-  }
-
-  Text _appSummary(BuildContext ctx) {
-    return Text(L10n.of(ctx).t8('Start.summary'),
-        style: Theme.of(ctx).textTheme.titleMedium,
-        textAlign: TextAlign.center);
-  }
-
   ElevatedButton _btnRegister(BuildContext ctx) {
     return ElevatedButton(
         key: const ValueKey('registerButton'),
         style: ElevatedButton.styleFrom(
             foregroundColor: Colors.white,
             backgroundColor: Theme.of(ctx).colorScheme.secondaryFixed),
-        onPressed: widget.onRegister,
+        onPressed: onRegister,
         child: Text(L10n.of(ctx).t8('Start.register').toUpperCase()));
   }
 
@@ -151,8 +133,8 @@ class _BasicInfoState extends State<BasicInfo> {
       key: const ValueKey('loginButton'),
       style: ElevatedButton.styleFrom(
           foregroundColor: Colors.white,
-          backgroundColor: Theme.of(context).colorScheme.primaryFixed),
-      onPressed: widget.onLogin,
+          backgroundColor: Theme.of(ctx).colorScheme.primaryFixed),
+      onPressed: onLogin,
       child: Text(L10n.of(ctx).t8('Start.login').toUpperCase()),
     );
   }

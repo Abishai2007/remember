@@ -24,7 +24,7 @@ if (flutterVersionName == null) {
 
 android {
     namespace 'me.remem.app'
-    compileSdk 35
+    compileSdk 36
 
     buildFeatures {
         viewBinding true
