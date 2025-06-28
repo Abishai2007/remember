@@ -8,14 +8,31 @@ import 'package:repository/repository.dart';
 
 import '../svg.dart';
 
-class BasicInfo extends StatelessWidget {
+class BasicInfo extends StatefulWidget {
   final void Function()? onRegister;
   final void Function()? onLogin;
 
   const BasicInfo({super.key, this.onRegister, this.onLogin});
 
   @override
+  State<BasicInfo> createState() => _BasicInfoState();
+}
+
+class _BasicInfoState extends State<BasicInfo> {
+  final ScrollController _scrollController = ScrollController();
+  bool _isDisposed = false;
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    if (_isDisposed) return const SizedBox.shrink();
+
     return ValueListenableBuilder<Box>(
       valueListenable: I<Settings>().listenable(keys: [Settings.TIP_VERSES_RECOVER]),
       builder: (context, box, child) {
@@ -24,21 +41,27 @@ class BasicInfo extends StatelessWidget {
         return OrientationBuilder(
           builder: (context, orientation) {
             return Scrollbar(
+              controller: _scrollController,
               child: SingleChildScrollView(
+                controller: _scrollController,
                 padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  children: [
-                    if (showTip)
-                      TipRow.recover(context)
-                    else
-                      const SizedBox(height: 16.0),
-                    const SizedBox(height: 8),
-                    Center(
-                      child: orientation == Orientation.landscape
-                          ? _landscapeLayout(context)
-                          : _portraitLayout(context),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 640),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (showTip)
+                          TipRow.recover(context)
+                        else
+                          const SizedBox(height: 16.0),
+                        const SizedBox(height: 8),
+                        orientation == Orientation.landscape
+                            ? _landscapeLayout(context)
+                            : _portraitLayout(context),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             );
@@ -61,7 +84,9 @@ class BasicInfo extends StatelessWidget {
   }
 
   Widget _landscapeLayout(BuildContext ctx) {
-    return Row(
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 640),
+      child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         mainAxisSize: MainAxisSize.max,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -70,7 +95,9 @@ class BasicInfo extends StatelessWidget {
           _icon(),
           const SizedBox(width: 16),
           Expanded(child: _text(ctx)),
-        ]);
+        ],
+      ),
+    );
   }
 
   Widget _icon() {
@@ -124,7 +151,7 @@ class BasicInfo extends StatelessWidget {
         style: ElevatedButton.styleFrom(
             foregroundColor: Colors.white,
             backgroundColor: Theme.of(ctx).colorScheme.secondaryFixed),
-        onPressed: onRegister,
+        onPressed: widget.onRegister,
         child: Text(L10n.of(ctx).t8('Start.register').toUpperCase()));
   }
 
@@ -134,7 +161,7 @@ class BasicInfo extends StatelessWidget {
       style: ElevatedButton.styleFrom(
           foregroundColor: Colors.white,
           backgroundColor: Theme.of(ctx).colorScheme.primaryFixed),
-      onPressed: onLogin,
+      onPressed: widget.onLogin,
       child: Text(L10n.of(ctx).t8('Start.login').toUpperCase()),
     );
   }
