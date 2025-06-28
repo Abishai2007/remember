@@ -233,7 +233,7 @@ class VerseService {
     if (!_account.referenceIncluded) {
       text = TextService().stripVerseNumbers(text);
     }
-    text = TextService().stripMarkup(text).trim();
+    text = TextUtil.stripMarkup(text).trim();
     final result = TextService().words(text);
     if (_account.referenceIncluded) {
       result[result.length - 1][result[result.length - 1].length - 1] += '\n\n';

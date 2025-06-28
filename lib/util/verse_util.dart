@@ -10,7 +10,11 @@ import '../models/verse.dart';
 
 // Record type definitions for isolate computations
 typedef VersesParams = ({List<Verse> verses, VerseOrder order});
-typedef VersesDatedParams = ({List<Verse> verses, VerseOrder order, LocalDate today});
+typedef VersesDatedParams = ({
+  List<Verse> verses,
+  VerseOrder order,
+  LocalDate today
+});
 
 class FromEntitiesArgs {
   final Iterable<VerseEntity> entities;
@@ -201,10 +205,24 @@ abstract class VerseUtil {
       final numberA = int.parse(matchA.group(0)!);
       final numberB = int.parse(matchB.group(0)!);
       if (numberA != numberB) {
-        return numberA.compareTo(numberB);  // RETURN
+        return numberA.compareTo(numberB); // RETURN
       }
       // fall through and compare alphabetically
     }
     return a.compareTo(b);
+  }
+
+  static List<Map<String, dynamic>> stripVersesMarkup(
+      List<Map<String, dynamic>> versesJson) {
+    return versesJson.map(_stripVerseMarkup).toList();
+  }
+
+  static Map<String, dynamic> _stripVerseMarkup(
+      Map<String, dynamic> verseJson) {
+    if (verseJson.containsKey('passage') && verseJson['passage'] is String) {
+      verseJson['passage'] =
+          TextUtil.stripMarkup(verseJson['passage'] as String);
+    }
+    return verseJson;
   }
 }

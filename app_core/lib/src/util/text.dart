@@ -81,4 +81,52 @@ class TextUtil {
   static bool languageEqual(Locale? a, Locale b) {
     return a != null && a.languageCode == b.languageCode;
   }
+
+  /// Strips Typogram formatting characters from text
+  ///
+  /// ```dart
+  /// stripTypogramMarking("*bold* _underline_ #italic# ~strike~ [small] > quote");
+  /// // Returns: "bold underline italic strike small quote"
+  /// ```
+  static String stripMarkup(String text) {
+    // Remove bold markers: *text* (but not \*text\*)
+    text = text.replaceAllMapped(
+        RegExp(r'(?<!\\)\*(.*?)(?<!\\)\*', dotAll: true), (Match m) => m.group(1) ?? '');
+
+    // Remove underline markers: _text_ (but not \_text\_)
+    text = text.replaceAllMapped(
+        RegExp(r'(?<!\\)_(.*?)(?<!\\)_', dotAll: true), (Match m) => m.group(1) ?? '');
+
+    // Remove italic markers: #text# (but not \#text\#)
+    text = text.replaceAllMapped(
+        RegExp(r'(?<!\\)#(.*?)(?<!\\)#', dotAll: true), (Match m) => m.group(1) ?? '');
+
+    // Remove strikethrough markers: ~text~ (but not \~text\~)
+    text = text.replaceAllMapped(
+        RegExp(r'(?<!\\)~(.*?)(?<!\\)~', dotAll: true), (Match m) => m.group(1) ?? '');
+
+    // Remove small text markers (verse numbers): [text] (but not \[text\])
+    text = text.replaceAllMapped(
+        RegExp(r'(?<!\\)\[(.*?)(?<!\\)\]', dotAll: true), (Match m) => m.group(1) ?? '');
+
+    // Remove quote markers: > text or | text or |text (but not \> text or \| text or \|text)
+    text = text.replaceAllMapped(
+        RegExp(r'^(?<!\\)([>|])(\s+|\S)', multiLine: true),
+        (Match m) => m.group(2)?.startsWith(' ') == true ? '' : m.group(2) ?? '');
+
+    // Replace escaped characters with their unescaped versions
+    text = text.replaceAll(r'\*', '*');
+    text = text.replaceAll(r'\_', '_');
+    text = text.replaceAll(r'\#', '#');
+    text = text.replaceAll(r'\~', '~');
+    text = text.replaceAll(r'\[', '[');
+    text = text.replaceAll(r'\]', ']');
+    text = text.replaceAll(r'\>', '>');
+    text = text.replaceAll(r'\|', '|');
+    text = text.replaceAll(r'\-', '-');
+    text = text.replaceAll(r'\•', '•');
+    text = text.replaceAll(r'\\', '\\');
+
+    return text;
+  }
 }

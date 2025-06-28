@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:app_core/app_core.dart';
+import 'package:app_core/app_core.dart' show LocalDate, I, L10n, DateService;
+import 'package:flutter/foundation.dart';
 import 'package:hive_ce_flutter/adapters.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
-
 
 import '../blocs/blocs.dart';
 import '../models/models.dart';
@@ -74,9 +74,8 @@ class HomeWidgetService {
     required VerseOrder orderNew,
     required bool topicPreferred,
     required String emptyMessage,
-  }) {
-    _log.fine('$runtimeType._updateStackWidget(${allVerses.length} verses)');
-    var verses = VerseUtil.mapVersesToBoxDue((verses: allVerses, order: orderDue, today: DateService().today));
+  }) async {
+    _log.fine('$runtimeType._updateStackWidget(${allVerses.length} verses)');    var verses = VerseUtil.mapVersesToBoxDue((verses: allVerses, order: orderDue, today: DateService().today));
     var box = VerseBox.DUE;
     if (verses.isEmpty) {
       verses = VerseUtil.mapVersesToBoxKnown((verses: allVerses, order: orderKnown, today: DateService().today));
@@ -86,13 +85,17 @@ class HomeWidgetService {
       verses = VerseUtil.mapVersesToBoxNew((verses: allVerses, order: orderNew));
       box = VerseBox.NEW;
     }
+    // Prepare JSON for isolate
+    final versesJson = verses.map((entity) => entity.toJson()).toList();
+    // Strip formatting from passages in an isolate
+    final strippedVerses = await compute(VerseUtil.stripVersesMarkup, versesJson);
     return Future.wait<bool?>([
       HomeWidget.saveWidgetData('topicPreferred', topicPreferred),
       HomeWidget.saveWidgetData('box', box.name),
       HomeWidget.saveWidgetData('empty', emptyMessage),
       HomeWidget.saveWidgetData(
         'verses',
-        jsonEncode(verses.map((entity) => entity.toJson()).toList()),
+        jsonEncode(strippedVerses),
       ),
       HomeWidget.updateWidget(
         name: 'StackWidgetProvider',
