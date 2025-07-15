@@ -94,8 +94,7 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
       final resultState = await _taggedVersesLoadSuccess(
           (tagsBloc.state as EntitiesLoadSuccess<TagEntity>).items,
           event.verses);
-      _log.fine(
-          '$runtimeType._mapVersesLoadedToState ended');
+      _log.fine('$runtimeType._mapVersesLoadedToState ended');
       yield resultState;
     } else if (tagsBloc.state is EntitiesLoadFailure<TagEntity>) {
       yield TaggedVersesInProgress();
@@ -108,8 +107,8 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
   ) async* {
     if (versesBloc.state is EntitiesLoadSuccess<Verse>) {
       yield TaggedVersesInProgress();
-      yield await _taggedVersesLoadSuccess(event.tags,
-          (versesBloc.state as EntitiesLoadSuccess<Verse>).items);
+      yield await _taggedVersesLoadSuccess(
+          event.tags, (versesBloc.state as EntitiesLoadSuccess<Verse>).items);
     }
   }
 

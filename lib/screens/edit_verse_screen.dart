@@ -269,7 +269,7 @@ class EditVerseScreenState
                   optionBuilder: _sourceOptionBuilder,
                   optionTooltip: L10n.of(context).t8('Bible.versions'),
                   validator: Validators.maxLength(context, 250),
-                  onSaved: (value) => _source = value?.trim() ?? '')),
+                  onSaved: (value) => _source = value?.trim())),
           SizedBox(width: spacing),
           Expanded(
             child: StringInput(

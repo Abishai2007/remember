@@ -8,18 +8,20 @@ import '../widgets.dart';
 /// Layout for displaying a verse in a list
 class SimpleVerseTile extends StatelessWidget {
   final Verse verse;
+  final double? height;
   final void Function()? onTap;
 
-  const SimpleVerseTile(this.verse, {super.key,  this.onTap });
+  const SimpleVerseTile(this.verse, {this.height, super.key, this.onTap});
 
   @override
   Widget build(BuildContext ctx) {
     return VerseTile(
-          verse: verse,
-          onTap: onTap ?? () {},
-          onLongPress: () {},
-          verseBadge: _verseBadge(ctx),
-        );
+      verse: verse,
+      height: height,
+      onTap: onTap ?? () {},
+      onLongPress: () {},
+      verseBadge: _verseBadge(ctx),
+    );
   }
 
   Widget _verseBadge(BuildContext ctx) {
@@ -37,13 +39,14 @@ class SimpleVerseTile extends StatelessWidget {
   }
 
   Widget _image() {
-    return FittedBox(
-        fit: BoxFit.cover,
-        child: CachedNetworkImage(
-          errorWidget: (ctx, url, err) => const SizedBox.shrink() ,
-          imageUrl: verse.image!,
-          imageRenderMethodForWeb: ImageRenderMethodForWeb.HttpGet,
-        ));
+    return RepaintBoundary(
+        child: FittedBox(
+            fit: BoxFit.cover,
+            child: CachedNetworkImage(
+              errorWidget: (ctx, url, err) => const SizedBox.shrink(),
+              imageUrl: verse.image!,
+              imageRenderMethodForWeb: ImageRenderMethodForWeb.HttpGet,
+            )));
   }
 
   SvgAsset _placeholder() => const SvgAsset('app_logo');

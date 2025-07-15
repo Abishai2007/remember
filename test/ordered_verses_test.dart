@@ -9,6 +9,7 @@ import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/tts_service.dart';
 import 'package:remem_me/widgets/widgets.dart';
+import 'package:remem_me/widgets/zoom/zoom_cubit.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -20,6 +21,8 @@ class MockSettings extends Mock implements Settings {}
 class MockBox extends Mock implements Box<String> {}
 
 class MockCurrentAccount extends Mock implements CurrentAccount {}
+
+class MockAuthBloc extends Mock implements AuthBloc {}
 
 class MockOrderedVersesBloc extends Mock implements OrderedVersesBloc {}
 
@@ -50,6 +53,10 @@ void main() {
     // dependency injection
     final l10n = MockL10n();
     when(() => l10n.t8(any())).thenAnswer((invocation) {
+      final key = invocation.positionalArguments[0] as String;
+      return key;
+    });
+    when(() => l10n.t8(any(), any())).thenAnswer((invocation) {
       final key = invocation.positionalArguments[0] as String;
       return key;
     });
@@ -87,6 +94,10 @@ void main() {
     when(() => settings.listenable(keys: any(named: 'keys')))
         .thenReturn(ValueNotifier(MockBox()));
     I.registerSingleton<Settings>(settings);
+
+    // Register ZoomCubit for BaseVersesList (after Settings is available)
+    if (I.isRegistered<ZoomCubit>()) I.unregister<ZoomCubit>();
+    I.registerSingleton<ZoomCubit>(ZoomCubit());
 
     if (I.isRegistered<ScoresBloc>()) I.unregister<ScoresBloc>();
     scoresBloc = MockScoresBloc();

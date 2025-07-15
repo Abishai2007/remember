@@ -8,8 +8,9 @@ import '../../blocs/navigation/navigation_cubit.dart';
 import '../../models/collections/collection.dart';
 import '../../models/models.dart';
 import '../../paths/paths.dart';
+import '../box/base_verses_list.dart';
 import '../box/default_verse_tile.dart';
-import '../settings/tip_tile.dart';
+import '../box/verses_tips_provider.dart';
 
 class CollectionVersesList extends StatelessWidget {
   const CollectionVersesList({
@@ -26,37 +27,21 @@ class CollectionVersesList extends StatelessWidget {
             I<Settings>().listenable(keys: Settings.VERSES_LIST_TIPS),
         builder: (context, bx, wdg) {
           final verses = collection.verses;
-          final tips = _tips(context, collection.verses);
-          return ListView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              padding: const EdgeInsets.only(top: 0, bottom: 16.0),
-              itemCount: verses.length + tips.length,
-              itemBuilder: (BuildContext ctx, int i) {
-                return i < tips.length
-                    ? TipTile(tips[i])
-                    : SimpleVerseTile(
-                        verses[i - tips.length],
-                        onTap: () => _goToFlashcard(
-                            ctx, collection.id, verses[i - tips.length]),
-                      );
-              },
-            addAutomaticKeepAlives: false,
+          final tips = VersesTipsProvider.getCollectionTips(context, verses);
+          return BaseVersesList(
+            verses: verses,
+            tips: tips,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            padding: const EdgeInsets.only(top: 0, bottom: 16.0),
+            cacheExtent: 300.0, // Smaller cache for nested lists
+            verseBuilder: (context, verse, height) => SimpleVerseTile(
+              verse,
+              height: height,
+              onTap: () => _goToFlashcard(context, collection.id, verse),
+            ),
           );
         });
-  }
-
-  List<Tip> _tips(BuildContext ctx, List<Verse> verses) {
-    final s = I<Settings>();
-    final tipIconColor = Theme.of(ctx).disabledColor;
-    return [
-      if ((s.getBool(Settings.TIP_COLLECTION_VERSE) ?? true) &&
-          verses.isNotEmpty)
-        Tip(
-            settingKey: Settings.TIP_COLLECTION_VERSE,
-            icon: Icon(Icons.school_rounded, color: tipIconColor),
-            l10nKey: 'Tip.collection.verse'),
-    ];
   }
 
   void _goToFlashcard(BuildContext ctx, int collectionId, Verse verse) {

@@ -1,0 +1,238 @@
+import 'dart:async';
+import 'dart:ui' as ui;
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:logging/logging.dart';
+import 'package:flutter/painting.dart';
+import 'dart:collection';
+
+/// High-performance image provider that integrates blurred image caching 
+/// directly with Flutter's image caching system
+class CachedBlurredImageProvider extends ImageProvider<CachedBlurredImageProvider> {
+  const CachedBlurredImageProvider({
+    required this.imageUrl,
+    required this.blurSigma,
+    this.scale = 1.0,
+    this.maxCacheWidth,
+    this.maxCacheHeight,
+  });
+
+  final String imageUrl;
+  final double blurSigma;
+  final double scale;
+  final int? maxCacheWidth;
+  final int? maxCacheHeight;
+
+  static final _log = Logger('CachedBlurredImageProvider');
+  
+  // Static cache for blur operations to avoid duplicate processing
+  static const int _maxCacheSize = 100;
+  static final LinkedHashMap<String, Completer<ui.Image?>> _blurOperations = LinkedHashMap();
+
+  @override
+  Future<CachedBlurredImageProvider> obtainKey(ImageConfiguration configuration) {
+    return SynchronousFuture<CachedBlurredImageProvider>(this);
+  }
+
+  @override
+  ImageStreamCompleter loadImage(CachedBlurredImageProvider key, ImageDecoderCallback decode) {
+    final codecFuture = _loadAsync(key, decode);
+    return _BlurredImageStreamCompleter(
+      codec: codecFuture,
+      scale: key.scale,
+      debugLabel: 'CachedBlurredImageProvider("${key.imageUrl}", blur: ${key.blurSigma})',
+      informationCollector: () => <DiagnosticsNode>[
+        DiagnosticsProperty<ImageProvider>('Image provider', this),
+        DiagnosticsProperty<CachedBlurredImageProvider>('Image key', key),
+      ],
+    );
+  }
+
+  Future<ui.Codec> _loadAsync(CachedBlurredImageProvider key, ImageDecoderCallback decode) async {
+    try {
+      final blurredImage = await _getOrCreateBlurredImage(key);
+      if (blurredImage == null) {
+        throw Exception('Failed to create blurred image');
+      }
+      final byteData = await blurredImage.toByteData(format: ui.ImageByteFormat.png);
+      if (byteData == null) {
+        throw Exception('Failed to encode blurred image');
+      }
+      final bytes = byteData.buffer.asUint8List();
+      final buffer = await ImmutableBuffer.fromUint8List(bytes);
+      return await decode(buffer);
+    } catch (e) {
+      _log.warning('Error loading blurred image: $e');
+      rethrow;
+    }
+  }
+
+  Future<ui.Image?> _getOrCreateBlurredImage(CachedBlurredImageProvider key) async {
+    final operationKey = '${key.imageUrl}_${key.blurSigma}';
+    Completer<ui.Image?>? completer = _blurOperations[operationKey];
+
+    if (completer != null) {
+      // If exists, remove and re-add to mark as recently used (move to end of LinkedHashMap)
+      _blurOperations.remove(operationKey);
+      _blurOperations[operationKey] = completer;
+      if (completer.isCompleted) {
+        return completer.future;
+      }
+    } else {
+      // If new, check for eviction before adding
+      if (_blurOperations.length >= _maxCacheSize) {
+        // Evict the oldest entry (first in LinkedHashMap)
+        _blurOperations.remove(_blurOperations.keys.first);
+      }
+      completer = Completer<ui.Image?>();
+      _blurOperations[operationKey] = completer;
+
+      // Start the actual blurring process
+      _createBlurredImage(key).then((blurredImage) {
+        completer!.complete(blurredImage);
+      }).catchError((e, st) {
+        _log.warning('Error creating blurred image: $e');
+        completer!.completeError(e, st);
+        // Remove from cache on error so it can be retried
+        _blurOperations.remove(operationKey);
+      });
+    }
+    return completer.future;
+  }
+
+  
+
+  /// Create blurred image with optimizations
+  Future<ui.Image?> _createBlurredImage(CachedBlurredImageProvider key) async {
+    try {
+      // Load original image using CachedNetworkImage's caching
+      final originalImageProvider = CachedNetworkImageProvider(
+        key.imageUrl,
+        maxWidth: key.maxCacheWidth,
+        maxHeight: key.maxCacheHeight,
+      );
+      
+      final imageStream = originalImageProvider.resolve(const ImageConfiguration());
+      final completer = Completer<ui.Image>();
+      late ImageStreamListener listener;
+
+      listener = ImageStreamListener((ImageInfo info, bool synchronousCall) {
+        imageStream.removeListener(listener);
+        completer.complete(info.image);
+      }, onError: (exception, stackTrace) {
+        imageStream.removeListener(listener);
+        completer.completeError(exception);
+      });
+
+      imageStream.addListener(listener);
+
+      final originalImage = await completer.future.timeout(
+        const Duration(seconds: 10),
+        onTimeout: () {
+          imageStream.removeListener(listener);
+          throw TimeoutException('Image loading timed out', const Duration(seconds: 10));
+        },
+      );
+
+      // Apply blur effect efficiently
+      return await _applyBlurEffect(originalImage, key.blurSigma);
+    } catch (e) {
+      _log.warning('Error creating blurred image for ${key.imageUrl}: $e');
+      return null;
+    }
+  }
+
+  /// Apply blur effect with performance optimizations
+  Future<ui.Image> _applyBlurEffect(ui.Image originalImage, double blurSigma) async {
+    // Calculate optimal size for blur processing
+    const maxBlurDimension = 600; // Smaller for better performance
+    final originalWidth = originalImage.width;
+    final originalHeight = originalImage.height;
+    final maxOriginalDimension = originalWidth > originalHeight ? originalWidth : originalHeight;
+    
+    late int targetWidth, targetHeight;
+    
+    if (maxOriginalDimension > maxBlurDimension) {
+      final scale = maxBlurDimension / maxOriginalDimension;
+      targetWidth = (originalWidth * scale).round();
+      targetHeight = (originalHeight * scale).round();
+    } else {
+      targetWidth = originalWidth;
+      targetHeight = originalHeight;
+    }
+
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+    
+    // Scale if needed
+    if (targetWidth != originalWidth || targetHeight != originalHeight) {
+      final scaleX = targetWidth / originalWidth;
+      final scaleY = targetHeight / originalHeight;
+      canvas.scale(scaleX, scaleY);
+    }
+
+    // Apply blur only (no darkening overlay)
+    final blurPaint = Paint()
+      ..imageFilter = ui.ImageFilter.blur(
+        sigmaX: blurSigma,
+        sigmaY: blurSigma,
+        tileMode: TileMode.clamp,
+      );
+    canvas.drawImage(originalImage, Offset.zero, blurPaint);
+
+    final picture = recorder.endRecording();
+    final blurredImage = await picture.toImage(targetWidth, targetHeight);
+    picture.dispose();
+    
+    return blurredImage;
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (other.runtimeType != runtimeType) return false;
+    return other is CachedBlurredImageProvider &&
+           other.imageUrl == imageUrl &&
+           other.blurSigma == blurSigma &&
+           other.scale == scale &&
+           other.maxCacheWidth == maxCacheWidth &&
+           other.maxCacheHeight == maxCacheHeight;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    imageUrl,
+    blurSigma,
+    scale,
+    maxCacheWidth,
+    maxCacheHeight,
+  );
+
+  @override
+  String toString() => '${objectRuntimeType(this, 'CachedBlurredImageProvider')}'
+      '("$imageUrl", blur: $blurSigma, scale: $scale)';
+}
+
+
+
+class _BlurredImageStreamCompleter extends ImageStreamCompleter {
+  _BlurredImageStreamCompleter({
+    required Future<ui.Codec> codec,
+    required double scale,
+    required String debugLabel,
+    InformationCollector? informationCollector,
+  }) {
+    codec.then((c) async {
+      final frameInfo = await c.getNextFrame();
+      setImage(ImageInfo(image: frameInfo.image, scale: scale));
+    }).catchError((e, st) {
+      reportError(
+        exception: e,
+        stack: st,
+        context: ErrorDescription('loading blurred image'),
+        silent: true,
+      );
+    });
+  }
+}

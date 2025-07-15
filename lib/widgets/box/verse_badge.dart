@@ -105,13 +105,14 @@ class _VerseBadgeState extends State<VerseBadge>
   }
 
   Widget _image() {
-    return FittedBox(
-        fit: BoxFit.cover,
-        child: CachedNetworkImage(
-          errorWidget: (ctx, url, err) => const SizedBox.shrink(),
-          imageUrl: widget.verse.image!,
-          imageRenderMethodForWeb: ImageRenderMethodForWeb.HttpGet,
-        ));
+    return RepaintBoundary(
+        child: FittedBox(
+            fit: BoxFit.cover,
+            child: CachedNetworkImage(
+              errorWidget: (ctx, url, err) => const SizedBox.shrink(),
+              imageUrl: widget.verse.image!,
+              imageRenderMethodForWeb: ImageRenderMethodForWeb.HttpGet,
+            )));
   }
 
   SvgAsset _placeholder() => const SvgAsset('app_logo');

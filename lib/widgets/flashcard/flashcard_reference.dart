@@ -161,6 +161,7 @@ class FlashcardReference extends FlashcardLayout {
     final layers = <Widget>[];
     layers.add(levelBackground());
     if (run.verse.image != null) {
+      // Use optimized non-blurred background for reference view
       layers.add(imageBackground());
     }
     return layers;

@@ -26,7 +26,7 @@ class _OrderedVersesState extends State<OrderedVerses>
       } else if (state is OrderSuccess) {
         return Stack(children: [
           if (state.verses.isEmpty) EmptyList(icon: _icon(ctx)),
-          VersesList(verses: state.verses),
+          BoxVersesList(verses: state.verses),
           if (state.isUpdating) const LoadingIndicator(),
         ]);
       } else {

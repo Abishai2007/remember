@@ -10,6 +10,7 @@ import 'package:remem_me/models/models.dart';
 import 'package:remem_me/paths/paths.dart';
 import 'package:remem_me/widgets/collection/collection.dart';
 import 'package:remem_me/widgets/widgets.dart';
+import 'package:remem_me/widgets/zoom/zoom_cubit.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -67,6 +68,9 @@ void main() {
     when(() => currentAccount.topicPreferred).thenReturn(false);
     when(() => currentAccount.dailyGoal).thenReturn(1);
     I.registerSingleton<CurrentAccount>(currentAccount);
+
+    // Register ZoomCubit for BaseVersesList
+    I.registerSingleton<ZoomCubit>(ZoomCubit());
   });
 
   tearDown(() {
@@ -110,8 +114,10 @@ void main() {
       // Act
       await tester.pumpWidget(
         MaterialApp(
-          home: BlocProvider<NavigationCubit>.value(
-            value: nav,
+          home: MultiBlocProvider(
+            providers: [
+              BlocProvider<NavigationCubit>.value(value: nav),
+            ],
             child: Material(
                 child: CollectionVersesList(collection: testCollection)),
           ),
@@ -136,8 +142,10 @@ void main() {
       // Act
       await tester.pumpWidget(
         MaterialApp(
-          home: BlocProvider<NavigationCubit>.value(
-            value: nav,
+          home: MultiBlocProvider(
+            providers: [
+              BlocProvider<NavigationCubit>.value(value: nav),
+            ],
             child: Material(
                 child: CollectionVersesList(collection: testCollection)),
           ),
@@ -161,8 +169,10 @@ void main() {
       // Act
       await tester.pumpWidget(
         MaterialApp(
-          home: BlocProvider<NavigationCubit>.value(
-            value: nav,
+          home: MultiBlocProvider(
+            providers: [
+              BlocProvider<NavigationCubit>.value(value: nav),
+            ],
             child: Material(
                 child: CollectionVersesList(collection: testCollection)),
           ),
@@ -200,8 +210,10 @@ void main() {
       // Act
       await tester.pumpWidget(
         MaterialApp(
-          home: BlocProvider<NavigationCubit>.value(
-            value: nav,
+          home: MultiBlocProvider(
+            providers: [
+              BlocProvider<NavigationCubit>.value(value: nav),
+            ],
             child: Material(
                 child: CollectionVersesList(collection: emptyCollection)),
           ),
