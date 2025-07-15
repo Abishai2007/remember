@@ -1,11 +1,13 @@
-import 'dart:ui' as ui;
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
-import 'package:blur/blur.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/blocs.dart';
 
 import '../../theme.dart';
+import 'optimized_background_image.dart';
+import 'cached_blurred_image_provider.dart';
 
 abstract class FlashcardLayout extends StatelessWidget {
   const FlashcardLayout({
@@ -31,7 +33,7 @@ abstract class FlashcardLayout extends StatelessWidget {
     layers.add(Material(
       color: Colors.transparent,
       child: InkWell(
-        splashColor: Colors.white.withOpacity(0.1),
+        splashColor: Colors.white.withValues(alpha: 0.1),
         highlightColor: Colors.transparent,
         borderRadius: BorderRadius.circular(8),
         onTap: onTap as void Function()?,
@@ -62,28 +64,26 @@ abstract class FlashcardLayout extends StatelessWidget {
   }
 
   Widget blurredImageBackground() {
-    // Use RepaintBoundary with a unique key to cache the blur effect
-    // This prevents recalculation of the blur during animations
-    return RepaintBoundary(
+    // Use optimized pre-blurred background with caching
+    return OptimizedBackgroundImage(
       key: ValueKey('blurred_${run.verse.image}'),
-      child: Blur(
-        blur: 2.5,
-        blurColor: Colors.black,
-        child: imageBackground(),
-      ),
+      imageUrl: run.verse.image!,
+      isBlurred: true,
+      blurSigma: 2.5,
+      fit: BoxFit.cover,
+      placeholderColor: run.verse.color ?? AppColor.base,
     );
   }
 
   Widget imageBackground() {
-    return Container(
-      decoration: BoxDecoration(
-        image: DecorationImage(
-            fit: BoxFit.cover,
-            image: CachedNetworkImageProvider(
-              run.verse
-                  .image!, // todo: if isWeb use CORS proxy, encode URL as query param using Uri.encodeComponent
-            )),
-      ),
+    // Use optimized background for non-blurred images
+    // Use same container structure as blurred to ensure consistent dimensions
+    return OptimizedBackgroundImage(
+      key: ValueKey('regular_${run.verse.image}'),
+      imageUrl: run.verse.image!,
+      isBlurred: false,
+      fit: BoxFit.cover,
+      placeholderColor: run.verse.color ?? AppColor.base,
     );
   }
 
@@ -111,5 +111,73 @@ abstract class FlashcardLayout extends StatelessWidget {
             ),
           ]
         : [];
+  }
+
+  /// Preload background images for better navigation performance
+  static Future<void> preloadBackgroundImages(List<FlashcardRun> runs) async {
+    final imageUrls = runs
+        .where((run) => run.verse.image != null)
+        .map((run) => run.verse.image!)
+        .toSet()
+        .toList();
+
+    if (imageUrls.isNotEmpty) {
+      // Preload images by triggering the image providers
+      // This will cache both regular and blurred versions automatically
+      const batchSize = 3; // Process in small batches to avoid memory spikes
+
+      for (int i = 0; i < imageUrls.length; i += batchSize) {
+        final batch = imageUrls.skip(i).take(batchSize);
+        final futures = batch.expand((url) => [
+          // Preload regular image
+          _preloadImage(CachedNetworkImageProvider(url)),
+          // Preload blurred image
+          _preloadImage(
+            CachedBlurredImageProvider(
+              imageUrl: url,
+              blurSigma: 2.5,
+              maxCacheWidth: 800,
+              maxCacheHeight: 800,
+            ),
+          ),
+        ]);
+
+        await Future.wait(futures, eagerError: false);
+
+        // Small delay between batches to prevent overwhelming the system
+        if (i + batchSize < imageUrls.length) {
+          await Future.delayed(const Duration(milliseconds: 100));
+        }
+      }
+    }
+  }
+
+  /// Preload an image by resolving its ImageProvider
+  static Future<void> _preloadImage(ImageProvider imageProvider) async {
+    try {
+      final imageStream = imageProvider.resolve(const ImageConfiguration());
+      final completer = Completer<void>();
+      late ImageStreamListener listener;
+
+      listener = ImageStreamListener((ImageInfo info, bool synchronousCall) {
+        imageStream.removeListener(listener);
+        completer.complete();
+      }, onError: (exception, stackTrace) {
+        imageStream.removeListener(listener);
+        completer.complete(); // Complete even on error to avoid hanging
+      });
+
+      imageStream.addListener(listener);
+
+      // Add timeout to prevent hanging
+      await completer.future.timeout(
+        const Duration(seconds: 10),
+        onTimeout: () {
+          imageStream.removeListener(listener);
+        },
+      );
+    } catch (e) {
+      // Ignore preload errors - they're not critical
+    }
   }
 }

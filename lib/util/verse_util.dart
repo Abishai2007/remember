@@ -167,7 +167,7 @@ abstract class VerseUtil {
       case VerseOrder.CANON:
         return (a, b) => (a.rank ?? 0).compareTo(b.rank ?? 0);
       case VerseOrder.TOPIC:
-        return (a, b) => _compareInitialNumbers(a.topic ?? '', b.topic ?? '');
+        return (a, b) => compareInitialNumbers(a.topic ?? '', b.topic ?? '');
       case VerseOrder.DATE:
         final zero = LocalDate(2001, 1, 1);
         return (a, b) => a.due == null && b.due == null
@@ -196,7 +196,7 @@ abstract class VerseUtil {
   /// Compares two strings. If both strings start with a number,
   /// and both numbers are different, the numbers are compared.
   /// Otherwise, the strings are compared alphabetically.
-  static int _compareInitialNumbers(String a, String b) {
+  static int compareInitialNumbers(String a, String b) {
     final pattern = RegExp(r'^\d+');
     final matchA = pattern.firstMatch(a);
     final matchB = pattern.firstMatch(b);

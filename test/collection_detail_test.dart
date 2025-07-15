@@ -12,6 +12,7 @@ import 'package:remem_me/models/models.dart';
 import 'package:remem_me/screens/collection_detail_screen.dart';
 import 'package:remem_me/services/tts_service.dart';
 import 'package:remem_me/widgets/widgets.dart';
+import 'package:remem_me/widgets/zoom/zoom_cubit.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -76,6 +77,10 @@ void main() {
     I.registerSingleton<TtsService>(ttsService);
   });
 
+  tearDown(() {
+    I.reset();
+  });
+
   setUp(() {
     // dependency injection
     if (I.isRegistered<Settings>()) I.unregister<Settings>();
@@ -86,6 +91,10 @@ void main() {
     when(() => settings.listenable(keys: any(named: 'keys')))
         .thenReturn(ValueNotifier(MockBox()));
     I.registerSingleton<Settings>(settings);
+
+    // Register ZoomCubit for BaseVersesList (after Settings is available)
+    if (I.isRegistered<ZoomCubit>()) I.unregister<ZoomCubit>();
+    I.registerSingleton<ZoomCubit>(ZoomCubit());
 
     // context
     versesBloc = MockCollectionDetailBloc();

@@ -1,66 +1,18 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hive_ce_flutter/hive_flutter.dart';
-import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
 
 import '../../blocs/blocs.dart';
+import '../../models/models.dart';
 import '../widgets.dart';
 
-class VersesList extends StatefulWidget {
-  final List<Verse> verses;
-
-  const VersesList({super.key, required this.verses});
-
-  @override
-  State<VersesList> createState() => _VersesListState();
-}
-
-class _VersesListState extends State<VersesList> {
-  final _scrollController = ScrollController();
-
-  @override
-  Widget build(BuildContext ctx) {
-    return Scrollbar(
-        controller: _scrollController,
-        thumbVisibility: false,
-        interactive: true,
-        thickness: 8,
-        radius: const Radius.circular(4),
-        child: StreamBuilder<LocalDate>(
-            stream: I<ScoresBloc>().goalReachedStream,
-            // todo: listen to date change (like FilteredVersesBloc._mapAppResumedToState)
-            builder: (ctx, snapshot) {
-            return ValueListenableBuilder<Box>(
-                valueListenable:
-                    I<Settings>().listenable(keys: Settings.VERSES_LIST_TIPS),
-                builder: (context, bx, wdg) {
-                  final tips = _tips(ctx, widget.verses, snapshot.data);
-                  return SafeArea(
-                    bottom: false,
-                    child: ListView.builder(
-                      padding: const EdgeInsets.only(top: 0, bottom: 128),
-                      controller: _scrollController,
-                      itemCount: widget.verses.length + tips.length,
-                      itemBuilder: (BuildContext ctx, int i) {
-                        return i < tips.length
-                            ? TipTile(tips[i])
-                            : SelectableVerseTile(
-                                widget.verses[i - tips.length]);
-                      },
-                    ),
-                  );
-                });
-          }
-        ));
-  }
-
-  List<Tip> _tips(
-      BuildContext ctx, List<Verse> verses, LocalDate? goalReached) {
+/// Provides tips for different verse list contexts
+class VersesTipsProvider {
+  static List<Tip> getGeneralTips(BuildContext ctx, List<Verse> verses) {
     final s = I<Settings>();
     final tipIconColor = Theme.of(ctx).disabledColor;
-    final generalTips = [
+    return [
       if ((s.getBool(Settings.TIP_ACCOUNT_LOCAL) ?? true) &&
           I<AuthBloc>().state is AccessLocal)
         Tip(
@@ -73,6 +25,14 @@ class _VersesListState extends State<VersesList> {
             icon: Icon(Icons.arrow_downward_rounded, color: tipIconColor),
             l10nKey: 'Tip.verse.select'),
     ];
+  }
+
+  static List<Tip> getBoxTips(
+      BuildContext ctx, List<Verse> verses, LocalDate? goalReached) {
+    final s = I<Settings>();
+    final tipIconColor = Theme.of(ctx).disabledColor;
+    final generalTips = getGeneralTips(ctx, verses);
+
     switch (BlocProvider.of<OrderedVersesBloc>(ctx).box) {
       case VerseBox.NEW:
         return [
@@ -133,5 +93,18 @@ class _VersesListState extends State<VersesList> {
       default:
         return generalTips;
     }
+  }
+
+  static List<Tip> getCollectionTips(BuildContext ctx, List<Verse> verses) {
+    final s = I<Settings>();
+    final tipIconColor = Theme.of(ctx).disabledColor;
+    return [
+      if ((s.getBool(Settings.TIP_COLLECTION_VERSE) ?? true) &&
+          verses.isNotEmpty)
+        Tip(
+            settingKey: Settings.TIP_COLLECTION_VERSE,
+            icon: Icon(Icons.school_rounded, color: tipIconColor),
+            l10nKey: 'Tip.collection.verse'),
+    ];
   }
 }

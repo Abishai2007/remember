@@ -10,14 +10,16 @@ import '../widgets.dart';
 /// Layout for displaying a verse in a list
 class SelectableVerseTile extends StatelessWidget {
   final Verse verse;
+  final double? height;
 
-  const SelectableVerseTile(this.verse, {super.key});
+  const SelectableVerseTile(this.verse, {this.height, super.key});
 
   @override
   Widget build(BuildContext ctx) {
     return BlocBuilder<SelectionBloc, SelectionState>(
         builder: (ctx, state) => VerseTile(
               verse: verse,
+              height: height,
               onTap: () =>
                   _launchOrToggle(ctx, state.selection, inSecondaryMode: false),
               onLongPress: () =>

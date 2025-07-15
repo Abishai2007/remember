@@ -14,6 +14,7 @@ import 'package:logging/logging.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
+
 import 'package:remem_me/services/bible_service.dart';
 import 'package:remem_me/services/collection_service.dart';
 import 'package:remem_me/services/home_widget_service.dart';
@@ -73,6 +74,7 @@ Future<void> mainConfig() async {
   }
   I.registerFactory<http.Client>(() => http.Client());
   I.registerSingleton<HomeWidgetService>(HomeWidgetService());
+
   Bloc.observer = SimpleBlocObserver();
   I.registerSingleton(ZoomCubit());
   I.registerSingleton(TextFocus());

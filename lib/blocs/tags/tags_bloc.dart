@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:repository/repository.dart';
 
+import '../../util/verse_util.dart';
 import '../blocs.dart';
 
 class TagsBloc extends EntitiesBloc<TagEntity, TagEntity> {
@@ -16,9 +17,10 @@ class TagsBloc extends EntitiesBloc<TagEntity, TagEntity> {
 
   @override
   Future<List<TagEntity>> toSorted(Iterable<TagEntity> items) async {
-    String sortedBy(TagEntity it) => it.text;
-    return compute(ListUtil.toSorted<TagEntity, String>,
-        (items: items, sortedBy: sortedBy));
+    int compareTagEntities(TagEntity a, TagEntity b) =>
+        VerseUtil.compareInitialNumbers(a.text, b.text);
+    return compute(ListUtil.sort<TagEntity>,
+        (items: items, compare: compareTagEntities));
   }
 
   @override

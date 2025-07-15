@@ -1,8 +1,10 @@
+export 'base_verses_list.dart';
 export 'box_count.dart';
 export 'box_tab.dart';
 export 'box_tab_bar.dart';
 export 'box_all_bar.dart';
-export 'verses_list.dart';
+export 'box_verses_list.dart';
+export 'verses_tips_provider.dart';
 export 'verse_tile.dart';
 export 'default_verse_tile.dart';
 export 'selectable_verse_tile.dart';

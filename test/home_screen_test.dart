@@ -13,6 +13,7 @@ import 'package:remem_me/screens/home_screen.dart';
 import 'package:remem_me/services/score_service.dart';
 import 'package:remem_me/services/tts_service.dart';
 import 'package:remem_me/widgets/widgets.dart';
+import 'package:remem_me/widgets/zoom/zoom_cubit.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -118,6 +119,9 @@ void main() {
       I.registerSingleton<TtsService>(ttsService);
       I.registerSingleton<TtsHandler>(ttsHandler);
       I.registerSingleton<ScoreService>(ScoreService());
+
+      // Register ZoomCubit for BaseVersesList
+      I.registerSingleton<ZoomCubit>(ZoomCubit());
       I.registerSingleton<DateService>(DateService());
       when(() => l10n.t8(any())).thenReturn('mocked translation');
       when(() => l10n.t8(any(), any())).thenReturn('mocked translation');

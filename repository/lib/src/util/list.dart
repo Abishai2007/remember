@@ -27,6 +27,11 @@ abstract class ListUtil {
         : args.items.toSet().toList();
   }
 
+  static List<T> sort<T extends Entity>(
+  ({Iterable<T> items, int Function(T a, T b) compare}) args) {
+    return args.items.sorted(args.compare).toList();
+  }
+
   static bool equal<T extends Entity>(Iterable<T> itemsA, Iterable<T> itemsB) {
     if (itemsA.length != itemsB.length) return false;
     final setA = Set<int>.from(itemsA.map((item) => item.id));

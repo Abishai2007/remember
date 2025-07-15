@@ -7,9 +7,26 @@ import '../../services/verse_service.dart';
 
 /// Layout for displaying a verse in a list
 class VerseTile extends StatelessWidget {
+  /// Calculates the exact height of a [VerseTile] for a given [Verse].
+  ///
+  /// This is used by [BaseVersesList] to implement `itemExtentBuilder` for
+  /// performance. The layout of this widget and this calculation must be
+  /// kept in sync.
+  ///
+  /// - [f]: The `textScaleFactor` from the [ZoomCubit].
+  /// - [v]: The [Verse] object used to determine the tile's content and size.
+  static double verseHeight(double f, Verse v) {
+    return (v.source == null || v.source!.isEmpty) &&
+            (v.topic == null || v.topic!.isEmpty) ||
+            v.tags.isEmpty
+        ? 14.0 + 41.0 * f // reduced size
+        : 14.0 + 54.0 * f; // full size
+  }
+
   final Verse verse;
-  final void Function()? onTap;
-  final void Function()? onLongPress;
+  final double? height;
+  final void Function() onTap;
+  final void Function() onLongPress;
   final Color? tileColor;
   final Widget? verseBadge;
   final bool selected;
@@ -17,49 +34,72 @@ class VerseTile extends StatelessWidget {
   const VerseTile(
       {super.key,
       required this.verse,
-      this.onTap,
-      this.onLongPress,
+      this.height,
+      required this.onTap,
+      required this.onLongPress,
       this.tileColor,
       this.verseBadge,
       this.selected = false});
 
   @override
   Widget build(BuildContext context) {
+    // Cache theme colors to avoid repeated lookups
+    final colorScheme = Theme.of(context).colorScheme;
+    Widget listTile = ListTile(
+      minVerticalPadding: 0.0,
+      horizontalTitleGap: 12.0,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 8.0),
+      tileColor: colorScheme.surfaceContainerLowest,
+      splashColor: colorScheme.surfaceContainerHigh,
+      leading: SizedBox.square(dimension: 48.0, child: verseBadge),
+      titleAlignment: ListTileTitleAlignment.titleHeight,
+      title: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 56.0),
+          child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                const SizedBox(height: 4.0),
+                _VerseDescription(verse: verse),
+                _VerseTags(verse: verse),
+              ])),
+      onTap: () => onTap(),
+      onLongPress: () => onLongPress(),
+      selected: selected,
+    );
+
+    // Apply height constraint if provided
+    if (height != null) {
+      return SizedBox(
+          height: height,
+          child: Column(children: [
+            Expanded(child: listTile),
+            const VerseDivider(),
+          ]));
+    }
+
     return Column(
       children: [
-        ListTile(
-          minVerticalPadding: 0.0,
-          horizontalTitleGap: 12.0,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 8.0),
-          tileColor: Theme.of(context).colorScheme.surfaceContainerLowest,
-          splashColor: Theme.of(context).colorScheme.surfaceContainerHigh,
-          leading: SizedBox.square(dimension: 48.0, child: verseBadge),
-          titleAlignment: ListTileTitleAlignment.titleHeight,
-          title: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 56.0),
-            child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  const SizedBox(height: 4.0),
-                  _description(context, verse),
-                  _tags(context, verse),
-                ]),
-          ),
-          onTap: () => onTap!(),
-          onLongPress: () => onLongPress!(),
-          selected: selected,
-        ),
+        listTile,
         const VerseDivider(),
       ],
     );
   }
+}
 
-  Widget _description(BuildContext ctx, Verse verse) {
-    FromToday fromToday = FromToday(L10n.of(ctx));
-    String subtitle = VerseService().subtitle(verse);
-    String source = verse.source ?? '';
-    String due = fromToday.format(verse.due);
+// Optimized widgets to reduce rebuilds
+class _VerseDescription extends StatelessWidget {
+  const _VerseDescription({required this.verse});
+
+  final Verse verse;
+
+  @override
+  Widget build(BuildContext context) {
+    final fromToday = FromToday(L10n.of(context));
+    final subtitle = VerseService().subtitle(verse);
+    final source = verse.source ?? '';
+    final due = fromToday.format(verse.due);
+    final textTheme = Theme.of(context).textTheme;
 
     return Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -71,91 +111,98 @@ class VerseTile extends StatelessWidget {
                 children: <Widget>[
                   Text(
                     VerseService().title(verse),
-                    style: Theme.of(ctx)
-                        .textTheme
-                        .titleMedium
-                        ?.copyWith(height: 0.0),
-                    // for fixed list item height
-                    // overflow: TextOverflow.ellipsis,
-                    // maxLines: 1,
-                    // softWrap: false,
+                    style: textTheme.titleMedium?.copyWith(height: 0.0),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   if (subtitle.isNotEmpty) ...[
                     const SizedBox(height: 2.0),
                     Text(
-                      VerseService().subtitle(verse),
-                      style: Theme.of(ctx)
-                          .textTheme
-                          .bodyMedium
-                          ?.copyWith(height: 0.0),
-                      overflow: TextOverflow.fade,
-                      // for fixed list item height:
-                      // overflow: TextOverflow.ellipsis,
-                      // maxLines: 1,
-                      // softWrap: false,
+                      subtitle,
+                      style: textTheme.bodyMedium?.copyWith(height: 0.0),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     )
                   ]
                 ]),
           ),
           ConstrainedBox(
             constraints:
-                BoxConstraints(maxWidth: MediaQuery.of(ctx).size.width / 4),
+                BoxConstraints(maxWidth: MediaQuery.of(context).size.width / 4),
             child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: <Widget>[
                   if (source.isNotEmpty)
                     Text(source,
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: Theme.of(ctx).textTheme.bodyMedium),
+                        style: textTheme.bodyMedium),
                   if (source.isNotEmpty && due.isNotEmpty)
                     const SizedBox(height: 4.0),
                   if (due.isNotEmpty)
-                    Text(fromToday.format(verse.due),
-                        style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
-                              letterSpacing: -0.5,
-                            ))
+                    Text(due,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.bodySmall?.copyWith(
+                          letterSpacing: -0.5,
+                        ))
                 ]),
           ),
         ]);
   }
+}
 
-  Widget _tags(BuildContext ctx, Verse verse) {
-    return verse.tags.isEmpty
-        ? const SizedBox(height: 8.0)
-        : Padding(
-            padding: const EdgeInsets.only(top: 2.0, bottom: 1.0),
-            child: Wrap(
-              alignment: WrapAlignment.end,
-              verticalDirection: VerticalDirection.up,
-              children: verse.tags.values
-                  .map((tag) => Container(
-                      decoration: BoxDecoration(
-                        color: Theme.of(ctx).brightness == Brightness.light
-                            ? Theme.of(ctx)
-                                .colorScheme
-                                .outlineVariant
-                                .withOpacity(0.5)
-                            : Theme.of(ctx).colorScheme.outlineVariant,
-                        borderRadius: const BorderRadius.only(
-                            topLeft: Radius.circular(4.0),
-                            topRight: Radius.circular(4.0)),
-                      ),
-                      padding: const EdgeInsets.fromLTRB(6.0, 0.0, 6.0, 0.0),
-                      margin: const EdgeInsets.only(left: 6.0),
-                      child: Text(tag ?? '',
-                          overflow: TextOverflow.ellipsis,
-                          maxLines: 1,
-                          style: Theme.of(ctx).textTheme.bodySmall!.copyWith(
-                                letterSpacing: -0.5,
-                                height: 0.0,
-                              ))))
-/*                              color: Theme.of(ctx)
-                                  .textTheme
-                                  .labelSmall!
-                                  .color!
-                                  .withOpacity(0.64)))))*/
-                  .toList(),
+class _VerseTags extends StatelessWidget {
+  const _VerseTags({required this.verse});
+
+  final Verse verse;
+
+  @override
+  Widget build(BuildContext context) {
+    if (verse.tags.isEmpty) {
+      return const SizedBox(height: 8.0);
+    }
+
+    final theme = Theme.of(context);
+    final tagColor = theme.brightness == Brightness.light
+        ? theme.colorScheme.outlineVariant.withOpacity(0.5)
+        : theme.colorScheme.outlineVariant;
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 2.0, bottom: 1.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              reverse: true,
+              //physics: const NeverScrollableScrollPhysics(),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: verse.tags.values
+                    .map((tag) => Container(
+                        decoration: BoxDecoration(
+                          color: tagColor,
+                          borderRadius: const BorderRadius.only(
+                              topLeft: Radius.circular(4.0),
+                              topRight: Radius.circular(4.0)),
+                        ),
+                        padding: const EdgeInsets.fromLTRB(6.0, 0.0, 6.0, 0.0),
+                        margin: const EdgeInsets.only(left: 6.0),
+                        child: Text(tag ?? '',
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              letterSpacing: -0.5,
+                              height: 0.0,
+                            ))))
+                    .toList(),
+              ),
             ),
-          );
+          ),
+        ],
+      ),
+    );
   }
 }

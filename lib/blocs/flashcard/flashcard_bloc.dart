@@ -8,6 +8,7 @@ import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/verse_service.dart';
 
 import '../../paths/paths.dart';
+import '../../widgets/flashcard/flashcard_layout.dart';
 import '../blocs.dart';
 
 abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
@@ -61,7 +62,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
   Stream<FlashcardState> mapInitiatedToState(FlashcardInitiated event);
 
   Stream<FlashcardState> mapLoadedToState(FlashcardLoaded event) async* {
-    yield FlashcardRun(
+    final flashcardRun = FlashcardRun(
         verses: [...event.verses],
         index: event.index,
         box: event.box,
@@ -75,6 +76,19 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
         visible: event.reverse,
         discrete: event.discrete,
         flipping: false);
+
+    yield flashcardRun;
+
+    // Preload background images for better performance during navigation
+    _preloadBackgroundImages([flashcardRun]);
+  }
+
+  /// Preload background images asynchronously to improve navigation performance
+  void _preloadBackgroundImages(List<FlashcardRun> runs) {
+    // Run preloading in background without blocking the UI
+    FlashcardLayout.preloadBackgroundImages(runs).catchError((error) {
+      _log.warning('Failed to preload background images: $error');
+    });
   }
 
   Stream<FlashcardState> mapCancelledToState(FlashcardCancelled event) async* {
