@@ -35,4 +35,5 @@ This is a cross-platform application built using the Flutter framework, supporti
 ## Testing
 - For running all tests run `flutter test test/ app_core/test repository/test/`
 - For mocking L10n in tests, refer to the pattern used in box_fab_test.dart as an example.
+- Localization files are in JSON format (e.g., `en.json`, `de.json`).
   `

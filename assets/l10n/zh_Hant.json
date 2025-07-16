@@ -198,6 +198,7 @@
   "Speech.timer.expired": "睡眠計時器已過期。",
   "Speech.title": "語音",
   "Streak.day.first": "連勝已開始",
+  "Streak.day.none": "複習經文以開始連勝。",
   "Streak.day.continued": "#1天連勝",
   "Streak.days": "連續天數",
   "Streak.state.active": "您非常出色！",
