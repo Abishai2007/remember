@@ -44,9 +44,7 @@ class StreakButton extends StatelessWidget {
         ? Theme.of(ctx).disabledColor // stale color
         : Theme.of(ctx).colorScheme.secondary; // active color
     return Tooltip(
-      message: L10n.of(ctx).t8(
-          'Streak.daysLast.${isStale ? 'stale' : 'active'}',
-          ['${streak.value}']),
+      message: '${L10n.of(ctx).t8(streak.value == 1 ? 'Streak.day.first' : 'Streak.day.continued', ['${streak.value}'])}. ${L10n.of(ctx).t8('Streak.${isStale ? 'stale' : 'active'}')}',
       child: InkWell(
           onTap: onTap != null ? () => onTap!() : null,
           borderRadius: BorderRadius.circular(8),
