@@ -26,6 +26,9 @@ class MockL10n implements L10n {
   Future<void> load() async {}
   @override
   String t8(String key, [List<String>? params]) => key;
+
+  @override
+  String joinSentences(String first, String second) => '$first $second';
 }
 
 void main() {
