@@ -1,3 +1,5 @@
+import 'package:remem_me/widgets/score/new_scores.dart';
+
 import 'app_route_path.dart';
 
 abstract class SimplePath extends AppRoutePath {
@@ -34,16 +36,29 @@ abstract class SimplePath extends AppRoutePath {
 
 class ScoresPath extends SimplePath {
   static const String name = 'scores';
+  final ScoreViewType? initialViewType;
 
-  const ScoresPath() : super();
+  ScoresPath({this.initialViewType}) : super();
 
-  const ScoresPath.fromUri(Uri uri);
+  ScoresPath.fromUri(Uri uri)
+      : initialViewType = uri.queryParameters['view'] != null
+            ? ScoreViewType.values.firstWhere(
+                (e) => e.toString().split('.').last == uri.queryParameters['view'],
+              )
+            : null,
+        super();
 
   static bool matches(Uri uri) =>
       uri.pathSegments.length == 1 && uri.pathSegments[0] == name;
 
   @override
   String get segment => name;
+
+  @override
+  List<Object?> get props => [initialViewType];
+
+  @override
+  String toString() => '/$segment${initialViewType != null ? '?view=${initialViewType!.toString().split('.').last}' : ''}';
 }
 
 class StylesPath extends SimplePath {

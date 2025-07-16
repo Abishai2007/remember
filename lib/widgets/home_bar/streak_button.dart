@@ -5,12 +5,13 @@ import 'package:repository/repository.dart';
 
 import '../../blocs/blocs.dart';
 
-class StreakButton extends StatelessWidget {
-  final Function? onTap;
+import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/paths/paths.dart';
+import 'package:remem_me/widgets/score/new_scores.dart';
 
+class StreakButton extends StatelessWidget {
   const StreakButton({
     super.key,
-    this.onTap,
   });
 
   @override
@@ -63,7 +64,7 @@ class StreakButton extends StatelessWidget {
     return Tooltip(
       message: tooltipMessage,
       child: InkWell(
-        onTap: onTap != null ? () => onTap!() : null,
+        onTap: () => I<NavigationCubit>().go(ScoresPath(initialViewType: ScoreViewType.calendar)),
         borderRadius: BorderRadius.circular(8),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 4.0),

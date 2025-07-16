@@ -3,12 +3,18 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:remem_me/services/share/share.dart' as share;
+import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/paths/paths.dart';
 
 import '../theme.dart';
 import '../util/build_context.dart';
 
+import 'package:remem_me/widgets/score/new_scores.dart';
+
 class ScoresScreen extends StatefulWidget {
-  const ScoresScreen({super.key});
+  final ScoreViewType? initialViewType;
+
+  const ScoresScreen({super.key, this.initialViewType});
 
   @override
   State<ScoresScreen> createState() => _ScoresScreenState();
@@ -16,7 +22,24 @@ class ScoresScreen extends StatefulWidget {
 
 class _ScoresScreenState extends State<ScoresScreen> {
   final GlobalKey _screenshotKey = GlobalKey();
-  int _currentTabIndex = 0;
+  late int _currentTabIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentTabIndex = _getInitialTabIndex(widget.initialViewType);
+  }
+
+  int _getInitialTabIndex(ScoreViewType? initialViewType) {
+    if (initialViewType == ScoreViewType.calendar) {
+      return 0; // NewScores tab
+    } else if (initialViewType == ScoreViewType.week) {
+      return 1; // TotalScores tab
+    } else if (initialViewType == ScoreViewType.day) {
+      return 2; // HighScores tab
+    }
+    return 0; // Default to NewScores tab
+  }
 
   @override
   Widget build(BuildContext ctx) {
@@ -63,8 +86,8 @@ class _ScoresScreenState extends State<ScoresScreen> {
               child: SafeArea(
                   child: RepaintBoundary(
                       key: _screenshotKey,
-                      child: const TabBarView(children: [
-                        NewScores(),
+                      child: TabBarView(children: [
+                        NewScores(initialViewType: widget.initialViewType ?? ScoreViewType.day),
                         TotalScores(),
                         HighScores(),
                       ])))),

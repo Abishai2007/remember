@@ -15,14 +15,22 @@ import 'score_info_footer.dart';
 enum ScoreViewType { day, week, calendar }
 
 class NewScores extends StatefulWidget {
-  const NewScores({super.key});
+  final ScoreViewType initialViewType;
+
+  const NewScores({super.key, this.initialViewType = ScoreViewType.day});
 
   @override
   State<NewScores> createState() => _NewScoresState();
 }
 
 class _NewScoresState extends State<NewScores> {
-  ScoreViewType _viewType = ScoreViewType.day;
+  late ScoreViewType _viewType;
+
+  @override
+  void initState() {
+    super.initState();
+    _viewType = widget.initialViewType;
+  }
 
   @override
   Widget build(BuildContext ctx) {
