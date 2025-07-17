@@ -169,16 +169,28 @@ class _NewScoresState extends State<NewScores> {
     final isStale = hasStreak && streak.date < today;
 
     // Get current month and year using LocalDate and proper localization
-    final currentMonthYear = today.yMMMM(locale);
-
     // Detect if we're in landscape mode
     final isLandscape = MediaQuery.of(ctx).orientation == Orientation.landscape;
     final screenHeight = MediaQuery.of(context).size.height;
     final isSmallScreen = screenHeight < 640;
-    final monthYearText = Text(
-      currentMonthYear,
+
+    final firstDisplayedDate = firstSunday;
+    final lastDisplayedDate = firstSunday + 55; // 56 items, 0-indexed
+
+    final firstMonthYear = firstDisplayedDate.yMMMM(locale);
+    final lastMonthYear = lastDisplayedDate.yMMMM(locale);
+
+    final firstMonthYearText = Text(
+      firstMonthYear,
       style: Theme.of(ctx).textTheme.bodySmall,
       softWrap: false,
+    );
+
+    final lastMonthYearText = Text(
+      lastMonthYear,
+      style: Theme.of(ctx).textTheme.bodySmall,
+      softWrap: false,
+      textAlign: TextAlign.right,
     );
 
     return Column(
@@ -209,7 +221,13 @@ class _NewScoresState extends State<NewScores> {
               if (!isLandscape || !isSmallScreen)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8.0),
-                  child: Align(alignment: Alignment.centerLeft, child: monthYearText),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Align(alignment: Alignment.centerLeft, child: firstMonthYearText),
+                      Align(alignment: Alignment.centerRight, child: lastMonthYearText),
+                    ],
+                  ),
                 )
             ],
           ),
@@ -223,11 +241,12 @@ class _NewScoresState extends State<NewScores> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                monthYearText,
-                Expanded(child: SizedBox.shrink()),
+                firstMonthYearText,
+                Spacer(),
                 _buildCalendar(
                     ctx, firstSunday, today, startDate, allDayScores, 320),
-                Expanded(child: SizedBox.shrink())
+                Spacer(),
+                lastMonthYearText,
               ],
             ),
           ))
