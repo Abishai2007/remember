@@ -554,7 +554,7 @@ class _NewScoresState extends State<NewScores> {
               ),
 
             // View toggle on the right
-            //_buildViewToggle(ctx),
+            _buildViewToggle(ctx),
           ],
         ),
         // Summary text shown below the row (only for day/week view)
@@ -589,7 +589,7 @@ class _NewScoresState extends State<NewScores> {
               ),
 
             // View toggle
-            //_buildViewToggle(ctx),
+            _buildViewToggle(ctx),
           ],
         ),
         // Summary text shown below the row (only for day/week view)
@@ -649,7 +649,6 @@ class _NewScoresState extends State<NewScores> {
                   ),
               spacing: 8,
             ),
-            _buildViewToggle(ctx),
           ],
         ),
         Padding(
@@ -685,7 +684,6 @@ class _NewScoresState extends State<NewScores> {
                   ),
               spacing: 8,
             ),
-            _buildViewToggle(ctx),
           ],
         ),
       ],
