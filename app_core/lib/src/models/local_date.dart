@@ -49,6 +49,10 @@ class LocalDate implements Comparable<LocalDate> {
     return LocalDate(now.year, now.month, now.day);
   }
 
+  int get year => toDateTimeUtc().year;
+  int get month => toDateTimeUtc().month;
+  int get day => toDateTimeUtc().day;
+
   @override
   int get hashCode => epochDay.hashCode;
 

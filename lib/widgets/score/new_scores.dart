@@ -143,19 +143,21 @@ class _NewScoresState extends State<NewScores> {
     final locale = L10n.of(ctx).locale;
 
     // Calculate the range for the calendar view
-    final startDate = today - 27; // 28 days including today
+    final startDate = today - 48; // 49 days including today
 
     // Calculate the end date of the calendar view
     // This should be the Saturday of the week containing today
     final endOfWeek = _getEndOfWeek(today);
 
-    // Start with the Sunday that is 5 weeks before the end of week
-    final firstSunday =
-        endOfWeek - 34; // 5 weeks (35 days) back from end of week
+    // Calculate the start date for the 49-day period
+    final targetStartDate = today - 48;
 
-    // Calculate the total score for the past 28 days (including today)
+    // Start with the Sunday of the week containing the targetStartDate
+    final firstSunday = targetStartDate.startOfWeek();
+
+    // Calculate the total score for the past 49 days (including today)
     int totalScore = 0;
-    for (int i = 0; i <= 27; i++) {
+    for (int i = 0; i <= 48; i++) {
       final date = today - i;
       final dateKey = date.formatIso();
       totalScore += allDayScores[dateKey]?.change ?? 0;
@@ -325,38 +327,51 @@ class _NewScoresState extends State<NewScores> {
     Map<String, DayScore> dayScores,
   ) {
     final dailyGoal = I<CurrentAccount>().dailyGoal;
+    int? currentMonth;
+    bool isAlternateMonth = false;
 
-    return GridView.builder(
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 7, // 7 days per week
-        childAspectRatio: 1.0,
-        crossAxisSpacing: 4.0,
-        mainAxisSpacing: 4.0,
+    return SingleChildScrollView(
+      child: GridView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(), // Disable GridView's own scrolling
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 7, // 7 days per week
+          childAspectRatio: 1.0,
+          crossAxisSpacing: 4.0,
+          mainAxisSpacing: 4.0,
+        ),
+        itemCount: 56, // 8 weeks × 7 days
+        itemBuilder: (context, index) {
+          final date = firstSunday + index;
+          final dateKey = date.formatIso();
+          final score = dayScores[dateKey]?.change ?? 0;
+
+          // Determine if this date is in the active range (last 49 days)
+          final isInActiveRange = date >= startDate && date <= today;
+          final isToday = date == today;
+
+          // For dates in the active range, check if they reached the goal
+          final hasReachedGoal = isInActiveRange && score >= dailyGoal;
+          final hasScore = isInActiveRange && score > 0;
+
+          // Check for month change to alternate background colors
+          if (currentMonth == null || date.month != currentMonth) {
+            currentMonth = date.month;
+            isAlternateMonth = !isAlternateMonth;
+          }
+
+          return _buildCalendarDayCell(
+            ctx,
+            date,
+            score,
+            isInActiveRange,
+            isToday,
+            hasReachedGoal,
+            hasScore,
+            isAlternateMonth,
+          );
+        },
       ),
-      itemCount: 35, // 5 weeks × 7 days
-      itemBuilder: (context, index) {
-        final date = firstSunday + index;
-        final dateKey = date.formatIso();
-        final score = dayScores[dateKey]?.change ?? 0;
-
-        // Determine if this date is in the active range (last 28 days)
-        final isInActiveRange = date >= startDate && date <= today;
-        final isToday = date == today;
-
-        // For dates in the active range, check if they reached the goal
-        final hasReachedGoal = isInActiveRange && score >= dailyGoal;
-        final hasScore = isInActiveRange && score > 0;
-
-        return _buildCalendarDayCell(
-          ctx,
-          date,
-          score,
-          isInActiveRange,
-          isToday,
-          hasReachedGoal,
-          hasScore,
-        );
-      },
     );
   }
 
@@ -368,27 +383,32 @@ class _NewScoresState extends State<NewScores> {
     bool isToday,
     bool hasReachedGoal,
     bool hasScore,
+    bool isAlternateMonth,
   ) {
     // Determine the cell appearance based on conditions
-    Color backgroundColor;
+    Color cellBaseColor = isAlternateMonth
+        ? Theme.of(ctx).colorScheme.surfaceVariant.withOpacity(0.2)
+        : Theme.of(ctx).colorScheme.surface;
     Color textColor;
 
+    Color backgroundColor;
     if (!isInActiveRange) {
       // Disabled appearance for days outside the active range
-      backgroundColor =
-          Theme.of(ctx).colorScheme.surfaceVariant.withOpacity(0.3);
+      backgroundColor = cellBaseColor.withOpacity(0.3);
       textColor = Theme.of(ctx).colorScheme.onSurface.withOpacity(0.4);
     } else if (hasReachedGoal) {
       // Secondary color for days that reached the goal
-      backgroundColor = Theme.of(ctx).colorScheme.secondary.withOpacity(0.2);
+      backgroundColor = Color.alphaBlend(
+          Theme.of(ctx).colorScheme.secondary.withOpacity(0.2), cellBaseColor);
       textColor = Theme.of(ctx).colorScheme.onSurface;
     } else if (hasScore) {
       // Tertiary color for days with scores that didn't reach the goal
-      backgroundColor = Theme.of(ctx).colorScheme.tertiary.withOpacity(0.2);
+      backgroundColor = Color.alphaBlend(
+          Theme.of(ctx).colorScheme.tertiary.withOpacity(0.2), cellBaseColor);
       textColor = Theme.of(ctx).colorScheme.onSurface;
     } else {
       // Default appearance for days without scores
-      backgroundColor = Theme.of(ctx).colorScheme.surface;
+      backgroundColor = cellBaseColor;
       textColor = Theme.of(ctx).colorScheme.onSurface;
     }
 
@@ -525,12 +545,13 @@ class _NewScoresState extends State<NewScores> {
               ),
 
             // Middle section (Goal)
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: _buildGoalProgressBar(ctx, totalScore, weekMode),
+            if (viewType != ScoreViewType.calendar)
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: _buildGoalProgressBar(ctx, totalScore, weekMode),
+                ),
               ),
-            ),
 
             // View toggle on the right
             //_buildViewToggle(ctx),
@@ -688,7 +709,7 @@ class _NewScoresState extends State<NewScores> {
       builder: (context, constraints) {
         final dailyGoal = I<CurrentAccount>().dailyGoal;
         final weeklyGoal = dailyGoal * 7;
-        final calendarGoal = dailyGoal * 28; // 28 days for calendar view
+        final calendarGoal = dailyGoal * 49; // 49 days for calendar view
 
         // Use appropriate goal based on view mode
         final goal = weekMode
