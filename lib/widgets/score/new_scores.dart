@@ -533,7 +533,7 @@ class _NewScoresState extends State<NewScores> {
             ),
 
             // View toggle on the right
-            _buildViewToggle(ctx),
+            //_buildViewToggle(ctx),
           ],
         ),
         // Summary text shown below the row (only for day/week view)
@@ -568,7 +568,7 @@ class _NewScoresState extends State<NewScores> {
               ),
 
             // View toggle
-            _buildViewToggle(ctx),
+            //_buildViewToggle(ctx),
           ],
         ),
         // Summary text shown below the row (only for day/week view)
@@ -616,14 +616,20 @@ class _NewScoresState extends State<NewScores> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        AnimatedScoreDisplay(
-          score: hasStreak ? streak!.value : 0,
-          icon: Icons.local_fire_department_rounded,
-          color: color,
-          textStyle: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-          spacing: 8,
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            AnimatedScoreDisplay(
+              score: hasStreak ? streak!.value : 0,
+              icon: Icons.local_fire_department_rounded,
+              color: color,
+              textStyle: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+              spacing: 8,
+            ),
+            _buildViewToggle(ctx),
+          ],
         ),
         Padding(
           padding: const EdgeInsets.only(top: 4.0),
@@ -646,14 +652,20 @@ class _NewScoresState extends State<NewScores> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        AnimatedScoreDisplay(
-          score: totalScore,
-          icon: Icons.stars_rounded,
-          color: Theme.of(ctx).colorScheme.secondary,
-          textStyle: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-          spacing: 8,
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            AnimatedScoreDisplay(
+              score: totalScore,
+              icon: Icons.stars_rounded,
+              color: Theme.of(ctx).colorScheme.secondary,
+              textStyle: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+              spacing: 8,
+            ),
+            _buildViewToggle(ctx),
+          ],
         ),
       ],
     );
