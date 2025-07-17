@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:remem_me/services/score_service.dart';
 import 'package:repository/repository.dart';
+import 'package:repository/src/util/score_util.dart';
 
 import '../../blocs/blocs.dart';
 import '../widgets.dart';
@@ -160,12 +161,16 @@ class _NewScoresState extends State<NewScores> {
       totalScore += allDayScores[dateKey]?.change ?? 0;
     }
 
+    // Calculate streak
+    final streak = ScoreUtil.getStreak((scores: state.items, today: today));
+    final hasStreak = streak != null && streak.value > 0;
+    final isStale = hasStreak && streak.date < today;
+
     // Get current month and year using LocalDate and proper localization
     final currentMonthYear = today.yMMMM(locale);
 
     // Detect if we're in landscape mode
     final isLandscape = MediaQuery.of(ctx).orientation == Orientation.landscape;
-    final hasGoal = I<CurrentAccount>().dailyGoal > 0;
     final screenHeight = MediaQuery.of(context).size.height;
     final isSmallScreen = screenHeight < 640;
     final monthYearText = Text(
@@ -182,16 +187,18 @@ class _NewScoresState extends State<NewScores> {
           child: Column(
             children: [
               // Header section with score display, goal progress, and view toggle
-              if (isLandscape && hasGoal)
-                _buildLandscapeHeader(ctx, totalScore,
-                    L10n.of(ctx).t8('Scores.newest.calendar'), false)
+              if (isLandscape)
+                _buildLandscapeHeader(ctx, totalScore, '', false,
+                    viewType: _viewType,
+                    streak: streak, hasStreak: hasStreak, isStale: isStale)
               else
-                _buildPortraitHeader(ctx, totalScore,
-                    L10n.of(ctx).t8('Scores.newest.calendar'), false),
+                _buildPortraitHeader(ctx, totalScore, '', false,
+                    viewType: _viewType,
+                    streak: streak, hasStreak: hasStreak, isStale: isStale),
 
-              // Goal progress indicator in portrait mode
-              if (!isLandscape && hasGoal)
-                _buildGoalProgressIndicator(ctx, totalScore, false),
+              // Streak display in portrait mode
+              // if (!isLandscape)
+              //   _buildStreakDisplay(ctx, streak, hasStreak, isStale),
 
               // Divider with dynamic height
               Divider(thickness: 0.5, height: 8),
@@ -460,9 +467,11 @@ class _NewScoresState extends State<NewScores> {
             children: [
               // Header section with score display, goal progress, and view toggle
               if (isLandscape && hasGoal)
-                _buildLandscapeHeader(ctx, totalScore, summaryText, weekMode)
+                _buildLandscapeHeader(ctx, totalScore, summaryText, weekMode,
+                    viewType: _viewType)
               else
-                _buildPortraitHeader(ctx, totalScore, summaryText, weekMode),
+                _buildPortraitHeader(ctx, totalScore, summaryText, weekMode,
+                    viewType: _viewType),
 
               // Goal progress indicator in portrait mode
               if (!isLandscape && hasGoal)
@@ -493,18 +502,29 @@ class _NewScoresState extends State<NewScores> {
   }
 
   // Builds the header section for landscape mode with score, goal, and toggle in a row
-  Widget _buildLandscapeHeader(
-      BuildContext ctx, int totalScore, String summaryText, bool weekMode) {
+  Widget _buildLandscapeHeader(BuildContext ctx, int totalScore,
+      String summaryText, bool weekMode,
+      {ScoreViewType? viewType,
+      ({LocalDate date, int value})? streak,
+      bool? hasStreak,
+      bool? isStale}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // Score display on the left
-            _buildScoreDisplay(ctx, totalScore, weekMode, isCompact: true),
+            // Left section (Score or Streak)
+            if (viewType == ScoreViewType.calendar)
+              Flexible(
+                child: _buildStreakInfo(ctx, streak, hasStreak!, isStale!),
+              )
+            else
+              Flexible(
+                child: _buildScoreDisplay(ctx, totalScore, weekMode, isCompact: true),
+              ),
 
-            // Goal progress in the middle (expanded)
+            // Middle section (Goal)
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -516,15 +536,20 @@ class _NewScoresState extends State<NewScores> {
             _buildViewToggle(ctx),
           ],
         ),
-        // Summary text shown below the row
-        _buildSummaryText(ctx, summaryText, isCompact: true),
+        // Summary text shown below the row (only for day/week view)
+        if (viewType != ScoreViewType.calendar)
+          _buildSummaryText(ctx, summaryText, isCompact: true),
       ],
     );
   }
 
   // Builds the header section for portrait mode
-  Widget _buildPortraitHeader(
-      BuildContext ctx, int totalScore, String summaryText, bool weekMode) {
+  Widget _buildPortraitHeader(BuildContext ctx, int totalScore,
+      String summaryText, bool weekMode,
+      {ScoreViewType? viewType,
+      ({LocalDate date, int value})? streak,
+      bool? hasStreak,
+      bool? isStale}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -532,15 +557,23 @@ class _NewScoresState extends State<NewScores> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Score display with animation
-            _buildScoreDisplay(ctx, totalScore, weekMode),
+            // Left section (Score or Streak)
+            if (viewType == ScoreViewType.calendar)
+              Flexible(
+                child: _buildStreakInfo(ctx, streak, hasStreak!, isStale!),
+              )
+            else
+              Flexible(
+                child: _buildScoreDisplay(ctx, totalScore, weekMode),
+              ),
 
             // View toggle
             _buildViewToggle(ctx),
           ],
         ),
-        // Summary text shown below the row
-        _buildSummaryText(ctx, summaryText, isCompact: true),
+        // Summary text shown below the row (only for day/week view)
+        if (viewType != ScoreViewType.calendar)
+          _buildSummaryText(ctx, summaryText, isCompact: true),
       ],
     );
   }
@@ -557,6 +590,52 @@ class _NewScoresState extends State<NewScores> {
             : Theme.of(ctx).textTheme.bodyMedium,
         textAlign: TextAlign.start,
       ),
+    );
+  }
+
+  // Builds the streak info display for the calendar view
+  Widget _buildStreakInfo(BuildContext ctx,
+      ({LocalDate date, int value})? streak, bool hasStreak, bool isStale) {
+    Color color;
+    String streakStateText;
+
+    if (!hasStreak) {
+      color = Theme.of(ctx).disabledColor;
+      streakStateText = L10n.of(ctx).t8('Streak.day.none');
+    } else {
+      if (isStale) {
+        color = Theme.of(ctx).colorScheme.tertiary; // Stale color
+        streakStateText = L10n.of(ctx).t8('Streak.state.stale');
+      } else {
+        color = Theme.of(ctx).colorScheme.secondary; // Active color
+        streakStateText = L10n.of(ctx).t8('Streak.state.active');
+      }
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AnimatedScoreDisplay(
+          score: hasStreak ? streak!.value : 0,
+          icon: Icons.local_fire_department_rounded,
+          color: color,
+          textStyle: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+          spacing: 8,
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: 4.0),
+          child: Text(
+            L10n.of(ctx).joinSentences(
+              L10n.of(ctx).t8('Streak.days'),
+              streakStateText,
+            ),
+            style: Theme.of(ctx).textTheme.bodySmall,
+          ),
+        ),
+      ],
     );
   }
 

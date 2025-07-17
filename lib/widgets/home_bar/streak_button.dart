@@ -4,8 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:repository/repository.dart';
 
 import '../../blocs/blocs.dart';
-
-import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/paths/paths.dart';
 import 'package:remem_me/widgets/score/new_scores.dart';
 
