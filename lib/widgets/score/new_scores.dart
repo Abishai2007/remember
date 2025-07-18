@@ -74,7 +74,6 @@ class _NewScoresState extends State<NewScores> {
       weekScore,
       L10n.of(ctx).t8('Scores.newest.summary'),
       (score, _) => score.date.formatDayOfWeek(L10n.of(ctx).locale),
-      viewType: _viewType,
     );
   }
 
@@ -133,7 +132,6 @@ class _NewScoresState extends State<NewScores> {
         return weekEndDate.formatShortDate(L10n.of(ctx).locale);
       },
       weekMode: true,
-      viewType: _viewType,
     );
   }
 
@@ -190,7 +188,7 @@ class _NewScoresState extends State<NewScores> {
       children: [
         // Header with total score, goal progress, and view toggle
         Padding(
-          padding: EdgeInsets.fromLTRB(16, isLandscape ? 8 : 16, 16, 0),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
           child: Column(
             children: [
               _buildHeader(ctx, totalScore, '', false,
@@ -198,51 +196,33 @@ class _NewScoresState extends State<NewScores> {
                   streak: streak, hasStreak: hasStreak, isStale: isStale),
 
               // Divider with dynamic height
-              Divider(thickness: 0.5, height: 8),
+              const Divider(thickness: 0.5, height: 8),
 
               // Month and year header with proper localization
-              if (!isLandscape || !isSmallScreen)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      firstMonthYearText,
-                      lastMonthYearText,
-                    ],
-                  ),
-                )
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    firstMonthYearText,
+                    lastMonthYearText,
+                  ],
+                ),
+              )
             ],
           ),
         ),
 
         // Calendar grid in expanded area with weekday labels
-        if (isLandscape && isSmallScreen)
-          Expanded(
-              child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                firstMonthYearText,
-                Spacer(),
-                _buildCalendar(
-                    ctx, firstSunday, today, startDate, allDayScores, 320),
-                Spacer(),
-                lastMonthYearText,
-              ],
-            ),
-          ))
-        else
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-              child: Center(
-                child: _buildCalendar(
-                    ctx, firstSunday, today, startDate, allDayScores, 480),
-              ),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+            child: Center(
+              child: _buildCalendar(
+                  ctx, firstSunday, today, startDate, allDayScores, 480),
             ),
           ),
+        ),
 
         // Account info footer (calendar already shows date)
         const ScoreInfoFooter(showDate: false),
@@ -385,8 +365,8 @@ class _NewScoresState extends State<NewScores> {
     Color cellBaseColor = isAlternateMonth
         ? Theme.of(ctx).colorScheme.surfaceVariant.withOpacity(0.2)
         : Theme.of(ctx).colorScheme.surface;
-    Color textColor = Theme.of(ctx).colorScheme.onSurface;
-    Color backgroundColor = cellBaseColor;
+    Color textColor;
+    Color backgroundColor;
 
     if (!isInActiveRange) {
       backgroundColor = cellBaseColor.withOpacity(0.3);
@@ -394,9 +374,14 @@ class _NewScoresState extends State<NewScores> {
     } else if (hasReachedGoal) {
       backgroundColor = Color.alphaBlend(
           Theme.of(ctx).colorScheme.secondary.withOpacity(0.2), cellBaseColor);
+      textColor = Theme.of(ctx).colorScheme.onSurface;
     } else if (hasScore) {
       backgroundColor = Color.alphaBlend(
           Theme.of(ctx).colorScheme.tertiary.withOpacity(0.2), cellBaseColor);
+      textColor = Theme.of(ctx).colorScheme.onSurface;
+    } else {
+      backgroundColor = cellBaseColor;
+      textColor = Theme.of(ctx).colorScheme.onSurface;
     }
 
     return Container(
@@ -460,7 +445,6 @@ class _NewScoresState extends State<NewScores> {
     String summaryText,
     String Function(T, int?) domainFn, {
     bool weekMode = false,
-    ScoreViewType? viewType,
   }) {
     // Detect if we're in landscape mode
     final isLandscape = MediaQuery.of(ctx).orientation == Orientation.landscape;
