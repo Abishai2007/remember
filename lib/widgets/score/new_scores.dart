@@ -629,18 +629,22 @@ class _NewScoresState extends State<NewScores> {
       bool hasStreak = false,
       bool isStale = false}) {
     String textToDisplay = summaryText;
-    if (viewType == ScoreViewType.calendar && hasStreak) {
+    if (viewType == ScoreViewType.calendar) {
       String streakStateText = !hasStreak
           ? L10n.of(ctx).t8('Streak.day.none')
           : isStale
               ? L10n.of(ctx).t8('Streak.state.stale')
               : L10n.of(ctx).t8('Streak.state.active');
-      textToDisplay = L10n.of(ctx).joinSentences(
-        streak?.value == 1
-            ? L10n.of(ctx).t8('Streak.day')
-            : L10n.of(ctx).t8('Streak.days'),
-        streakStateText,
-      );
+      if(hasStreak) {
+        textToDisplay = L10n.of(ctx).joinSentences(
+          streak?.value == 1
+              ? L10n.of(ctx).t8('Streak.day')
+              : L10n.of(ctx).t8('Streak.days'),
+          streakStateText,
+        );
+      } else {
+        textToDisplay = streakStateText;
+      }
     }
 
     return Padding(
