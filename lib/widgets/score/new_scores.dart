@@ -26,11 +26,24 @@ class NewScores extends StatefulWidget {
 
 class _NewScoresState extends State<NewScores> {
   late ScoreViewType _viewType;
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
     _viewType = widget.initialViewType;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_viewType == ScoreViewType.calendar && _scrollController.hasClients) {
+        _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 
   @override
@@ -188,7 +201,7 @@ class _NewScoresState extends State<NewScores> {
       children: [
         // Header with total score, goal progress, and view toggle
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+          padding: EdgeInsets.fromLTRB(16, isLandscape ? 8 : 16, 16, 0),
           child: Column(
             children: [
               _buildHeader(ctx, totalScore, '', false,
@@ -196,33 +209,51 @@ class _NewScoresState extends State<NewScores> {
                   streak: streak, hasStreak: hasStreak, isStale: isStale),
 
               // Divider with dynamic height
-              const Divider(thickness: 0.5, height: 8),
+              Divider(thickness: 0.5, height: 8),
 
               // Month and year header with proper localization
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    firstMonthYearText,
-                    lastMonthYearText,
-                  ],
-                ),
-              )
+              if (!isLandscape || !isSmallScreen)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      firstMonthYearText,
+                      lastMonthYearText,
+                    ],
+                  ),
+                )
             ],
           ),
         ),
 
         // Calendar grid in expanded area with weekday labels
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-            child: Center(
-              child: _buildCalendar(
-                  ctx, firstSunday, today, startDate, allDayScores, 480),
+        if (isLandscape && isSmallScreen)
+          Expanded(
+              child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                firstMonthYearText,
+                Spacer(),
+                _buildCalendar(
+                    ctx, firstSunday, today, startDate, allDayScores, 320),
+                Spacer(),
+                lastMonthYearText,
+              ],
+            ),
+          ))
+        else
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+              child: Center(
+                child: _buildCalendar(
+                    ctx, firstSunday, today, startDate, allDayScores, 480),
+              ),
             ),
           ),
-        ),
 
         // Account info footer (calendar already shows date)
         const ScoreInfoFooter(showDate: false),
@@ -307,6 +338,7 @@ class _NewScoresState extends State<NewScores> {
     bool isAlternateMonth = false;
 
     return SingleChildScrollView(
+      controller: _scrollController,
       child: GridView.builder(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(), // Disable GridView's own scrolling
