@@ -31,14 +31,7 @@ class _ScoresScreenState extends State<ScoresScreen> {
   }
 
   int _getInitialTabIndex(ScoreViewType? initialViewType) {
-    if (initialViewType == ScoreViewType.calendar) {
-      return 0; // NewScores tab
-    } else if (initialViewType == ScoreViewType.week) {
-      return 1; // TotalScores tab
-    } else if (initialViewType == ScoreViewType.day) {
-      return 2; // HighScores tab
-    }
-    return 0; // Default to NewScores tab
+    return initialViewType?.tabIndex ?? ScoreViewType.day.tabIndex; // Default to NewScores tab (day view)
   }
 
   @override

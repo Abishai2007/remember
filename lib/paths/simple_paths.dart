@@ -44,6 +44,7 @@ class ScoresPath extends SimplePath {
       : initialViewType = uri.queryParameters['view'] != null
             ? ScoreViewType.values.firstWhere(
                 (e) => e.toString().split('.').last == uri.queryParameters['view'],
+                orElse: () => ScoreViewType.day,
               )
             : null,
         super();

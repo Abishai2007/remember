@@ -1,6 +1,7 @@
 import 'dart:math' show min, max;
 
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -13,7 +14,22 @@ import '../widgets.dart';
 import 'animated_score_display.dart';
 import 'score_info_footer.dart';
 
-enum ScoreViewType { day, week, calendar }
+enum ScoreViewType {
+  day,
+  week,
+  calendar;
+
+  int get tabIndex {
+    switch (this) {
+      case ScoreViewType.calendar:
+        return 0;
+      case ScoreViewType.week:
+        return 1;
+      case ScoreViewType.day:
+        return 2;
+    }
+  }
+}
 
 class NewScores extends StatefulWidget {
   final ScoreViewType initialViewType;
