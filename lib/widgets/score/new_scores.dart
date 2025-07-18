@@ -364,8 +364,8 @@ class _NewScoresState extends State<NewScores> {
           final isToday = date == today;
 
           // For dates in the active range, check if they reached the goal
-          final hasReachedGoal = isInActiveRange && score >= dailyGoal;
           final hasScore = isInActiveRange && score > 0;
+          final hasReachedGoal = hasScore && score >= dailyGoal;
 
           // Check for month change to alternate background colors
           if (currentMonth == null || date.month != currentMonth) {
