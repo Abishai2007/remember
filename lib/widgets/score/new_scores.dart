@@ -206,7 +206,9 @@ class _NewScoresState extends State<NewScores> {
             children: [
               _buildHeader(ctx, totalScore, '', false,
                   viewType: _viewType,
-                  streak: streak, hasStreak: hasStreak, isStale: isStale),
+                  streak: streak,
+                  hasStreak: hasStreak,
+                  isStale: isStale),
 
               // Divider with dynamic height
               Divider(thickness: 0.5, height: 8),
@@ -238,7 +240,7 @@ class _NewScoresState extends State<NewScores> {
                 firstMonthYearText,
                 Spacer(),
                 _buildCalendar(
-                    ctx, firstSunday, today, startDate, allDayScores, 320),
+                    ctx, firstSunday, today, startDate, allDayScores),
                 Spacer(),
                 lastMonthYearText,
               ],
@@ -250,7 +252,7 @@ class _NewScoresState extends State<NewScores> {
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
               child: Center(
                 child: _buildCalendar(
-                    ctx, firstSunday, today, startDate, allDayScores, 480),
+                    ctx, firstSunday, today, startDate, allDayScores),
               ),
             ),
           ),
@@ -266,8 +268,8 @@ class _NewScoresState extends State<NewScores> {
       LocalDate firstSunday,
       LocalDate today,
       LocalDate startDate,
-      Map<String, DayScore> allDayScores,
-      [double maxWidth = 400]) {
+      Map<String, DayScore> allDayScores) {
+    final maxWidth = 320.0;
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: maxWidth),
       child: Column(
@@ -292,8 +294,6 @@ class _NewScoresState extends State<NewScores> {
       ),
     );
   }
-
-  
 
   Widget _buildWeekdayLabels(BuildContext ctx) {
     final locale = L10n.of(ctx).locale;
@@ -341,14 +341,16 @@ class _NewScoresState extends State<NewScores> {
       controller: _scrollController,
       child: GridView.builder(
         shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(), // Disable GridView's own scrolling
+        physics: const NeverScrollableScrollPhysics(),
+        // Disable GridView's own scrolling
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 7, // 7 days per week
           childAspectRatio: 1.0,
           crossAxisSpacing: 4.0,
           mainAxisSpacing: 4.0,
         ),
-        itemCount: 56, // 8 weeks × 7 days
+        itemCount: 56,
+        // 8 weeks × 7 days
         itemBuilder: (context, index) {
           final date = firstSunday + index;
           final dateKey = date.formatIso();
@@ -395,7 +397,10 @@ class _NewScoresState extends State<NewScores> {
   ) {
     // Determine the cell appearance based on conditions
     Color cellBaseColor = isAlternateMonth
-        ? Theme.of(ctx).colorScheme.surfaceVariant.withOpacity(0.2)
+        ? Theme.of(ctx)
+            .colorScheme
+            .surfaceContainerHighest
+            .withValues(alpha: 0.5)
         : Theme.of(ctx).colorScheme.surface;
     Color textColor;
     Color backgroundColor;
@@ -459,8 +464,7 @@ class _NewScoresState extends State<NewScores> {
                 "–", // em dash to indicate no score
                 style: Theme.of(ctx).textTheme.bodySmall!.copyWith(
                     fontSize: 10,
-                    color:
-                        Theme.of(ctx).colorScheme.onSurface.withOpacity(0.5),
+                    color: Theme.of(ctx).colorScheme.onSurface.withOpacity(0.5),
                     height: 1),
               ),
             const SizedBox.shrink(),
@@ -492,8 +496,6 @@ class _NewScoresState extends State<NewScores> {
               _buildHeader(ctx, totalScore, summaryText, weekMode,
                   viewType: _viewType),
 
-              
-
               // Divider with dynamic height
               const Divider(height: 24),
             ],
@@ -517,8 +519,8 @@ class _NewScoresState extends State<NewScores> {
     );
   }
 
-  Widget _buildHeader(BuildContext ctx, int totalScore, String summaryText,
-      bool weekMode,
+  Widget _buildHeader(
+      BuildContext ctx, int totalScore, String summaryText, bool weekMode,
       {ScoreViewType? viewType,
       ({LocalDate date, int value})? streak,
       bool hasStreak = false,
@@ -528,9 +530,11 @@ class _NewScoresState extends State<NewScores> {
 
     Widget scoreOrStreakDisplay;
     if (viewType == ScoreViewType.calendar) {
-      scoreOrStreakDisplay = _buildStreakDisplay(ctx, streak, hasStreak, isStale);
+      scoreOrStreakDisplay =
+          _buildStreakDisplay(ctx, streak, hasStreak, isStale);
     } else {
-      scoreOrStreakDisplay = _buildScoreDisplay(ctx, totalScore, weekMode, isCompact: isLandscape);
+      scoreOrStreakDisplay =
+          _buildScoreDisplay(ctx, totalScore, weekMode, isCompact: isLandscape);
     }
 
     Widget goalProgressBar = _buildGoalProgressBar(ctx, totalScore, weekMode);
@@ -602,7 +606,8 @@ class _NewScoresState extends State<NewScores> {
         final streakDaysText = streak?.value == 1
             ? L10n.of(ctx).t8('Streak.day')
             : L10n.of(ctx).t8('Streak.days');
-        textToDisplay = L10n.of(ctx).joinSentences(streakDaysText, streakStateText);
+        textToDisplay =
+            L10n.of(ctx).joinSentences(streakDaysText, streakStateText);
       }
     }
 
@@ -873,8 +878,7 @@ class _NewScoresState extends State<NewScores> {
         // Allocate about 70% of available width for actual bars
         final totalBarAreaWidth = availableWidth * 0.7;
         // Calculate width per bar, with some spacing in mind
-        double barWidth =
-            min(60, max(20, totalBarAreaWidth / dataCount - 10));
+        double barWidth = min(60, max(20, totalBarAreaWidth / dataCount - 10));
 
         // Calculate the goal values
         final dailyGoal = I<CurrentAccount>().dailyGoal;
