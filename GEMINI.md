@@ -1,3 +1,10 @@
+# User Preferences
+
+## Required Procedure On Every Task
+- Find and analyze files related to the task
+- Present a detailed plan to the user before editing any files
+- Ask and wait for the user's confirmation before editing any files
+
 # Application Overview
 
 This is a cross-platform application built using the Flutter framework, supporting Android, iOS, Web, Windows, macOS, and Linux.

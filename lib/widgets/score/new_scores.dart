@@ -552,11 +552,12 @@ class _NewScoresState extends State<NewScores> {
       children: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             // Left section (Score or Streak)
             if (viewType == ScoreViewType.calendar)
               Flexible(
-                child: _buildStreakInfo(ctx, streak, hasStreak!, isStale!),
+                child: _buildStreakDisplay(ctx, streak, hasStreak!, isStale!),
               )
             else
               Flexible(
@@ -576,9 +577,13 @@ class _NewScoresState extends State<NewScores> {
             _buildViewToggle(ctx),
           ],
         ),
-        // Summary text shown below the row (only for day/week view)
-        if (viewType != ScoreViewType.calendar)
-          _buildSummaryText(ctx, summaryText, isCompact: true),
+        // Summary text shown below the row
+        _buildSummaryText(ctx, summaryText,
+            isCompact: true,
+            viewType: viewType,
+            streak: streak,
+            hasStreak: hasStreak,
+            isStale: isStale),
       ],
     );
   }
@@ -600,7 +605,7 @@ class _NewScoresState extends State<NewScores> {
             // Left section (Score or Streak)
             if (viewType == ScoreViewType.calendar)
               Flexible(
-                child: _buildStreakInfo(ctx, streak, hasStreak!, isStale!),
+                child: _buildStreakDisplay(ctx, streak, hasStreak!, isStale!),
               )
             else
               Flexible(
@@ -611,20 +616,46 @@ class _NewScoresState extends State<NewScores> {
             _buildViewToggle(ctx),
           ],
         ),
-        // Summary text shown below the row (only for day/week view)
-        if (viewType != ScoreViewType.calendar)
-          _buildSummaryText(ctx, summaryText, isCompact: true),
+        // Summary text shown below the row
+        _buildSummaryText(ctx, summaryText,
+            isCompact: true,
+            viewType: viewType,
+            streak: streak,
+            hasStreak: hasStreak,
+            isStale: isStale),
       ],
     );
   }
 
   // Helper method to build the summary text display
   Widget _buildSummaryText(BuildContext ctx, String summaryText,
-      {bool isCompact = false}) {
+      {bool isCompact = false,
+      ScoreViewType? viewType,
+      ({LocalDate date, int value})? streak,
+      bool? hasStreak,
+      bool? isStale}) {
+    String textToDisplay = summaryText;
+    if (viewType == ScoreViewType.calendar && hasStreak != null) {
+      String streakStateText;
+      if (!hasStreak) {
+        streakStateText = L10n.of(ctx).t8('Streak.day.none');
+      } else {
+        if (isStale!) {
+          streakStateText = L10n.of(ctx).t8('Streak.state.stale');
+        } else {
+          streakStateText = L10n.of(ctx).t8('Streak.state.active');
+        }
+      }
+      textToDisplay = L10n.of(ctx).joinSentences(
+        L10n.of(ctx).t8('Streak.days'),
+        streakStateText,
+      );
+    }
+
     return Padding(
       padding: const EdgeInsets.only(top: 4.0),
       child: Text(
-        summaryText,
+        textToDisplay,
         style: isCompact
             ? Theme.of(ctx).textTheme.bodySmall
             : Theme.of(ctx).textTheme.bodyMedium,
@@ -634,7 +665,7 @@ class _NewScoresState extends State<NewScores> {
   }
 
   // Builds the streak info display for the calendar view
-  Widget _buildStreakInfo(BuildContext ctx,
+  Widget _buildStreakDisplay(BuildContext ctx,
       ({LocalDate date, int value})? streak, bool hasStreak, bool isStale) {
     Color color;
     String streakStateText;
@@ -652,35 +683,14 @@ class _NewScoresState extends State<NewScores> {
       }
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            AnimatedScoreDisplay(
-              score: hasStreak ? streak!.value : 0,
-              icon: Icons.local_fire_department_rounded,
-              color: color,
-              textStyle: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-              spacing: 8,
-            ),
-          ],
-        ),
-        Padding(
-          padding: const EdgeInsets.only(top: 4.0),
-          child: Text(
-            L10n.of(ctx).joinSentences(
-              L10n.of(ctx).t8('Streak.days'),
-              streakStateText,
-            ),
-            style: Theme.of(ctx).textTheme.bodySmall,
+    return AnimatedScoreDisplay(
+      score: hasStreak ? streak!.value : 0,
+      icon: Icons.local_fire_department_rounded,
+      color: color,
+      textStyle: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
+            fontWeight: FontWeight.w700,
           ),
-        ),
-      ],
+      spacing: 8,
     );
   }
 
