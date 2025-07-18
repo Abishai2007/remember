@@ -5,6 +5,9 @@
 - Present this plan in markdown under "Analysis" and "Plan" sections.
 - Do not implement or edit files until I reply with explicit approval (e.g., "approved" or "go ahead").
 
+# Tools Policy
+- Use your own translations for localizing the project. Gemini's translations are good enough.
+
 # Application Overview
 
 This is a cross-platform application built using the Flutter framework, supporting Android, iOS, Web, Windows, macOS, and Linux.
@@ -40,8 +43,10 @@ This is a cross-platform application built using the Flutter framework, supporti
 ## Configuration
 - For running the app use lib/config/main_prod.dart
 
+## Localization
+- Localization files are in JSON format (e.g., `en.json`, `de.json`).
+
 ## Testing
 - For running all tests run `flutter test test/ app_core/test repository/test/`
 - For mocking L10n in tests, refer to the pattern used in box_fab_test.dart as an example.
 - Localization files are in JSON format (e.g., `en.json`, `de.json`).
-  `
