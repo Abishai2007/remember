@@ -1,9 +1,8 @@
 # User Preferences
 
 ## Required Procedure On Every Task
-- Find and analyze files related to the task
-- Present a detailed plan to the user before editing any files
-- Ask and wait for the user's confirmation before editing any files
+- Find and analyze files related to the task.
+- Present a detailed plan for me to confirm before you start editing any files.
 
 # Application Overview
 

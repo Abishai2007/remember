@@ -147,7 +147,7 @@ class _NewScoresState extends State<NewScores> {
 
     // Calculate the end date of the calendar view
     // This should be the Saturday of the week containing today
-    final endOfWeek = _getEndOfWeek(today);
+    
 
     // Calculate the start date for the 49-day period
     final targetStartDate = today - 48;
@@ -299,13 +299,7 @@ class _NewScoresState extends State<NewScores> {
     );
   }
 
-  // Helper method to get the end of the week (Saturday) for a given date
-  LocalDate _getEndOfWeek(LocalDate date) {
-    final dateTime = date.toDateTimeLocal();
-    // Get days until Saturday (where Saturday is 6 and Sunday is 0)
-    final daysUntilSaturday = 6 - dateTime.weekday % 7;
-    return date + daysUntilSaturday;
-  }
+  
 
   Widget _buildWeekdayLabels(BuildContext ctx) {
     final locale = L10n.of(ctx).locale;
@@ -545,8 +539,8 @@ class _NewScoresState extends State<NewScores> {
       String summaryText, bool weekMode,
       {ScoreViewType? viewType,
       ({LocalDate date, int value})? streak,
-      bool? hasStreak,
-      bool? isStale}) {
+      bool hasStreak = false,
+      bool isStale = false}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -557,7 +551,7 @@ class _NewScoresState extends State<NewScores> {
             // Left section (Score or Streak)
             if (viewType == ScoreViewType.calendar)
               Flexible(
-                child: _buildStreakDisplay(ctx, streak, hasStreak!, isStale!),
+                child: _buildStreakDisplay(ctx, streak, hasStreak, isStale),
               )
             else
               Flexible(
@@ -593,8 +587,8 @@ class _NewScoresState extends State<NewScores> {
       String summaryText, bool weekMode,
       {ScoreViewType? viewType,
       ({LocalDate date, int value})? streak,
-      bool? hasStreak,
-      bool? isStale}) {
+      bool hasStreak = false,
+      bool isStale = false}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -605,7 +599,7 @@ class _NewScoresState extends State<NewScores> {
             // Left section (Score or Streak)
             if (viewType == ScoreViewType.calendar)
               Flexible(
-                child: _buildStreakDisplay(ctx, streak, hasStreak!, isStale!),
+                child: _buildStreakDisplay(ctx, streak, hasStreak, isStale),
               )
             else
               Flexible(
@@ -632,22 +626,17 @@ class _NewScoresState extends State<NewScores> {
       {bool isCompact = false,
       ScoreViewType? viewType,
       ({LocalDate date, int value})? streak,
-      bool? hasStreak,
-      bool? isStale}) {
+      bool hasStreak = false,
+      bool isStale = false}) {
     String textToDisplay = summaryText;
-    if (viewType == ScoreViewType.calendar && hasStreak != null) {
-      String streakStateText;
-      if (!hasStreak) {
-        streakStateText = L10n.of(ctx).t8('Streak.day.none');
-      } else {
-        if (isStale!) {
-          streakStateText = L10n.of(ctx).t8('Streak.state.stale');
-        } else {
-          streakStateText = L10n.of(ctx).t8('Streak.state.active');
-        }
-      }
+    if (viewType == ScoreViewType.calendar && hasStreak) {
+      String streakStateText = !hasStreak
+          ? L10n.of(ctx).t8('Streak.day.none')
+          : isStale
+              ? L10n.of(ctx).t8('Streak.state.stale')
+              : L10n.of(ctx).t8('Streak.state.active');
       textToDisplay = L10n.of(ctx).joinSentences(
-        streak!.value == 1
+        streak?.value == 1
             ? L10n.of(ctx).t8('Streak.day')
             : L10n.of(ctx).t8('Streak.days'),
         streakStateText,
@@ -670,23 +659,19 @@ class _NewScoresState extends State<NewScores> {
   Widget _buildStreakDisplay(BuildContext ctx,
       ({LocalDate date, int value})? streak, bool hasStreak, bool isStale) {
     Color color;
-    String streakStateText;
 
     if (!hasStreak) {
       color = Theme.of(ctx).disabledColor;
-      streakStateText = L10n.of(ctx).t8('Streak.day.none');
     } else {
       if (isStale) {
         color = Theme.of(ctx).colorScheme.tertiary; // Stale color
-        streakStateText = L10n.of(ctx).t8('Streak.state.stale');
       } else {
         color = Theme.of(ctx).colorScheme.secondary; // Active color
-        streakStateText = L10n.of(ctx).t8('Streak.state.active');
       }
     }
 
     return AnimatedScoreDisplay(
-      score: hasStreak ? streak!.value : 0,
+      score: hasStreak ? streak?.value ?? 0 : 0,
       icon: Icons.local_fire_department_rounded,
       color: color,
       textStyle: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
