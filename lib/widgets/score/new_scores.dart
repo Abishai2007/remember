@@ -647,7 +647,9 @@ class _NewScoresState extends State<NewScores> {
         }
       }
       textToDisplay = L10n.of(ctx).joinSentences(
-        L10n.of(ctx).t8('Streak.days'),
+        streak!.value == 1
+            ? L10n.of(ctx).t8('Streak.day')
+            : L10n.of(ctx).t8('Streak.days'),
         streakStateText,
       );
     }

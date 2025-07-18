@@ -205,6 +205,7 @@
   "Streak.day.first": "Svit startad",
   "Streak.day.none": "Gå igenom verser för att starta en svit.",
   "Streak.day.continued": "#1-dagars svit",
+  "Streak.day": "dag i rad",
   "Streak.days": "dagar i rad",
   "Streak.state.active": "Ni är utmärkta!",
   "Streak.state.past": "Avslutades på #1",

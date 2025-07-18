@@ -205,6 +205,7 @@
   "Streak.day.first": "연속 시작",
   "Streak.day.none": "연속 기록을 시작하려면 구절을 복습하세요.",
   "Streak.day.continued": "#1일 연속",
+  "Streak.day": "일 연속",
   "Streak.days": "일 연속",
   "Streak.state.active": "훌륭하십니다!",
   "Streak.state.past": "#1에 종료됨",

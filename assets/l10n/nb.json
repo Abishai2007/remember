@@ -205,6 +205,7 @@
   "Streak.day.first": "Streak startet",
   "Streak.day.none": "Gå gjennom vers for å starte en rekke.",
   "Streak.day.continued": "#1-dagers rekke",
+  "Streak.day": "dag på rad",
   "Streak.days": "dager på rad",
   "Streak.state.active": "De er imponerende!",
   "Streak.state.past": "Avsluttet #1",

@@ -205,6 +205,7 @@
   "Streak.day.first": "连胜已开始",
   "Streak.day.none": "复习经文以开始连胜。",
   "Streak.day.continued": "#1天连胜",
+  "Streak.day": "天连续",
   "Streak.days": "连续天数",
   "Streak.state.active": "您非常出色！",
   "Streak.state.past": "已于#1结束",

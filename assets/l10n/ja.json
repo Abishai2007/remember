@@ -205,6 +205,7 @@
   "Streak.day.first": "#1日目の連続記録が始まりました",
   "Streak.day.none": "連続記録を開始するには、聖句を復習してください。",
   "Streak.day.continued": "#1日連続記録",
+  "Streak.day": "日連続",
   "Streak.days": "日連続",
   "Streak.state.active": "素晴らしいです！",
   "Streak.state.past": "#1で終了しました",
