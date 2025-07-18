@@ -102,6 +102,6 @@ class AppColorScheme {
     secondaryFixed: FlatDark.amber,
     tertiary: FlatDark.blue,
     tertiaryFixed: FlatDark.indigo,
-    error: Flat.blue,
+    error: FlatDark.blue,
   );
 }

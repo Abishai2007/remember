@@ -99,7 +99,7 @@ class HighScores extends StatelessWidget {
             height: 30,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Theme.of(context).colorScheme.primary.withAlpha((0.9 * 255).round()),
+              color: Theme.of(context).colorScheme.primaryFixed.withAlpha((0.9 * 255).round()),
               boxShadow: [
                 BoxShadow(
                   color: Theme.of(context).shadowColor.withAlpha((0.1 * 255).round()),
