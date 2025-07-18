@@ -1,8 +1,9 @@
-# User Preferences
+# Workflow Policy
 
-## Required Procedure On Every Task
-- Find and analyze files related to the task.
-- Present a detailed plan for me to confirm before you start editing any files.
+- Always operate in "plan then act" mode.
+- For every task, first analyze the codebase and formulate a step-by-step plan.
+- Present this plan in markdown under "Analysis" and "Plan" sections.
+- Do not implement or edit files until I reply with explicit approval (e.g., "approved" or "go ahead").
 
 # Application Overview
 
