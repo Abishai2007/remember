@@ -214,7 +214,7 @@ class _TypingBoxState extends State<TypingBox>
                 color: typing.isCorrect
                     ? AppTheme.dark.colorScheme.secondaryFixed
                         .withValues(alpha: opacity)
-                    : AppTheme.dark.colorScheme.tertiary
+                    : AppTheme.dark.colorScheme.tertiaryFixed
                         .withValues(alpha: opacity),
                 borderRadius: const BorderRadius.all(Radius.circular(8)),
                 // Subtle border when unfocused

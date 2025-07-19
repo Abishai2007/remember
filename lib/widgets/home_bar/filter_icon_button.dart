@@ -10,28 +10,26 @@ class FilterIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return
-
-      IconButton(
-        tooltip: L10n.of(context).t8('Tags.navigation'),
-        icon: Builder(builder: (ctx) {
-          final filteredState = ctx.watch<FilteredVersesBloc>().state;
-          final tagsState = ctx.watch<TaggedVersesBloc>().state;
-          return _anyIncluded(filteredState, tagsState)
-              ? _iconIncluded(ctx)
-              : _anyExcluded(filteredState, tagsState)
-              ? _iconExcluded(ctx)
-              : _iconDefault(ctx);
-        }),
-        onPressed: () => HomeScreen.scaffoldKey.currentState!.openEndDrawer(),
-      );
+    return IconButton(
+      tooltip: L10n.of(context).t8('Tags.navigation'),
+      icon: Builder(builder: (ctx) {
+        final filteredState = ctx.watch<FilteredVersesBloc>().state;
+        final tagsState = ctx.watch<TaggedVersesBloc>().state;
+        return _anyIncluded(filteredState, tagsState)
+            ? _iconIncluded(ctx)
+            : _anyExcluded(filteredState, tagsState)
+                ? _iconExcluded(ctx)
+                : _iconDefault(ctx);
+      }),
+      onPressed: () => HomeScreen.scaffoldKey.currentState!.openEndDrawer(),
+    );
   }
 
-  bool _anyIncluded(
-      FilteredVersesState filtered, TaggedVersesState tagged) {
+  bool _anyIncluded(FilteredVersesState filtered, TaggedVersesState tagged) {
     if (filtered is FilteredVersesSuccess) {
-        if(filtered.queryFilter.query.isNotEmpty) return false;
-        if(filtered.reviewedTodayFilter.reviewedToday == true) return true;
+      if (filtered.queryFilter.query.isNotEmpty) return false;
+      if (filtered.reviewedTodayFilter.reviewedToday == true) return true;
+      if (filtered.sharedFilter.shared == true) return true;
     }
     if (tagged is TaggedVersesSuccess &&
         tagged.tags.any((tag) => tag.included == true && !tag.deleted)) {
@@ -40,11 +38,11 @@ class FilterIconButton extends StatelessWidget {
     return false;
   }
 
-  bool _anyExcluded(
-      FilteredVersesState filtered, TaggedVersesState tagged) {
+  bool _anyExcluded(FilteredVersesState filtered, TaggedVersesState tagged) {
     if (filtered is FilteredVersesSuccess) {
       if (filtered.queryFilter.query.isNotEmpty) return false;
       if (filtered.reviewedTodayFilter.reviewedToday == false) return true;
+      if (filtered.sharedFilter.shared == false) return true;
     }
     if (tagged is TaggedVersesSuccess &&
         tagged.tags.any((tag) => tag.included == false && !tag.deleted)) {

@@ -86,9 +86,9 @@ class AppColorScheme {
     primary: AppColor.dark,
     primaryFixed: AppColor.dark,
     secondary: FlatDark.amber,
-    secondaryFixed: FlatDark.amber,
+    secondaryFixed: Flat.amber,
     tertiary: FlatDark.indigo,
-    tertiaryFixed: FlatDark.indigo,
+    tertiaryFixed: Flat.indigo,
     error: FlatDark.indigo,
   );
 
@@ -102,6 +102,6 @@ class AppColorScheme {
     secondaryFixed: FlatDark.amber,
     tertiary: Flat.blue,
     tertiaryFixed: FlatDark.blue,
-    error: FlatDark.blue,
+    error: Flat.blue,
   );
 }

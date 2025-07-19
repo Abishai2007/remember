@@ -4,6 +4,7 @@ import 'package:logging/logging.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
 import 'package:remem_me/models/bibles/bibles.dart';
 
+import '../../theme.dart';
 import '../web_frame/web_frame.dart';
 
 class PasteFab extends StatefulWidget {
@@ -46,7 +47,7 @@ class _PasteFabState extends State<PasteFab> {
   Widget build(BuildContext ctx) {
     return PointerInterceptor(
         child: FloatingActionButton(
-      backgroundColor: Theme.of(ctx).colorScheme.secondaryFixed,
+      backgroundColor: AppTheme.dark.colorScheme.secondaryFixed,
       onPressed: () async {
         _log.fine('Paste pressed');
         ClipboardData? data;

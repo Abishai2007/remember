@@ -6,6 +6,7 @@ import 'package:remem_me/util/build_context.dart';
 import 'package:remem_me/widgets/settings/settings.dart';
 import 'package:repository/repository.dart';
 
+import '../../theme.dart';
 import '../svg.dart';
 
 class BasicInfo extends StatefulWidget {
@@ -150,7 +151,7 @@ class _BasicInfoState extends State<BasicInfo> {
         key: const ValueKey('registerButton'),
         style: ElevatedButton.styleFrom(
             foregroundColor: Colors.white,
-            backgroundColor: Theme.of(ctx).colorScheme.secondaryFixed),
+            backgroundColor: AppTheme.light.colorScheme.secondary),
         onPressed: widget.onRegister,
         child: Text(L10n.of(ctx).t8('Start.register').toUpperCase()));
   }
@@ -160,7 +161,7 @@ class _BasicInfoState extends State<BasicInfo> {
       key: const ValueKey('loginButton'),
       style: ElevatedButton.styleFrom(
           foregroundColor: Colors.white,
-          backgroundColor: Theme.of(ctx).colorScheme.primaryFixed),
+          backgroundColor: AppTheme.light.colorScheme.primary),
       onPressed: widget.onLogin,
       child: Text(L10n.of(ctx).t8('Start.login').toUpperCase()),
     );

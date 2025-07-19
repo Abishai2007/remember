@@ -93,12 +93,29 @@ class EditVerseScreenState
                       colorScheme: theme.colorScheme
                           .copyWith(outline: Colors.transparent)),
                   child: Switch(
-                      // todo: set colorscheme.outline in ad-hoc theme
                       value: _includeNumbers,
-                      activeColor: AppTheme.dark.colorScheme.secondary,
+                      thumbColor: WidgetStateProperty.resolveWith<Color>((states) {
+                        if (states.contains(WidgetState.selected)) {
+                          return AppTheme.dark.colorScheme.secondary;
+                        }
+                        if (states.contains(WidgetState.disabled)) {
+                          return Colors.grey.shade400;
+                        }
+                        return Colors.white;
+                      }),
+                      trackColor: WidgetStateProperty.resolveWith<Color>((states) {
+                        if (states.contains(WidgetState.selected)) {
+                          final c = AppTheme.dark.colorScheme.secondary;
+                          return c.withValues(alpha: 0.4);
+                        }
+                        if (states.contains(WidgetState.disabled)) {
+                          return Colors.grey.shade200;
+                        }
+                        return Colors.white30;
+                      }),
+                      activeThumbColor: AppTheme.dark.colorScheme.secondary,
                       inactiveTrackColor: Colors.white30,
                       inactiveThumbColor: Colors.white70,
-                      //AppTheme.light.colorScheme.surfaceContainerHighest,
                       onChanged: (value) {
                         Settings().putBool(Settings.INCLUDE_NUMBERS, value);
                         setState(() => _includeNumbers = value);
