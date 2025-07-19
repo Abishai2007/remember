@@ -25,9 +25,9 @@ class SimpleNavigator extends InnerNavigator {
             key: const ValueKey('AccountBinPage'),
           ),
         if (path is ScoresPath)
-          const FadeAnimationPage(
-            child: ScoresScreen(),
-            key: ValueKey('ScoresPage'),
+          FadeAnimationPage(
+            child: ScoresScreen(initialViewType: path.initialViewType),
+            key: const ValueKey('ScoresPage'),
           ),
         if (path is StylesPath)
           const FadeAnimationPage(

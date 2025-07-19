@@ -42,13 +42,13 @@ class BoxFabRow extends StatelessWidget {
                                   if (hasRatingFab) const RatingFab(),
                                   BoxFabReview(backgroundColor: primary),
                                 ],
-                                right: [StreakButton(onTap: null)],
+                                right: [const StreakButton()],
                               )
                             : hasRatingFab
                                 ? ButtonRow(
                                     left: [const HelpButton('study/')],
                                     center: [const RatingFab()],
-                                    right: [StreakButton()],
+                                    right: [const StreakButton()],
                                   )
                                 : ButtonRow(
                                     center: [

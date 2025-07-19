@@ -7,7 +7,11 @@ set -o pipefail
 set -x
 
 # echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
-flutter build web -t lib/config/${MAIN}  # canvaskit is default
+if [ "$TARGET" = "web-test" ]; then
+  flutter build web --profile --source-maps -t lib/config/${MAIN}  # canvaskit is default
+else
+  flutter build web -t lib/config/${MAIN}
+fi
 # see https://docs.flutter.dev/platform-integration/web/renderers#default-build-mode
 mkdir -p build/web/assets/download
 echo "Options +Indexes" > build/web/assets/download/.htaccess

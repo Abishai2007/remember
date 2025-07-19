@@ -104,6 +104,15 @@ class L10n {
     }
     return result;
   }
+
+  /// Joins two sentences with locale-appropriate punctuation.
+  String joinSentences(String first, String second) {
+    final lang = locale.languageCode;
+    if (lang == 'zh' || lang == 'ja') {
+      return '$first。$second';
+    }
+    return '$first. $second';
+  }
 }
 
 /// A localization delegate for [L10n].

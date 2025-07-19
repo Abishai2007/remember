@@ -17,10 +17,14 @@ class TagsBloc extends EntitiesBloc<TagEntity, TagEntity> {
 
   @override
   Future<List<TagEntity>> toSorted(Iterable<TagEntity> items) async {
+    // Sorting is done on the main isolate because the number of tags is small
+    // (expected to be < 100). This avoids the `NoSuchMethodError` (method not found: 'get$text')
+    // that occurred when `TagEntity` objects were passed to a separate isolate
+    // via `compute`. The issue was due to `TagEntity` methods not being properly
+    // accessible in the new isolate after serialization.
     int compareTagEntities(TagEntity a, TagEntity b) =>
         VerseUtil.compareInitialNumbers(a.text, b.text);
-    return compute(ListUtil.sort<TagEntity>,
-        (items: items, compare: compareTagEntities));
+    return items.toList()..sort(compareTagEntities);
   }
 
   @override
