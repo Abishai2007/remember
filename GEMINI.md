@@ -6,7 +6,9 @@
 - Do not implement or edit files until I reply with explicit approval (e.g., "approved" or "go ahead").
 
 # Tools Policy
-- Use your own translations for localizing the project. Gemini's translations are good enough.
+
+- Use your own ai capabilities for localizing the project. No other translation tool is required.
+- Run `flutter analyze` before running tests
 
 # Application Overview
 
