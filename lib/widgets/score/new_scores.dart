@@ -916,8 +916,8 @@ class _NewScoresState extends State<NewScores> {
                 ? score.change
                 : (score is WeekScore ? score.change : 0);
             return scoreValue >= chartGoal
-                ? Theme.of(ctx).colorScheme.secondary
-                : Theme.of(ctx).colorScheme.tertiary;
+                ? Theme.of(ctx).colorScheme.secondaryFixed
+                : Theme.of(ctx).colorScheme.tertiaryFixed;
           },
           shouldShowLabel: (score, _) {
             final value = score is DayScore
@@ -927,6 +927,7 @@ class _NewScoresState extends State<NewScores> {
           },
           labelRotation: 30,
           goal: chartGoal,
+          goalColor: Theme.of(ctx).colorScheme.tertiaryFixed,
           barWidth: barWidth,
         );
       },

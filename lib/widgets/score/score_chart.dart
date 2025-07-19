@@ -29,6 +29,8 @@ class ScoreChart extends StatelessWidget {
   /// The goal value to display as a horizontal line (0 to hide)
   final int goal;
 
+  final Color goalColor;
+
   /// The duration for the chart's animation
   final Duration animationDuration;
 
@@ -51,6 +53,7 @@ class ScoreChart extends StatelessWidget {
     required this.titles,
     this.labelRotation = 0,
     this.goal = 0,
+    required this.goalColor,
     this.animationDuration = const Duration(milliseconds: 300),
     this.showLeftAxisTitles = true,
     this.showGridLines = true,
@@ -77,6 +80,7 @@ class ScoreChart extends StatelessWidget {
     required bool Function(T, int?) shouldShowLabel,
     int labelRotation = 0,
     int goal = 0,
+    required Color goalColor,
     double barWidth = 22,
     Duration animationDuration = const Duration(milliseconds: 300),
     bool showLeftAxisTitles = true,
@@ -125,6 +129,7 @@ class ScoreChart extends StatelessWidget {
       titles: titles,
       labelRotation: labelRotation,
       goal: goal,
+      goalColor: goalColor,
       animationDuration: animationDuration,
       showLeftAxisTitles: showLeftAxisTitles,
       showGridLines: showGridLines,
@@ -135,7 +140,6 @@ class ScoreChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textColor = Theme.of(context).colorScheme.onSurface;
-    final goalColor = Theme.of(context).colorScheme.tertiary;
     final effectiveMaxY = _calculateMaxY();
 
     // Increase right padding to accommodate the last label

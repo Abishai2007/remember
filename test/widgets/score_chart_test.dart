@@ -28,6 +28,7 @@ void main() {
             body: ScoreChart(
               barGroups: [],
               titles: [],
+              goalColor: Colors.blue,
             ),
           ),
         ),
@@ -67,6 +68,7 @@ void main() {
             body: ScoreChart(
               barGroups: barGroups,
               titles: titles,
+              goalColor: Colors.blue,
             ),
           ),
         ),
@@ -100,6 +102,7 @@ void main() {
               barGroups: barGroups,
               titles: titles,
               labelRotation: 45,
+              goalColor: Colors.blue,
             ),
           ),
         ),
@@ -132,6 +135,7 @@ void main() {
               barGroups: barGroups,
               titles: titles,
               goal: 15,
+              goalColor: Colors.blue,
             ),
           ),
         ),
@@ -168,6 +172,7 @@ void main() {
                 colorFn: (_, __) => Colors.blue,
                 shouldShowLabel: (_, __) => true,
                 goal: 18,
+                goalColor: Colors.blue,
               ),
             ),
           ),
@@ -203,6 +208,7 @@ void main() {
                 measureFn: (item, _) => item['score'] as int,
                 colorFn: (_, __) => Colors.blue,
                 shouldShowLabel: (_, __) => true,
+                goalColor: Colors.blue,
               ),
             ),
           ),
@@ -222,6 +228,7 @@ void main() {
       expect(() => ScoreChart(
             barGroups: [BarChartGroupData(x: 0)],
             titles: [],
+            goalColor: Colors.blue,
           ), throwsAssertionError);
     });
 
@@ -247,6 +254,7 @@ void main() {
             body: ScoreChart(
               barGroups: barGroups,
               titles: titles,
+              goalColor: Colors.blue,
             ),
           ),
         ),
