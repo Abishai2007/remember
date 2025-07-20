@@ -598,7 +598,9 @@ class _NewScoresState extends State<NewScores> {
           ),
           summaryTextWidget,
           if (hasGoal && viewType != ScoreViewType.calendar)
-            _buildGoalProgressIndicator(ctx, totalScore, weekMode),
+            _buildGoalProgressIndicator(ctx, totalScore, weekMode)
+          else
+            const SizedBox(height: 4.0),
         ],
       );
     }

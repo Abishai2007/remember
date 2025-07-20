@@ -38,7 +38,7 @@ class OptimizedBackgroundImage extends StatelessWidget {
       imageUrl: imageUrl,
       blurSigma: blurSigma,
       fit: fit,
-      alignment: Alignment.bottomCenter,
+      alignment: Alignment.center,
       placeholderColor: placeholderColor,
       maxCacheWidth: 800,
       maxCacheHeight: 800,
