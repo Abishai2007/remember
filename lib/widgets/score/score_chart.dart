@@ -257,13 +257,13 @@ class ScoreChart extends StatelessWidget {
       leftTitles: AxisTitles(
         sideTitles: SideTitles(
           showTitles: showLeftAxisTitles,
-          reservedSize: 40,
+          reservedSize: 48,
           maxIncluded: false,
           minIncluded: false,
           getTitlesWidget: (value, meta) {
             if (value == 0) return const SizedBox.shrink();
             return Padding(
-              padding: const EdgeInsets.only(right: 8),
+              padding: const EdgeInsets.only(right: 4),
               child: Text(
                 value.toInt().toString(),
                 style: TextStyle(

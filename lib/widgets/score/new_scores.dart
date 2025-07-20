@@ -695,7 +695,7 @@ class _NewScoresState extends State<NewScores> {
       BuildContext ctx, int totalScore, bool weekMode) {
     return Padding(
       padding:
-          const EdgeInsets.only(top: 16.0, bottom: 12.0, left: 8.0, right: 8.0),
+          const EdgeInsets.only(top: 16.0, bottom: 12.0, left: 0.0, right: 0.0),
       child: _buildGoalProgressBar(ctx, totalScore, weekMode),
     );
   }
@@ -916,8 +916,8 @@ class _NewScoresState extends State<NewScores> {
                 ? score.change
                 : (score is WeekScore ? score.change : 0);
             return scoreValue >= chartGoal
-                ? Theme.of(ctx).colorScheme.secondaryFixed
-                : Theme.of(ctx).colorScheme.tertiaryFixed;
+                ? Theme.of(ctx).colorScheme.secondary
+                : Theme.of(ctx).colorScheme.tertiary;
           },
           shouldShowLabel: (score, _) {
             final value = score is DayScore
@@ -927,7 +927,7 @@ class _NewScoresState extends State<NewScores> {
           },
           labelRotation: 30,
           goal: chartGoal,
-          goalColor: Theme.of(ctx).colorScheme.tertiaryFixed,
+          goalColor: Theme.of(ctx).colorScheme.tertiary,
           barWidth: barWidth,
         );
       },
