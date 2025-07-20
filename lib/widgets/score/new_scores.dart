@@ -217,7 +217,7 @@ class _NewScoresState extends State<NewScores> {
       children: [
         // Header with total score, goal progress, and view toggle
         Padding(
-          padding: EdgeInsets.fromLTRB(16, isLandscape ? 8 : 16, 16, 0),
+          padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
           child: Column(
             children: [
               _buildHeader(ctx, totalScore, '', false,
@@ -505,7 +505,7 @@ class _NewScoresState extends State<NewScores> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
           child: Column(
             children: [
               // Header section with score display, goal progress, and view toggle
@@ -513,7 +513,7 @@ class _NewScoresState extends State<NewScores> {
                   viewType: _viewType),
 
               // Divider with dynamic height
-              const Divider(height: 24),
+              const Divider(height: 8.0, thickness: 0.5),
             ],
           ),
         ),
