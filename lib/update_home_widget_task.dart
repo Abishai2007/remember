@@ -18,7 +18,9 @@ import 'models/verse.dart';
 @pragma('vm:entry-point')
 void callbackDispatcher() {
   try {
-    Workmanager().executeTask(HomeWidgetTask.update);
+    Workmanager().executeTask((taskName, inputData) async {
+      return await HomeWidgetTask.update(taskName, inputData);
+    });
   } catch (e) {
     _log.severe('Background task failed: $e');
   }
@@ -31,29 +33,33 @@ abstract class HomeWidgetTask {
   static final _log = Logger('HomeWidgetTask');
 
   static void schedule(String? storagePath) {
-    // Get callback handle to ensure proper registration
-    final callback = PluginUtilities.getCallbackHandle(callbackDispatcher);
-    if (callback == null) {
-      _log.severe('Failed to get callback handle for callbackDispatcher');
-      return;
+    try {
+      // Get callback handle to ensure proper registration
+      final callback = PluginUtilities.getCallbackHandle(callbackDispatcher);
+      if (callback == null) {
+        _log.severe('Failed to get callback handle for callbackDispatcher');
+        return;
+      }
+      
+      Workmanager().initialize(
+        callbackDispatcher,
+        isInDebugMode: kDebugMode,
+      );
+      final initialDelay = DateService().durationUntilDayChanged();
+      final DateFormat formatter = DateFormat('yyyyMMdd.HHmm');
+      final taskName = 'me.remem.app.update.${formatter.format(DateTime.now())}';
+      Workmanager().registerOneOffTask(
+        taskName,
+        taskName,
+        inputData: {
+          'storagePath': storagePath,
+        },
+        initialDelay: initialDelay,
+      );
+      _log.fine('HomeWidgetTask.schedule() in $initialDelay');
+    } catch (e) {
+      _log.severe('HomeWidgetTask.schedule() failed: $e');
     }
-    
-    Workmanager().initialize(
-      callbackDispatcher,
-      isInDebugMode: kDebugMode,
-    );
-    final initialDelay = DateService().durationUntilDayChanged();
-    final DateFormat formatter = DateFormat('yyyyMMdd.HHmm');
-    final taskName = 'me.remem.app.update.${formatter.format(DateTime.now())}';
-    Workmanager().registerOneOffTask(
-      taskName,
-      taskName,
-      inputData: {
-        'storagePath': storagePath,
-      },
-      initialDelay: initialDelay,
-    );
-    _log.fine('HomeWidgetTask.schedule() in $initialDelay');
   }
 
   static Future<bool> update(
@@ -62,7 +68,11 @@ abstract class HomeWidgetTask {
       _log.fine('HomeWidgetTask.update()');
       _log.fine('taskName: $taskName');
       _log.fine('inputData: ${jsonEncode(inputData)}');
-      String storagePath = inputData?['storagePath'];
+      final storagePath = inputData?['storagePath'] as String?;
+      if (storagePath == null) {
+        _log.severe('HomeWidgetTask.update() failed: storagePath is null');
+        return false;
+      }
       setupLog();
       HiveService().init(storagePath);
       Hive.registerAdapter<Verse>(VerseAdapter()); // #10
