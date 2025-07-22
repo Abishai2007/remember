@@ -49,7 +49,6 @@ Future<void> mainConfig() async {
     hive.init(storagePath);
     Hive.registerAdapter<Verse>(VerseAdapter()); // #10
     if (Platform.isAndroid) {
-      HomeWidgetTask.schedule(storagePath);
       await _installCertificate('lets-encrypt-r3.pem');
       await _installCertificate('bskorea-or-kr.pem');
       HttpOverrides.global = AppHttpOverrides(); // replaces lets-encrypt-r3.pem
@@ -71,6 +70,11 @@ Future<void> mainConfig() async {
     final notificationService = NotificationService();
     await notificationService.init();
     I.registerSingleton(notificationService);
+    
+    // Schedule WorkManager after AudioService is fully initialized
+    if (Platform.isAndroid && storagePath != null) {
+      HomeWidgetTask.schedule(storagePath);
+    }
   }
   I.registerFactory<http.Client>(() => http.Client());
   I.registerSingleton<HomeWidgetService>(HomeWidgetService());

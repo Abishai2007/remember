@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui';
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
@@ -16,14 +17,27 @@ import 'models/verse.dart';
 /// Used for Background Updates using Workmanager Plugin
 @pragma('vm:entry-point')
 void callbackDispatcher() {
-  Workmanager().executeTask(HomeWidgetTask.update);
+  try {
+    Workmanager().executeTask(HomeWidgetTask.update);
+  } catch (e) {
+    _log.severe('Background task failed: $e');
+  }
 }
+
+final _log = Logger('HomeWidgetTask');
 
 
 abstract class HomeWidgetTask {
   static final _log = Logger('HomeWidgetTask');
 
   static void schedule(String? storagePath) {
+    // Get callback handle to ensure proper registration
+    final callback = PluginUtilities.getCallbackHandle(callbackDispatcher);
+    if (callback == null) {
+      _log.severe('Failed to get callback handle for callbackDispatcher');
+      return;
+    }
+    
     Workmanager().initialize(
       callbackDispatcher,
       isInDebugMode: kDebugMode,
@@ -44,15 +58,20 @@ abstract class HomeWidgetTask {
 
   static Future<bool> update(
       String taskName, Map<String, dynamic>? inputData) async {
-    _log.fine('HomeWidgetTask.update()');
-    _log.fine('taskName: $taskName');
-    _log.fine('inputData: ${jsonEncode(inputData)}');
-    String storagePath = inputData?['storagePath'];
-    setupLog();
-    HiveService().init(storagePath);
-    Hive.registerAdapter<Verse>(VerseAdapter()); // #10
-    I.registerSingleton<Settings>(await Settings().init());
-    schedule(storagePath);
-    return HomeWidgetService().updateFromStorage();
+    try {
+      _log.fine('HomeWidgetTask.update()');
+      _log.fine('taskName: $taskName');
+      _log.fine('inputData: ${jsonEncode(inputData)}');
+      String storagePath = inputData?['storagePath'];
+      setupLog();
+      HiveService().init(storagePath);
+      Hive.registerAdapter<Verse>(VerseAdapter()); // #10
+      I.registerSingleton<Settings>(await Settings().init());
+      schedule(storagePath);
+      return HomeWidgetService().updateFromStorage();
+    } catch (e) {
+      _log.severe('HomeWidgetTask.update() failed: $e');
+      return false;
+    }
   }
 }
