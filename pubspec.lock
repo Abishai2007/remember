@@ -1699,11 +1699,39 @@ packages:
   workmanager:
     dependency: "direct main"
     description:
-      name: workmanager
-      sha256: "746a50c535af15b6dc225abbd9b52ab272bcd292c535a104c54b5bc02609c38a"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.7.0"
+      path: workmanager
+      ref: "fix/527"
+      resolved-ref: "5e76b40778f4552f1bd04ff7861988d763a86bdd"
+      url: "https://github.com/tulleb/flutter_workmanager.git"
+    source: git
+    version: "0.8.0"
+  workmanager_android:
+    dependency: "direct overridden"
+    description:
+      path: workmanager_android
+      ref: "fix/527"
+      resolved-ref: "5e76b40778f4552f1bd04ff7861988d763a86bdd"
+      url: "https://github.com/tulleb/flutter_workmanager.git"
+    source: git
+    version: "0.8.0"
+  workmanager_apple:
+    dependency: "direct overridden"
+    description:
+      path: workmanager_apple
+      ref: "fix/527"
+      resolved-ref: "5e76b40778f4552f1bd04ff7861988d763a86bdd"
+      url: "https://github.com/tulleb/flutter_workmanager.git"
+    source: git
+    version: "0.8.0"
+  workmanager_platform_interface:
+    dependency: "direct overridden"
+    description:
+      path: workmanager_platform_interface
+      ref: "fix/527"
+      resolved-ref: "5e76b40778f4552f1bd04ff7861988d763a86bdd"
+      url: "https://github.com/tulleb/flutter_workmanager.git"
+    source: git
+    version: "0.8.0"
   xdg_directories:
     dependency: transitive
     description:
