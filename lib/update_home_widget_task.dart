@@ -73,14 +73,46 @@ abstract class HomeWidgetTask {
         _log.severe('HomeWidgetTask.update() failed: storagePath is null');
         return false;
       }
+      
+      // Add timeout to prevent ANR
+      return await Future.any([
+        _performUpdate(storagePath),
+        Future.delayed(const Duration(seconds: 25), () {
+          _log.severe('HomeWidgetTask.update() timeout after 25 seconds');
+          return false;
+        }),
+      ]);
+    } catch (e) {
+      _log.severe('HomeWidgetTask.update() failed: $e');
+      return false;
+    }
+  }
+  
+  static Future<bool> _performUpdate(String storagePath) async {
+    try {
       setupLog();
       HiveService().init(storagePath);
       Hive.registerAdapter<Verse>(VerseAdapter()); // #10
       I.registerSingleton<Settings>(await Settings().init());
-      schedule(storagePath);
-      return HomeWidgetService().updateFromStorage();
+      
+      // Schedule next update with error handling
+      try {
+        schedule(storagePath);
+      } catch (e) {
+        _log.warning('Failed to schedule next update: $e');
+      }
+      
+      // Update widget with timeout
+      final updateResult = await HomeWidgetService()
+          .updateFromStorage()
+          .timeout(const Duration(seconds: 15), onTimeout: () {
+        _log.severe('Widget update timeout after 15 seconds');
+        return false;
+      });
+      
+      return updateResult;
     } catch (e) {
-      _log.severe('HomeWidgetTask.update() failed: $e');
+      _log.severe('HomeWidgetTask._performUpdate() failed: $e');
       return false;
     }
   }
