@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'dart:ui';
 
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:logging/logging.dart';
 import 'package:remem_me/models/bibles/bibles.dart';
@@ -25,7 +27,7 @@ class BibleService {
   Map<String, BibleVersion>? versions;
   late Map<String, Map<String, String>> books;
   int _api = 0;
-
+  
   BibleService._internal();
 
   factory BibleService() {
@@ -34,18 +36,50 @@ class BibleService {
 
   Future<void> init(Locale locale, {bool checksApi = false}) async {
     locale = TextUtil.bibleLocale(locale) ?? L10n.current.locale;
-    if(_api == 0 || checksApi) {
-      _api = await _fetchApiVersion();
+
+    // Check if already initialized for this locale
+    if (!checksApi && _api > 0 && _locale != null && TextUtil.localeScriptEqual(_locale, locale)) {
+      return;
     }
+
+    // Defer to next frame to avoid blocking main thread
+    await Future.delayed(Duration.zero);
+
+    if(_api == 0 || checksApi) {
+      try {
+        _api = await InitializationHelper.withRetry(
+          _fetchApiVersion,
+          'Bible API version fetch',
+          timeout: TimeoutConstants.longTimeout,
+        );
+      } catch (e) {
+        _log.warning('Failed to fetch Bible API version after retries: $e');
+        _api = 0; // Continue with cached data if API fails
+      }
+    }
+    
     int prevApi = I<Settings>().getInt(Settings.BIBLE_API) ?? 0;
     if (_api > prevApi || !TextUtil.localeScriptEqual(_locale, locale)) {
       _locale = locale;
-      var body = await _fetchPatterns(locale);
+      var body = await InitializationHelper.withRetry(
+        () => _fetchPatterns(locale),
+        'Bible patterns fetch',
+        maxAttempts: 2, // Less aggressive for pattern data
+      );
       books = _booksFromJson(body);
       sites = _sitesFromJson(body);
       versions = _versionsFromJson(body);
       if (_api > prevApi) I<Settings>().putInt(Settings.BIBLE_API, _api);
     }
+  }
+
+  /// Reset the service state - useful for testing
+  @visibleForTesting
+  void reset() {
+    _api = 0;
+    _locale = null;
+    // Note: _initGuard cannot be reset, but that's fine for testing
+    // since it will just return the cached result for subsequent calls
   }
 
   BibleQuery? query(
@@ -77,7 +111,10 @@ class BibleService {
     int newApi = 0;
     try {
       final apiUri = Uri.parse('$_server/version');
-      final apiResponse = await I<http.Client>().get(apiUri);
+      final apiResponse = await I<http.Client>().get(apiUri).timeout(
+        TimeoutConstants.bibleApiTimeout,
+        onTimeout: () => throw TimeoutException('API version check timed out', TimeoutConstants.bibleApiTimeout),
+      );
       if (apiResponse.statusCode == 200) {
         newApi = int.parse(apiResponse.body);
       } else {
@@ -92,7 +129,10 @@ class BibleService {
 
   Future<dynamic> _fetchPatterns(Locale locale) async {
     final uri = Uri.parse('$_server/patterns/${locale.languageCode}.json');
-    final response = await I<http.Client>().get(uri);
+    final response = await I<http.Client>().get(uri).timeout(
+      TimeoutConstants.bibleApiTimeout,
+      onTimeout: () => throw TimeoutException('Pattern fetch timed out', TimeoutConstants.bibleApiTimeout),
+    );
     _log.fine('Response status: ${response.statusCode}');
     _log.fine(
         'Response body: ${response.body.substring(0, min(response.body.length, 100))}');

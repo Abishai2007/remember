@@ -75,37 +75,77 @@ class HomeWidgetService {
     required bool topicPreferred,
     required String emptyMessage,
   }) async {
-    _log.fine('$runtimeType._updateStackWidget(${allVerses.length} verses)');    var verses = VerseUtil.mapVersesToBoxDue((verses: allVerses, order: orderDue, today: DateService().today));
-    var box = VerseBox.DUE;
-    if (verses.isEmpty) {
-      verses = VerseUtil.mapVersesToBoxKnown((verses: allVerses, order: orderKnown, today: DateService().today));
-      box = VerseBox.KNOWN;
+    try {
+      _log.fine('$runtimeType._updateStackWidget(${allVerses.length} verses)');
+      
+      var verses = VerseUtil.mapVersesToBoxDue((verses: allVerses, order: orderDue, today: DateService().today));
+      var box = VerseBox.DUE;
+      if (verses.isEmpty) {
+        verses = VerseUtil.mapVersesToBoxKnown((verses: allVerses, order: orderKnown, today: DateService().today));
+        box = VerseBox.KNOWN;
+      }
+      if (verses.isEmpty) {
+        verses = VerseUtil.mapVersesToBoxNew((verses: allVerses, order: orderNew));
+        box = VerseBox.NEW;
+      }
+      
+      _log.fine('Selected ${verses.length} verses from box ${box.name} for widget');
+      
+      // Prepare JSON for isolate with timeout protection
+      final versesJson = verses.map((entity) => entity.toJson()).toList();
+      
+      // Strip formatting from passages in an isolate with timeout
+      final strippedVerses = await compute(VerseUtil.stripVersesMarkup, versesJson)
+          .timeout(const Duration(seconds: 10), onTimeout: () {
+        _log.warning('Verse markup stripping timed out, using original data');
+        return versesJson;
+      });
+      
+      _log.fine('Processed ${strippedVerses.length} verses for widget');
+      
+      // Update widget data with individual error handling
+      final results = await Future.wait<bool?>([
+        _safeWidgetDataSave('topicPreferred', topicPreferred),
+        _safeWidgetDataSave('box', box.name),
+        _safeWidgetDataSave('empty', emptyMessage),
+        _safeWidgetDataSave('verses', jsonEncode(strippedVerses)),
+        _safeWidgetUpdate(),
+      ]);
+      
+      final success = !results.contains(false);
+      _log.fine('Widget update completed with success: $success');
+      return success;
+      
+    } catch (e, stackTrace) {
+      _log.severe('Critical error in _updateStackWidget: $e');
+      _log.severe('Stack trace: $stackTrace');
+      return false;
     }
-    if (verses.isEmpty) {
-      verses = VerseUtil.mapVersesToBoxNew((verses: allVerses, order: orderNew));
-      box = VerseBox.NEW;
+  }
+  
+  /// Safely save widget data with error handling
+  Future<bool> _safeWidgetDataSave(String key, dynamic value) async {
+    try {
+      return await HomeWidget.saveWidgetData(key, value) ?? false;
+    } catch (e) {
+      _log.warning('Failed to save widget data for key $key: $e');
+      return false;
     }
-    // Prepare JSON for isolate
-    final versesJson = verses.map((entity) => entity.toJson()).toList();
-    // Strip formatting from passages in an isolate
-    final strippedVerses = await compute(VerseUtil.stripVersesMarkup, versesJson);
-    return Future.wait<bool?>([
-      HomeWidget.saveWidgetData('topicPreferred', topicPreferred),
-      HomeWidget.saveWidgetData('box', box.name),
-      HomeWidget.saveWidgetData('empty', emptyMessage),
-      HomeWidget.saveWidgetData(
-        'verses',
-        jsonEncode(strippedVerses),
-      ),
-      HomeWidget.updateWidget(
+  }
+  
+  /// Safely update widget with error handling
+  Future<bool> _safeWidgetUpdate() async {
+    try {
+      return await HomeWidget.updateWidget(
         name: 'StackWidgetProvider',
         androidName: 'StackWidgetProvider',
         iOSName: 'StackWidget',
         qualifiedAndroidName: 'me.remem.app.StackWidgetProvider',
-      ),
-    ]).then((value) {
-      return !value.contains(false);
-    });
+      ) ?? false;
+    } catch (e) {
+      _log.severe('Failed to update widget: $e');
+      return false;
+    }
   }
 
   Future<void> _storeWidgetData(

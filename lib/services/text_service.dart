@@ -207,6 +207,7 @@ class TextService {
     int lineIndex = 0;
 
     // Keep adding words from lines until we have more than 5 words or run out of lines
+    // ANR Prevention: This loop is bounded by allLines.length and breaks early at 5 words
     while (collectedWords.length <= 5 && lineIndex < allLines.length) {
       final lineWords = splitText(allLines[lineIndex]);
       collectedWords.addAll(lineWords);
@@ -315,6 +316,7 @@ class TextService {
     if (word.isEmpty) return '';
 
     // Find the first character that's not a formatting marker
+    // ANR Prevention: This loop is bounded by word.length (single word, typically short)
     int contentStart = 0;
     while (contentStart < word.length && '*#_~[{'.contains(word[contentStart])) {
       contentStart++;
@@ -464,6 +466,67 @@ class TextService {
         }
         j++;
       }
+    }
+
+    if (inBracket) {
+      wrappedChars.add(leadingSpace);
+      wrappedChars.add('[${bracketContent.join('').trim()}]');
+      wrappedChars.add(trailingSpace);
+    }
+
+    return wrappedChars.join('').replaceAll('[]', ''); // remove empty brackets
+  }
+
+  /// ANR Prevention: Async version for large texts that yields control periodically
+  Future<String> wrapDifferencesAsync(String original, String extended) async {
+    final originalChars = original.split('');
+    final extendedChars = extended.split('');
+
+    final wrappedChars = <String>[];
+    var i = 0;
+    var j = 0;
+    var inBracket = false;
+    var bracketContent = <String>[];
+    var leadingSpace = '';
+    var trailingSpace = '';
+    var processedCount = 0;
+
+    while (j < extendedChars.length) {
+      // ANR Prevention: Yield control every 100 characters for large texts
+      if (processedCount % 100 == 0 && processedCount > 0) {
+        await Future.delayed(Duration.zero);
+      }
+      
+      if (i < originalChars.length && originalChars[i] == extendedChars[j]) {
+        if (inBracket) {
+          wrappedChars.add(leadingSpace);
+          wrappedChars.add('[${bracketContent.join('').trim()}]');
+          wrappedChars.add(trailingSpace);
+          bracketContent = [];
+          inBracket = false;
+          leadingSpace = '';
+          trailingSpace = '';
+        }
+        wrappedChars.add(extendedChars[j]);
+        i++;
+        j++;
+      } else {
+        if (!inBracket) {
+          inBracket = true;
+          if (extendedChars[j].trim().isEmpty) {
+            leadingSpace = extendedChars[j];
+          } else {
+            bracketContent.add(extendedChars[j]);
+          }
+        } else if (bracketContent.isNotEmpty &&
+            extendedChars[j].trim().isEmpty) {
+          trailingSpace = extendedChars[j];
+        } else {
+          bracketContent.add(extendedChars[j]);
+        }
+        j++;
+      }
+      processedCount++;
     }
 
     if (inBracket) {

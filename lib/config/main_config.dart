@@ -16,6 +16,7 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
 
 import 'package:remem_me/services/bible_service.dart';
+import 'package:remem_me/services/box_manager_service.dart';
 import 'package:remem_me/services/collection_service.dart';
 import 'package:remem_me/services/home_widget_service.dart';
 import 'package:remem_me/services/notification_service.dart';
@@ -33,7 +34,6 @@ import '../models/models.dart';
 import '../routers/routers.dart';
 import '../services/audio_player_factory.dart';
 import '../services/start_service.dart';
-import '../update_home_widget_task.dart';
 import 'config.dart';
 
 Future<void> mainConfig() async {
@@ -47,11 +47,11 @@ Future<void> mainConfig() async {
     var appDir = await getApplicationDocumentsDirectory();
     storagePath = appDir.path;
     hive.init(storagePath);
-    Hive.registerAdapter<Verse>(VerseAdapter()); // #10
+    // Register Verse adapter for both Hive and IsolatedHive to prevent typeId conflicts
+    hive.registerAdditionalAdapter<Verse>(VerseAdapter(), 'Verse'); // #10
     if (Platform.isAndroid) {
-      await _installCertificate('lets-encrypt-r3.pem');
-      await _installCertificate('bskorea-or-kr.pem');
-      HttpOverrides.global = AppHttpOverrides(); // replaces lets-encrypt-r3.pem
+      // Defer certificate installation to avoid blocking main thread
+      _installCertificatesAsync();
     }
   }
   I.registerSingleton<Settings>(await Settings().init());
@@ -71,10 +71,7 @@ Future<void> mainConfig() async {
     await notificationService.init();
     I.registerSingleton(notificationService);
     
-    // Schedule WorkManager after AudioService is fully initialized
-    if (Platform.isAndroid && storagePath != null) {
-      HomeWidgetTask.schedule(storagePath);
-    }
+    // Background task scheduling handled by WorkManager directly in update_home_widget_task.dart
   }
   I.registerFactory<http.Client>(() => http.Client());
   I.registerSingleton<HomeWidgetService>(HomeWidgetService());
@@ -95,6 +92,7 @@ Future<void> registerServices() async {
   I.registerSingleton(AuthService());
   I.registerSingleton(StartService());
   I.registerSingleton(CollectionService());
+  I.registerSingleton(BoxManagerService());
   I.registerSingleton<UndoBloc>(UndoBloc());
   registerRepositoriesHttp();
   await Queues().init();
@@ -245,6 +243,20 @@ void setupLog() {
         '${record.level.name} | ${logFormatter.format(record.time)} | ${record.message}');
   });
 }
+
+/// Install certificates asynchronously to avoid blocking main thread
+void _installCertificatesAsync() async {
+  try {
+    await Future.delayed(Duration.zero); // Allow other tasks to run first
+    await _installCertificate('lets-encrypt-r3.pem');
+    await _installCertificate('bskorea-or-kr.pem');
+    HttpOverrides.global = AppHttpOverrides();
+  } catch (e) {
+    // Log error but don't crash app
+    Logger('mainConfig').warning('Failed to install certificates: $e');
+  }
+}
+
 
 Future<void> _installCertificate(String filename) async {
   // https://stackoverflow.com/questions/69511057/flutter-on-android-7-certificate-verify-failed-with-letsencrypt-ssl-cert-after-s

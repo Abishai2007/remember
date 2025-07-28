@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:logging/logging.dart';
 import 'package:app_core/app_core.dart';
 import 'package:remem_me/models/photos/photos.dart';
 import 'package:repository/repository.dart';
@@ -12,6 +14,7 @@ import '../blocs/blocs.dart';
 const _batchSize = 20;
 
 class PhotosService {
+  static final _log = Logger('PhotosService');
   static PhotosService? _instance;
   late http.Client httpClient;
 
@@ -35,6 +38,19 @@ class PhotosService {
   }
 
   Future<PhotoBatch> fetchRandomPhotos() async {
+    try {
+      return await InitializationHelper.withRetry(
+        _performFetchRandomPhotos,
+        'Random photos fetch',
+        timeout: TimeoutConstants.imageTimeout,
+      );
+    } catch (e) {
+      _log.info('Random photos fetch failed, returning empty batch: $e');
+      return PhotoBatch([], total: 0); // Empty photo batch on failure
+    }
+  }
+  
+  Future<PhotoBatch> _performFetchRandomPhotos() async {
     final uri =
         await uriFromAddress(Settings.IMAGE_SERVER, '/unsplash/photos/random', {
       'content_filter': 'high',
@@ -43,7 +59,7 @@ class PhotosService {
       'utm_medium': 'referral'
     });
     debugPrint('fetchRandomPhotos: $uri');
-    final response = await http.get(uri);
+    final response = await httpClient.get(uri);
     if (response.statusCode == 200) {
       final items = json.decode(response.body) as List<dynamic>;
       return PhotoBatch(items.map((item) => Photo.fromJson(item)).toList());
@@ -55,6 +71,19 @@ class PhotosService {
   }
 
   Future<PhotoBatch> fetchSearchPhotos(String search, {int offset = 0}) async {
+    try {
+      return await InitializationHelper.withRetry(
+        () => _performFetchSearchPhotos(search, offset),
+        'Search photos fetch',
+        timeout: TimeoutConstants.imageTimeout,
+      );
+    } catch (e) {
+      _log.info('Search photos fetch failed, returning empty batch: $e');
+      return PhotoBatch([], total: 0); // Empty search results on failure
+    }
+  }
+  
+  Future<PhotoBatch> _performFetchSearchPhotos(String search, int offset) async {
     final uri =
         await uriFromAddress(Settings.IMAGE_SERVER, '/unsplash/search/photos', {
       'query': search,
@@ -67,7 +96,7 @@ class PhotosService {
       'utm_medium': 'referral'
     });
     debugPrint('fetchSearchPhotos: $uri');
-    final response = await http.get(uri);
+    final response = await httpClient.get(uri);
     if (response.statusCode == 200) {
       return PhotoBatch.fromJson(json.decode(response.body));
     }

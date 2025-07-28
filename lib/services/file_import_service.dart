@@ -1,4 +1,3 @@
-
 import 'package:app_core/app_core.dart';
 import 'package:collection/collection.dart';
 import 'package:csv/csv.dart';
@@ -23,37 +22,59 @@ class FileImportService {
     if (import.importText == null) {
       list = [];
     } else if (import.isLegacyImport) {
-      list = decodeLegacy(import.importText.toString(), newTags);
+      list = await decodeLegacy(import.importText.toString(), newTags);
     } else {
-      list = decodeCsv(import.importText.toString(), newTags);
+      list = await decodeCsv(import.importText.toString(), newTags);
     }
     return list;
   }
 
   @visibleForTesting
-  List<VerseEntity> decodeCsv(String text, List<TagEntity> newTags) {
+  Future<List<VerseEntity>> decodeCsv(String text, List<TagEntity> newTags) async {
     final rows = const CsvToListConverter()
         .convert<String>(text, shouldParseNumbers: false);
-    final verses =
-        rows.skip(1).map((row) => decodeVerse(row, newTags)).toList();
+
+    // Process in batches to avoid blocking main thread
+    List<VerseEntity> verses = [];
+    const batchSize = 50; // Process 50 rows at a time
+
+    for (int i = 1; i < rows.length; i += batchSize) {
+      final end = (i + batchSize > rows.length) ? rows.length : i + batchSize;
+      final batch = rows.sublist(i, end);
+
+      // Yield control back to main thread between batches
+      await Future.delayed(Duration.zero);
+
+      verses.addAll(batch.map((row) => decodeVerse(row, newTags)));
+    }
+
     return verses;
   }
 
   @visibleForTesting
-  List<VerseEntity> decodeLegacy(String text, List<TagEntity> newTags) {
+  Future<List<VerseEntity>> decodeLegacy(String text, List<TagEntity> newTags) async {
     final List<String> blocks = text.split(RegExp(r'\n(?=R:)'));
     List<VerseEntity> verses = [];
+
     if (blocks.isNotEmpty) {
-      VerseEntity? verse;
-      for (String thisV in blocks) {
-        verse = _decodeLegacyVerse(thisV, newTags);
-        if (verse != null) {
-          verses.add(verse);
+      const batchSize = 20; // Process 20 blocks at a time
+
+      for (int i = 0; i < blocks.length; i += batchSize) {
+        final end = (i + batchSize > blocks.length) ? blocks.length : i + batchSize;
+        final batch = blocks.sublist(i, end);
+
+        // Yield control back to main thread between batches
+        await Future.delayed(Duration.zero);
+
+        for (String thisV in batch) {
+          final verse = _decodeLegacyVerse(thisV, newTags);
+          if (verse != null) {
+            verses.add(verse);
+          }
         }
       }
-    } else {
-      verses = [];
     }
+
     return verses;
   }
 
