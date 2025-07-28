@@ -11,6 +11,7 @@ import 'package:home_widget/home_widget.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/routers/deep_link_handler.dart';
+import 'package:remem_me/services/box_manager_service.dart';
 import 'package:remem_me/services/rating_service.dart';
 import 'package:remem_me/widgets/zoom/zoom.dart';
 import 'package:repository/repository.dart';
@@ -38,6 +39,25 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     if (!kIsWeb) {
       RatingService().countDownToRating();
       HomeWidget.setAppGroupId('me.remem.app');
+    }
+    
+    // Start background LazyBox preloading after initial UI render
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _startBackgroundPreloading();
+    });
+  }
+  
+  /// Start background preloading of LazyBoxes after UI is ready
+  /// This prevents ANR during startup while ensuring data is ready when needed
+  void _startBackgroundPreloading() async {
+    // Small delay to ensure initial UI is fully rendered
+    await Future.delayed(const Duration(milliseconds: 100));
+    
+    try {
+      await I<BoxManagerService>().startBackgroundPreloading();
+      _log.info('Background LazyBox preloading initiated');
+    } catch (e) {
+      _log.warning('Failed to start background preloading: $e');
     }
   }
 

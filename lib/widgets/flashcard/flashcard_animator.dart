@@ -6,6 +6,7 @@ import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/widgets/animation/animation.dart';
+import 'package:remem_me/util/anr_performance_monitor.dart';
 
 import '../audio/audio.dart';
 import '../widgets.dart';
@@ -30,6 +31,16 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
   late AnimationController _flipController;
   late AnimationController _slipController;
   Slip _slip = Slip.downIn;
+  
+  // ANR Prevention: Animation coordination
+  bool _isFlipAnimating = false;
+  bool _isSlipAnimating = false;
+  final List<VoidCallback> _animationQueue = [];
+  
+  // Animation queue management
+  static const int _maxAnimationQueueSize = 10;
+  DateTime? _lastFlipRequest;
+  static const Duration _flipDebounceDuration = Duration(milliseconds: 150);
 
   @override
   void initState() {
@@ -51,6 +62,8 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
 
   @override
   void dispose() {
+    // ANR Prevention: Clear animation queue on dispose
+    _animationQueue.clear();
     _flipController.dispose();
     _slipController.dispose();
     super.dispose();
@@ -109,22 +122,64 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
   }
 
   void flip() {
-    if (_flipController.isAnimating) return;
+    // ANR Prevention: Debounce rapid flip requests
+    final now = DateTime.now();
+    if (_lastFlipRequest != null &&
+        now.difference(_lastFlipRequest!) < _flipDebounceDuration) {
+      _log.fine('Flip debounced to prevent rapid queueing');
+      return;
+    }
+    _lastFlipRequest = now;
+    
+    // Check animation coordination
+    if (_isFlipAnimating || _isSlipAnimating) {
+      if (_animationQueue.length >= _maxAnimationQueueSize) {
+        _log.warning('Animation queue full, dropping flip request');
+        return;
+      }
+      _log.fine('Animation already in progress, queueing flip');
+      _animationQueue.add(() => flip());
+      return;
+    }
+    
+    AnrPerformanceMonitor.monitorSync(
+      'FlashcardAnimator.flip',
+      () => _performFlip(),
+      metadata: {'isReverse': (widget.bloc.state as FlashcardRun).reverse},
+    );
+  }
+  
+  void _performFlip() {
+    _isFlipAnimating = true;
+    
     // ignore: close_sinks
     if ((widget.bloc.state as FlashcardRun).reverse) {
       _flipController.reverse(from: 1.0).then((_) {
+        _isFlipAnimating = false;
         widget.bloc.add(const LineRevealed(lines: 0));
         widget.bloc.add(FlipEnded());
+        _processAnimationQueue();
       });
     } else {
       _flipController.forward().then((_) {
+        _isFlipAnimating = false;
         widget.bloc.add(FlipEnded());
+        _processAnimationQueue();
       });
     }
     widget.bloc.add(FlipStarted());
     final voiceBloc = BlocProvider.of<VoiceBloc>(context);
     if (voiceBloc.state.record == Status.active) voiceBloc.add(RecordStopped());
     if (voiceBloc.state.play == Status.active) voiceBloc.add(PlayStopped());
+  }
+  
+  /// Process queued animations to prevent overlaps
+  void _processAnimationQueue() {
+    if (_animationQueue.isNotEmpty && !_isFlipAnimating && !_isSlipAnimating) {
+      final nextAnimation = _animationQueue.removeAt(0);
+      // Small delay to prevent rapid-fire animations
+      Future.delayed(const Duration(milliseconds: 50), nextAnimation);
+    }
   }
 
   void hint() {
@@ -136,23 +191,44 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
   }
 
   void slipLeft(FutureOr Function(void) onValue) {
-    _slip = Slip.leftOut;
-    _slipController.forward().then(onValue);
+    _performSlip(Slip.leftOut, onValue);
   }
 
   void slipRight(FutureOr Function(void) onValue) {
-    _slip = Slip.rightOut;
-    _slipController.forward().then(onValue);
+    _performSlip(Slip.rightOut, onValue);
   }
 
   void slipUp(FutureOr Function(void) onValue) {
-    _slip = Slip.upOut;
-    _slipController.forward().then(onValue);
+    _performSlip(Slip.upOut, onValue);
   }
 
   void slipDown(FutureOr Function(void) onValue) {
-    _slip = Slip.downOut;
-    _slipController.forward().then(onValue);
+    _performSlip(Slip.downOut, onValue);
+  }
+  
+  /// ANR Prevention: Coordinated slip animation
+  void _performSlip(Slip slipDirection, FutureOr Function(void) onValue) {
+    if (_isFlipAnimating || _isSlipAnimating) {
+      _log.fine('Animation already in progress, queueing slip');
+      _animationQueue.add(() => _performSlip(slipDirection, onValue));
+      return;
+    }
+    
+    AnrPerformanceMonitor.monitorSync(
+      'FlashcardAnimator.slip',
+      () => _executeSlip(slipDirection, onValue),
+      metadata: {'direction': slipDirection.toString()},
+    );
+  }
+  
+  void _executeSlip(Slip slipDirection, FutureOr Function(void) onValue) {
+    _isSlipAnimating = true;
+    _slip = slipDirection;
+    _slipController.forward().then((value) {
+      _isSlipAnimating = false;
+      onValue(value);
+      _processAnimationQueue();
+    });
   }
 
   Animation<double> get _slipProgress {

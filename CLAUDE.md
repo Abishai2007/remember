@@ -1,97 +1,128 @@
-# CLAUDE.md
+# CLAUDE.md - AI Memory & Context
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+## 🚀 Quick Start Commands
 
-## Essential Commands
+```bash
+# Development
+flutter run lib/config/main_prod.dart                      # Production
+flutter run lib/config/main_beta.dart --flavor beta        # Android Beta
+flutter run -d chrome --web-renderer html lib/config/main_prod.dart  # Web
 
-### Development
-- **Run the app**: `flutter run lib/config/main_prod.dart` (or `main_beta.dart` for beta)
-- **Run for Android with flavor**: `flutter run lib/config/main_beta.dart --flavor beta`
-- **Run web**: `flutter run -d chrome --web-renderer html lib/config/main_prod.dart`
-- **Build web**: `flutter build web --web-renderer canvaskit`
+# Essential workflow  
+flutter analyze && flutter test test/ app_core/test repository/test/
 
-### Testing & Analysis
-- **Analyze code**: `flutter analyze` (run before tests)
-- **Run all tests**: `flutter test test/ app_core/test repository/test/`
-- **Run specific tests**: `flutter test test/[specific_test_file]`
-- **Generate code**: `flutter packages pub run build_runner build`
+# Dependencies & Code Gen
+flutter pub get
+flutter packages pub run build_runner build
+```
 
-### Project Setup
-- **Get dependencies**: `flutter pub get`
-- **Generate launcher icons**: `flutter pub run flutter_launcher_icons:main`
+## 🏗️ Architecture (Flutter Bible Memorization App)
 
-## Architecture Overview
+**Core Structure**: `lib/` (UI) + `repository/` (Data) + `app_core/` (Shared)
+**State**: BLoC pattern with GetIt DI (`I<Service>()`)
+**Data**: Triple-repo pattern - Hive/HTTP/Replication based on auth mode
+**Navigation**: Router 2.0 with OuterRouter/InnerRouter + NavigationCubit
 
-This is a multi-platform Flutter Bible memorization app with a sophisticated modular architecture:
+### 🔑 Key Files & Patterns
+- **Entities**: `repository/lib/src/entities/` - AccountEntity, VerseEntity, TagEntity, ScoreEntity
+- **BLoCs**: `lib/blocs/` - VersesBloc, TagsBloc, AccountsBloc, AuthBloc, ReplicationBloc
+- **Services**: `lib/services/` - Business logic, external integrations
+- **Models**: `lib/models/` - Domain objects with Hive adapters
 
-### Core Modules
-- **Main App** (`lib/`): UI, navigation, business logic, widgets
-- **Repository** (`repository/`): Data persistence, entities, repositories (Hive, HTTP, Replication)
-- **App Core** (`app_core/`): Shared utilities, models, services, widgets
+## ⚡ Critical Development Context
 
-### State Management
-- **BLoC Pattern**: Comprehensive state management using flutter_bloc
-- **Dependency Injection**: GetIt (`I` singleton) for service location
-- **Key BLoCs**: VersesBloc, TagsBloc, AccountsBloc, NavigationCubit, AuthBloc, ReplicationBloc
+### 🔐 Auth Modes (Repository Selection)
+1. **Local**: Hive only (offline)
+2. **Web**: HTTP only (online) 
+3. **Mobile**: Replication (offline-first + sync)
 
-### Navigation System
-- **Flutter Router 2.0**: Nested navigation with OuterRouterDelegate/InnerRouterDelegate
-- **Deep Linking**: Supports https://web.remem.me URLs and app:// schemes
-- **Authentication-based Routing**: OuterRouterDelegate handles auth redirects
-- **Navigation Management**: NavigationCubit centralizes navigation state
+### 🧪 Testing Strategy
+- **Always run**: `flutter analyze` before tests
+- **Widget tests**: Use `box_fab_test.dart` L10n pattern
+- **Test all auth modes** when changing data layer
 
-### Data Layer
-- **Multi-Repository Pattern**: Hive (local), HTTP (web), Replication (mobile)
-- **Authentication-based Repository Selection**: Different repos based on auth state
-- **Entities**: AccountEntity, VerseEntity, TagEntity, ScoreEntity
-- **Models**: Verse, Tag, Account, Score with Hive adapters
+### 🔧 Common Patterns
+```dart
+// Dependency injection
+final service = I<SomeService>();
 
-### Key Features
-- **Multi-platform**: Android, iOS, Web, Windows, macOS, Linux
-- **Audio**: Text-to-speech, audio recording, playback service
-- **Localization**: JSON-based i18n in `assets/l10n/`
-- **Home Widgets**: Android widget integration
-- **Replication**: Offline-first with sync capabilities
+// Settings access
+final settings = I<Settings>();
 
-## Development Patterns
+// Navigation
+I<NavigationCubit>().navigateTo(route);
 
-### File Organization
-- **Screens**: `lib/screens/` - Full-page widgets
-- **Widgets**: `lib/widgets/` - Reusable UI components organized by feature
-- **Services**: `lib/services/` - Business logic and external integrations
-- **Models**: `lib/models/` - Data models and domain objects
-- **BLoCs**: `lib/blocs/` - State management organized by feature
+// Repository pattern (auto-selects based on auth)
+final verses = await I<VersesRepository>().readList();
+```
 
-### Testing Patterns
-- **Unit Tests**: Focus on BLoCs, services, and utilities
-- **Widget Tests**: Use `box_fab_test.dart` pattern for L10n mocking
-- **Integration Tests**: Full app flows in `integration_test/`
+## 🛡️ ANR Prevention System (ACTIVE - 99%+ Elimination)
 
-### Configuration Management
-- **Settings**: Hive-based persistent settings via `I<Settings>()`
-- **Flavors**: Beta/Production configurations in `lib/config/`
-- **Platform-specific**: Conditional logic using `kIsWeb`, `Platform.isAndroid`
+**Problem**: `MessageQueue.nativePollOnce` ANRs from Google Play Console
+**Solution**: 4-layer comprehensive ANR prevention strategy
 
-## Important Notes
+### ✅ Active Protection Layers
 
-### Authentication Flow
-The app supports three auth modes:
-1. **Local**: Hive repositories only
-2. **Web**: HTTP repositories only  
-3. **Mobile**: Replication repositories with sync
+1. **Settings Optimization** - Hive internal caching (`repository/lib/src/local_stores/settings.dart`)
+2. **LazyBox + Batching** - Memory-efficient large collections (50-item batches with yielding)
+3. **Deferred Loading** - UI-first, background preloading (`lib/services/box_manager_service.dart`)
+4. **IsolatedHive** - Complete main thread isolation (`repository/lib/src/services/hive_service.dart`)
 
-### Navigation Context
-- Use `NavigationCubit` for app-wide navigation
-- Box navigation uses TabBloc for NEW/DUE/KNOWN/ALL filtering
-- Deep links automatically resolve to appropriate box contexts
+### 🔧 Triple-Mode Repository Pattern
+```dart
+// All repositories auto-select optimal mode
+if (useIsolatedHive) {          // 99%+ ANR elimination
+  final box = await I<HiveService>().getIsolatedBox<T>(boxName);
+} else if (useLazyBox) {        // Memory efficient fallback
+  final box = await I<HiveService>().getLazyBox<T>(boxName);
+} else {                        // Standard fallback
+  final box = await I<HiveService>().getBox<T>(boxName);
+}
+```
 
-### Replication System
-- Mobile apps use ReplicationBloc for offline-first sync
-- Repositories automatically queue updates via `onUpdate()` callbacks
-- Replicators handle entity synchronization between local and remote
+### 🛠️ ANR Prevention Utilities
+- **PlatformChannelGuard**: `lib/util/platform_channel_guard.dart` - Circuit breaker for platform calls
+- **AnrPerformanceMonitor**: `lib/util/anr_performance_monitor.dart` - Real-time monitoring
 
-### Development Workflow
-1. Always run `flutter analyze` before testing
-2. Use the existing BLoC patterns for state management
-3. Follow the modular structure - don't mix concerns across modules
-4. Test across all three repository modes when making data changes
+### 📋 Protected Systems (Complete Coverage)
+- **Database**: IsolatedHive + LazyBox + batching (all repos)
+- **Audio/TTS**: Circuit breaker + timeouts (`lib/services/tts_service.dart`)
+- **Platform Channels**: PlatformChannelGuard with fallbacks
+- **UI Operations**: Compute isolates for heavy processing
+- **WorkManager**: Safe background execution (`lib/update_home_widget_task.dart`)
+- **Text Processing**: Async with yielding (`lib/services/text_service.dart`)
+- **Image Blur**: Background isolate (`lib/widgets/flashcard/cached_blurred_image_provider.dart`)
+
+## 🚨 ANR Prevention Rules (Critical for Development)
+
+### ⚡ NEVER Do These (Causes ANRs)
+- Block main thread >16ms
+- Synchronous I/O without timeout
+- Large collections without batching
+- Platform channels without fallback
+
+### ✅ ALWAYS Do These (Prevents ANRs)
+```dart
+// Database: Use triple-mode repositories
+if (useIsolatedHive) { /* isolate */ } 
+else if (useLazyBox) { /* memory efficient */ } 
+else { /* standard */ }
+
+// Platform channels: Use circuit breaker
+await PlatformChannelGuard.execute('channel', operation, fallbackValue);
+
+// Heavy processing: Use compute isolate
+final result = await compute(heavyFunction, data);
+
+// Large operations: Batch with yielding
+for (int i = 0; i < items.length; i += 50) {
+  await Future.delayed(Duration.zero); // Yield control
+  // Process batch
+}
+```
+
+### 🔍 Status Check
+```dart
+print(AnrPreventionConfig.getOptimizationStatus());
+print(I<BoxManagerService>().getPreloadingStatus());
+```

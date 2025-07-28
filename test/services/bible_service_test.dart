@@ -30,6 +30,15 @@ void main() {
   setUpAll(() {
     TestWidgetsFlutterBinding.ensureInitialized();
     registerFallbackValue(FakeUri());
+
+    // Register Settings early since BibleService constructor needs it
+    final settings = MockSettings();
+    when(() => settings.getOrDefault(Settings.BIBLE_SERVER))
+        .thenReturn('https://api.example.com');
+    when(() => settings.getInt(Settings.BIBLE_API)).thenReturn(0);
+    when(() => settings.putInt(any(), any()))
+        .thenAnswer((_) async => true);
+    I.registerSingleton<Settings>(settings);
   });
   
   setUp(() {
@@ -76,7 +85,7 @@ void main() {
     }
     ''');
     
-    // Initialize Settings with proper behavior
+    // Update Settings behavior for each test
     when(() => mockSettings.getOrDefault(Settings.BIBLE_SERVER))
         .thenReturn('https://api.example.com');
     when(() => mockSettings.getInt(Settings.BIBLE_API)).thenReturn(0);
@@ -84,11 +93,27 @@ void main() {
         .thenAnswer((_) async => true);
   });
 
+  tearDown(() {
+    // Clean up GetIt registrations that were added during test setup (except Settings from setUpAll)
+    if (I.isRegistered<CurrentAccount>()) {
+      I.unregister<CurrentAccount>();
+    }
+    if (I.isRegistered<VerseService>()) {
+      I.unregister<VerseService>();
+    }
+    if (I.isRegistered<http.Client>()) {
+      I.unregister<http.Client>();
+    }
+    if (I.isRegistered<TextUtil>()) {
+      I.unregister<TextUtil>();
+    }
+    if (I.isRegistered<L10n>()) {
+      I.unregister<L10n>();
+    }
+  });
+
   // This helper function initializes a fresh BibleService with all dependencies properly set up
   Future<BibleService> setupBibleService() async {
-    // Reset GetIt before each test to ensure a clean state
-    I.reset();
-
     // Set up mock HTTP client responses
     final versionUri = Uri.parse('https://api.example.com/version');
     when(() => mockClient.get(versionUri)).thenAnswer((_) async => mockApiResponse);
@@ -97,14 +122,25 @@ void main() {
     when(() => mockClient.get(any(that: predicate((Uri uri) =>
       uri.toString().contains('/patterns/'))))).thenAnswer((_) async => mockPatternsResponse);
 
-    // Register dependencies in GetIt
-    I.registerSingleton<Settings>(mockSettings);
-    I.registerSingleton<CurrentAccount>(mockCurrentAccount);
-    I.registerSingleton<VerseService>(mockVerseService);
-    I.registerSingleton<http.Client>(mockClient);
+    // Register dependencies in GetIt (avoiding duplicate registration)
+    if (!I.isRegistered<Settings>()) {
+      I.registerSingleton<Settings>(mockSettings);
+    }
+    if (!I.isRegistered<CurrentAccount>()) {
+      I.registerSingleton<CurrentAccount>(mockCurrentAccount);
+    }
+    if (!I.isRegistered<VerseService>()) {
+      I.registerSingleton<VerseService>(mockVerseService);
+    }
+    if (!I.isRegistered<http.Client>()) {
+      I.registerSingleton<http.Client>(mockClient);
+    }
 
-    // Create a fresh BibleService instance
-    return BibleService();
+    // Get BibleService instance and reset its state for clean testing
+    final bibleService = BibleService();
+    bibleService.reset();
+
+    return bibleService;
   }
 
   test('BibleService initialization loads sites, versions and books', () async {
@@ -191,22 +227,26 @@ void main() {
       // First call with API version 1
       await bibleService.init(const Locale('en'));
 
-      // Clear interactions after first init
-      clearInteractions(mockClient);
-
-      // Change the API version to 2
+      // Now simulate that the API has been updated to version 2
       when(() => mockApiResponse.body).thenReturn('2');
+      
+      // Make the settings mock return 1 as the previously stored API version
+      when(() => I<Settings>().getInt(Settings.BIBLE_API)).thenReturn(1);
+
+      // Clear interactions after changing the API version but before the second init
+      clearInteractions(mockClient);
+      clearInteractions(I<Settings>());
 
       // Call init again with checksApi = true to force version check
       await bibleService.init(const Locale('en'), checksApi: true);
 
-      // Verify patterns were fetched again
+      // Verify patterns were fetched again (should be called once after clearing interactions)
       verify(() => mockClient.get(
         Uri.parse('https://api.example.com/patterns/en.json')
       )).called(1);
 
-      // Verify settings were updated
-      verify(() => mockSettings.putInt(Settings.BIBLE_API, 2)).called(1);
+      // Verify settings were updated - use the registered Settings instance
+      verify(() => I<Settings>().putInt(Settings.BIBLE_API, 2)).called(1);
     });
 
     test('init should reload data when locale changes', () async {
@@ -214,7 +254,9 @@ void main() {
       final bibleService = await setupBibleService();
 
       // Use the real TextUtil for locale comparison
-      I.registerSingleton<TextUtil>(TextUtil());
+      if (!I.isRegistered<TextUtil>()) {
+        I.registerSingleton<TextUtil>(TextUtil());
+      }
 
       // First call with English locale
       await bibleService.init(const Locale('en'));
@@ -295,12 +337,16 @@ void main() {
       final bibleService = await setupBibleService();
 
       // Register the real TextUtil to get actual conversion behavior
-      I.registerSingleton<TextUtil>(TextUtil());
+      if (!I.isRegistered<TextUtil>()) {
+        I.registerSingleton<TextUtil>(TextUtil());
+      }
 
       // Set up mock L10n as a fallback
       final mockL10n = MockL10n();
       when(() => mockL10n.locale).thenReturn(const Locale('en'));
-      I.registerSingleton<L10n>(mockL10n);
+      if (!I.isRegistered<L10n>()) {
+        I.registerSingleton<L10n>(mockL10n);
+      }
 
       // Setup specific patterns for Hebrew locale
       final mockHebrewResponse = MockResponse();

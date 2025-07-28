@@ -48,13 +48,13 @@ void main() {
     });
 
     group('decodeCsv', () {
-      test('should decode CSV text into VerseEntities', () {
+      test('should decode CSV text into VerseEntities', () async {
         const csvText =
             'reference,passage,source,topic,commit,review,level,tags,image\r\n'
             'John 3:16,"For God so loved the world...",Bible,Love,2023-01-01,2023-01-02,1,tag1; tag2,image.jpg\r\n'
             'Romans 8:28,"And we know that in all things...",Bible,Faith,2023-02-01,2023-02-02,2,tag3,';
         final newTags = <TagEntity>[];
-        final result = fileImportService.decodeCsv(csvText, newTags);
+        final result = await fileImportService.decodeCsv(csvText, newTags);
         expect(result.length, 2);
         expect(result[0].reference, 'John 3:16');
         expect(result[0].passage, 'For God so loved the world...');
@@ -80,12 +80,12 @@ void main() {
     });
 
     group('decodeLegacy', () {
-      test('should decode legacy text into VerseEntities', () {
+      test('should decode legacy text into VerseEntities', () async {
         const legacyText =
             'R: John 3:16\nQ: Bible\nT: Love\nP: For God so loved the world...\nV: 2023-01-02\nL: 1\nC: 2023-01-01\nS: tag1; tag2\n'
             'R: Romans 8:28\nQ: Bible\nT: Faith\nP: And we know that in all things...\nV: 2023-02-02\nL: 2\nC: 2023-02-01\nS: tag3\n';
         final newTags = <TagEntity>[];
-        final result = fileImportService.decodeLegacy(legacyText, newTags);
+        final result = await fileImportService.decodeLegacy(legacyText, newTags);
         expect(result.length, 2);
         expect(result[0].reference, 'John 3:16');
         expect(result[0].passage, 'For God so loved the world...');
@@ -107,28 +107,28 @@ void main() {
         expect(result[1].accountId, 1);
       });
 
-      test('should handle multi-line passages in legacy text', () {
+      test('should handle multi-line passages in legacy text', () async {
         const legacyText =
             'R: John 3:16\nQ: Bible\nT: Love\nP: For God so loved the world,\nthat he gave his only Son,\nthat whoever believes in him shall not perish but have eternal life.\nV: 2023-01-02\nL: 1\nC: 2023-01-01\nS: tag1; tag2\n';
         final newTags = <TagEntity>[];
-        final result = fileImportService.decodeLegacy(legacyText, newTags);
+        final result = await fileImportService.decodeLegacy(legacyText, newTags);
         expect(result.length, 1);
         expect(result[0].passage,
             'For God so loved the world,\nthat he gave his only Son,\nthat whoever believes in him shall not perish but have eternal life.\n');
       });
 
-      test('should handle empty blocks in legacy text', () {
+      test('should handle empty blocks in legacy text', () async {
         const legacyText = '';
         final newTags = <TagEntity>[];
-        final result = fileImportService.decodeLegacy(legacyText, newTags);
+        final result = await fileImportService.decodeLegacy(legacyText, newTags);
         expect(result.isEmpty, true);
       });
 
-      test('should handle null verse in legacy text', () {
+      test('should handle null verse in legacy text', () async {
         const legacyText =
             'Q: Bible\nT: Love\nP: For God so loved the world...\nV: 2023-01-02\nL: 1\nC: 2023-01-01\nS: tag1; tag2\n';
         final newTags = <TagEntity>[];
-        final result = fileImportService.decodeLegacy(legacyText, newTags);
+        final result = await fileImportService.decodeLegacy(legacyText, newTags);
         expect(result.isEmpty, true);
       });
     });

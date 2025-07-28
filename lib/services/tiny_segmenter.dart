@@ -12,6 +12,9 @@
  * Dart version written by Clement Skau
  */
 import 'dart:core';
+import 'dart:async';
+import 'package:flutter/foundation.dart';
+import '../util/anr_performance_monitor.dart';
 
 class TinySegmenter {
   late Map<String, String> _patterns;
@@ -1424,6 +1427,33 @@ class TinySegmenter {
       }
     }
     return "O";
+  }
+
+  /// ANR-safe tokenization using compute isolate for large texts
+  Future<List<String>> tokenizeAsync(String text) async {
+    if (text.isEmpty) return [];
+    
+    // For small texts (< 500 chars), use synchronous method
+    if (text.length < 500) {
+      return AnrPerformanceMonitor.monitorSync(
+        'TinySegmenter.tokenize_small',
+        () => tokenize(text),
+        metadata: {'textLength': text.length},
+      );
+    }
+    
+    // For large texts, use compute isolate to prevent ANR
+    return await AnrPerformanceMonitor.monitor(
+      'TinySegmenter.tokenize_large',
+      () => compute(_tokenizeInIsolate, text),
+      metadata: {'textLength': text.length},
+    );
+  }
+  
+  /// Static method for compute isolation
+  static List<String> _tokenizeInIsolate(String text) {
+    final segmenter = TinySegmenter();
+    return segmenter.tokenize(text);
   }
 
   List<String> tokenize(text) {

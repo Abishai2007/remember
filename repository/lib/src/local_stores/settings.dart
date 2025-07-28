@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:app_core/app_core.dart';
@@ -7,6 +8,7 @@ import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:logging/logging.dart';
 
 import '../../repository.dart';
+
 
 class Settings {
   static final _log = Logger('Settings');
@@ -110,9 +112,17 @@ class Settings {
 
   Future<void> _loadBox() async {
     try {
-      _box = await Hive.openBox(_boxName);
+      _box = await Hive.openBox<String>(_boxName).timeout(
+        TimeoutConstants.databaseOpenTimeout,
+        onTimeout: () {
+          throw TimeoutException(
+            'Settings box opening timed out after ${TimeoutConstants.databaseOpenTimeout}',
+          );
+        },
+      );
     } catch (e) {
-      _log.fine('Settings not loaded: $e');
+      _log.warning('Settings not loaded: $e');
+      // Allow app to continue without settings - will use defaults
     }
   }
 
@@ -142,7 +152,16 @@ class Settings {
   /// Can be used synchronously.
   /// (https://docs.hivedb.dev/#/basics/read_write?id=write)
   Future<void> put(String key, String value) {
-    return _box != null ? _box!.put(key, value) : Future.value();
+    if (_box == null) return Future.value();
+    
+    return _box!.put(key, value).timeout(
+      TimeoutConstants.databaseWriteTimeout,
+      onTimeout: () {
+        _log.warning('Settings put operation timed out for key: $key');
+        // Don't throw - allow operation to continue in background
+        return;
+      },
+    );
   }
 
   int? getInt(String key) {
@@ -202,7 +221,16 @@ class Settings {
 
   /// Deletes the [key] - [value] pair.
   Future<void> delete(String key) {
-    return _box != null ? _box!.delete(key) : Future.value();
+    if (_box == null) return Future.value();
+    
+    return _box!.delete(key).timeout(
+      TimeoutConstants.databaseWriteTimeout,
+      onTimeout: () {
+        _log.warning('Settings delete operation timed out for key: $key');
+        // Don't throw - allow operation to continue in background
+        return;
+      },
+    );
   }
 
   /// Retrieves device id or generates it

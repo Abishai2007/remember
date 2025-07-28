@@ -3,44 +3,59 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:logging/logging.dart';
 import 'package:app_core/app_core.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
 class NotificationService {
+  static final _log = Logger('NotificationService');
   static const REMINDER_ID = 0;
   static final NotificationService _instance = NotificationService._internal();
   late Future<void> _init;
   final _notification = FlutterLocalNotificationsPlugin();
   String? selectedNotificationPayload;
+  Future<void>? _timezoneConfigFuture;
 
   factory NotificationService() {
     return _instance;
   }
 
   NotificationService._internal() {
-    _init = _initPlugin();
+    _init = _initWithRetry();
   }
 
   Future<void> init() => _init;
 
-  /// Initialises the plugin.
-  Future<void> _initPlugin() async {
-    _configureLocalTimeZone();
-    const AndroidInitializationSettings initializationSettingsAndroid =
-        AndroidInitializationSettings('ic_appicon');
-    const DarwinInitializationSettings initializationSettingsIOS =
-        DarwinInitializationSettings();
-    const DarwinInitializationSettings initializationSettingsMacOS =
-        DarwinInitializationSettings();
-    const InitializationSettings initializationSettings =
-        InitializationSettings(
-      android: initializationSettingsAndroid,
-      iOS: initializationSettingsIOS,
-      macOS: initializationSettingsMacOS,
-    );
-    await _notification.initialize(initializationSettings);
+  Future<void> _initWithRetry() async {
+    try {
+      return await InitializationHelper.withRetry(
+        () async {
+          const AndroidInitializationSettings initializationSettingsAndroid =
+              AndroidInitializationSettings('ic_appicon');
+          const DarwinInitializationSettings initializationSettingsIOS =
+              DarwinInitializationSettings();
+          const DarwinInitializationSettings initializationSettingsMacOS =
+              DarwinInitializationSettings();
+          const InitializationSettings initializationSettings =
+              InitializationSettings(
+            android: initializationSettingsAndroid,
+            iOS: initializationSettingsIOS,
+            macOS: initializationSettingsMacOS,
+          );
+          
+          await _notification.initialize(initializationSettings).timeout(
+            TimeoutConstants.shortTimeout,
+          );
+        },
+        'NotificationService initialization',
+        timeout: TimeoutConstants.standardTimeout,
+      );
+    } catch (e) {
+      _log.warning('Notification service initialization failed, notifications disabled: $e');
+      // Graceful degradation - service continues to work without notifications
+    }
   }
 
   Future<void> requestPermission() async {
@@ -72,6 +87,12 @@ class NotificationService {
   }
 
   Future<void> scheduleDailyReminder(int h, int m) async {
+    // Ensure service is initialized before scheduling
+    await _init;
+    
+    // Ensure timezone is configured before scheduling
+    await _ensureTimezoneConfigured();
+
     final title = L10n.current.t8('Reminder.title');
     final message = L10n.current.t8('Reminder.message');
     const details = NotificationDetails(
@@ -86,10 +107,13 @@ class NotificationService {
   }
 
   Future<void> cancelDailyReminder() async {
+    await _init;
     await _notification.cancel(REMINDER_ID);
   }
 
   Future<void> show() async {
+    await _init;
+    
     const AndroidNotificationDetails androidPlatformChannelSpecifics =
         AndroidNotificationDetails('your channel id', 'your channel name',
             channelDescription: 'your channel description',
@@ -104,6 +128,11 @@ class NotificationService {
   }
 
   Future<void> scheduleInstantReminder() async {
+    await _init;
+    
+    // Ensure timezone is configured before scheduling
+    await _ensureTimezoneConfigured();
+
     await _notification.zonedSchedule(
         REMINDER_ID,
         'scheduled title',
@@ -116,16 +145,42 @@ class NotificationService {
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle);
   }
 
-  Future<List<PendingNotificationRequest>> pendingNotificationRequests() =>
-      _notification.pendingNotificationRequests();
+  Future<List<PendingNotificationRequest>> pendingNotificationRequests() async {
+    await _init;
+    return _notification.pendingNotificationRequests();
+  }
 
+  /// Ensures timezone is configured before use, lazy-loading it in the background
+  Future<void> _ensureTimezoneConfigured() async {
+    // Use existing future if already initializing/initialized
+    _timezoneConfigFuture ??= _configureLocalTimeZone();
+    return _timezoneConfigFuture!;
+  }
+
+  /// Configure timezone asynchronously without blocking the main thread
   Future<void> _configureLocalTimeZone() async {
     if (kIsWeb) {
-      return;
+      return; // No timezone configuration needed for web
     }
-    tz.initializeTimeZones();
-    final String timeZoneName = await FlutterTimezone.getLocalTimezone();
-    tz.setLocalLocation(tz.getLocation(timeZoneName));
+
+    try {
+      // Run timezone initialization in a separate isolate or defer it
+      await Future.delayed(Duration.zero); // Allow other tasks to run
+
+      tz.initializeTimeZones();
+      final String timeZoneName = await FlutterTimezone.getLocalTimezone().timeout(
+        TimeoutConstants.platformChannelTimeout,
+        onTimeout: () {
+          // Fallback to UTC if timezone detection fails
+          return 'UTC';
+        },
+      );
+      tz.setLocalLocation(tz.getLocation(timeZoneName));
+    } catch (e) {
+      // Reset future to allow retries on subsequent calls
+      _timezoneConfigFuture = null;
+      rethrow;
+    }
   }
 
   tz.TZDateTime _nextInstanceOfTime(int h, int m) {

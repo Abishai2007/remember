@@ -3,11 +3,13 @@ import 'dart:convert';
 
 import 'package:app_core/app_core.dart';
 import 'package:http/http.dart' as http;
+import 'package:logging/logging.dart';
 import 'package:repository/repository.dart';
 
 import '../blocs/start/start_bloc.dart';
 
 class StartService {
+  static final _log = Logger('StartService');
   static StartService? _instance;
 
   factory StartService() {
@@ -22,6 +24,23 @@ class StartService {
     required String email,
     required String password,
   }) async {
+    try {
+      return await InitializationHelper.withRetry(
+        () => _performRegister(email, password),
+        'User registration',
+        maxAttempts: 2,
+        timeout: TimeoutConstants.longTimeout,
+      );
+    } catch (e) {
+      _log.warning('User registration failed: $e');
+      return SignUpFeedback(
+        {'email': email, 'password': password},
+        messages: {'messages': [L10n.current.t8('Connection.error.title')]},
+      );
+    }
+  }
+  
+  Future<StartState> _performRegister(String email, String password) async {
     final credentials =
         jsonEncode({'email': email.toLowerCase(), 'password': password});
     final client = I<http.Client>();
@@ -47,12 +66,6 @@ class StartService {
         return SignUpFeedback({'email': email, 'password': password},
             messages: messages);
       }
-    } on Exception {
-      var messages = {
-        'messages': [L10n.current.t8('Connection.error.title')]
-      };
-      return SignUpFeedback({'email': email, 'password': password},
-          messages: messages);
     } finally {
       client.close();
     }
@@ -63,6 +76,23 @@ class StartService {
     required String email,
     required String password,
   }) async {
+    try {
+      return await InitializationHelper.withRetry(
+        () => _performLogin(email, password),
+        'User login',
+        maxAttempts: 2,
+        timeout: TimeoutConstants.longTimeout,
+      );
+    } catch (e) {
+      _log.warning('User login failed: $e');
+      return LogInFeedback(
+        {'email': email, 'password': password},
+        messages: {'messages': [L10n.current.t8('Connection.error.title')]},
+      );
+    }
+  }
+  
+  Future<StartState> _performLogin(String email, String password) async {
     final credentials =
         jsonEncode({'email': email.toLowerCase(), 'password': password});
     final client = I<http.Client>();
@@ -86,14 +116,6 @@ class StartService {
         return LogInFeedback({'email': email, 'password': password},
             messages: messages);
       }
-    } on Exception catch (e) {
-      var messages = {
-        'messages': [
-          '${L10n.current.t8('Connection.error.title')} (${e.runtimeType}: $e)'
-        ]
-      };
-      return LogInFeedback({'email': email, 'password': password},
-          messages: messages);
     } finally {
       client.close();
     }
@@ -103,6 +125,23 @@ class StartService {
   Future<StartState> forgotPassword({
     required String email,
   }) async {
+    try {
+      return await InitializationHelper.withRetry(
+        () => _performForgotPassword(email),
+        'Forgot password request',
+        maxAttempts: 2,
+        timeout: TimeoutConstants.longTimeout,
+      );
+    } catch (e) {
+      _log.warning('Forgot password request failed: $e');
+      return ForgotPasswordFeedback(
+        {'email': email},
+        messages: {'messages': [L10n.current.t8('Connection.error.title')]},
+      );
+    }
+  }
+  
+  Future<StartState> _performForgotPassword(String email) async {
     final credentials = jsonEncode({'email': email.toLowerCase()});
     final client = I<http.Client>();
     try {
@@ -126,11 +165,6 @@ class StartService {
         }
         return ForgotPasswordFeedback({'email': email}, messages: messages);
       }
-    } on Exception {
-      var messages = {
-        'messages': [L10n.current.t8('Connection.error.title')]
-      };
-      return ForgotPasswordFeedback({'email': email}, messages: messages);
     } finally {
       client.close();
     }
@@ -142,34 +176,45 @@ class StartService {
     required String uidb64,
     required String token,
   }) async {
+    try {
+      return await InitializationHelper.withRetry(
+        () => _performSubmitPassword(password, uidb64, token),
+        'Password reset submission',
+        maxAttempts: 2,
+        timeout: TimeoutConstants.longTimeout,
+      );
+    } catch (e) {
+      _log.warning('Password reset submission failed: $e');
+      return ResetPasswordFeedback(
+        {'password': password},
+        messages: {'messages': [L10n.current.t8('Connection.error.title')]},
+        uidb64: uidb64,
+        token: token,
+      );
+    }
+  }
+  
+  Future<StartState> _performSubmitPassword(String password, String uidb64, String token) async {
     final body =
         jsonEncode({'password': password, 'uidb64': uidb64, 'token': token});
-    try {
-      final response = await http.post(
-          await replicationUri('/v1/access/reset-password/'),
-          body: body,
-          headers: AuthService.headers());
-      if ([200].contains(response.statusCode)) {
-        return StartInfo(
-          {'password': password},
-          dialogId: 'reset-password-success',
-          title: L10n.current.t8('User.resetPassword.title'),
-          message: AuthService.parseMessages(response)['messages']!.join('/n'),
-        );
-      } else {
-        var messages = {
-          'messages': [L10n.current.t8('Server.error.summary')]
-        };
-        if (response.statusCode < 500) {
-          messages = AuthService.parseMessages(response);
-        }
-        return ResetPasswordFeedback({'password': password},
-            messages: messages, uidb64: uidb64, token: token);
-      }
-    } on Exception {
+    final response = await http.post(
+        await replicationUri('/v1/access/reset-password/'),
+        body: body,
+        headers: AuthService.headers());
+    if ([200].contains(response.statusCode)) {
+      return StartInfo(
+        {'password': password},
+        dialogId: 'reset-password-success',
+        title: L10n.current.t8('User.resetPassword.title'),
+        message: AuthService.parseMessages(response)['messages']!.join('/n'),
+      );
+    } else {
       var messages = {
-        'messages': [L10n.current.t8('Connection.error.title')]
+        'messages': [L10n.current.t8('Server.error.summary')]
       };
+      if (response.statusCode < 500) {
+        messages = AuthService.parseMessages(response);
+      }
       return ResetPasswordFeedback({'password': password},
           messages: messages, uidb64: uidb64, token: token);
     }

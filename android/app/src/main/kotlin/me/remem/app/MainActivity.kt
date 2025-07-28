@@ -6,26 +6,21 @@ import io.flutter.plugin.common.MethodChannel
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
-import android.os.Handler
-import android.os.Looper
 import kotlinx.coroutines.*
 
 class MainActivity: AudioServiceActivity() {
     companion object {
         private const val TAG = "MainActivity"
         private const val CHANNEL = "me.remem.web"
-        private const val ANR_DETECTION_DELAY = 5000L // 5 seconds
     }
     
     private var deepLink: String? = null
     private var methodChannel: MethodChannel? = null
     private val mainScope = MainScope()
-    private var anrDetectionJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         handleIntent(intent)
-        startAnrDetection()
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -72,32 +67,10 @@ class MainActivity: AudioServiceActivity() {
         }
     }
     
-    private fun startAnrDetection() {
-        anrDetectionJob = mainScope.launch {
-            while (isActive) {
-                val handler = Handler(Looper.getMainLooper())
-                val startTime = System.currentTimeMillis()
-                var posted = false
-                
-                handler.post {
-                    posted = true
-                }
-                
-                delay(ANR_DETECTION_DELAY)
-                
-                if (!posted) {
-                    Log.e(TAG, "Potential ANR detected - main thread blocked for ${System.currentTimeMillis() - startTime}ms")
-                }
-            }
-        }
-    }
-    
     override fun onDestroy() {
         super.onDestroy()
-        anrDetectionJob?.cancel()
         mainScope.cancel()
         methodChannel?.setMethodCallHandler(null)
         methodChannel = null
     }
-
 }

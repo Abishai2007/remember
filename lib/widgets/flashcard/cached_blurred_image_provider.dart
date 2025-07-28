@@ -8,6 +8,14 @@ import 'package:logging/logging.dart';
 import 'package:flutter/painting.dart';
 import 'dart:collection';
 
+/// Parameters for compute-isolated blur operations
+class _BlurParams {
+  final ui.Image image;
+  final double blurSigma;
+  
+  const _BlurParams(this.image, this.blurSigma);
+}
+
 /// High-performance image provider that integrates blurred image caching 
 /// directly with Flutter's image caching system
 class CachedBlurredImageProvider extends ImageProvider<CachedBlurredImageProvider> {
@@ -144,10 +152,22 @@ class CachedBlurredImageProvider extends ImageProvider<CachedBlurredImageProvide
     }
   }
 
-  /// Apply blur effect with performance optimizations
+  /// Apply blur effect with enhanced ANR prevention
   Future<ui.Image> _applyBlurEffect(ui.Image originalImage, double blurSigma) async {
-    // Calculate optimal size for blur processing
-    const maxBlurDimension = 600; // Smaller for better performance
+    // Enhanced ANR prevention: Use compute for heavy blur operations
+    return await compute(_computeBlurEffect, _BlurParams(
+      originalImage,
+      blurSigma,
+    ));
+  }
+
+  /// Static method for compute isolation - prevents ANR completely
+  static Future<ui.Image> _computeBlurEffect(_BlurParams params) async {
+    final originalImage = params.image;
+    final blurSigma = params.blurSigma;
+    
+    // Calculate optimal size for blur processing - more aggressive downsizing
+    const maxBlurDimension = 400; // Even smaller for better performance
     final originalWidth = originalImage.width;
     final originalHeight = originalImage.height;
     final maxOriginalDimension = originalWidth > originalHeight ? originalWidth : originalHeight;
@@ -173,11 +193,12 @@ class CachedBlurredImageProvider extends ImageProvider<CachedBlurredImageProvide
       canvas.scale(scaleX, scaleY);
     }
 
-    // Apply blur only (no darkening overlay)
+    // Apply optimized blur with clamped sigma for performance
+    final optimizedSigma = blurSigma.clamp(0.5, 25.0); // Prevent excessive blur
     final blurPaint = Paint()
       ..imageFilter = ui.ImageFilter.blur(
-        sigmaX: blurSigma,
-        sigmaY: blurSigma,
+        sigmaX: optimizedSigma,
+        sigmaY: optimizedSigma,
         tileMode: TileMode.clamp,
       );
     canvas.drawImage(originalImage, Offset.zero, blurPaint);

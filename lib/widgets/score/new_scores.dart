@@ -342,6 +342,7 @@ class _NewScoresState extends State<NewScores> {
     );
   }
 
+  /// ANR Prevention: Optimized grid using CustomScrollView with slivers
   Widget _buildCalendarGrid(
     BuildContext ctx,
     LocalDate firstSunday,
@@ -353,51 +354,55 @@ class _NewScoresState extends State<NewScores> {
     int? currentMonth;
     bool isAlternateMonth = false;
 
-    return SingleChildScrollView(
+    return CustomScrollView(
       controller: _scrollController,
-      child: GridView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        // Disable GridView's own scrolling
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 7, // 7 days per week
-          childAspectRatio: 1.0,
-          crossAxisSpacing: 4.0,
-          mainAxisSpacing: 4.0,
+      slivers: [
+        SliverGrid(
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 7, // 7 days per week
+            childAspectRatio: 1.0,
+            crossAxisSpacing: 4.0,
+            mainAxisSpacing: 4.0,
+          ),
+          delegate: SliverChildBuilderDelegate(
+            (context, index) {
+              final date = firstSunday + index;
+              final dateKey = date.formatIso();
+              final score = dayScores[dateKey]?.change ?? 0;
+
+              // Determine if this date is in the active range (last 49 days)
+              final isInActiveRange = date >= startDate && date <= today;
+              final isToday = date == today;
+
+              // For dates in the active range, check if they reached the goal
+              final hasScore = isInActiveRange && score > 0;
+              final hasReachedGoal = hasScore && score >= dailyGoal;
+
+              // Check for month change to alternate background colors
+              if (currentMonth == null || date.month != currentMonth) {
+                currentMonth = date.month;
+                isAlternateMonth = !isAlternateMonth;
+              }
+
+              return _buildCalendarDayCell(
+                ctx,
+                date,
+                score,
+                isInActiveRange,
+                isToday,
+                hasReachedGoal,
+                hasScore,
+                isAlternateMonth,
+              );
+            },
+            childCount: 56, // 8 weeks × 7 days
+            // ANR Prevention: Efficient child management
+            addAutomaticKeepAlives: false,
+            addRepaintBoundaries: true,
+            addSemanticIndexes: false,
+          ),
         ),
-        itemCount: 56,
-        // 8 weeks × 7 days
-        itemBuilder: (context, index) {
-          final date = firstSunday + index;
-          final dateKey = date.formatIso();
-          final score = dayScores[dateKey]?.change ?? 0;
-
-          // Determine if this date is in the active range (last 49 days)
-          final isInActiveRange = date >= startDate && date <= today;
-          final isToday = date == today;
-
-          // For dates in the active range, check if they reached the goal
-          final hasScore = isInActiveRange && score > 0;
-          final hasReachedGoal = hasScore && score >= dailyGoal;
-
-          // Check for month change to alternate background colors
-          if (currentMonth == null || date.month != currentMonth) {
-            currentMonth = date.month;
-            isAlternateMonth = !isAlternateMonth;
-          }
-
-          return _buildCalendarDayCell(
-            ctx,
-            date,
-            score,
-            isInActiveRange,
-            isToday,
-            hasReachedGoal,
-            hasScore,
-            isAlternateMonth,
-          );
-        },
-      ),
+      ],
     );
   }
 
