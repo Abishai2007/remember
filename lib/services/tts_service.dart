@@ -58,7 +58,7 @@ class TtsService {
 
   Future<void> _init() async {
     await _updateEngine();
-    await _flutterTts.awaitSpeakCompletion(true).timeout(TimeoutConstants.shortTimeout);
+    await _flutterTts.awaitSpeakCompletion(true);
     _flutterTts.setCompletionHandler(() {
       I<TranscriptionCubit>().clear(TranscriptionMode.caption);
       if (_isStopRequested) {
@@ -86,7 +86,7 @@ class TtsService {
   Future<void> _updateVoices() async {
     if (isVoiceSelectable && _isInitialized) {
       try {
-        final voices = await _flutterTts.getVoices.timeout(TimeoutConstants.shortTimeout);
+        final voices = await _flutterTts.getVoices.timeout(TimeoutConstants.standardTimeout);
         if (voices is List<dynamic>) {
           _voices = voices
               .where((item) =>
@@ -128,7 +128,7 @@ class TtsService {
     _isStopRequested = true;
     if (_isInitialized) {
       try {
-        var result = await _flutterTts.stop().timeout(TimeoutConstants.shortTimeout);
+        var result = await _flutterTts.stop();
         _log.fine('TtsService.stop result: $result');
       } catch (e) {
         _log.warning('TtsService.stop failed: $e');
@@ -166,16 +166,16 @@ class TtsService {
     if (!kIsWeb && Platform.isAndroid && _isInitialized) {
       try {
         _log.fine('TtsService._init retrieve default engine');
-        var defaultEngine = await _flutterTts.getDefaultEngine.timeout(TimeoutConstants.shortTimeout);
+        var defaultEngine = await _flutterTts.getDefaultEngine.timeout(TimeoutConstants.standardTimeout);
         if (defaultEngine is String && _currentEngine != defaultEngine) {
           _currentEngine = defaultEngine;
           _log.info('TtsService._init set default engine to $defaultEngine');
-          await _flutterTts.setEngine(defaultEngine).timeout(TimeoutConstants.shortTimeout);
+          await _flutterTts.setEngine(defaultEngine).timeout(TimeoutConstants.standardTimeout);
           _log.fine('TtsService._init default engine set');
         }
       } catch (e) {
         _log.warning('Failed to update engine: $e');
-        rethrow;
+        // Continue with existing engine settings
       }
     }
   }
@@ -193,17 +193,17 @@ class TtsService {
             (await defaultVoice(locale))!;
         await _flutterTts
             .setVoice({'name': voice.name, 'locale': voice.idiom})
-            .timeout(TimeoutConstants.shortTimeout);
+            .timeout(TimeoutConstants.standardTimeout);
       } else {
         var idiom = await _availableLang(locale);
-        final isAvailable = await _flutterTts.isLanguageAvailable(idiom).timeout(TimeoutConstants.shortTimeout);
+        final isAvailable = await _flutterTts.isLanguageAvailable(idiom).timeout(TimeoutConstants.standardTimeout);
         if (isAvailable) {
-          await _flutterTts.setLanguage(idiom).timeout(TimeoutConstants.shortTimeout);
+          await _flutterTts.setLanguage(idiom).timeout(TimeoutConstants.standardTimeout);
         }
       }
     } catch (e) {
       _log.warning('Failed to update voice: $e');
-      rethrow;
+      // Continue with existing voice settings
     }
   }
 
@@ -222,10 +222,10 @@ class TtsService {
       final rate = Settings().getDouble(Settings.SPEECH_SPEED) ?? 0.5;
       final volume = Settings().getDouble(Settings.SPEECH_VOLUME) ?? 1.0;
       
-      await _flutterTts.setSpeechRate(rate).timeout(TimeoutConstants.shortTimeout);
-      await _flutterTts.setVolume(volume).timeout(TimeoutConstants.shortTimeout);
+      await _flutterTts.setSpeechRate(rate);
+      await _flutterTts.setVolume(volume);
       _log.fine('TtsService._speakNextChunk: $chunk');
-      final result = await _flutterTts.speak(chunk).timeout(TimeoutConstants.shortTimeout);
+      final result = await _flutterTts.speak(chunk);
       _log.fine('TtsService._speakNextChunk result: $result');
     } catch (e) {
       _log.warning('Failed to speak chunk: $e');
@@ -250,16 +250,16 @@ class TtsService {
       var lang = intended.languageCode;
       var ctry = intended.countryCode;
       if (ctry != null) {
-        final isAvailable = await _flutterTts.isLanguageAvailable('$lang-$ctry').timeout(TimeoutConstants.shortTimeout);
+        final isAvailable = await _flutterTts.isLanguageAvailable('$lang-$ctry').timeout(TimeoutConstants.standardTimeout);
         if (isAvailable) {
           return '$lang-$ctry';
         }
         if (lang == 'zh') lang = _chineseLang(ctry);
       }
-      final isLangAvailable = await _flutterTts.isLanguageAvailable(lang).timeout(TimeoutConstants.shortTimeout);
+      final isLangAvailable = await _flutterTts.isLanguageAvailable(lang).timeout(TimeoutConstants.standardTimeout);
       if (isLangAvailable) return lang;
       
-      List<dynamic> locales = await _flutterTts.getLanguages.timeout(TimeoutConstants.shortTimeout);
+      List<dynamic> locales = await _flutterTts.getLanguages.timeout(TimeoutConstants.standardTimeout);
       final alternative = locales.firstWhereOrNull(
           (locale) => locale is String && locale.startsWith(lang));
       return alternative;
