@@ -36,8 +36,10 @@ class StackWidgetProvider : HomeWidgetProvider() {
                 var views: RemoteViews? = null
                 try {
                     Log.d(TAG, "Creating views for widget $widgetId")
-                    views = withContext(Dispatchers.Default) {
-                        createCollectionViews(context, widgetId, widgetData)
+                    views = withTimeout(8000L) { // 8 second timeout for ANR prevention
+                        withContext(Dispatchers.Default) {
+                            createCollectionViews(context, widgetId, widgetData)
+                        }
                     }
                     
                     // Ensure we have valid views before updating
@@ -48,43 +50,31 @@ class StackWidgetProvider : HomeWidgetProvider() {
                                 Log.d(TAG, "Successfully updated widget $widgetId")
                             } catch (e: Exception) {
                                 Log.e(TAG, "Failed to apply views to widget $widgetId", e)
-                                // Try to apply error views instead
-                                val errorViews = createErrorViews(context)
-                                appWidgetManager.updateAppWidget(widgetId, errorViews)
+                                // Silent failure - don't update widget, keeps previous state
                             }
                         }
                     } else {
                         Log.e(TAG, "Views creation returned null for widget $widgetId")
-                        withContext(Dispatchers.Main) {
-                            val errorViews = createErrorViews(context)
-                            appWidgetManager.updateAppWidget(widgetId, errorViews)
-                        }
+                        // Silent failure - don't update widget, keeps previous state
                     }
                 } catch (e: Exception) {
                     Log.e(TAG, "Critical error updating widget $widgetId", e)
-                    try {
-                        withContext(Dispatchers.Main) {
-                            val errorViews = createErrorViews(context)
-                            appWidgetManager.updateAppWidget(widgetId, errorViews)
-                        }
-                    } catch (errorException: Exception) {
-                        Log.e(TAG, "Failed to show error view for widget $widgetId", errorException)
-                    }
+                    // Silent failure - don't update widget, keeps previous state
                 }
             }
         }
     }
 
-    private fun createCollectionViews(context: Context, widgetId: Int, widgetData: SharedPreferences): RemoteViews {
+    private suspend fun createCollectionViews(context: Context, widgetId: Int, widgetData: SharedPreferences): RemoteViews {
+        val box = widgetData.getString("box", "DUE") ?: "DUE"
+        val data = widgetData.getString("verses", "[]") ?: "[]"
+        val emptyMessage = widgetData.getString("empty", "...") ?: "..."
+        val topicPreferred = widgetData.getBoolean("topicPreferred", false)
+        
         return RemoteViews(context.packageName, R.layout.stackwidget).apply {
             try {
                 // Set pending intent template first for safety
                 setPendingIntentTemplate(R.id.stack_view, mutablePendingIntent(context))
-                
-                val box = widgetData.getString("box", "DUE") ?: "DUE"
-                val data = widgetData.getString("verses", "[]") ?: "[]"
-                val emptyMessage = widgetData.getString("empty", "...") ?: "..."
-                val topicPreferred = widgetData.getBoolean("topicPreferred", false)
                 
                 Log.d(TAG, "Creating widget views for box: $box with ${data.length} chars of data")
                 
@@ -99,6 +89,11 @@ class StackWidgetProvider : HomeWidgetProvider() {
                         var itemsAdded = 0
                         for (i in 0 until jsonArray.length()) {
                             try {
+                                // Yield control every 10 items to prevent ANR on large datasets
+                                if (i % 10 == 0 && i > 0) {
+                                    yield()
+                                }
+                                
                                 val jsonObject = jsonArray.getJSONObject(i)
                                 val id = jsonObject.optLong("id", -1L)
                                 if (id != -1L) {
@@ -138,9 +133,9 @@ class StackWidgetProvider : HomeWidgetProvider() {
                 
             } catch (e: Exception) {
                 Log.e(TAG, "Critical error creating widget views", e)
-                // Create minimal safe view
+                // Create minimal safe view without error message
                 setEmptyView(R.id.stack_view, R.id.empty_view)
-                setTextViewText(R.id.empty_view, "Widget error - please try again")
+                setTextViewText(R.id.empty_view, emptyMessage)
                 setOnClickPendingIntent(R.id.empty_view, mutablePendingIntent(context))
             }
         }
@@ -229,13 +224,6 @@ class StackWidgetProvider : HomeWidgetProvider() {
         return Intent.parseUri("app://remem.me/verses/$id", 0)
     }
     
-    private fun createErrorViews(context: Context): RemoteViews {
-        return RemoteViews(context.packageName, R.layout.stackwidget).apply {
-            setEmptyView(R.id.stack_view, R.id.empty_view)
-            setTextViewText(R.id.empty_view, "Widget update failed. Please try again.")
-            setOnClickPendingIntent(R.id.empty_view, mutablePendingIntent(context))
-        }
-    }
     
     override fun onDisabled(context: Context) {
         super.onDisabled(context)
