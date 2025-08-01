@@ -36,7 +36,7 @@ dependencies:
   fl_chart: ^1.0.0
   blur: ^4.0.0
   home_widget: ^0.8.0
-  workmanager: 0.8.0   # 0.8.0 produces NPE, see overrides below
+  workmanager: ^0.9.0
   audio_service: ^0.18.13
   audio_session: ^0.2.1
   rxdart: ^0.28.0
@@ -71,30 +71,6 @@ dependencies:
   repository:
     path: ./repository
   logging: ^1.2.0
-
-dependency_overrides:
-  # TODO: Rebase on official repo once fixed
-  # https://github.com/fluttercommunity/flutter_workmanager/pull/619
-  workmanager:
-    git:
-      url: https://github.com/tulleb/flutter_workmanager.git
-      ref: fix/527
-      path: workmanager
-  workmanager_android:
-    git:
-      url: https://github.com/tulleb/flutter_workmanager.git
-      ref: fix/527
-      path: workmanager_android
-  workmanager_apple:
-    git:
-      url: https://github.com/tulleb/flutter_workmanager.git
-      ref: fix/527
-      path: workmanager_apple
-  workmanager_platform_interface:
-    git:
-      url: https://github.com/tulleb/flutter_workmanager.git
-      ref: fix/527
-      path: workmanager_platform_interface
 
 dev_dependencies:
   integration_test:
