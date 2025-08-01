@@ -18,6 +18,22 @@ import '../util/util.dart';
 
 enum EngineState { started, paused, cancelled, completed }
 
+/// Text-to-Speech service with ANR-safe initialization
+/// 
+/// INITIALIZATION PROCESS:
+/// 1. Basic Init (fast, ~1ms): Sets up event handlers, starts engine init in background
+/// 2. Engine Init (slow, ~100-500ms): Configures TTS engine, loads voices - happens async
+/// 
+/// PUBLIC METHODS:
+/// - init(): Called once during app startup - fast, non-blocking
+/// - speakText(): Waits for engine to be ready before speaking
+/// - stop(): Can be called immediately after basic init
+/// - voices: Returns current voice list, triggers init if needed
+///
+/// THREAD SAFETY:
+/// - All public methods are safe to call from any thread
+/// - Engine initialization happens in background to prevent ANR
+/// - App remains responsive during TTS setup
 class TtsService {
   static final _log = Logger('TtsService');
   final _flutterTts = FlutterTts();
@@ -30,8 +46,11 @@ class TtsService {
   List<String> _chunks = const [];
   List<Voice> _voices = const [];
 
-  bool _isInitialized = false;
-  Future<void>? _initFuture;
+  // Initialization state tracking
+  bool _basicInitComplete = false;  // Handlers set, ready for basic operations
+  bool _engineInitComplete = false; // Engine configured, ready for speech
+  Future<void>? _basicInitFuture;
+  Future<void>? _engineInitFuture;
 
   static final TtsService _instance = TtsService._internal();
 
@@ -41,24 +60,60 @@ class TtsService {
 
   TtsService._internal();
   
+  /// Initialize TTS service - called once during app startup
+  /// This is fast and non-blocking to prevent ANRs
   Future<void> init() async {
-    _initFuture ??= _performInit();
-    return _initFuture!;
+    _basicInitFuture ??= _performBasicInit();
+    return _basicInitFuture!;
   }
   
-  Future<void> _performInit() async {
+  /// Ensure basic initialization is complete before any TTS operation
+  Future<void> _ensureBasicInit() async {
+    if (!_basicInitComplete) {
+      await init();
+    }
+  }
+  
+  /// Ensure engine is fully ready before speech operations
+  /// This may take longer as it initializes the TTS engine
+  Future<void> _ensureEngineReady() async {
+    await _ensureBasicInit();
+    if (!_engineInitComplete && _engineInitFuture != null) {
+      await _engineInitFuture!;
+    }
+  }
+  
+  /// Perform basic initialization (fast, non-blocking)
+  /// Sets up handlers and starts engine initialization in background
+  Future<void> _performBasicInit() async {
     try {
-      await _init();
-      _isInitialized = true;
+      _setupEventHandlers();
+      _startEngineInitialization();
+      _basicInitComplete = true;
+      _log.info('TTS basic initialization complete');
     } catch (e) {
-      _log.warning('TTS initialization failed: $e');
+      _log.warning('TTS basic initialization failed: $e');
       // Continue without TTS functionality
     }
   }
 
-  Future<void> _init() async {
-    await _updateEngine();
-    await _flutterTts.awaitSpeakCompletion(true);
+  /// Start engine initialization in background to prevent ANR
+  void _startEngineInitialization() {
+    _engineInitFuture = Future.microtask(() async {
+      try {
+        _log.info('Starting TTS engine initialization...');
+        await _initializeTtsEngine();
+        _engineInitComplete = true;
+        _log.info('TTS engine initialization complete');
+      } catch (e) {
+        _log.warning('TTS engine initialization failed: $e');
+        // App continues to work, just without TTS
+      }
+    });
+  }
+  
+  /// Set up TTS event handlers (fast operation)
+  void _setupEventHandlers() {
     _flutterTts.setCompletionHandler(() {
       I<TranscriptionCubit>().clear(TranscriptionMode.caption);
       if (_isStopRequested) {
@@ -77,16 +132,32 @@ class TtsService {
       I<TranscriptionCubit>().clear(TranscriptionMode.caption);
       _notify(errorHandlers);
     });
-    _updateVoices();
     _flutterTts.setVoicesChangedHandler(() {
-      _updateVoices();
+      _loadAvailableVoices();
     });
   }
+  
+  /// Initialize the TTS engine (potentially slow operation)
+  /// This is where ANRs were happening before
+  Future<void> _initializeTtsEngine() async {
+    // Configure the TTS engine - this can be slow
+    await _configureEngine();
+    
+    // Set speech completion behavior
+    await _flutterTts.awaitSpeakCompletion(true);
+    
+    // Load available voices
+    await _loadAvailableVoices();
+  }
 
-  Future<void> _updateVoices() async {
-    if (isVoiceSelectable && _isInitialized) {
+  /// Load available voices (async, non-blocking)
+  Future<void> _loadAvailableVoices() async {
+    if (isVoiceSelectable && _basicInitComplete) {
       try {
-        final voices = await _flutterTts.getVoices.timeout(TimeoutConstants.standardTimeout);
+        // Add timeout to prevent ANR - getVoices can be slow
+        final voices = await _flutterTts.getVoices
+          .timeout(const Duration(seconds: 2), onTimeout: () => []);
+        
         if (voices is List<dynamic>) {
           _voices = voices
               .where((item) =>
@@ -124,9 +195,9 @@ class TtsService {
   }
 
   Future<void> stop() async {
-    await init();
+    await _ensureBasicInit();
     _isStopRequested = true;
-    if (_isInitialized) {
+    if (_basicInitComplete) {
       try {
         var result = await _flutterTts.stop();
         _log.fine('TtsService.stop result: $result');
@@ -138,19 +209,20 @@ class TtsService {
 
   Future<void> speakText(String key, String text, Locale locale,
       {bool isResumed = false}) async {
-    await init();
+    await _ensureBasicInit();
     
-    if (!_isInitialized) {
+    if (!_basicInitComplete) {
       _log.warning('TTS not initialized, skipping speech request');
       _notify(errorHandlers);
       return;
     }
 
     try {
+      await _ensureEngineReady();
       if (locale.languageCode == 'he') text = TextService().removeVowels(text);
       _isStopRequested = false;
       _key = key;
-      await _updateEngine();
+      await _configureEngine();
       await _updateVoice(locale);
       if (!isResumed || _chunks.isEmpty) _chunks = TextService().lines(text);
       await _speakNextChunk();
@@ -160,17 +232,29 @@ class TtsService {
     }
   }
 
-  Iterable<Voice> get voices => _voices;
+  Iterable<Voice> get voices {
+    // Trigger initialization if not done yet, but don't wait
+    if (!_basicInitComplete) {
+      _ensureBasicInit();
+    }
+    return _voices;
+  }
 
-  Future<void> _updateEngine() async {
-    if (!kIsWeb && Platform.isAndroid && _isInitialized) {
+  /// Configure the TTS engine with default settings
+  Future<void> _configureEngine() async {
+    if (!kIsWeb && Platform.isAndroid && _basicInitComplete) {
       try {
         _log.fine('TtsService._init retrieve default engine');
-        var defaultEngine = await _flutterTts.getDefaultEngine.timeout(TimeoutConstants.standardTimeout);
+        // Add timeout to prevent ANR - this operation appears in ANR traces
+        var defaultEngine = await _flutterTts.getDefaultEngine
+          .timeout(const Duration(seconds: 2), onTimeout: () => null);
+        
         if (defaultEngine is String && _currentEngine != defaultEngine) {
           _currentEngine = defaultEngine;
           _log.info('TtsService._init set default engine to $defaultEngine');
-          await _flutterTts.setEngine(defaultEngine).timeout(TimeoutConstants.standardTimeout);
+          // Add timeout to prevent ANR - this operation appears in ANR traces
+          await _flutterTts.setEngine(defaultEngine)
+            .timeout(const Duration(seconds: 2), onTimeout: () {});
           _log.fine('TtsService._init default engine set');
         }
       } catch (e) {
@@ -181,7 +265,7 @@ class TtsService {
   }
 
   Future<void> _updateVoice(Locale locale) async {
-    if (!_isInitialized) {
+    if (!_basicInitComplete) {
       _log.warning('_updateVoice called but TTS not initialized. Voice update skipped.');
       return;
     }
@@ -191,9 +275,7 @@ class TtsService {
         Voice voice = _voices
                 .firstWhereOrNull((v) => v == I<Settings>().getVoice(locale)) ??
             (await defaultVoice(locale))!;
-        await _flutterTts
-            .setVoice({'name': voice.name, 'locale': voice.idiom})
-            .timeout(TimeoutConstants.standardTimeout);
+        await _flutterTts.setVoice({'name': voice.name, 'locale': voice.idiom});
       } else {
         var idiom = await _availableLang(locale);
         final isAvailable = await _flutterTts.isLanguageAvailable(idiom).timeout(TimeoutConstants.standardTimeout);
@@ -209,7 +291,7 @@ class TtsService {
 
   Future<void> _speakNextChunk() async {
     assert(_chunks.isNotEmpty);
-    if (!_isInitialized) {
+    if (!_basicInitComplete) {
       _log.warning('TTS not initialized, cancelling speech');
       _notify(errorHandlers);
       return;
@@ -244,7 +326,7 @@ class TtsService {
   }
 
   Future<String?> _intendedLang(Locale intended) async {
-    if (!_isInitialized) return null;
+    if (!_basicInitComplete) return null;
     
     try {
       var lang = intended.languageCode;
