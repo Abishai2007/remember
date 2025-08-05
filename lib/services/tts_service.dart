@@ -163,7 +163,7 @@ class TtsService {
           fallbackValue: [],
         );
         
-        if (voices != null) {
+        if (voices is List<dynamic>) {
           _voices = voices
               .where((item) =>
                   item is Map && item['name'] != null && item['locale'] != null)

@@ -75,8 +75,8 @@ Future<void> mainConfig() async {
     try {
       await HomeWidgetTask.schedule(storagePath);
       Logger('mainConfig').info('HomeWidgetTask scheduled successfully');
-    } catch (e) {
-      Logger('mainConfig').severe('Failed to schedule HomeWidgetTask: $e');
+    } catch (e, stack) {
+      Logger('mainConfig').severe('Failed to schedule HomeWidgetTask: $e\nStack trace: $stack');
       // Don't fail app startup if background task scheduling fails
     }
   }
