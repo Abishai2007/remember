@@ -15,6 +15,7 @@ import 'package:repository/repository.dart';
 import '../blocs/blocs.dart';
 import '../models/models.dart';
 import '../util/util.dart';
+import '../util/platform_channel_guard.dart';
 
 enum EngineState { started, paused, cancelled, completed }
 
@@ -154,11 +155,15 @@ class TtsService {
   Future<void> _loadAvailableVoices() async {
     if (isVoiceSelectable && _basicInitComplete) {
       try {
-        // Add timeout to prevent ANR - getVoices can be slow
-        final voices = await _flutterTts.getVoices
-          .timeout(const Duration(seconds: 2), onTimeout: () => []);
+        // Use PlatformChannelGuard to prevent ANR with circuit breaker protection
+        final voices = await PlatformChannelGuard.execute<List<dynamic>?>(
+          'flutter_tts.getVoices',
+          () async => await _flutterTts.getVoices as List<dynamic>?,
+          timeout: const Duration(seconds: 5),
+          fallbackValue: [],
+        );
         
-        if (voices is List<dynamic>) {
+        if (voices != null) {
           _voices = voices
               .where((item) =>
                   item is Map && item['name'] != null && item['locale'] != null)
@@ -245,16 +250,23 @@ class TtsService {
     if (!kIsWeb && Platform.isAndroid && _basicInitComplete) {
       try {
         _log.fine('TtsService._init retrieve default engine');
-        // Add timeout to prevent ANR - this operation appears in ANR traces
-        var defaultEngine = await _flutterTts.getDefaultEngine
-          .timeout(const Duration(seconds: 2), onTimeout: () => null);
+        // Use PlatformChannelGuard to prevent ANR with circuit breaker protection
+        var defaultEngine = await PlatformChannelGuard.execute<String?>(
+          'flutter_tts.getDefaultEngine',
+          () async => await _flutterTts.getDefaultEngine as String?,
+          timeout: const Duration(seconds: 5),
+          fallbackValue: null,
+        );
         
         if (defaultEngine is String && _currentEngine != defaultEngine) {
           _currentEngine = defaultEngine;
           _log.info('TtsService._init set default engine to $defaultEngine');
-          // Add timeout to prevent ANR - this operation appears in ANR traces
-          await _flutterTts.setEngine(defaultEngine)
-            .timeout(const Duration(seconds: 2), onTimeout: () {});
+          // Use PlatformChannelGuard to prevent ANR with circuit breaker protection
+          await PlatformChannelGuard.execute<void>(
+            'flutter_tts.setEngine',
+            () => _flutterTts.setEngine(defaultEngine),
+            timeout: const Duration(seconds: 5),
+          );
           _log.fine('TtsService._init default engine set');
         }
       } catch (e) {

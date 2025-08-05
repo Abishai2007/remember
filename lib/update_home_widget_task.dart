@@ -6,6 +6,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 import 'package:logging/logging.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:remem_me/services/home_widget_service.dart';
 import 'package:repository/repository.dart';
 import 'package:workmanager/workmanager.dart';
@@ -170,10 +171,19 @@ abstract class HomeWidgetTask {
       _log.fine('HomeWidgetTask.update()');
       _log.fine('taskName: $taskName');
       _log.fine('inputData: ${jsonEncode(inputData)}');
-      final storagePath = inputData?['storagePath'] as String?;
+      var storagePath = inputData?['storagePath'] as String?;
+      
+      // If storagePath is null, try to get it directly in the isolate
       if (storagePath == null) {
-        _log.severe('HomeWidgetTask.update() failed: storagePath is null');
-        return false;
+        _log.warning('storagePath is null in inputData, attempting to retrieve it');
+        try {
+          final appDir = await getApplicationDocumentsDirectory();
+          storagePath = appDir.path;
+          _log.info('Retrieved storagePath in isolate: $storagePath');
+        } catch (e) {
+          _log.severe('Failed to retrieve storagePath: $e');
+          return false;
+        }
       }
       
       // Add timeout to prevent ANR
