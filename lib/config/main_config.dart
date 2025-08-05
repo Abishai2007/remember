@@ -7,25 +7,23 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hive_ce_flutter/adapters.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:logging/logging.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
-
 import 'package:remem_me/services/bible_service.dart';
 import 'package:remem_me/services/box_manager_service.dart';
 import 'package:remem_me/services/collection_service.dart';
 import 'package:remem_me/services/home_widget_service.dart';
 import 'package:remem_me/services/notification_service.dart';
+import 'package:remem_me/services/playback_service.dart';
 import 'package:remem_me/services/replication_service.dart';
 import 'package:remem_me/services/replicator.dart';
 import 'package:remem_me/services/score_service.dart';
 import 'package:remem_me/services/tts_service.dart';
 import 'package:remem_me/services/verse_service.dart';
-import 'package:remem_me/services/playback_service.dart';
 import 'package:remem_me/widgets/zoom/zoom_cubit.dart';
 import 'package:repository/repository.dart';
 
@@ -34,6 +32,7 @@ import '../models/models.dart';
 import '../routers/routers.dart';
 import '../services/audio_player_factory.dart';
 import '../services/start_service.dart';
+import '../update_home_widget_task.dart';
 import 'config.dart';
 
 Future<void> mainConfig() async {
@@ -71,7 +70,15 @@ Future<void> mainConfig() async {
     await notificationService.init();
     I.registerSingleton(notificationService);
     
-    // Background task scheduling handled by WorkManager directly in update_home_widget_task.dart
+    // Initialize background task scheduling for home widget updates
+    // This ensures the widget refreshes daily even if the app isn't opened
+    try {
+      await HomeWidgetTask.schedule(storagePath);
+      Logger('mainConfig').info('HomeWidgetTask scheduled successfully');
+    } catch (e) {
+      Logger('mainConfig').severe('Failed to schedule HomeWidgetTask: $e');
+      // Don't fail app startup if background task scheduling fails
+    }
   }
   I.registerFactory<http.Client>(() => http.Client());
   I.registerSingleton<HomeWidgetService>(HomeWidgetService());
