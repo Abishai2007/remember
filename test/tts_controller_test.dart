@@ -61,6 +61,8 @@ void main() {
         .thenAnswer((_) async {});
     when(() => ttsService.registerCancelHandler(any(), any()))
         .thenAnswer((_) async {});
+    when(() => ttsService.registerErrorHandler(any(), any()))
+        .thenAnswer((_) async {});
     when(() => ttsService.stop()).thenAnswer((_) async {});
     when(() => ttsService.speakText(any(), any(), any(), isResumed: any(named: 'isResumed')))
         .thenAnswer((_) async {});
@@ -286,9 +288,14 @@ void main() {
       });
 
       test('should call _proceed when timer completes', () async {
+        // Set up the controller with a verse and set progress to reference stage
         controller.verse = testVerses[0].copyWith(topic: '');
+        // Start at breather stage (index 1), so when _proceed() is called, 
+        // it advances to reference stage (index 2) which calls speakText
+        controller.progress = 1;
         controller.speakSilence(false, 1.0);
-        await Future.delayed(const Duration(seconds: 1));
+        // Wait slightly longer than the timer duration to account for timer creation overhead
+        await Future.delayed(const Duration(milliseconds: 1100));
         verify(() => ttsService.speakText('home', 'spoken reference', const Locale('en'),
             isResumed: false));
       });
