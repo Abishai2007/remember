@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:logging/logging.dart';
 
@@ -112,14 +113,9 @@ class Settings {
 
   Future<void> _loadBox() async {
     try {
-      _box = await Hive.openBox<String>(_boxName).timeout(
-        TimeoutConstants.databaseOpenTimeout,
-        onTimeout: () {
-          throw TimeoutException(
-            'Settings box opening timed out after ${TimeoutConstants.databaseOpenTimeout}',
-          );
-        },
-      );
+      // Use HiveService for consistent triple-mode support and ANR prevention
+      final hiveService = GetIt.instance<HiveService>();
+      _box = await hiveService.getGenericBox<String>(_boxName);
     } catch (e) {
       _log.warning('Settings not loaded: $e');
       // Allow app to continue without settings - will use defaults

@@ -90,6 +90,32 @@ class HiveService {
     }
   }
 
+  /// Get generic Box for non-Entity types (e.g., String, int, Map)
+  /// Used by Settings and other non-Entity storage
+  Future<Box<T>> getGenericBox<T>(String boxName) async {
+    try {
+      return await Hive.openBox<T>(boxName).timeout(
+        TimeoutConstants.databaseOpenTimeout,
+        onTimeout: () async {
+          // Targeted recovery instead of nuclear Hive.close()
+          await _recoverBox(boxName);
+          throw TimeoutException(
+            'Opening generic box $boxName timed out after ${TimeoutConstants.databaseOpenTimeout}. Recovery attempted.',
+          );
+        },
+      );
+    } catch (e) {
+      if (e is TimeoutException) {
+        // Already handled in timeout
+        rethrow;
+      }
+      // Handle other Hive errors (corruption, etc.)
+      _log.severe('Failed to open generic box $boxName', e);
+      await _recoverBox(boxName);
+      rethrow;
+    }
+  }
+
   /// Get LazyBox for large collections to prevent loading all data into memory
   /// Used for entities that can be large: verses, scores, tags
   Future<LazyBox<T>> getLazyBox<T extends Entity>(String boxName) async {
@@ -111,6 +137,32 @@ class HiveService {
       }
       // Handle other Hive errors (corruption, etc.)
       _log.severe('Failed to open lazy box $boxName', e);
+      await _recoverBox(boxName);
+      rethrow;
+    }
+  }
+  
+  /// Get generic LazyBox for non-Entity types (e.g., String, int, Map)
+  /// Memory efficient for large collections of simple data
+  Future<LazyBox<T>> getGenericLazyBox<T>(String boxName) async {
+    try {
+      return await Hive.openLazyBox<T>(boxName).timeout(
+        TimeoutConstants.databaseOpenTimeout,
+        onTimeout: () async {
+          // Targeted recovery instead of nuclear Hive.close()
+          await _recoverBox(boxName);
+          throw TimeoutException(
+            'Opening generic lazy box $boxName timed out after ${TimeoutConstants.databaseOpenTimeout}. Recovery attempted.',
+          );
+        },
+      );
+    } catch (e) {
+      if (e is TimeoutException) {
+        // Already handled in timeout
+        rethrow;
+      }
+      // Handle other Hive errors (corruption, etc.)
+      _log.severe('Failed to open generic lazy box $boxName', e);
       await _recoverBox(boxName);
       rethrow;
     }
@@ -153,6 +205,45 @@ class HiveService {
     // Fallback to LazyBox for platforms that don't support IsolatedHive
     _log.fine('Using LazyBox fallback for $boxName (IsolatedHive not available)');
     return await getLazyBox<T>(boxName);
+  }
+  
+  /// Get generic IsolatedBox for complete ANR prevention with non-Entity types
+  /// All operations run in separate isolate, providing maximum ANR protection
+  /// Note: Falls back to LazyBox if IsolatedHive is not available
+  Future<dynamic> getGenericIsolatedBox<T>(String boxName) async {
+    // Try to reinitialize IsolatedHive if it was disabled but not at max attempts
+    if (!_isolatedHiveAvailable && _isolatedHiveInitAttempts < TimeoutConstants.maxRetryAttempts) {
+      _log.info('Attempting to reinitialize IsolatedHive (attempt ${_isolatedHiveInitAttempts + 1}/${TimeoutConstants.maxRetryAttempts})');
+      await _initializeIsolatedHiveWithRetry();
+    }
+    
+    if (_isolatedHiveAvailable) {
+      try {
+        return await IsolatedHive.openBox<T>(boxName).timeout(
+          TimeoutConstants.databaseOpenTimeout,
+          onTimeout: () async {
+            // Note: Cannot use targeted recovery for IsolatedHive due to isolate boundaries
+            throw TimeoutException(
+              'Opening generic isolated box $boxName timed out after ${TimeoutConstants.databaseOpenTimeout}',
+            );
+          },
+        );
+      } catch (e) {
+        _log.warning('Failed to open generic IsolatedBox for $boxName, falling back to LazyBox: $e');
+        
+        // If this is a typeId error, disable IsolatedHive temporarily
+        if (e.toString().contains('typeId') || e.toString().contains('Cannot read, unknown typeId')) {
+          _log.severe('TypeId mismatch detected in IsolatedHive - disabling temporarily');
+          _isolatedHiveAvailable = false;
+        }
+        
+        // Fall through to LazyBox
+      }
+    }
+    
+    // Fallback to LazyBox for platforms that don't support IsolatedHive
+    _log.fine('Using generic LazyBox fallback for $boxName (IsolatedHive not available)');
+    return await getGenericLazyBox<T>(boxName);
   }
   
   /// Initialize IsolatedHive with retry logic

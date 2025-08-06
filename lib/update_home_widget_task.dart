@@ -69,12 +69,6 @@ void callbackDispatcher() {
   }
 }
 
-/// Initialize Hive in isolate to prevent file system ANRs
-/// This function must be top-level for compute()
-void _initializeHive(String storagePath) {
-  var hive = HiveService();
-  hive.init(storagePath);
-}
 
 
 abstract class HomeWidgetTask {
@@ -207,26 +201,23 @@ abstract class HomeWidgetTask {
       // Initialize logging first (safe in background isolate)
       setupLog();
       
-      // Initialize Hive with extra safety checks
-      _log.info('Initializing Hive at path: $storagePath');
+      // Initialize HiveService (which handles Hive initialization) with extra safety checks
+      _log.info('Initializing HiveService at path: $storagePath');
       
-      try {
-        // Initialize Hive in isolate to prevent file system ANRs
-        await compute(_initializeHive, storagePath);
-        _log.info('Hive initialized successfully');
-      } catch (e) {
-        _log.severe('Hive init failed: $e');
-        return false;
-      }
-      
-      // Register adapters with error handling
       try {
         var hive = HiveService();
+        hive.init(storagePath);
+        
+        // Register HiveService singleton for Settings to use
+        if (!I.isRegistered<HiveService>()) {
+          I.registerSingleton<HiveService>(hive);
+        }
+        
         hive.registerAdditionalAdapter<Verse>(VerseAdapter(), 'Verse'); // #10
-        _log.fine('Verse adapter registered');
+        _log.info('HiveService initialized and registered successfully');
       } catch (e) {
-        _log.warning('Adapter registration failed: $e');
-        // Continue anyway, might not be critical
+        _log.severe('HiveService initialization failed: $e');
+        return false; // HiveService is critical for Settings to work
       }
       
       // Initialize Settings with timeout protection
