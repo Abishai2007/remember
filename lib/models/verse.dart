@@ -37,7 +37,7 @@ class Verse extends VerseEntity {
 
   Verse.fromEntity(VerseEntity entity,
       {this.due, this.color, this.rank = 0, int? modifiedBy})
-      : super(entity.reference, entity.passage,
+      : super(entity.reference ?? '', entity.passage ?? '',
             source: entity.source,
             topic: entity.topic,
             image: entity.image,

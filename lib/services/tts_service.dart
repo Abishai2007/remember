@@ -131,7 +131,13 @@ class TtsService {
     _flutterTts.setErrorHandler((e) {
       _log.warning('TtsService error: $e');
       I<TranscriptionCubit>().clear(TranscriptionMode.caption);
-      _notify(errorHandlers);
+      if(e == 'interrupted') {
+        // Web platform fires 'interrupted' instead of cancel event
+        // Treat it like a cancel to match mobile behavior
+        _notify(cancelHandlers);
+      } else {
+        _notify(errorHandlers);
+      }
     });
     _flutterTts.setVoicesChangedHandler(() {
       _loadAvailableVoices();
