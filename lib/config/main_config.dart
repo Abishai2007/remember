@@ -55,7 +55,9 @@ Future<void> mainConfig() async {
   }
   I.registerSingleton<Settings>(await Settings().init());
   I.registerSingleton(PlaybackService());
-  I.registerSingleton(TtsService());
+  final ttsService = TtsService();
+  await ttsService.init();  // Initialize TTS once during app startup
+  I.registerSingleton(ttsService);
   I.registerSingleton(await AudioService.init<TtsHandler>(
     builder: () => TtsHandler(),
     config: const AudioServiceConfig(
