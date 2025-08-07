@@ -9,7 +9,7 @@ class TabBloc extends Bloc<TabEvent, TabState> {
   // propagates to inner widget state
   late final _propagateController = StreamController<TabState>.broadcast();
 
-  TabBloc() : super(const TabState(true, VerseBox.DUE)) {
+  TabBloc() : super(const TabState(true, VerseBox.DUE, 0, false)) {
 
     on<TabUpdated>((event, emit) {
       final next = state.copyWith(
@@ -25,6 +25,15 @@ class TabBloc extends Bloc<TabEvent, TabState> {
           emit(next);
           _propagateController.add(next);
         });
+    
+    on<TabInitialized>((event, emit) {
+      final next = state.copyWith(
+          box: event.box,
+          isBoxed: event.isBoxed ?? state.isBoxed,
+          isInitialized: true);
+      emit(next);
+      _propagateController.add(next);
+    });
   }
 
   Stream<TabState> get propagateStream => _propagateController.stream;
