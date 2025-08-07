@@ -5,4 +5,5 @@ export 'numeric_input.dart';
 export 'dropdown_input.dart';
 export 'toggle_input.dart';
 export 'autocomplete_input.dart';
+export 'date_input.dart';
 

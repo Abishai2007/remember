@@ -1,15 +1,58 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:remem_me/widgets/widgets.dart';
-import 'package:remem_me/services/share/share.dart' as share;
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/paths/paths.dart';
+import 'package:remem_me/services/share/share.dart' as share;
+import 'package:remem_me/widgets/widgets.dart';
+import 'package:repository/repository.dart';
 
+import '../dialogs/delete_old_scores_dialog.dart';
+import '../models/undo.dart';
 import '../theme.dart';
 import '../util/build_context.dart';
 
-import 'package:remem_me/widgets/score/new_scores.dart';
+class ThemedAppBar extends StatelessWidget implements PreferredSizeWidget {
+  final AppBar child;
+
+  const ThemedAppBar({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: AppTheme.twilight,
+      child: child,
+    );
+  }
+
+  @override
+  Size get preferredSize => child.preferredSize;
+}
+
+enum ScoreMenuAction { deleteOld }
+
+extension ScoreMenuInfo on ScoreMenuAction {
+  IconData get icon {
+    switch (this) {
+      case ScoreMenuAction.deleteOld:
+        return Icons.delete_sweep_rounded;
+    }
+  }
+  
+  String getTooltip(BuildContext context) {
+    switch (this) {
+      case ScoreMenuAction.deleteOld:
+        return L10n.of(context).t8('Scores.deleteOld.tooltip');
+    }
+  }
+  
+  String getTitle(BuildContext context) {
+    switch (this) {
+      case ScoreMenuAction.deleteOld:
+        return L10n.of(context).t8('Scores.deleteOld.title');
+    }
+  }
+}
 
 class ScoresScreen extends StatefulWidget {
   final ScoreViewType? initialViewType;
@@ -40,8 +83,8 @@ class _ScoresScreenState extends State<ScoresScreen> {
     return DefaultTabController(
       length: 3, // Changed from 4 to 3 after removing Retention tab
       child: Scaffold(
-        backgroundColor: Theme.of(ctx).colorScheme.surfaceContainerLow,
-        appBar: AppBar(
+        appBar: ThemedAppBar(
+          child: AppBar(
             titleSpacing: screenSize(ctx) != ScreenSize.small ? 16.0 : 0.0,
             title: Text(L10n.of(ctx).t8('Scores.title')),
             actions: [
@@ -52,7 +95,38 @@ class _ScoresScreenState extends State<ScoresScreen> {
                 tooltip: L10n.of(ctx).t8('Scores.share'),
                 onPressed: () => _shareCurrentTab(ctx),
               ),
-            ]),
+              PopupMenuButton<ScoreMenuAction>(
+                icon: const Icon(Icons.more_vert_rounded),
+                onSelected: (ScoreMenuAction action) => _handleMenuAction(ctx, action),
+                tooltip: L10n.of(ctx).t8('Button.menu'),
+                itemBuilder: (BuildContext context) => [
+                  PopupMenuItem<ScoreMenuAction>(
+                    value: ScoreMenuAction.deleteOld,
+                    child: Row(
+                      children: [
+                        Icon(
+                          ScoreMenuAction.deleteOld.icon,
+                          size: 22,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            ScoreMenuAction.deleteOld.getTitle(ctx),
+                            style: const TextStyle(fontSize: 16),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ],
+          ),
+        ),
         body: Column(children: [
           TabBar(
             labelColor: Theme.of(ctx).colorScheme.primary,
@@ -88,6 +162,77 @@ class _ScoresScreenState extends State<ScoresScreen> {
         drawer: size == ScreenSize.small ? NavDrawer() : null,
       ),
     );
+  }
+
+  void _handleMenuAction(BuildContext ctx, ScoreMenuAction action) async {
+    switch (action) {
+      case ScoreMenuAction.deleteOld:
+        await _showDeleteOldScoresDialog(ctx);
+        break;
+    }
+  }
+
+  Future<void> _showDeleteOldScoresDialog(BuildContext ctx) async {
+    final result = await showDialog<LocalDate>(
+      context: ctx,
+      builder: (context) => const DeleteOldScoresDialog(),
+    );
+    
+    if (result != null && mounted) {
+      await _deleteOldScores(result);
+    }
+  }
+
+  Future<void> _deleteOldScores(LocalDate cutoffDate) async {
+    final scoresBloc = context.read<ScoresBloc>();
+    final scoresState = scoresBloc.state;
+    
+    if (scoresState is EntitiesLoadSuccess<ScoreEntity>) {
+      // Filter scores that are older than or equal to the cutoff date
+      final scoresToDelete = scoresState.items
+          .where((score) => score.date.compareTo(cutoffDate) <= 0)
+          .toList();
+      
+      if (scoresToDelete.isNotEmpty) {
+        // Mark scores as deleted
+        final deletedScores = scoresToDelete
+            .map((score) => score.copyWith(deleted: true))
+            .toList();
+        
+        // Update the scores using EntitiesUpdated event
+        scoresBloc.add(EntitiesUpdated<ScoreEntity>(deletedScores));
+        
+        // Create undo item
+        I<UndoBloc>().add(UndoAdded([
+          Undo(EntityAction.delete, scoresToDelete)
+        ]));
+        
+        // Show confirmation message
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(L10n.of(context).t8('Scores.deleteOld.success', [
+                scoresToDelete.length.toString(),
+                cutoffDate.formatDate(L10n.of(context).locale)
+              ])),
+              action: SnackBarAction(
+                label: L10n.of(context).t8('General.undo'),
+                onPressed: () => I<UndoBloc>().add(UndoApplied()),
+              ),
+            ),
+          );
+        }
+      } else {
+        // No scores to delete
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(L10n.of(context).t8('Scores.deleteOld.none')),
+            ),
+          );
+        }
+      }
+    }
   }
 
   void _shareCurrentTab(BuildContext ctx) {
