@@ -145,4 +145,24 @@ class ScoreService {
     }
     return [];
   }
+
+  /// Marks all scores on or before the cutoff date as deleted
+  /// Returns a list of scores that were marked as deleted
+  Future<List<ScoreEntity>> markOldScoresAsDeleted(
+      List<ScoreEntity> scores, LocalDate cutoffDate) async {
+    final scoresToDelete = scores
+        .where((score) => score.date.compareTo(cutoffDate) <= 0)
+        .toList();
+    
+    if (scoresToDelete.isEmpty) {
+      return [];
+    }
+    
+    // Mark scores as deleted
+    final deletedScores = scoresToDelete
+        .map((score) => score.copyWith(deleted: true))
+        .toList();
+    
+    return deletedScores;
+  }
 }

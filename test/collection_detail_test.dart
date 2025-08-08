@@ -83,7 +83,6 @@ void main() {
 
   setUp(() {
     // dependency injection
-    if (I.isRegistered<Settings>()) I.unregister<Settings>();
     settings = MockSettings();
     when(() => settings.getBool(any())).thenReturn(false);
     when(() => settings.putBool(any(), any())).thenAnswer((_) async {});
@@ -93,7 +92,6 @@ void main() {
     I.registerSingleton<Settings>(settings);
 
     // Register ZoomCubit for BaseVersesList (after Settings is available)
-    if (I.isRegistered<ZoomCubit>()) I.unregister<ZoomCubit>();
     I.registerSingleton<ZoomCubit>(ZoomCubit());
 
     // context

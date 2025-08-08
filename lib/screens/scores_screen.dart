@@ -8,7 +8,6 @@ import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 
 import '../dialogs/delete_old_scores_dialog.dart';
-import '../models/undo.dart';
 import '../theme.dart';
 import '../util/build_context.dart';
 
@@ -179,35 +178,25 @@ class _ScoresScreenState extends State<ScoresScreen> {
     );
     
     if (result != null && mounted) {
-      await _deleteOldScores(result);
+      _deleteOldScores(result);
     }
   }
 
-  Future<void> _deleteOldScores(LocalDate cutoffDate) async {
+  void _deleteOldScores(LocalDate cutoffDate) {
     final scoresBloc = context.read<ScoresBloc>();
-    final scoresState = scoresBloc.state;
+    final currentState = scoresBloc.state;
     
-    if (scoresState is EntitiesLoadSuccess<ScoreEntity>) {
-      // Filter scores that are older than or equal to the cutoff date
-      final scoresToDelete = scoresState.items
+    if (currentState is EntitiesLoadSuccess<ScoreEntity>) {
+      // Count how many scores will be deleted for the success message
+      final scoresToDelete = currentState.items
           .where((score) => score.date.compareTo(cutoffDate) <= 0)
           .toList();
-      
+      // todo: use service methods to get immediate feedback and not do part of the work twice. Remember that the scores are already sorted by date
       if (scoresToDelete.isNotEmpty) {
-        // Mark scores as deleted
-        final deletedScores = scoresToDelete
-            .map((score) => score.copyWith(deleted: true))
-            .toList();
+        // Dispatch the event
+        scoresBloc.add(OldScoresDeleted(cutoffDate));
         
-        // Update the scores using EntitiesUpdated event
-        scoresBloc.add(EntitiesUpdated<ScoreEntity>(deletedScores));
-        
-        // Create undo item
-        I<UndoBloc>().add(UndoAdded([
-          Undo(EntityAction.delete, scoresToDelete)
-        ]));
-        
-        // Show confirmation message
+        // Show success message with undo option
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
