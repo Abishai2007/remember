@@ -8,6 +8,7 @@ import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 
 import '../dialogs/delete_old_scores_dialog.dart';
+import '../models/undo.dart';
 import '../services/score_service.dart';
 import '../theme.dart';
 import '../util/build_context.dart';
@@ -88,6 +89,7 @@ class _ScoresScreenState extends State<ScoresScreen> {
             titleSpacing: screenSize(ctx) != ScreenSize.small ? 16.0 : 0.0,
             title: Text(L10n.of(ctx).t8('Scores.title')),
             actions: [
+              const UndoButton(),
               IconButton(
                 icon: Icon(SystemUtil.isAppleSystem()
                     ? CupertinoIcons.share
@@ -188,15 +190,20 @@ class _ScoresScreenState extends State<ScoresScreen> {
     final currentState = scoresBloc.state;
     
     if (currentState is EntitiesLoadSuccess<ScoreEntity>) {
-      // Count how many scores will be deleted for the success message
       final deletedScores = ScoreService().markOldScoresAsDeleted(
         currentState.items,
         cutoffDate,
       );
       if (deletedScores.isNotEmpty) {
+        // Register undo operation
+        I<UndoBloc>().add(UndoAdded([
+          Undo(EntityAction.delete, deletedScores.map((s) => s.copyWith(deleted: false)).toList())
+        ]));
+        
+        // Update the UI
         scoresBloc.add(EntitiesUpdated<ScoreEntity>(deletedScores));
         
-        // Show success message with undo option
+        // Show success message without undo action (UndoButton handles that)
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -204,10 +211,6 @@ class _ScoresScreenState extends State<ScoresScreen> {
                 deletedScores.length.toString(),
                 cutoffDate.formatDate(L10n.of(context).locale)
               ])),
-              action: SnackBarAction(
-                label: L10n.of(context).t8('General.undo'),
-                onPressed: () => I<UndoBloc>().add(UndoApplied()),
-              ),
             ),
           );
         }

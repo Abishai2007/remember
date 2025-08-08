@@ -65,40 +65,6 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
     }
   }
 
-  @override
-  Stream<EntitiesState<ScoreEntity>> mapEventToState(EntitiesEvent<ScoreEntity> event) async* {
-    if (event is OldScoresDeleted) {
-      yield* mapOldScoresDeletedToState(event);
-    } else {
-      yield* super.mapEventToState(event);
-    }
-  }
-
-  Stream<EntitiesState<ScoreEntity>> mapOldScoresDeletedToState(OldScoresDeleted event) async* {
-    final currentState = state;
-    if (currentState is EntitiesLoadSuccess<ScoreEntity>) {
-      try {
-        // Use ScoreService to mark old scores as deleted
-        final deletedScores = await I<ScoreService>().markOldScoresAsDeleted(
-          currentState.items,
-          event.cutoffDate,
-        );
-        
-        if (deletedScores.isNotEmpty) {
-          // Create undo items
-          I<UndoBloc>().add(UndoAdded([
-            Undo(EntityAction.delete, deletedScores.map((s) => s.copyWith(deleted: false)).toList())
-          ]));
-          
-          // Update the scores
-          add(EntitiesUpdated<ScoreEntity>(deletedScores));
-        }
-      } catch (e) {
-        _log.severe('Failed to delete old scores: $e');
-        yield EntitiesLoadFailure<ScoreEntity>('Failed to delete old scores');
-      }
-    }
-  }
 
   @override
   EntitiesRepository<ScoreEntity> get repository =>
