@@ -68,7 +68,7 @@ void main() {
       expect(find.byType(DateInput), findsOneWidget);
       
       final dateInput = tester.widget<DateInput>(find.byType(DateInput));
-      final expectedDate = LocalDate.today().minusDays(49);
+      final expectedDate = LocalDate.today() - 49;
       expect(dateInput.initialValue, expectedDate);
     });
 
@@ -109,7 +109,7 @@ void main() {
 
       // Dialog should close and return the date
       expect(find.byType(DeleteOldScoresDialog), findsNothing);
-      expect(result, LocalDate.today().minusDays(49));
+      expect(result, LocalDate.today() - 49);
     });
 
     testWidgets('dialog has proper structure and submit button', (tester) async {
@@ -137,8 +137,8 @@ void main() {
 
     testWidgets('can select a different date using date picker', (tester) async {
       LocalDate? result;
-      final defaultDate = LocalDate.today().minusDays(49);
-      
+      final defaultDate = LocalDate.today() - 49;
+
       await tester.pumpWidget(MaterialApp(
         localizationsDelegates: const [
           GlobalMaterialLocalizations.delegate,
@@ -193,6 +193,33 @@ void main() {
       expect(result, isNotNull);
       expect(result, isNot(equals(defaultDate)));
       expect(result?.day, 10);
+    });
+
+    testWidgets('shows error if date is in the future', (tester) async {
+      await tester.pumpWidget(createTestWidget());
+      await tester.tap(find.text('Show Dialog'));
+      await tester.pumpAndSettle();
+
+      // Find the FormField state directly
+      final formFieldState = tester.state<FormFieldState<LocalDate>>(
+        find.byWidgetPredicate((widget) => widget is FormField<LocalDate>)
+      );
+      
+      // Set the form field value to a future date
+      final tomorrow = LocalDate.today() + 1;
+      formFieldState.didChange(tomorrow);
+      await tester.pump();
+
+      // Try to submit which should trigger validation
+      final textButton = find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextButton),
+      );
+      await tester.tap(textButton);
+      await tester.pumpAndSettle();
+
+      // Should show the validation error using the L10n key
+      expect(find.text('Validator.notInFuture'), findsOneWidget);
     });
   });
 }

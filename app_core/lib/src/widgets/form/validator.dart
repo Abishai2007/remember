@@ -63,4 +63,9 @@ abstract class Validators {
       return allResults.isEmpty ? null : allResults.join('\n');
     };
   }
+
+  static Validator<LocalDate?> notInFuture(BuildContext ctx) => (LocalDate? val) =>
+      val != null && val.compareTo(LocalDate.today()) > 0
+          ? L10n.of(ctx).t8('Validator.notInFuture')
+          : null;
 }

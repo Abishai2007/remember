@@ -64,18 +64,13 @@ class _DeleteOldScoresDialogState extends BaseFormState<DeleteOldScoresDialog> {
           l10nKey: 'Scores.deleteOld.title',
           l10nKeySummary: 'Scores.deleteOld.summary',
           iconData: Icons.delete_sweep_rounded,
-          initialValue: LocalDate.today().minusDays(49), // Default to 49 days ago
+          initialValue: LocalDate.today() - 49, // Default to 49 days ago
           onSaved: (value) => _cutoffDate = value,
           onFieldSubmitted: (_) => _saveAndPop(),
-          validator: (value) {
-            if (value == null) {
-              return L10n.of(ctx).t8('General.fieldRequired');
-            }
-            if (value.compareTo(LocalDate.today()) > 0) {
-              return L10n.of(ctx).t8('Scores.deleteOld.futureDate');
-            }
-            return null;
-          },
+          validator: Validators.compose([
+            Validators.required(ctx),
+            Validators.notInFuture(ctx),
+          ]),
         ),
       ]);
   }

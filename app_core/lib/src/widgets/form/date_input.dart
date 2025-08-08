@@ -106,7 +106,7 @@ class _DateInputState extends State<DateInput> {
             actionButton: IconButton(
               icon: const Icon(Icons.calendar_today),
               onPressed: _selectDate,
-              tooltip: L10n.of(context).t8('General.selectDate'),
+              tooltip: L10n.of(context).t8('Button.selectDate'),
             ),
           ).copyWith(
             errorText: state.errorText,
