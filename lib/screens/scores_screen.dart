@@ -8,6 +8,7 @@ import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 
 import '../dialogs/delete_old_scores_dialog.dart';
+import '../services/score_service.dart';
 import '../theme.dart';
 import '../util/build_context.dart';
 
@@ -188,20 +189,19 @@ class _ScoresScreenState extends State<ScoresScreen> {
     
     if (currentState is EntitiesLoadSuccess<ScoreEntity>) {
       // Count how many scores will be deleted for the success message
-      final scoresToDelete = currentState.items
-          .where((score) => score.date.compareTo(cutoffDate) <= 0)
-          .toList();
-      // todo: use service methods to get immediate feedback and not do part of the work twice. Remember that the scores are already sorted by date
-      if (scoresToDelete.isNotEmpty) {
-        // Dispatch the event
-        scoresBloc.add(OldScoresDeleted(cutoffDate));
+      final deletedScores = ScoreService().markOldScoresAsDeleted(
+        currentState.items,
+        cutoffDate,
+      );
+      if (deletedScores.isNotEmpty) {
+        scoresBloc.add(EntitiesUpdated<ScoreEntity>(deletedScores));
         
         // Show success message with undo option
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(L10n.of(context).t8('Scores.deleteOld.success', [
-                scoresToDelete.length.toString(),
+                deletedScores.length.toString(),
                 cutoffDate.formatDate(L10n.of(context).locale)
               ])),
               action: SnackBarAction(

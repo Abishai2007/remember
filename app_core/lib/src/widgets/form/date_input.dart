@@ -35,6 +35,7 @@ class DateInput extends StatefulWidget {
 class _DateInputState extends State<DateInput> {
   late LocalDate _selectedDate;
   final TextEditingController _controller = TextEditingController();
+  FormFieldState<LocalDate>? _formFieldState;
 
   @override
   void initState() {
@@ -67,6 +68,9 @@ class _DateInputState extends State<DateInput> {
         _updateController();
       });
       
+      // Update the FormField's value so onSaved gets the correct value
+      _formFieldState?.didChange(_selectedDate);
+      
       if (widget.onFieldSubmitted != null) {
         widget.onFieldSubmitted!(_selectedDate);
       }
@@ -88,6 +92,7 @@ class _DateInputState extends State<DateInput> {
       validator: widget.validator,
       onSaved: widget.onSaved,
       builder: (FormFieldState<LocalDate> state) {
+        _formFieldState = state;
         return TextFormField(
           controller: _controller,
           readOnly: true,
