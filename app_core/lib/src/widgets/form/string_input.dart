@@ -1,5 +1,7 @@
 // String input widget
 
+import 'dart:io';
+
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -31,7 +33,7 @@ class StringInput extends StatefulWidget {
   final void Function(String)? onFieldSubmitted;
   final Widget Function(BuildContext, EditableTextState)? contextMenuBuilder;
   final ScrollController? scrollController;
-  final bool enableHorizontalScrolling;
+  final bool enableHorizontalScrollingOnIOS;
 
   const StringInput(
       {super.key,
@@ -60,7 +62,7 @@ class StringInput extends StatefulWidget {
       this.onFieldSubmitted,
       this.contextMenuBuilder,
       this.scrollController,
-      this.enableHorizontalScrolling = true});
+      this.enableHorizontalScrollingOnIOS = true});
 
   @override
   State<StringInput> createState() => _StringInputState();
@@ -75,9 +77,12 @@ class _StringInputState extends State<StringInput> {
     super.initState();
     _focusNode = widget.focusNode ?? FocusNode();
     _focusNode.addListener(_onFocusChange);
-    
+
     // Initialize scroll controller for horizontal scrolling on iOS
-    if (widget.enableHorizontalScrolling/* && widget.maxLines == 1*/) {
+    if (widget.enableHorizontalScrollingOnIOS &&
+        widget.maxLines == 1 &&
+        !kIsWeb &&
+        Platform.isIOS) {
       _scrollController = widget.scrollController ?? ScrollController();
     }
   }
@@ -127,13 +132,9 @@ class _StringInputState extends State<StringInput> {
           widget.contextMenuBuilder ?? _defaultContextMenuBuilder,
       scrollController: _scrollController,
     );
-    
+
     // Wrap with GestureDetector for iOS horizontal scrolling
-    if (/*widget.enableHorizontalScrolling &&
-        widget.maxLines == 1 && */
-        _scrollController != null /*&&
-        !kIsWeb &&
-        Platform.isIOS*/) {
+    if (_scrollController != null) {
       return GestureDetector(
         onPanUpdate: (details) {
           // Handle horizontal pan gestures for scrolling text content
@@ -142,14 +143,13 @@ class _StringInputState extends State<StringInput> {
             final double currentOffset = _scrollController!.offset;
             final double newOffset = (currentOffset - delta * 2.0)
                 .clamp(0.0, _scrollController!.position.maxScrollExtent);
-            
             _scrollController!.jumpTo(newOffset);
           }
         },
         child: textField,
       );
     }
-    
+
     return textField;
   }
 
