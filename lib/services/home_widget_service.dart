@@ -195,10 +195,4 @@ class HomeWidgetService {
       box.put('emptyMessage', emptyMessage),
     ]);
   }
-
-  // Clean up resources
-  void dispose() {
-    _updateSubscription.cancel();
-    _updateController.close();
-  }
 }
