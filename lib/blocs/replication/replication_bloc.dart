@@ -6,6 +6,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:remem_me/services/replication_service.dart';
 import 'package:repository/repository.dart';
+import 'package:rxdart/rxdart.dart';
 
 part 'replication_event.dart';
 part 'replication_state.dart';
@@ -13,23 +14,35 @@ part 'replication_state.dart';
 class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
 
   ReplicationBloc() : super(ReplicationInitial()) {
-    on<ReplicationEvent>(
-            (event, emit) => emit.forEach(mapEventToState(event),
-            onData: (ReplicationState result) => result),
-        transformer: sequential());
+    // Handle RplQueued events with debounce to prevent double replication
+    on<RplQueued>(
+      (event, emit) => emit.forEach(mapQueuedToState(event),
+          onData: (ReplicationState result) => result),
+      transformer: (events, mapper) => events
+          .debounceTime(const Duration(seconds: 2))
+          .switchMap(mapper),
+    );
+    
+    // Handle other replication events with sequential processing
+    on<RplPolled>(
+      (event, emit) => emit.forEach(mapPolledToState(event),
+          onData: (ReplicationState result) => result),
+      transformer: sequential(),
+    );
+    
+    on<RplStarted>(
+      (event, emit) => emit.forEach(mapStartedToState(event),
+          onData: (ReplicationState result) => result),
+      transformer: sequential(),
+    );
+    
+    on<RplLoggedOut>(
+      (event, emit) => emit.forEach(mapLoggedOutToState(),
+          onData: (ReplicationState result) => result),
+      transformer: sequential(),
+    );
   }
 
-  Stream<ReplicationState> mapEventToState(ReplicationEvent event) async* {
-    if (event is RplQueued) {
-      yield* mapQueuedToState(event);
-    } else if (event is RplPolled) {
-      yield* mapPolledToState(event);
-    } else if (event is RplStarted) {
-      yield* mapStartedToState(event);
-    } else if (event is RplLoggedOut) {
-      yield* mapLoggedOutToState();
-    }
-  }
 
   Stream<ReplicationState> mapQueuedToState(RplQueued event) async* {
     try {

@@ -194,7 +194,7 @@ class _ScoresScreenState extends State<ScoresScreen> {
         ]));
         
         // Update the UI
-        scoresBloc.add(EntitiesUpdated<ScoreEntity>(deletedScores, persist: true));
+        scoresBloc.add(EntitiesUpdated<ScoreEntity>(deletedScores));
         
         // Show success message without undo action (UndoButton handles that)
         if (mounted) {

@@ -222,7 +222,7 @@ void registerRepositoriesMobile() {
       VersesRepositoryRpl(onUpdate: onUpdate));
   I.registerSingleton<EntitiesRepository<TagEntity>>(
       TagsRepositoryRpl(onUpdate: onUpdate));
-  I.registerSingleton<EntitiesRepository<ScoreEntity>>(ScoresRepositoryRpl());
+  I.registerSingleton<EntitiesRepository<ScoreEntity>>(ScoresRepositoryRpl(onUpdate: onUpdate));
 }
 
 void registerReplicators() {
