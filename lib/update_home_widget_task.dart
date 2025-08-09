@@ -4,6 +4,7 @@ import 'dart:ui';
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:logging/logging.dart';
 import 'package:path_provider/path_provider.dart';
@@ -23,6 +24,9 @@ void callbackDispatcher() {
   try {
     debugPrint('WorkManager: callbackDispatcher invoked');
     
+    // Ensure Flutter binding is initialized for background isolate
+    WidgetsFlutterBinding.ensureInitialized();
+    
     // WorkManager background execution is enabled
     
     // Basic workmanager execution with minimal dependencies
@@ -31,8 +35,8 @@ void callbackDispatcher() {
       
       try {
         // Basic safety check
-        if (taskName.isEmpty || inputData == null) {
-          debugPrint('WorkManager: Invalid task parameters');
+        if (taskName == null || taskName.isEmpty || inputData == null) {
+          debugPrint('WorkManager: Invalid task parameters - taskName: $taskName, inputData: $inputData');
           return false;
         }
         
