@@ -73,6 +73,7 @@ class TtsService {
         } catch (e) {
           _log.warning('Failed to create FlutterTts instance: $e');
           _ttsCompleter!.completeError(e);
+          _ttsCompleter = null; // Reset to allow retry on next access
         }
       });
     }

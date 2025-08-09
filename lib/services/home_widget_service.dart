@@ -166,6 +166,14 @@ class HomeWidgetService {
       return false;
     }
   }
+  
+  /// Dispose of resources when service is no longer needed
+  /// Note: As a singleton, this is primarily for tests and hot reloads
+  void dispose() {
+    _updateSubscription.cancel();
+    _updateController.close();
+    _log.fine('HomeWidgetService disposed');
+  }
 
   Future<void> _storeWidgetData(
     List<Verse> allVerses, {
