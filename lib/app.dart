@@ -40,19 +40,19 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       RatingService().countDownToRating();
       HomeWidget.setAppGroupId('me.remem.app');
     }
-    
+
     // Start background LazyBox preloading after initial UI render
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _startBackgroundPreloading();
     });
   }
-  
+
   /// Start background preloading of LazyBoxes after UI is ready
   /// This prevents ANR during startup while ensuring data is ready when needed
   void _startBackgroundPreloading() async {
     // Small delay to ensure initial UI is fully rendered
     await Future.delayed(const Duration(milliseconds: 100));
-    
+
     try {
       await I<BoxManagerService>().startBackgroundPreloading();
       _log.info('Background LazyBox preloading initiated');
@@ -98,7 +98,16 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     _log.fine('App.didChangeAppLifecycleState: $state');
     if (state == AppLifecycleState.resumed) {
       DateService().updateToday();
-      if (!kIsWeb) RatingService().countDownToRating();
+      if (!kIsWeb) {
+        RatingService().countDownToRating();
+        if (I<AuthBloc>().state is AccessRemote) {
+          if (I<ReplicationBloc>().state is ReplicationSuccess) {
+            I<ReplicationBloc>().add(RplPolled());
+          } else if (I<ReplicationBloc>().state is ReplicationDirty) {
+            I<ReplicationBloc>().add(RplStarted());
+          }
+        }
+      }
     }
   }
 
