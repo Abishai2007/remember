@@ -1,9 +1,9 @@
 // String input widget
 
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 
 class StringInput extends StatefulWidget {
   final GlobalKey<FormFieldState>? fieldKey;
@@ -30,6 +30,8 @@ class StringInput extends StatefulWidget {
   final FormFieldSetter<String>? onSaved;
   final void Function(String)? onFieldSubmitted;
   final Widget Function(BuildContext, EditableTextState)? contextMenuBuilder;
+  final ScrollController? scrollController;
+  final bool enableHorizontalScrolling;
 
   const StringInput(
       {super.key,
@@ -56,7 +58,9 @@ class StringInput extends StatefulWidget {
       this.onChanged,
       this.onSaved,
       this.onFieldSubmitted,
-      this.contextMenuBuilder});
+      this.contextMenuBuilder,
+      this.scrollController,
+      this.enableHorizontalScrolling = true});
 
   @override
   State<StringInput> createState() => _StringInputState();
@@ -64,12 +68,18 @@ class StringInput extends StatefulWidget {
 
 class _StringInputState extends State<StringInput> {
   late final FocusNode _focusNode;
+  ScrollController? _scrollController;
 
   @override
   void initState() {
     super.initState();
     _focusNode = widget.focusNode ?? FocusNode();
     _focusNode.addListener(_onFocusChange);
+    
+    // Initialize scroll controller for horizontal scrolling on iOS
+    if (widget.enableHorizontalScrolling/* && widget.maxLines == 1*/) {
+      _scrollController = widget.scrollController ?? ScrollController();
+    }
   }
 
   @override
@@ -79,7 +89,7 @@ class _StringInputState extends State<StringInput> {
       BrowserContextMenu.disableContextMenu();
     }
 
-    return TextFormField(
+    Widget textField = TextFormField(
       key: widget.fieldKey,
       decoration: DefaultInputDecoration(
         iconData: widget.iconData,
@@ -115,7 +125,32 @@ class _StringInputState extends State<StringInput> {
       // If no context menu builder is provided, use the default one which shows Flutter's standard menu items
       contextMenuBuilder:
           widget.contextMenuBuilder ?? _defaultContextMenuBuilder,
+      scrollController: _scrollController,
     );
+    
+    // Wrap with GestureDetector for iOS horizontal scrolling
+    if (/*widget.enableHorizontalScrolling &&
+        widget.maxLines == 1 && */
+        _scrollController != null /*&&
+        !kIsWeb &&
+        Platform.isIOS*/) {
+      return GestureDetector(
+        onPanUpdate: (details) {
+          // Handle horizontal pan gestures for scrolling text content
+          if (_scrollController!.hasClients) {
+            final double delta = details.delta.dx;
+            final double currentOffset = _scrollController!.offset;
+            final double newOffset = (currentOffset - delta * 2.0)
+                .clamp(0.0, _scrollController!.position.maxScrollExtent);
+            
+            _scrollController!.jumpTo(newOffset);
+          }
+        },
+        child: textField,
+      );
+    }
+    
+    return textField;
   }
 
   PopupMenuButton<String> _optionButton(OptionBuilder builder,
@@ -153,6 +188,9 @@ class _StringInputState extends State<StringInput> {
     _focusNode.removeListener(_onFocusChange);
     if (widget.focusNode == null) {
       _focusNode.dispose();
+    }
+    if (_scrollController != null && widget.scrollController == null) {
+      _scrollController!.dispose();
     }
     super.dispose();
   }
