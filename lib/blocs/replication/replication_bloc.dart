@@ -1,4 +1,6 @@
 
+import 'dart:async';
+
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:equatable/equatable.dart';
@@ -6,51 +8,61 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:remem_me/services/replication_service.dart';
 import 'package:repository/repository.dart';
-import 'package:rxdart/rxdart.dart';
 
 part 'replication_event.dart';
 part 'replication_state.dart';
 
 class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
-
+  Timer? _debounceTimer;
+  
   ReplicationBloc() : super(ReplicationInitial()) {
-    // Handle RplQueued events with debounce to prevent double replication
-    on<RplQueued>(
-      (event, emit) => emit.forEach(mapQueuedToState(event),
-          onData: (ReplicationState result) => result),
-      transformer: (events, mapper) => events
-          .debounceTime(const Duration(seconds: 2))
-          .switchMap(mapper),
-    );
-    
-    // Handle other replication events with sequential processing
-    on<RplPolled>(
-      (event, emit) => emit.forEach(mapPolledToState(event),
-          onData: (ReplicationState result) => result),
-      transformer: sequential(),
-    );
-    
-    on<RplStarted>(
-      (event, emit) => emit.forEach(mapStartedToState(event),
-          onData: (ReplicationState result) => result),
-      transformer: sequential(),
-    );
-    
-    on<RplLoggedOut>(
-      (event, emit) => emit.forEach(mapLoggedOutToState(),
+    on<ReplicationEvent>(
+      (event, emit) => emit.forEach(mapEventToState(event),
           onData: (ReplicationState result) => result),
       transformer: sequential(),
     );
   }
 
+  Stream<ReplicationState> mapEventToState(ReplicationEvent event) async* {
+    if (event is RplQueued) {
+      yield* mapQueuedToState(event);
+    } else if (event is RplPolled) {
+      yield* mapPolledToState(event);
+    } else if (event is RplStarted) {
+      yield* mapStartedToState(event);
+    } else if (event is RplLoggedOut) {
+      yield* mapLoggedOutToState();
+    }
+  }
 
   Stream<ReplicationState> mapQueuedToState(RplQueued event) async* {
+    // Cancel any existing timer
+    _debounceTimer?.cancel();
+    
+    // Create a completer to wait for the debounced result
+    final completer = Completer<ReplicationState>();
+    
+    // Set up debounce timer
+    _debounceTimer = Timer(const Duration(seconds: 2), () async {
+      try {
+        await ReplicationService().send();
+        completer.complete(ReplicationSuccess());
+      } on MessageException catch (e) {
+        debugPrint(e.messages['messages']!.join('/n'));
+        completer.complete(ReplicationDirty());
+      } catch (e) {
+        completer.completeError(e);
+      }
+    });
+    
+    // Immediately show progress
+    yield ReplicationInProgress();
+    
+    // Wait for debounced result
     try {
-      yield ReplicationInProgress();
-      await ReplicationService().send();
-      yield ReplicationSuccess();
-    } on MessageException catch (e) {
-      debugPrint(e.messages['messages']!.join('/n'));
+      final result = await completer.future;
+      yield result;
+    } catch (e) {
       yield ReplicationDirty();
     }
   }
@@ -92,5 +104,11 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
     } finally {
       I<AuthBloc>().add(Revoked());
     }
+  }
+  
+  @override
+  Future<void> close() {
+    _debounceTimer?.cancel();
+    return super.close();
   }
 }
