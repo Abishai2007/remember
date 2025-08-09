@@ -64,8 +64,4 @@ abstract class Validators {
     };
   }
 
-  static Validator<LocalDate?> notAfter(BuildContext ctx, LocalDate maxDate) => (LocalDate? val) =>
-      val != null && val.compareTo(maxDate) > 0
-          ? L10n.of(ctx).t8('Validator.notAfter', [maxDate.formatDate(L10n.of(ctx).locale)])
-          : null;
 }

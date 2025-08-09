@@ -202,31 +202,5 @@ void main() {
       expect(result?.day, 10);
     });
 
-    testWidgets('shows error if date is in the future', (tester) async {
-      await tester.pumpWidget(createTestWidget());
-      await tester.tap(find.text('Show Dialog'));
-      await tester.pumpAndSettle();
-
-      // Find the FormField state directly
-      final formFieldState = tester.state<FormFieldState<LocalDate>>(
-        find.byWidgetPredicate((widget) => widget is FormField<LocalDate>)
-      );
-      
-      // Set the form field value to a future date
-      final tomorrow = LocalDate.today() + 1;
-      formFieldState.didChange(tomorrow);
-      await tester.pump();
-
-      // Try to submit which should trigger validation
-      final textButton = find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.byType(TextButton),
-      );
-      await tester.tap(textButton);
-      await tester.pumpAndSettle();
-
-      // Should show the validation error using the L10n key
-      expect(find.text('Validator.notAfter'), findsOneWidget);
-    });
   });
 }
