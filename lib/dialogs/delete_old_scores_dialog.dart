@@ -32,7 +32,7 @@ class _DeleteOldScoresDialogState extends BaseFormState<DeleteOldScoresDialog> {
               style: TextButton.styleFrom(padding: const EdgeInsets.all(16.0)),
               onPressed: _saveAndPop,
               child:
-                  Text(L10n.of(ctx).t8('Scores.deleteOld.action').toUpperCase())),
+                  Text(L10n.of(ctx).t8('Button.delete').toUpperCase())),
         ]);
   }
 
@@ -69,7 +69,7 @@ class _DeleteOldScoresDialogState extends BaseFormState<DeleteOldScoresDialog> {
           onFieldSubmitted: (_) => _saveAndPop(),
           validator: Validators.compose([
             Validators.required(ctx),
-            Validators.notInFuture(ctx),
+            Validators.notAfter(ctx, I<DateService>().today),
           ]),
         ),
       ]);

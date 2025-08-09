@@ -40,13 +40,6 @@ extension ScoreMenuInfo on ScoreMenuAction {
     }
   }
   
-  String getTooltip(BuildContext context) {
-    switch (this) {
-      case ScoreMenuAction.deleteOld:
-        return L10n.of(context).t8('Scores.deleteOld.tooltip');
-    }
-  }
-  
   String getTitle(BuildContext context) {
     switch (this) {
       case ScoreMenuAction.deleteOld:

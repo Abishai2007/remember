@@ -10,6 +10,7 @@ import '../shared_mocks.dart';
 
 void main() {
   late MockSettings mockSettings;
+  late MockDateService mockDateService;
 
   setUpAll(() async {
     await initializeDateFormatting();
@@ -22,12 +23,18 @@ void main() {
 
   setUp(() {
     mockSettings = MockSettings();
+    mockDateService = MockDateService();
+    when(() => mockDateService.today).thenReturn(LocalDate.today());
     I.registerSingleton(mockSettings);
+    I.registerSingleton<DateService>(mockDateService);
   });
 
   tearDown(() {
     if (I.isRegistered<MockSettings>()) {
       I.unregister<MockSettings>();
+    }
+    if (I.isRegistered<DateService>()) {
+      I.unregister<DateService>();
     }
   });
 
@@ -132,7 +139,7 @@ void main() {
       // Verify the button text is uppercased
       final button = tester.widget<TextButton>(textButton);
       final buttonText = (button.child as Text).data;
-      expect(buttonText, 'SCORES.DELETEOLD.ACTION');
+      expect(buttonText, 'BUTTON.DELETE');
     });
 
     testWidgets('can select a different date using date picker', (tester) async {
@@ -219,7 +226,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Should show the validation error using the L10n key
-      expect(find.text('Validator.notInFuture'), findsOneWidget);
+      expect(find.text('Validator.notAfter'), findsOneWidget);
     });
   });
 }
