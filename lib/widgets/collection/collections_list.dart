@@ -39,7 +39,17 @@ class _CollectionsListState extends State<CollectionsList> {
           if (state.collections.isEmpty) {
             return Center(
                 child: state.fetchStatus == Status.broken
-                    ? Text(L10n.of(ctx).t8('Collections.fetch.error'))
+                    ? Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(L10n.of(ctx).t8('Collections.fetch.error')),
+                          const SizedBox(height: 16),
+                          IconButton(
+                            onPressed: () => _collectionsBloc.add(CollectionsInitiated(state.query)),
+                            icon: const Icon(Icons.refresh),
+                          ),
+                        ],
+                      )
                     : state.fetchStatus == Status.done
                         ? Text(L10n.of(ctx).t8('Collections.empty'))
                         : const CircularProgressIndicator());

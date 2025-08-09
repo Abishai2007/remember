@@ -47,10 +47,10 @@ class StreakButton extends StatelessWidget {
         child: InkWell(
             onTap: () => I<NavigationCubit>()
                 .go(ScoresPath(initialViewType: ScoreViewType.calendar)),
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(24),
             child: Padding(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 4.0, vertical: 4.0),
+                    const EdgeInsets.symmetric(horizontal: 8.0, vertical: 8.0),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   Icon(
                     Icons.local_fire_department_rounded,

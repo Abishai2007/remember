@@ -54,14 +54,17 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
         _log.fine('RplStarted from Account selected');
         I<ReplicationBloc>().add(const RplStarted());
       }
-      final dueBloc = I<OrderedVersesDueBloc>();
-      var orderState = await dueBloc.stream.firstWhere(dueBloc.completed);
-      I.get<TabBloc>().add(TabUpdated(
-          orderState is OrderSuccess && orderState.verses.isNotEmpty
-              ? VerseBox.DUE
-              : VerseBox.NEW,
-          isBoxed: true,
-          propagates: true));
+      final tabBloc = I.get<TabBloc>();
+      // Only initialize tab if not already initialized
+      if (!tabBloc.state.isInitialized) {
+        final dueBloc = I<OrderedVersesDueBloc>();
+        var orderState = await dueBloc.stream.firstWhere(dueBloc.completed);
+        tabBloc.add(TabInitialized(
+            orderState is OrderSuccess && orderState.verses.isNotEmpty
+                ? VerseBox.DUE
+                : VerseBox.NEW,
+            isBoxed: true));
+      }
     });
   }
 

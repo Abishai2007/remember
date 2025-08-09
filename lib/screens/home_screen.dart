@@ -143,11 +143,21 @@ class _HomeScreenState extends State<HomeScreen>
       // https://github.com/tomgilder/routemaster/issues/150#issuecomment-882063618
       return const SizedBox();
     }
-    return BlocBuilder<CurrentAccount, Account?>(
-        bloc: I<CurrentAccount>(),
-        builder: (context, account) {
-          _log.fine('$runtimeType._tabView account.id ${account?.id}');
-          return widget.isBoxedView
+    
+    return BlocBuilder<TabBloc, TabState>(
+        bloc: I<TabBloc>(),
+        builder: (context, tabState) {
+          // Check if tab is initialized
+          if (!tabState.isInitialized) {
+            // Return empty container while waiting for tab initialization
+            return const Center(child: CircularProgressIndicator());
+          }
+          
+          return BlocBuilder<CurrentAccount, Account?>(
+              bloc: I<CurrentAccount>(),
+              builder: (context, account) {
+                _log.fine('$runtimeType._tabView account.id ${account?.id}');
+                return widget.isBoxedView
               ? TabBarView(
                   key: const ValueKey('tabBarView'),
                   controller: _tabController,
@@ -177,6 +187,7 @@ class _HomeScreenState extends State<HomeScreen>
                   child: OrderedVerses(
                       key: PageStorageKey<String>(
                           '${account?.id}${VerseBox.ALL}')));
+          });
         });
   }
 

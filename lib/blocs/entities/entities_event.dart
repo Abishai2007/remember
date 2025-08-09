@@ -48,3 +48,5 @@ class EntitiesUpdated<T extends Entity> extends EntitiesEvent<T> {
   String toString() => 'EntitiesUpdated { updatedEntities: ${entities.runtimeType}(${entities.length}), '
       'persist: $persist, wait: $wait }';
 }
+
+

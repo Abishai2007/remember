@@ -74,11 +74,38 @@ android/.../MainActivity.kt                    # Clean bridge
 **ALWAYS**: Use triple-mode repos, PlatformChannelGuard, compute for heavy work, yield in loops, timeout async ops, silent widget failures
 
 ## 🧪 Testing
+
+### Core Patterns
 ```dart
 setUp(() { I.registerSingleton<Settings>(mock); });
 tearDown(() => I.reset());
 ```
-Pattern: `box_fab_test.dart` GetIt cleanup, `bloc_test` for BLoCs
+
+### Testing Strategy
+- **Unit Tests**: Service layer business logic (e.g., `score_service_test.dart`)
+- **Widget Tests**: Simplified UI components avoiding complex widget trees
+- **Integration Tests**: Focus on specific workflows, not entire screens
+- **Mock Strategy**: Always mock GetIt dependencies (`Settings`, `L10n`, BLoCs)
+
+### Widget Test Best Practices
+```dart
+// Avoid testing complex widgets with charts/heavy UI
+// Instead, create focused test widgets for specific functionality
+Widget createTestWidget() => MaterialApp(
+  home: SimplifiedTestComponent(), // Not full screen
+);
+
+// Always initialize date formatting for LocalDate usage
+setUpAll(() async {
+  await initializeDateFormatting();
+});
+```
+
+### Common Pitfalls
+- **RenderFlex overflow**: Complex widgets in tests cause layout issues
+- **Missing GetIt deps**: Entity constructors need `Settings.deviceId`
+- **Date formatting**: `LocalDate.formatDate()` needs `initializeDateFormatting()`
+- **BLoC streams**: Mock with `Stream.empty()` to avoid infinite animations
 
 ## Dependencies
 State: `flutter_bloc ^9.0.0`, `get_it ^8.0.3`  

@@ -32,7 +32,7 @@ import '../models/models.dart';
 import '../routers/routers.dart';
 import '../services/audio_player_factory.dart';
 import '../services/start_service.dart';
-import '../update_home_widget_task.dart';
+import '../services/widget_scheduler_service.dart';
 import 'config.dart';
 
 Future<void> mainConfig() async {
@@ -55,7 +55,9 @@ Future<void> mainConfig() async {
   }
   I.registerSingleton<Settings>(await Settings().init());
   I.registerSingleton(PlaybackService());
-  I.registerSingleton(TtsService());
+  final ttsService = TtsService();
+  await ttsService.init();  // Initialize TTS once during app startup
+  I.registerSingleton(ttsService);
   I.registerSingleton(await AudioService.init<TtsHandler>(
     builder: () => TtsHandler(),
     config: const AudioServiceConfig(
@@ -73,10 +75,11 @@ Future<void> mainConfig() async {
     // Initialize background task scheduling for home widget updates
     // This ensures the widget refreshes daily even if the app isn't opened
     try {
-      await HomeWidgetTask.schedule(storagePath);
-      Logger('mainConfig').info('HomeWidgetTask scheduled successfully');
+      final widgetScheduler = WidgetSchedulerService();
+      await widgetScheduler.scheduleDailyUpdates();
+      Logger('mainConfig').info('Daily widget updates scheduled successfully');
     } catch (e, stack) {
-      Logger('mainConfig').severe('Failed to schedule HomeWidgetTask: $e\nStack trace: $stack');
+      Logger('mainConfig').severe('Failed to schedule daily widget updates: $e\nStack trace: $stack');
       // Don't fail app startup if background task scheduling fails
     }
   }

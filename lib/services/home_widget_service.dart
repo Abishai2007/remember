@@ -8,6 +8,7 @@ import 'package:home_widget/home_widget.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
+import 'package:rxdart/rxdart.dart';
 
 import '../blocs/blocs.dart';
 import '../models/models.dart';
@@ -18,14 +19,32 @@ class HomeWidgetService {
   static const _storageName = 'homeWidget';
   static final HomeWidgetService _instance = HomeWidgetService._internal();
 
+  // Stream for debouncing widget updates
+  final _updateController = StreamController<List<Verse>>.broadcast();
+  late final StreamSubscription _updateSubscription;
+
   factory HomeWidgetService() {
     return _instance;
   }
 
-  HomeWidgetService._internal();
+  HomeWidgetService._internal() {
+    // Set up debounced stream processing similar to FilteredVersesBloc
+    _updateSubscription = _updateController.stream
+        .debounceTime(const Duration(seconds: 5))
+        .listen((verses) {
+      _performUpdate(verses);
+    });
+  }
 
   Future<bool> update(List<Verse> verses) async {
-    _log.fine('$runtimeType.update(${verses.length} verses)');
+    _log.fine('$runtimeType.update(${verses.length} verses) - queuing for debounced update');
+    // Queue the update for debounced processing
+    _updateController.add(verses);
+    return true; // Return immediately, actual update happens after debounce
+  }
+
+  Future<bool> _performUpdate(List<Verse> verses) async {
+    _log.fine('$runtimeType._performUpdate(${verses.length} verses)');
     final account = I<CurrentAccount>();
     final allVerses = await VerseService().fromEntities(verses);
     _storeWidgetData(
@@ -146,6 +165,14 @@ class HomeWidgetService {
       _log.severe('Failed to update widget: $e');
       return false;
     }
+  }
+  
+  /// Dispose of resources when service is no longer needed
+  /// Note: As a singleton, this is primarily for tests and hot reloads
+  void dispose() {
+    _updateSubscription.cancel();
+    _updateController.close();
+    _log.fine('HomeWidgetService disposed');
   }
 
   Future<void> _storeWidgetData(

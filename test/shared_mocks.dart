@@ -20,6 +20,8 @@ class MockL10n extends Mock implements L10n {
   }
 }
 
+class MockDateService extends Mock implements DateService {}
+
 class MockCurrentAccount extends Mock implements CurrentAccount {
   @override
   int get id => 1; // Add id implementation

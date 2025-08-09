@@ -25,3 +25,16 @@ class TabUpdated extends TabEvent {
 
 class BoxedToggled extends TabEvent {}
 
+class TabInitialized extends TabEvent {
+  final VerseBox box;
+  final bool? isBoxed;
+
+  const TabInitialized(this.box, {this.isBoxed});
+
+  @override
+  List<Object?> get props => [box, isBoxed];
+
+  @override
+  String toString() => 'TabInitialized { box: $box, isBoxed: $isBoxed }';
+}
+

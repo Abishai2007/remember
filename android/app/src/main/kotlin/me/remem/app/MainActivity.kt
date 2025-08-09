@@ -12,10 +12,12 @@ class MainActivity: AudioServiceActivity() {
     companion object {
         private const val TAG = "MainActivity"
         private const val CHANNEL = "me.remem.web"
+        private const val WIDGET_CHANNEL = "me.remem.widget_scheduler"
     }
     
     private var deepLink: String? = null
     private var methodChannel: MethodChannel? = null
+    private var widgetChannel: MethodChannel? = null
     private val mainScope = MainScope()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -44,6 +46,29 @@ class MainActivity: AudioServiceActivity() {
                     }
                 }
             }
+            
+            // Set up widget scheduler channel
+            widgetChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, WIDGET_CHANNEL)
+            widgetChannel?.setMethodCallHandler { call, result ->
+                mainScope.launch {
+                    try {
+                        when (call.method) {
+                            "scheduleDailyWidgetUpdate" -> {
+                                scheduleDailyAlarm()
+                                result.success(true)
+                            }
+                            "cancelDailyWidgetUpdate" -> {
+                                cancelDailyAlarm()
+                                result.success(true)
+                            }
+                            else -> result.notImplemented()
+                        }
+                    } catch (e: Exception) {
+                        Log.e(TAG, "Error handling widget scheduler method call: ${call.method}", e)
+                        result.error("INTERNAL_ERROR", e.message, null)
+                    }
+                }
+            }
         } catch (e: Exception) {
             Log.e(TAG, "Failed to configure Flutter engine", e)
         }
@@ -67,10 +92,20 @@ class MainActivity: AudioServiceActivity() {
         }
     }
     
+    private fun scheduleDailyAlarm() {
+        WidgetAlarmScheduler.scheduleDaily(this)
+    }
+    
+    private fun cancelDailyAlarm() {
+        WidgetAlarmScheduler.cancelDaily(this)
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         mainScope.cancel()
         methodChannel?.setMethodCallHandler(null)
+        widgetChannel?.setMethodCallHandler(null)
         methodChannel = null
+        widgetChannel = null
     }
 }

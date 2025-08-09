@@ -121,12 +121,6 @@ class LocalDate implements Comparable<LocalDate> {
     return DateFormat.MMMd(locale.toLanguageTag()).format(toDateTimeUtc());
   }
 
-  /// Subtracts the specified number of days from this date.
-  /// Returns a new LocalDate representing the result.
-  LocalDate minusDays(int days) {
-    return LocalDate.epoch(epochDay - days);
-  }
-
   /// Returns the number of days between this date and the specified date.
   /// If the specified date is after this date, the result is positive.
   /// If the specified date is before this date, the result is negative.
