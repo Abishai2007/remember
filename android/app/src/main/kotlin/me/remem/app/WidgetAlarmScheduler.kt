@@ -49,13 +49,13 @@ object WidgetAlarmScheduler {
             
             // Schedule alarm based on API level
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                // API 23+ - Use exact alarm for Doze compatibility
-                alarmManager.setExactAndAllowWhileIdle(
+                // API 23+ - Use inexact alarm for Doze compatibility (no permission needed)
+                alarmManager.setAndAllowWhileIdle(
                     AlarmManager.RTC_WAKEUP,
                     calendar.timeInMillis,
                     pendingIntent
                 )
-                Log.i(TAG, "Scheduled exact alarm for Doze mode compatibility")
+                Log.i(TAG, "Scheduled inexact alarm for Doze mode compatibility")
             } else {
                 // API < 23 - Use repeating alarm
                 alarmManager.setRepeating(
