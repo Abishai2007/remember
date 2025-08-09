@@ -47,7 +47,7 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
         await ReplicationService().send();
         completer.complete(ReplicationSuccess());
       } on MessageException catch (e) {
-        debugPrint(e.messages['messages']!.join('/n'));
+        debugPrint(e.messages['messages']!.join('\n'));
         completer.complete(ReplicationDirty());
       } catch (e) {
         completer.completeError(e);
@@ -56,7 +56,10 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
     
     // Wait for debounced result
     try {
-      final result = await completer.future;
+      final result = await completer.future.timeout(
+        const Duration(seconds: 10),
+        onTimeout: () => ReplicationDirty(),
+      );
       yield result;
     } catch (e) {
       yield ReplicationDirty();
@@ -69,7 +72,7 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
       await ReplicationService().receive(all: event.all);
       yield ReplicationSuccess();
     } on MessageException catch (e) {
-      debugPrint(e.messages['messages']!.join('/n'));
+      debugPrint(e.messages['messages']!.join('\n'));
       yield ReplicationFailure(e.messages);
     }
   }
@@ -83,7 +86,7 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
       await ReplicationService().replicate(all: event.all);
       yield ReplicationSuccess();
     } on MessageException catch (e) {
-      debugPrint(e.messages['messages']!.join('/n'));
+      debugPrint(e.messages['messages']!.join('\n'));
       yield ReplicationFailure(e.messages);
     }
   }
@@ -95,7 +98,7 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
       await ReplicationService().clearLocalStorage();
       yield ReplicationSuccess();
     } on MessageException catch (e) {
-      debugPrint(e.messages['messages']!.join('/n'));
+      debugPrint(e.messages['messages']!.join('\n'));
       yield ReplicationFailure(e.messages);
     } finally {
       I<AuthBloc>().add(Revoked());
