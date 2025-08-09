@@ -37,7 +37,7 @@ enum EngineState { started, paused, cancelled, completed }
 /// - App remains responsive during TTS setup
 class TtsService {
   static final _log = Logger('TtsService');
-  FlutterTts? _flutterTts;
+  Completer<FlutterTts>? _ttsCompleter;
   String _currentEngine = '';
   bool _isStopRequested = false;
   String? _key;
@@ -61,13 +61,22 @@ class TtsService {
 
   TtsService._internal();
   
-  /// Lazy getter for FlutterTts instance to prevent duplicate engine connections
-  FlutterTts get _tts {
-    if (_flutterTts == null) {
-      _log.fine('Creating FlutterTts instance');
-      _flutterTts = FlutterTts();
+  /// Thread-safe async getter for FlutterTts instance to prevent race conditions
+  Future<FlutterTts> get tts async {
+    if (_ttsCompleter == null) {
+      _ttsCompleter = Completer<FlutterTts>();
+      Future.microtask(() async {
+        try {
+          _log.fine('Creating FlutterTts instance');
+          final instance = FlutterTts();
+          _ttsCompleter!.complete(instance);
+        } catch (e) {
+          _log.warning('Failed to create FlutterTts instance: $e');
+          _ttsCompleter!.completeError(e);
+        }
+      });
     }
-    return _flutterTts!;
+    return _ttsCompleter!.future;
   }
   
   /// Initialize TTS service - called once during app startup
@@ -97,7 +106,7 @@ class TtsService {
   /// Sets up handlers and starts engine initialization in background
   Future<void> _performBasicInit() async {
     try {
-      _setupEventHandlers();
+      await _setupEventHandlers();
       _startEngineInitialization();
       _basicInitComplete = true;
       _log.info('TTS basic initialization complete');
@@ -123,8 +132,9 @@ class TtsService {
   }
   
   /// Set up TTS event handlers (fast operation)
-  void _setupEventHandlers() {
-    _tts.setCompletionHandler(() {
+  Future<void> _setupEventHandlers() async {
+    final ttsInstance = await tts;
+    ttsInstance.setCompletionHandler(() {
       I<TranscriptionCubit>().clear(TranscriptionMode.caption);
       if (_isStopRequested) {
         _notify(cancelHandlers);
@@ -133,11 +143,11 @@ class TtsService {
         _chunks.isEmpty ? _notify(completeHandlers) : _speakNextChunk();
       }
     });
-    _tts.setCancelHandler(() {
+    ttsInstance.setCancelHandler(() {
       I<TranscriptionCubit>().clear(TranscriptionMode.caption);
       _notify(cancelHandlers);
     });
-    _tts.setErrorHandler((e) {
+    ttsInstance.setErrorHandler((e) {
       _log.warning('TtsService error: $e');
       I<TranscriptionCubit>().clear(TranscriptionMode.caption);
       if(e == 'interrupted') {
@@ -148,7 +158,7 @@ class TtsService {
         _notify(errorHandlers);
       }
     });
-    _tts.setVoicesChangedHandler(() {
+    ttsInstance.setVoicesChangedHandler(() {
       _loadAvailableVoices();
     });
   }
@@ -160,7 +170,7 @@ class TtsService {
     await _configureEngine();
     
     // Set speech completion behavior
-    await _tts.awaitSpeakCompletion(true);
+    await (await tts).awaitSpeakCompletion(true);
     
     // Load available voices
     await _loadAvailableVoices();
@@ -173,7 +183,7 @@ class TtsService {
         // Use PlatformChannelGuard to prevent ANR with circuit breaker protection
         final voices = await PlatformChannelGuard.execute<List<dynamic>?>(
           'flutter_tts.getVoices',
-          () async => await _tts.getVoices as List<dynamic>?,
+          () async => await (await tts).getVoices as List<dynamic>?,
           timeout: const Duration(seconds: 5),
           fallbackValue: [],
         );
@@ -219,7 +229,7 @@ class TtsService {
     _isStopRequested = true;
     if (_basicInitComplete) {
       try {
-        var result = await _tts.stop();
+        var result = await (await tts).stop();
         _log.fine('TtsService.stop result: $result');
       } catch (e) {
         _log.warning('TtsService.stop failed: $e');
@@ -266,9 +276,10 @@ class TtsService {
       try {
         _log.fine('TtsService._init retrieve default engine');
         // Use PlatformChannelGuard to prevent ANR with circuit breaker protection
+        final ttsInstance = await tts;
         var defaultEngine = await PlatformChannelGuard.execute<String?>(
           'flutter_tts.getDefaultEngine',
-          () async => await _tts.getDefaultEngine as String?,
+          () async => await ttsInstance.getDefaultEngine as String?,
           timeout: const Duration(seconds: 5),
           fallbackValue: null,
         );
@@ -279,7 +290,7 @@ class TtsService {
           // Use PlatformChannelGuard to prevent ANR with circuit breaker protection
           await PlatformChannelGuard.execute<void>(
             'flutter_tts.setEngine',
-            () => _tts.setEngine(defaultEngine),
+            () => ttsInstance.setEngine(defaultEngine),
             timeout: const Duration(seconds: 5),
           );
           _log.fine('TtsService._init default engine set');
@@ -298,16 +309,17 @@ class TtsService {
     }
     
     try {
+      final ttsInstance = await tts;
       if (isVoiceSelectable && _voices.isNotEmpty) {
         Voice voice = _voices
                 .firstWhereOrNull((v) => v == I<Settings>().getVoice(locale)) ??
             (await defaultVoice(locale))!;
-        await _tts.setVoice({'name': voice.name, 'locale': voice.idiom});
+        await ttsInstance.setVoice({'name': voice.name, 'locale': voice.idiom});
       } else {
         var idiom = await _availableLang(locale);
-        final isAvailable = await _tts.isLanguageAvailable(idiom).timeout(TimeoutConstants.standardTimeout);
+        final isAvailable = await ttsInstance.isLanguageAvailable(idiom).timeout(TimeoutConstants.standardTimeout);
         if (isAvailable) {
-          await _tts.setLanguage(idiom).timeout(TimeoutConstants.standardTimeout);
+          await ttsInstance.setLanguage(idiom).timeout(TimeoutConstants.standardTimeout);
         }
       }
     } catch (e) {
@@ -326,15 +338,16 @@ class TtsService {
 
     try {
       final chunk = _chunks.first;
+      final ttsInstance = await tts;
       I<TranscriptionCubit>()
           .flash(Transcription(chunk, mode: TranscriptionMode.caption));
       final rate = Settings().getDouble(Settings.SPEECH_SPEED) ?? 0.5;
       final volume = Settings().getDouble(Settings.SPEECH_VOLUME) ?? 1.0;
       
-      await _tts.setSpeechRate(rate);
-      await _tts.setVolume(volume);
+      await ttsInstance.setSpeechRate(rate);
+      await ttsInstance.setVolume(volume);
       _log.fine('TtsService._speakNextChunk: $chunk');
-      final result = await _tts.speak(chunk);
+      final result = await ttsInstance.speak(chunk);
       _log.fine('TtsService._speakNextChunk result: $result');
     } catch (e) {
       _log.warning('Failed to speak chunk: $e');
@@ -356,19 +369,20 @@ class TtsService {
     if (!_basicInitComplete) return null;
     
     try {
+      final ttsInstance = await tts;
       var lang = intended.languageCode;
       var ctry = intended.countryCode;
       if (ctry != null) {
-        final isAvailable = await _tts.isLanguageAvailable('$lang-$ctry').timeout(TimeoutConstants.standardTimeout);
+        final isAvailable = await ttsInstance.isLanguageAvailable('$lang-$ctry').timeout(TimeoutConstants.standardTimeout);
         if (isAvailable) {
           return '$lang-$ctry';
         }
         if (lang == 'zh') lang = _chineseLang(ctry);
       }
-      final isLangAvailable = await _tts.isLanguageAvailable(lang).timeout(TimeoutConstants.standardTimeout);
+      final isLangAvailable = await ttsInstance.isLanguageAvailable(lang).timeout(TimeoutConstants.standardTimeout);
       if (isLangAvailable) return lang;
       
-      List<dynamic> locales = await _tts.getLanguages.timeout(TimeoutConstants.standardTimeout);
+      List<dynamic> locales = await ttsInstance.getLanguages.timeout(TimeoutConstants.standardTimeout);
       final alternative = locales.firstWhereOrNull(
           (locale) => locale is String && locale.startsWith(lang));
       return alternative;
