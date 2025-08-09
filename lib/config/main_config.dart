@@ -215,14 +215,24 @@ void registerRepositoriesWeb() {
 }
 
 void registerRepositoriesMobile() {
-  onUpdate() => I<ReplicationBloc>().add(const RplQueued());
+  bool replicationInProgress = false;
+  onUpdate() {
+    if (!replicationInProgress) {
+      replicationInProgress = true;
+      I<ReplicationBloc>().add(RplQueued(onComplete: () {
+        replicationInProgress = false;
+      }));
+    }
+    // Subsequent calls while replication in progress are silently ignored
+  }
+  
   I.registerSingleton<EntitiesRepository<AccountEntity>>(
       AccountsRepositoryRpl(onUpdate: onUpdate));
   I.registerSingleton<EntitiesRepository<VerseEntity>>(
       VersesRepositoryRpl(onUpdate: onUpdate));
   I.registerSingleton<EntitiesRepository<TagEntity>>(
       TagsRepositoryRpl(onUpdate: onUpdate));
-  I.registerSingleton<EntitiesRepository<ScoreEntity>>(ScoresRepositoryRpl());
+  I.registerSingleton<EntitiesRepository<ScoreEntity>>(ScoresRepositoryRpl(onUpdate: onUpdate));
 }
 
 void registerReplicators() {

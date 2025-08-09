@@ -11,7 +11,7 @@ part 'replication_event.dart';
 part 'replication_state.dart';
 
 class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
-
+  
   ReplicationBloc() : super(ReplicationInitial()) {
     on<ReplicationEvent>(
             (event, emit) => emit.forEach(mapEventToState(event),
@@ -37,8 +37,11 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
       await ReplicationService().send();
       yield ReplicationSuccess();
     } on MessageException catch (e) {
-      debugPrint(e.messages['messages']!.join('/n'));
+      debugPrint(e.messages['messages']!.join('\n'));
       yield ReplicationDirty();
+    } finally {
+      // Reset the replication flag regardless of success or failure
+      event.onComplete?.call();
     }
   }
 
@@ -48,7 +51,7 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
       await ReplicationService().receive(all: event.all);
       yield ReplicationSuccess();
     } on MessageException catch (e) {
-      debugPrint(e.messages['messages']!.join('/n'));
+      debugPrint(e.messages['messages']!.join('\n'));
       yield ReplicationFailure(e.messages);
     }
   }
@@ -62,7 +65,7 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
       await ReplicationService().replicate(all: event.all);
       yield ReplicationSuccess();
     } on MessageException catch (e) {
-      debugPrint(e.messages['messages']!.join('/n'));
+      debugPrint(e.messages['messages']!.join('\n'));
       yield ReplicationFailure(e.messages);
     }
   }
@@ -74,7 +77,7 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
       await ReplicationService().clearLocalStorage();
       yield ReplicationSuccess();
     } on MessageException catch (e) {
-      debugPrint(e.messages['messages']!.join('/n'));
+      debugPrint(e.messages['messages']!.join('\n'));
       yield ReplicationFailure(e.messages);
     } finally {
       I<AuthBloc>().add(Revoked());
