@@ -13,14 +13,13 @@ part 'replication_event.dart';
 part 'replication_state.dart';
 
 class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
-  Timer? _debounceTimer;
+  final _debouncer = Debouncer(2000); // 2 second debounce
   
   ReplicationBloc() : super(ReplicationInitial()) {
     on<ReplicationEvent>(
-      (event, emit) => emit.forEach(mapEventToState(event),
-          onData: (ReplicationState result) => result),
-      transformer: sequential(),
-    );
+            (event, emit) => emit.forEach(mapEventToState(event),
+            onData: (ReplicationState result) => result),
+        transformer: sequential());
   }
 
   Stream<ReplicationState> mapEventToState(ReplicationEvent event) async* {
@@ -36,14 +35,14 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
   }
 
   Stream<ReplicationState> mapQueuedToState(RplQueued event) async* {
-    // Cancel any existing timer
-    _debounceTimer?.cancel();
+    // Immediately show progress
+    yield ReplicationInProgress();
     
     // Create a completer to wait for the debounced result
     final completer = Completer<ReplicationState>();
     
-    // Set up debounce timer
-    _debounceTimer = Timer(const Duration(seconds: 2), () async {
+    // Use debouncer to delay execution
+    _debouncer.run(() async {
       try {
         await ReplicationService().send();
         completer.complete(ReplicationSuccess());
@@ -54,9 +53,6 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
         completer.completeError(e);
       }
     });
-    
-    // Immediately show progress
-    yield ReplicationInProgress();
     
     // Wait for debounced result
     try {
@@ -104,11 +100,5 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
     } finally {
       I<AuthBloc>().add(Revoked());
     }
-  }
-  
-  @override
-  Future<void> close() {
-    _debounceTimer?.cancel();
-    return super.close();
   }
 }
