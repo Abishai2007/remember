@@ -61,16 +61,13 @@ class _DeleteOldScoresDialogState extends BaseFormState<DeleteOldScoresDialog> {
     return super.fields(ctx)
       ..addAll([
         DateInput(
-          l10nKey: 'Scores.deleteOld.title',
+          l10nKey: 'Scores.deleteOld.field',
           l10nKeySummary: 'Scores.deleteOld.summary',
           iconData: Icons.delete_sweep_rounded,
           initialValue: LocalDate.today() - 49, // Default to 49 days ago
           onSaved: (value) => _cutoffDate = value,
           onFieldSubmitted: (_) => _saveAndPop(),
-          validator: Validators.compose([
-            Validators.required(ctx),
-            Validators.notAfter(ctx, I<DateService>().today),
-          ]),
+          validator: Validators.required(ctx),
         ),
       ]);
   }
