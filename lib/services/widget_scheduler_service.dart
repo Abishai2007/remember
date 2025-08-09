@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:logging/logging.dart';
@@ -23,6 +25,11 @@ class WidgetSchedulerService {
         return true;
       }
 
+      if (!Platform.isAndroid) {
+        _log.info('Widget scheduling only supported on Android');
+        return true;
+      }
+
       _log.info('Scheduling daily widget updates');
       final result = await _schedulerChannel.invokeMethod('scheduleDailyWidgetUpdate');
       _log.info('Daily widget updates scheduled: $result');
@@ -38,6 +45,11 @@ class WidgetSchedulerService {
     try {
       if (kIsWeb) {
         _log.info('Widget scheduling not applicable on web platform');
+        return true;
+      }
+
+      if (!Platform.isAndroid) {
+        _log.info('Widget scheduling only supported on Android');
         return true;
       }
 

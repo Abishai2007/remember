@@ -1,12 +1,14 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
+import 'package:logging/logging.dart';
 import 'package:repository/repository.dart';
 
 part 'verse.g.dart';
 
 @HiveType(typeId: 10)
 class Verse extends VerseEntity {
+  static final _log = Logger('Verse');
   @HiveField(20)
   final LocalDate? due;
   @HiveField(21)
@@ -37,7 +39,15 @@ class Verse extends VerseEntity {
 
   Verse.fromEntity(VerseEntity entity,
       {this.due, this.color, this.rank = 0, int? modifiedBy})
-      : super(entity.reference ?? '', entity.passage ?? '',
+      : super(
+          entity.reference ?? (() {
+            _log.warning('VerseEntity.reference is null for entity: ${entity.id}');
+            return '';
+          })(),
+          entity.passage ?? (() {
+            _log.warning('VerseEntity.passage is null for entity: ${entity.id}');
+            return '';
+          })(),
             source: entity.source,
             topic: entity.topic,
             image: entity.image,
