@@ -8,7 +8,12 @@ abstract class ReplicationEvent extends Equatable {
 }
 
 class RplQueued extends ReplicationEvent {
-  const RplQueued();
+  final void Function()? onComplete;
+  
+  const RplQueued({this.onComplete});
+  
+  @override
+  List<Object?> get props => [onComplete];
 }
 
 class RplStarted extends ReplicationEvent {

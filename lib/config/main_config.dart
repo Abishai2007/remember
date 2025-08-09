@@ -215,15 +215,15 @@ void registerRepositoriesWeb() {
 }
 
 void registerRepositoriesMobile() {
-  DateTime? lastReplicationTrigger;
+  bool replicationInProgress = false;
   onUpdate() {
-    final now = DateTime.now();
-    if (lastReplicationTrigger == null || 
-        now.difference(lastReplicationTrigger!).inMilliseconds > 100) {
-      lastReplicationTrigger = now;
-      I<ReplicationBloc>().add(const RplQueued());
+    if (!replicationInProgress) {
+      replicationInProgress = true;
+      I<ReplicationBloc>().add(RplQueued(onComplete: () {
+        replicationInProgress = false;
+      }));
     }
-    // Subsequent calls within 100ms are silently ignored to prevent duplicate replication
+    // Subsequent calls while replication in progress are silently ignored
   }
   
   I.registerSingleton<EntitiesRepository<AccountEntity>>(

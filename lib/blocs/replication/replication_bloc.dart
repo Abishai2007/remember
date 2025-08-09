@@ -39,6 +39,9 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
     } on MessageException catch (e) {
       debugPrint(e.messages['messages']!.join('\n'));
       yield ReplicationDirty();
+    } finally {
+      // Reset the replication flag regardless of success or failure
+      event.onComplete?.call();
     }
   }
 
