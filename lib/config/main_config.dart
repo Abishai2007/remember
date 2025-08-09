@@ -215,7 +215,17 @@ void registerRepositoriesWeb() {
 }
 
 void registerRepositoriesMobile() {
-  onUpdate() => I<ReplicationBloc>().add(const RplQueued());
+  DateTime? lastReplicationTrigger;
+  onUpdate() {
+    final now = DateTime.now();
+    if (lastReplicationTrigger == null || 
+        now.difference(lastReplicationTrigger!).inMilliseconds > 100) {
+      lastReplicationTrigger = now;
+      I<ReplicationBloc>().add(const RplQueued());
+    }
+    // Subsequent calls within 100ms are silently ignored to prevent duplicate replication
+  }
+  
   I.registerSingleton<EntitiesRepository<AccountEntity>>(
       AccountsRepositoryRpl(onUpdate: onUpdate));
   I.registerSingleton<EntitiesRepository<VerseEntity>>(

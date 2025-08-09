@@ -1,6 +1,4 @@
 
-import 'dart:async';
-
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:equatable/equatable.dart';
@@ -13,7 +11,6 @@ part 'replication_event.dart';
 part 'replication_state.dart';
 
 class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
-  final _debouncer = Debouncer(2000); // 2 second debounce
   
   ReplicationBloc() : super(ReplicationInitial()) {
     on<ReplicationEvent>(
@@ -35,33 +32,12 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
   }
 
   Stream<ReplicationState> mapQueuedToState(RplQueued event) async* {
-    // Immediately show progress
-    yield ReplicationInProgress();
-    
-    // Create a completer to wait for the debounced result
-    final completer = Completer<ReplicationState>();
-    
-    // Use debouncer to delay execution
-    _debouncer.run(() async {
-      try {
-        await ReplicationService().send();
-        completer.complete(ReplicationSuccess());
-      } on MessageException catch (e) {
-        debugPrint(e.messages['messages']!.join('\n'));
-        completer.complete(ReplicationDirty());
-      } catch (e) {
-        completer.completeError(e);
-      }
-    });
-    
-    // Wait for debounced result
     try {
-      final result = await completer.future.timeout(
-        const Duration(seconds: 10),
-        onTimeout: () => ReplicationDirty(),
-      );
-      yield result;
-    } catch (e) {
+      yield ReplicationInProgress();
+      await ReplicationService().send();
+      yield ReplicationSuccess();
+    } on MessageException catch (e) {
+      debugPrint(e.messages['messages']!.join('\n'));
       yield ReplicationDirty();
     }
   }
