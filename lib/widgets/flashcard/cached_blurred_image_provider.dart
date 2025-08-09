@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:ui' as ui;
+import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,10 +11,17 @@ import 'dart:collection';
 
 /// Parameters for compute-isolated blur operations
 class _BlurParams {
-  final ui.Image image;
+  final Uint8List pixelData;
+  final int width;
+  final int height;
   final double blurSigma;
   
-  const _BlurParams(this.image, this.blurSigma);
+  const _BlurParams({
+    required this.pixelData,
+    required this.width,
+    required this.height,
+    required this.blurSigma,
+  });
 }
 
 /// High-performance image provider that integrates blurred image caching 
@@ -154,60 +162,123 @@ class CachedBlurredImageProvider extends ImageProvider<CachedBlurredImageProvide
 
   /// Apply blur effect with enhanced ANR prevention
   Future<ui.Image> _applyBlurEffect(ui.Image originalImage, double blurSigma) async {
-    // Enhanced ANR prevention: Use compute for heavy blur operations
-    return await compute(_computeBlurEffect, _BlurParams(
-      originalImage,
-      blurSigma,
-    ));
+    try {
+      // Extract raw pixel data from ui.Image on main thread
+      final ByteData? byteData = await originalImage.toByteData(format: ui.ImageByteFormat.rawRgba);
+      if (byteData == null) {
+        throw Exception('Failed to extract pixel data from image');
+      }
+      
+      // Enhanced ANR prevention: Use compute for heavy blur operations on pixel data
+      final blurredPixels = await compute(_computeBlurEffect, _BlurParams(
+        pixelData: byteData.buffer.asUint8List(),
+        width: originalImage.width,
+        height: originalImage.height,
+        blurSigma: blurSigma,
+      ));
+      
+      // Reconstruct ui.Image from blurred pixel data on main thread
+      final completer = Completer<ui.Image>();
+      ui.decodeImageFromPixels(
+        blurredPixels,
+        originalImage.width,
+        originalImage.height,
+        ui.PixelFormat.rgba8888,
+        completer.complete,
+      );
+      return await completer.future;
+    } catch (e) {
+      _log.warning('Error preparing image data for blur: $e');
+      rethrow;
+    }
   }
 
   /// Static method for compute isolation - prevents ANR completely
-  static Future<ui.Image> _computeBlurEffect(_BlurParams params) async {
-    final originalImage = params.image;
-    final blurSigma = params.blurSigma;
+  static Uint8List _computeBlurEffect(_BlurParams params) {
+    final pixelData = params.pixelData;
+    final width = params.width;
+    final height = params.height;
+    final blurSigma = params.blurSigma.clamp(0.5, 25.0); // Prevent excessive blur
     
-    // Calculate optimal size for blur processing - more aggressive downsizing
-    const maxBlurDimension = 400; // Even smaller for better performance
-    final originalWidth = originalImage.width;
-    final originalHeight = originalImage.height;
-    final maxOriginalDimension = originalWidth > originalHeight ? originalWidth : originalHeight;
+    // Simple box blur implementation for isolate-safe blur
+    final radius = (blurSigma * 2).round().clamp(1, 25);
+    final blurredPixels = Uint8List.fromList(pixelData);
     
-    late int targetWidth, targetHeight;
+    // Horizontal pass
+    _applyHorizontalBlur(blurredPixels, width, height, radius);
     
-    if (maxOriginalDimension > maxBlurDimension) {
-      final scale = maxBlurDimension / maxOriginalDimension;
-      targetWidth = (originalWidth * scale).round();
-      targetHeight = (originalHeight * scale).round();
-    } else {
-      targetWidth = originalWidth;
-      targetHeight = originalHeight;
+    // Vertical pass  
+    _applyVerticalBlur(blurredPixels, width, height, radius);
+    
+    return blurredPixels;
+  }
+  
+  /// Apply horizontal blur pass
+  static void _applyHorizontalBlur(Uint8List pixels, int width, int height, int radius) {
+    final temp = Uint8List(pixels.length);
+    
+    for (int y = 0; y < height; y++) {
+      for (int x = 0; x < width; x++) {
+        int r = 0, g = 0, b = 0, a = 0;
+        int count = 0;
+        
+        for (int dx = -radius; dx <= radius; dx++) {
+          final nx = (x + dx).clamp(0, width - 1);
+          final idx = (y * width + nx) * 4;
+          
+          r += pixels[idx];
+          g += pixels[idx + 1];
+          b += pixels[idx + 2];
+          a += pixels[idx + 3];
+          count++;
+        }
+        
+        final idx = (y * width + x) * 4;
+        temp[idx] = r ~/ count;
+        temp[idx + 1] = g ~/ count;
+        temp[idx + 2] = b ~/ count;
+        temp[idx + 3] = a ~/ count;
+      }
     }
-
-    final recorder = ui.PictureRecorder();
-    final canvas = Canvas(recorder);
     
-    // Scale if needed
-    if (targetWidth != originalWidth || targetHeight != originalHeight) {
-      final scaleX = targetWidth / originalWidth;
-      final scaleY = targetHeight / originalHeight;
-      canvas.scale(scaleX, scaleY);
+    // Copy back
+    for (int i = 0; i < pixels.length; i++) {
+      pixels[i] = temp[i];
     }
-
-    // Apply optimized blur with clamped sigma for performance
-    final optimizedSigma = blurSigma.clamp(0.5, 25.0); // Prevent excessive blur
-    final blurPaint = Paint()
-      ..imageFilter = ui.ImageFilter.blur(
-        sigmaX: optimizedSigma,
-        sigmaY: optimizedSigma,
-        tileMode: TileMode.clamp,
-      );
-    canvas.drawImage(originalImage, Offset.zero, blurPaint);
-
-    final picture = recorder.endRecording();
-    final blurredImage = await picture.toImage(targetWidth, targetHeight);
-    picture.dispose();
+  }
+  
+  /// Apply vertical blur pass
+  static void _applyVerticalBlur(Uint8List pixels, int width, int height, int radius) {
+    final temp = Uint8List(pixels.length);
     
-    return blurredImage;
+    for (int x = 0; x < width; x++) {
+      for (int y = 0; y < height; y++) {
+        int r = 0, g = 0, b = 0, a = 0;
+        int count = 0;
+        
+        for (int dy = -radius; dy <= radius; dy++) {
+          final ny = (y + dy).clamp(0, height - 1);
+          final idx = (ny * width + x) * 4;
+          
+          r += pixels[idx];
+          g += pixels[idx + 1];
+          b += pixels[idx + 2];
+          a += pixels[idx + 3];
+          count++;
+        }
+        
+        final idx = (y * width + x) * 4;
+        temp[idx] = r ~/ count;
+        temp[idx + 1] = g ~/ count;
+        temp[idx + 2] = b ~/ count;
+        temp[idx + 3] = a ~/ count;
+      }
+    }
+    
+    // Copy back
+    for (int i = 0; i < pixels.length; i++) {
+      pixels[i] = temp[i];
+    }
   }
 
   @override
