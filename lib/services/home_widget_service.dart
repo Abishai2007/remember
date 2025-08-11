@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:app_core/app_core.dart' show LocalDate, I, L10n, DateService;
+import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
-import 'package:hive_ce_flutter/adapters.dart';
+import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/services/verse_service.dart';
