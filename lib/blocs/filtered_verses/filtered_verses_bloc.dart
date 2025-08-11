@@ -45,7 +45,6 @@ class FilteredVersesBloc
             prev is FilteredVersesSuccess &&
                 listEquals(prev.filteredVerses, next.filteredVerses) &&
                 prev.reviewedTodayFilter.date == next.reviewedTodayFilter.date)
-        .debounceTime(const Duration(seconds: 2))
         .listen((state) {
       if (state is FilteredVersesSuccess && !kIsWeb && Platform.isAndroid) {
         I<HomeWidgetService>().update(state.filteredVerses);

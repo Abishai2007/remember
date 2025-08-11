@@ -30,7 +30,7 @@ class HomeWidgetService {
   HomeWidgetService._internal() {
     // Set up debounced stream processing similar to FilteredVersesBloc
     _updateSubscription = _updateController.stream
-        .debounceTime(const Duration(seconds: 5))
+        .debounceTime(const Duration(seconds: 3))
         .listen((verses) {
       _performUpdate(verses);
     });
