@@ -265,7 +265,7 @@ class _NewScoresState extends State<NewScores> {
         else
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
               child: Center(
                 child: _buildCalendar(
                     ctx, firstSunday, today, startDate, allDayScores),
