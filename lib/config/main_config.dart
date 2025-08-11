@@ -32,7 +32,7 @@ import '../models/models.dart';
 import '../routers/routers.dart';
 import '../services/audio_player_factory.dart';
 import '../services/start_service.dart';
-import '../services/widget_scheduler_service.dart';
+import '../update_home_widget_task.dart';
 import 'config.dart';
 
 Future<void> mainConfig() async {
@@ -75,11 +75,10 @@ Future<void> mainConfig() async {
     // Initialize background task scheduling for home widget updates
     // This ensures the widget refreshes daily even if the app isn't opened
     try {
-      final widgetScheduler = WidgetSchedulerService();
-      await widgetScheduler.scheduleDailyUpdates();
-      Logger('mainConfig').info('Daily widget updates scheduled successfully');
+      await HomeWidgetTask.schedule(storagePath);
+      Logger('mainConfig').info('HomeWidgetTask scheduled successfully');
     } catch (e, stack) {
-      Logger('mainConfig').severe('Failed to schedule daily widget updates: $e\nStack trace: $stack');
+      Logger('mainConfig').severe('Failed to schedule HomeWidgetTask: $e\nStack trace: $stack');
       // Don't fail app startup if background task scheduling fails
     }
   }
