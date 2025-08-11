@@ -16,6 +16,6 @@ class ColorAdapter<T extends Color> extends TypeAdapter<T> {
 
   @override
   void write(BinaryWriter writer, Color obj) {
-    writer.writeInt(obj.value);
+    writer.writeInt(obj.toARGB32());
   }
 }
