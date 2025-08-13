@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:logging/logging.dart';
 import 'package:repository/repository.dart';
 
-import '../blocs/navigation/navigation_cubit.dart';
 import '../paths/paths.dart';
 
 class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
@@ -15,12 +14,6 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
     final uri = _removeTrailingSlash(routeInformation.uri);
     try {
       _log.fine('parseRouteInformation $uri');
-
-      // Ignore home widget launches
-      if (uri.scheme == 'app') {
-        _log.fine('Ignoring home widget launch: $uri');
-        return I<NavigationCubit>().state;
-      }
       final path = AppRoutePath.fromUri(uri);
       if (I<AuthBloc>().state is AuthInitialState) {
         if (path is StartBasePath || path is! StartPath) {

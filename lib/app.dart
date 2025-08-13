@@ -122,20 +122,12 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (!kIsWeb && Platform.isAndroid) {
-      _checkForWidgetLaunch();
       _checkForDeepLinkLaunch();
       HomeWidget.widgetClicked.listen((uri) {
         _log.fine('_AppState.widgetClicked $uri');
         _launchedFromWidget(uri);
       });
     }
-  }
-
-  void _checkForWidgetLaunch() {
-    HomeWidget.initiallyLaunchedFromHomeWidget().then((uri) {
-      _log.fine('_AppState.initiallyLaunchedFromHomeWidget $uri');
-      _launchedFromWidget(uri);
-    });
   }
 
   void _launchedFromWidget(Uri? uri) {
