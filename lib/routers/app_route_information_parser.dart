@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:logging/logging.dart';
 import 'package:repository/repository.dart';
 
+import '../blocs/navigation/navigation_cubit.dart';
+import '../blocs/tab/tab_bloc.dart';
 import '../paths/paths.dart';
 
 class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
@@ -14,6 +16,13 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
     final uri = _removeTrailingSlash(routeInformation.uri);
     try {
       _log.fine('parseRouteInformation $uri');
+      
+      // Skip widget URIs during warm starts (when app is already initialized)
+      if (uri.scheme == 'app' && I<TabBloc>().state.isInitialized) {
+        _log.fine('Ignoring widget URI during warm start: $uri');
+        return I<NavigationCubit>().state;
+      }
+      
       final path = AppRoutePath.fromUri(uri);
       if (I<AuthBloc>().state is AuthInitialState) {
         if (path is StartBasePath || path is! StartPath) {
