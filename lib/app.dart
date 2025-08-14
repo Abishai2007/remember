@@ -35,6 +35,10 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    
+    // Update date immediately on app start to ensure blocs have current date
+    DateService().updateToday();
+    
     WidgetsBinding.instance.addObserver(this);
     if (!kIsWeb) {
       RatingService().countDownToRating();
