@@ -32,8 +32,6 @@ class StringInput extends StatefulWidget {
   final FormFieldSetter<String>? onSaved;
   final void Function(String)? onFieldSubmitted;
   final Widget Function(BuildContext, EditableTextState)? contextMenuBuilder;
-  final ScrollController? scrollController;
-  final bool enableHorizontalScrollingOnIOS;
 
   const StringInput(
       {super.key,
@@ -60,9 +58,7 @@ class StringInput extends StatefulWidget {
       this.onChanged,
       this.onSaved,
       this.onFieldSubmitted,
-      this.contextMenuBuilder,
-      this.scrollController,
-      this.enableHorizontalScrollingOnIOS = true});
+      this.contextMenuBuilder});
 
   @override
   State<StringInput> createState() => _StringInputState();
@@ -70,21 +66,12 @@ class StringInput extends StatefulWidget {
 
 class _StringInputState extends State<StringInput> {
   late final FocusNode _focusNode;
-  ScrollController? _scrollController;
 
   @override
   void initState() {
     super.initState();
     _focusNode = widget.focusNode ?? FocusNode();
     _focusNode.addListener(_onFocusChange);
-
-    // Initialize scroll controller for horizontal scrolling on iOS
-    if (widget.enableHorizontalScrollingOnIOS &&
-        widget.maxLines == 1 &&
-        !kIsWeb &&
-        Platform.isIOS) {
-      _scrollController = widget.scrollController ?? ScrollController();
-    }
   }
 
   @override
@@ -130,25 +117,10 @@ class _StringInputState extends State<StringInput> {
       // If no context menu builder is provided, use the default one which shows Flutter's standard menu items
       contextMenuBuilder:
           widget.contextMenuBuilder ?? _defaultContextMenuBuilder,
-      scrollController: _scrollController,
+      scrollPhysics: (widget.maxLines == 1 && !kIsWeb && Platform.isIOS)
+          ? const AlwaysScrollableScrollPhysics()
+          : null,
     );
-
-    // Wrap with GestureDetector for iOS horizontal scrolling
-    if (_scrollController != null) {
-      return GestureDetector(
-        onPanUpdate: (details) {
-          // Handle horizontal pan gestures for scrolling text content
-          if (_scrollController!.hasClients) {
-            final double delta = details.delta.dx;
-            final double currentOffset = _scrollController!.offset;
-            final double newOffset = (currentOffset - delta * 2.0)
-                .clamp(0.0, _scrollController!.position.maxScrollExtent);
-            _scrollController!.jumpTo(newOffset);
-          }
-        },
-        child: textField,
-      );
-    }
 
     return textField;
   }
@@ -188,9 +160,6 @@ class _StringInputState extends State<StringInput> {
     _focusNode.removeListener(_onFocusChange);
     if (widget.focusNode == null) {
       _focusNode.dispose();
-    }
-    if (_scrollController != null && widget.scrollController == null) {
-      _scrollController!.dispose();
     }
     super.dispose();
   }
