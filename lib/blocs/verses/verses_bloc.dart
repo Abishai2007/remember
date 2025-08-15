@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/verses/verses_event.dart';
 import 'package:remem_me/services/verse_service.dart';
+import 'package:remem_me/util/verse_util.dart';
 import 'package:repository/repository.dart';
 
 import '../../models/verse.dart';
@@ -70,6 +71,8 @@ class VersesBloc extends EntitiesBloc<VerseEntity, Verse> {
   Stream<EntitiesState<VerseEntity>> _mapAccountModifiedToState() async* {
     final state = this.state;
     if (state is EntitiesLoadSuccess<Verse>) {
+      // Clear cached regex patterns when account language changes
+      VerseUtil.clearPatternCache();
       yield state.copyWith(isUpdating: true);
       final verses = await toModels(state.items);
       yield EntitiesLoadSuccess<Verse>(verses);

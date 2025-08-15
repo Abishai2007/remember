@@ -35,9 +35,13 @@ class VerseService {
     final reviewLimit = _account.reviewLimit;
     final reviewFrequency = _account.reviewFrequency;
     final deviceId = I<Settings>().deviceId;
-    final args = FromEntitiesArgs(
-        entities, books, reviewLimit, reviewFrequency, deviceId);
-    return compute(VerseUtil.fromEntities, args);
+    
+    // Use optimized version with precompiled patterns for better performance
+    final langRef = _account.langRef.toString();
+    final precompiledPatterns = VerseUtil.getPrecompiledPatterns(langRef, books);
+    final args = FromEntitiesArgsOptimized(
+        entities, books, precompiledPatterns, reviewLimit, reviewFrequency, deviceId);
+    return compute(VerseUtil.fromEntitiesOptimized, args);
   }
 
   Verse committed(Verse v) {
