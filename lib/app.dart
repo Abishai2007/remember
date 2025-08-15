@@ -35,6 +35,10 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    
+    // Update date immediately on app start to ensure blocs have current date
+    DateService().updateToday();
+    
     WidgetsBinding.instance.addObserver(this);
     if (!kIsWeb) {
       RatingService().countDownToRating();
@@ -122,7 +126,6 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (!kIsWeb && Platform.isAndroid) {
-      _checkForWidgetLaunch();
       _checkForDeepLinkLaunch();
       HomeWidget.widgetClicked.listen((uri) {
         _log.fine('_AppState.widgetClicked $uri');
@@ -131,18 +134,11 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     }
   }
 
-  void _checkForWidgetLaunch() {
-    HomeWidget.initiallyLaunchedFromHomeWidget().then((uri) {
-      _log.fine('_AppState.initiallyLaunchedFromHomeWidget $uri');
-      _launchedFromWidget(uri);
-    });
-  }
-
   void _launchedFromWidget(Uri? uri) {
     if (uri != null && uri.scheme == 'app') {
       _log.fine('_launchedFromWidget $uri');
       if (HomePath.matches(uri)) {
-        I<NavigationCubit>().go(HomePath.fromUri(uri), propagates: true);
+        I<NavigationCubit>().go(HomePath.fromUri(uri), propagates: false);
       }
     }
   }

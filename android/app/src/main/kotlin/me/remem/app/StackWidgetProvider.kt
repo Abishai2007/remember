@@ -17,6 +17,12 @@ import org.json.JSONTokener
 import kotlinx.coroutines.*
 import android.util.Log
 
+/**
+ * Launch with
+ * `adb shell am start -a es.antonborri.home_widget.action.LAUNCH -d "app://remem.me/verses/695306087601153" -n me.remem.app/.MainActivity`
+ * Update with
+ * `adb shell am broadcast -a es.antonborri.home_widget.action.BACKGROUND -n me.remem.app/.HomeWidgetBackgroundReceiver`
+ */
 class StackWidgetProvider : HomeWidgetProvider() {
     companion object {
         private const val TAG = "StackWidgetProvider"

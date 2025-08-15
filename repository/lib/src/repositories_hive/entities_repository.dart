@@ -1,31 +1,27 @@
+import 'dart:math' as math;
+
 import 'package:app_core/app_core.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:logging/logging.dart';
 import 'package:repository/repository.dart';
 
-abstract class EntitiesRepositoryHive<T extends Entity> // todo: use LazyBox
+abstract class EntitiesRepositoryHive<T extends Entity>
     extends EntitiesRepository<T> {
   static final _log = Logger('EntitiesRepositoryHive');
   final Type entityType = Entity;
 
   EntitiesRepositoryHive();
 
-  /// Whether this repository should use LazyBox for better memory management
+  /// Whether this repository should use LazyBox for read operations
   /// Override in subclasses for large collections (verses, scores, tags)
   bool get useLazyBox => false;
   
-  /// Whether this repository should use IsolatedHive for complete ANR prevention
-  /// Override in subclasses for maximum ANR protection (future migration)
-  bool get useIsolatedHive => false;
 
   Future<void> clear([int? accountId]) async {
     final boxName = repositoryKey(entityType, id: accountId);
     if (await Hive.boxExists(boxName)) {
       // Close any open boxes before deleting
-      if (useIsolatedHive) {
-        // IsolatedHive handles closing automatically
-        await IsolatedHive.deleteBoxFromDisk(boxName);
-      } else if (useLazyBox && Hive.isBoxOpen(boxName)) {
+      if (useLazyBox && Hive.isBoxOpen(boxName)) {
         await Hive.lazyBox(boxName).close();
         Hive.deleteBoxFromDisk(boxName);
       } else if (!useLazyBox && Hive.isBoxOpen(boxName)) {
@@ -45,9 +41,8 @@ abstract class EntitiesRepositoryHive<T extends Entity> // todo: use LazyBox
       return []; // fail silently   RETURN
     }
 
-    if (useIsolatedHive) {
-      return _readListFromIsolatedBox(boxName, deleted: deleted, since: since);
-    } else if (useLazyBox) {
+    // Use LazyBox for memory efficient reads, fallback to regular Box
+    if (useLazyBox) {
       return _readListFromLazyBox(boxName, deleted: deleted, since: since);
     } else {
       final box = await I<HiveService>().getBox<T>(boxName);
@@ -60,76 +55,83 @@ abstract class EntitiesRepositoryHive<T extends Entity> // todo: use LazyBox
   }
 
   /// Read all entities from LazyBox with filtering
-  /// Processes keys incrementally to prevent memory spikes on large datasets
+  /// Uses batch reading for optimal performance on large datasets
   Future<List<T>> _readListFromLazyBox(String boxName, 
       {bool? deleted, int? since}) async {
     final lazyBox = await I<HiveService>().getLazyBox<T>(boxName);
     _log.fine('Reading entities from LazyBox ${lazyBox.name}: ${lazyBox.length} total');
     
-    final entities = <T>[];
-    int processed = 0;
-    const yieldInterval = 50; // Yield control every 50 items
+    final keys = lazyBox.keys.toList();
+    if (keys.isEmpty) return <T>[];
     
-    // Process keys incrementally using iterator - avoids materializing all keys
-    for (final key in lazyBox.keys) {
-      // Yield control periodically to prevent ANR
-      if (processed % yieldInterval == 0) {
-        await Future.delayed(Duration.zero);
+    // Batch reading optimization: Process keys in parallel batches
+    return await _readEntitiesBatched(lazyBox, keys, deleted: deleted, since: since);
+  }
+
+  /// Batch read entities for optimal performance
+  /// Reduces individual async calls from N to batches, with parallel processing
+  Future<List<T>> _readEntitiesBatched(LazyBox<T> lazyBox, List<dynamic> keys,
+      {bool? deleted, int? since}) async {
+    final entities = <T>[];
+    const batchSize = 100; // Process 100 entities per batch for optimal performance
+    const concurrentBatches = 3; // Run up to 3 batches in parallel
+    
+    // Process keys in batches with controlled parallelism
+    for (int i = 0; i < keys.length; i += batchSize * concurrentBatches) {
+      final batchFutures = <Future<List<T>>>[];
+      
+      // Create concurrent batch futures
+      for (int j = 0; j < concurrentBatches && (i + j * batchSize) < keys.length; j++) {
+        final batchStart = i + j * batchSize;
+        final batchEnd = math.min(batchStart + batchSize, keys.length);
+        final batchKeys = keys.sublist(batchStart, batchEnd);
+        
+        batchFutures.add(_processBatch(lazyBox, batchKeys, deleted: deleted, since: since));
       }
       
-      try {
-        final entity = await lazyBox.get(key);
-        if (entity != null) {
+      // Wait for all batches in this group to complete
+      final batchResults = await Future.wait(batchFutures);
+      for (final batchEntities in batchResults) {
+        entities.addAll(batchEntities);
+      }
+      
+      // Yield control between batch groups to prevent ANR
+      if (i + batchSize * concurrentBatches < keys.length) {
+        await Future.delayed(Duration.zero);
+      }
+    }
+    
+    _log.fine('Batch read completed: ${entities.length} entities loaded from ${keys.length} keys');
+    return entities;
+  }
+
+  /// Process a single batch of keys in parallel
+  Future<List<T>> _processBatch(LazyBox<T> lazyBox, List<dynamic> batchKeys,
+      {bool? deleted, int? since}) async {
+    final entities = <T>[];
+    
+    // Read all entities in this batch concurrently
+    final entityFutures = batchKeys.map((key) => lazyBox.get(key)).toList();
+    final batchEntities = await Future.wait(entityFutures);
+    
+    // Apply filters and collect valid entities
+    for (int i = 0; i < batchEntities.length; i++) {
+      final entity = batchEntities[i];
+      if (entity != null) {
+        try {
           // Apply filters
           if (deleted != null && entity.deleted != deleted) continue;
           if (since != null && entity.modified < since) continue;
           entities.add(entity);
+        } catch (e) {
+          _log.warning('Failed to process entity with key ${batchKeys[i]}: $e');
         }
-      } catch (e) {
-        _log.warning('Failed to read entity with key $key: $e');
       }
-      
-      processed++;
     }
     
     return entities;
   }
   
-  /// Read all entities from IsolatedBox with filtering
-  /// All operations run in separate isolate for complete ANR prevention
-  /// Note: IsolatedBox keys must be materialized due to isolate communication limitations
-  Future<List<T>> _readListFromIsolatedBox(String boxName, 
-      {bool? deleted, int? since}) async {
-    final isolatedBox = await I<HiveService>().getIsolatedBox<T>(boxName);
-    _log.fine('Reading entities from IsolatedBox ${isolatedBox.name}: ${await isolatedBox.length} total');
-    
-    final entities = <T>[];
-    final keys = (await isolatedBox.keys).toList();
-    
-    // Process in larger batches for isolate efficiency
-    // Isolate communication has overhead, so fewer round trips are better
-    const batchSize = 100;
-    for (int i = 0; i < keys.length; i += batchSize) {
-      final batchEnd = (i + batchSize > keys.length) ? keys.length : i + batchSize;
-      final batchKeys = keys.skip(i).take(batchEnd - i).toList();
-      
-      // Batch read from isolate - more efficient than individual gets
-      final batchEntities = await Future.wait(
-        batchKeys.map((key) => isolatedBox.get(key)).cast<Future<T?>>()
-      );
-      
-      for (final entity in batchEntities) {
-        if (entity != null) {
-          // Apply filters
-          if (deleted != null && entity.deleted != deleted) continue;
-          if (since != null && entity.modified < since) continue;
-          entities.add(entity);
-        }
-      }
-    }
-    
-    return entities;
-  }
 
   @override
   Future<List<T>> createList(List<T> entities) {
@@ -138,10 +140,54 @@ abstract class EntitiesRepositoryHive<T extends Entity> // todo: use LazyBox
 
   @override
   Future<List<T>> updateList(List<T> entities) async {
-    for (var entity in entities) {
-      await update(entity);
-    }
+    if (entities.isEmpty) return entities;
+    
+    // Single box access for entire batch - major performance improvement
+    final boxName = repositoryKey(entityType,
+        id: entities.first is Accountable ? (entities.first as Accountable).accountId : null);
+    
+    // Get the appropriate box type
+    final box = useLazyBox 
+        ? await I<HiveService>().getLazyBox<T>(boxName)
+        : await I<HiveService>().getBox<T>(boxName);
+    
+    // Unified batch processing with yielding to prevent ANR
+    await _processBatchUpdates(entities, box);
+    
     return entities;
+  }
+
+  /// Process entity updates in batches with yielding to prevent ANR
+  /// Works with both LazyBox and regular Box types
+  Future<void> _processBatchUpdates<BoxType>(List<T> entities, BoxType box) async {
+    const batchSize = 25; // Small batches to prevent ANR while maximizing throughput
+    
+    for (int i = 0; i < entities.length; i += batchSize) {
+      final batchEnd = math.min(i + batchSize, entities.length);
+      
+      // Process current batch
+      for (int j = i; j < batchEnd; j++) {
+        final entity = entities[j];
+        try {
+          final entityKey = entity.id.toString();
+          final shouldDelete = entity.deleted && I<AuthBloc>().state is AccessLocal;
+          
+          if (shouldDelete) {
+            await (box as dynamic).delete(entityKey);
+          } else {
+            await (box as dynamic).put(entityKey, entity);
+          }
+        } catch (e) {
+          _log.warning('Failed to update entity ${entity.id} in batch: $e');
+          // Continue processing other entities in batch
+        }
+      }
+      
+      // Yield control between batches to prevent ANR
+      if (batchEnd < entities.length) {
+        await Future.delayed(Duration.zero);
+      }
+    }
   }
 
   @override
@@ -154,10 +200,8 @@ abstract class EntitiesRepositoryHive<T extends Entity> // todo: use LazyBox
   Future<T?> read(int id, {int? accountId}) async {
     final boxName = repositoryKey(entityType, id: accountId);
     
-    if (useIsolatedHive) {
-      final isolatedBox = await I<HiveService>().getIsolatedBox<T>(boxName);
-      return await isolatedBox.get(id.toString());
-    } else if (useLazyBox) {
+    // Use LazyBox for memory efficient reads, fallback to regular Box
+    if (useLazyBox) {
       final lazyBox = await I<HiveService>().getLazyBox<T>(boxName);
       return await lazyBox.get(id.toString());
     } else {
@@ -174,12 +218,8 @@ abstract class EntitiesRepositoryHive<T extends Entity> // todo: use LazyBox
     final boxName = repositoryKey(entityType,
         id: entity is Accountable ? entity.accountId : null);
     
-    if (useIsolatedHive) {
-      final isolatedBox = await I<HiveService>().getIsolatedBox<T>(boxName);
-      (entity.deleted && I<AuthBloc>().state is AccessLocal)
-          ? await isolatedBox.delete(entity.id.toString())
-          : await isolatedBox.put(entity.id.toString(), entity);
-    } else if (useLazyBox) {
+    // Use LazyBox for writes when available, fallback to regular Box
+    if (useLazyBox) {
       final lazyBox = await I<HiveService>().getLazyBox<T>(boxName);
       (entity.deleted && I<AuthBloc>().state is AccessLocal)
           ? await lazyBox.delete(entity.id.toString())
@@ -198,10 +238,8 @@ abstract class EntitiesRepositoryHive<T extends Entity> // todo: use LazyBox
     final boxName = repositoryKey(entityType,
         id: entity is Accountable ? entity.accountId : null);
     
-    if (useIsolatedHive) {
-      final isolatedBox = await I<HiveService>().getIsolatedBox<T>(boxName);
-      await isolatedBox.delete(entity.id.toString());
-    } else if (useLazyBox) {
+    // Use LazyBox for deletes when available, fallback to regular Box
+    if (useLazyBox) {
       final lazyBox = await I<HiveService>().getLazyBox<T>(boxName);
       await lazyBox.delete(entity.id.toString());
     } else {

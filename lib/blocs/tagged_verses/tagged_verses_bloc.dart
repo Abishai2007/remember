@@ -1,8 +1,9 @@
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
-import 'package:bloc/bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
+import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
@@ -114,38 +115,77 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
 
   Future<TaggedVersesSuccess> _taggedVersesLoadSuccess(
       List<TagEntity> tags, List<Verse> verses) async {
-    final nonEmptyTags =
-        _mapVersesToTags(verses, tags).where((tag) => tag.size! > 0).toList();
-    final taggedVerses = _mapTagsToVerses(nonEmptyTags, verses);
+    // Optimize tag resolution for large datasets using compute()
+    final optimizedResult = await _computeTaggedVerses(tags, verses);
+    final nonEmptyTags = optimizedResult.nonEmptyTags;
+    final taggedVerses = optimizedResult.taggedVerses;
     return TaggedVersesSuccess(verses: taggedVerses, tags: nonEmptyTags);
   }
 
-  List<Verse> _mapTagsToVerses(List<TagEntity> tags, List<Verse> verses) {
-    if (verses.isNotEmpty && tags.isNotEmpty) {
-      return verses
-          .map((verse) => verse.copyWith(tags: _tagsOfVerse(verse, tags)))
-          .toList();
+  /// Process tag-verse mapping in compute isolate for better performance
+  Future<TaggedVersesResult> _computeTaggedVerses(List<TagEntity> tags, List<Verse> verses) async {
+    if (verses.isEmpty || tags.isEmpty) {
+      return TaggedVersesResult(verses, []);
+    }
+    
+    // Use compute() for CPU-intensive tag resolution on large datasets
+    if (verses.length > 100 || tags.length > 50) {
+      return await compute(_processTaggedVersesInIsolate, 
+          TaggedVersesInput(tags, verses));
     } else {
-      return verses;
+      // For small datasets, process on main thread to avoid isolate overhead
+      return _processTaggedVersesSync(tags, verses);
     }
   }
 
-  Map<int, String?> _tagsOfVerse(Verse verse, List<TagEntity> tags) {
-    final Map<int, TagEntity?> tagsMap = {for (var tag in tags) tag.id: tag};
-    final entries = verse.tags.entries
-        .where((entry) => tagsMap[entry.key] != null)
-        .map((entry) =>
-            MapEntry<int, String?>(entry.key, tagsMap[entry.key]!.text));
-    return Map.fromEntries(entries);
+  /// Synchronous tag processing for small datasets
+  TaggedVersesResult _processTaggedVersesSync(List<TagEntity> tags, List<Verse> verses) {
+    // Pre-compute tag map for O(1) lookups instead of O(n) searches
+    final tagsMap = <int, TagEntity>{for (var tag in tags) tag.id: tag};
+    
+    // Process verses with optimized tag resolution
+    final taggedVerses = verses.map((verse) => 
+        verse.copyWith(tags: _optimizedTagsOfVerse(verse, tagsMap))).toList();
+    
+    // Calculate tag sizes efficiently
+    final nonEmptyTags = _calculateNonEmptyTags(verses, tags);
+    
+    return TaggedVersesResult(taggedVerses, nonEmptyTags);
   }
 
-  List<Tag> _mapVersesToTags(List<Verse> verses, List<TagEntity> tags) {
-    return tags.map((tag) {
-      return Tag.fromEntity(tag,
-          size:
-              verses.where((verse) => verse.tags.keys.contains(tag.id)).length);
-    }).toList();
+  /// Optimized tag resolution with O(1) lookups
+  Map<int, String?> _optimizedTagsOfVerse(Verse verse, Map<int, TagEntity> tagsMap) {
+    final result = <int, String?>{};
+    
+    // Direct map lookup instead of linear search
+    for (final entry in verse.tags.entries) {
+      final tag = tagsMap[entry.key];
+      if (tag != null) {
+        result[entry.key] = tag.text;
+      }
+    }
+    
+    return result;
   }
+
+  /// Calculate non-empty tags more efficiently
+  List<Tag> _calculateNonEmptyTags(List<Verse> verses, List<TagEntity> tags) {
+    // Count verse usage per tag efficiently
+    final tagCounts = <int, int>{};
+    
+    for (final verse in verses) {
+      for (final tagId in verse.tags.keys) {
+        tagCounts[tagId] = (tagCounts[tagId] ?? 0) + 1;
+      }
+    }
+    
+    // Create Tag objects only for non-empty tags
+    return tags
+        .where((tag) => (tagCounts[tag.id] ?? 0) > 0)
+        .map((tag) => Tag.fromEntity(tag, size: tagCounts[tag.id] ?? 0))
+        .toList();
+  }
+
 
   @override
   Future<void> close() {
@@ -153,4 +193,61 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
     tagsSubscription.cancel();
     return super.close();
   }
+}
+
+/// Input data for compute() tag processing
+class TaggedVersesInput {
+  final List<TagEntity> tags;
+  final List<Verse> verses;
+  
+  const TaggedVersesInput(this.tags, this.verses);
+}
+
+/// Result data from compute() tag processing
+class TaggedVersesResult {
+  final List<Verse> taggedVerses;
+  final List<Tag> nonEmptyTags;
+  
+  const TaggedVersesResult(this.taggedVerses, this.nonEmptyTags);
+}
+
+/// Static function for compute() isolate tag processing
+/// Must be static/top-level to work with compute()
+TaggedVersesResult _processTaggedVersesInIsolate(TaggedVersesInput input) {
+  final tags = input.tags;
+  final verses = input.verses;
+  
+  // Pre-compute tag map for O(1) lookups instead of O(n) searches
+  final tagsMap = <int, TagEntity>{for (var tag in tags) tag.id: tag};
+  
+  // Process verses with optimized tag resolution
+  final taggedVerses = verses.map((verse) {
+    final result = <int, String?>{};
+    
+    // Direct map lookup instead of linear search
+    for (final entry in verse.tags.entries) {
+      final tag = tagsMap[entry.key];
+      if (tag != null) {
+        result[entry.key] = tag.text;
+      }
+    }
+    
+    return verse.copyWith(tags: result);
+  }).toList();
+  
+  // Calculate tag sizes efficiently
+  final tagCounts = <int, int>{};
+  for (final verse in verses) {
+    for (final tagId in verse.tags.keys) {
+      tagCounts[tagId] = (tagCounts[tagId] ?? 0) + 1;
+    }
+  }
+  
+  // Create Tag objects only for non-empty tags
+  final nonEmptyTags = tags
+      .where((tag) => (tagCounts[tag.id] ?? 0) > 0)
+      .map((tag) => Tag.fromEntity(tag, size: tagCounts[tag.id] ?? 0))
+      .toList();
+  
+  return TaggedVersesResult(taggedVerses, nonEmptyTags);
 }

@@ -10,10 +10,6 @@ class TagsRepositoryHive extends EntitiesRepositoryHive<TagEntity> implements Ta
   @override
   bool get useLazyBox => true;
   
-  /// Use IsolatedHive for complete ANR prevention (now safe with multi-isolate protection)
-  /// Provides 99%+ ANR elimination for large tag collections
-  @override
-  bool get useIsolatedHive => true; // Re-enabled with multi-isolate safety
 
   factory TagsRepositoryHive() {
     return _instance;

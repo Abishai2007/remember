@@ -12,7 +12,6 @@ class MockBox extends Mock implements Box<ScoreEntity> {}
 
 class MockLazyBox extends Mock implements LazyBox<ScoreEntity> {}
 
-class MockIsolatedBox extends Mock implements IsolatedBox<ScoreEntity> {}
 
 class MockDateService extends Mock implements DateService {
   @override
@@ -28,7 +27,6 @@ void main() {
   late MockHiveService mockHive;
   late MockBox mockBox;
   late MockLazyBox mockLazyBox;
-  late MockIsolatedBox mockIsolatedBox;
   late MockDateService mockDateService;
 
   setUpAll(() {
@@ -53,7 +51,6 @@ void main() {
     mockHive = MockHiveService();
     mockBox = MockBox();
     mockLazyBox = MockLazyBox();
-    mockIsolatedBox = MockIsolatedBox();
     
     // Mock regular Box methods
     when(() => mockBox.deleteAll(any())).thenAnswer((_) async {});
@@ -66,25 +63,17 @@ void main() {
     when(() => mockLazyBox.keys).thenReturn([]);
     when(() => mockLazyBox.get(any())).thenAnswer((_) async => null);
     
-    // Mock IsolatedBox methods (now primary path since useIsolatedHive = true)
-    when(() => mockIsolatedBox.deleteAll(any())).thenAnswer((_) async {});
-    when(() => mockIsolatedBox.put(any(), any())).thenAnswer((_) async {});
-    when(() => mockIsolatedBox.isEmpty).thenAnswer((_) async => false);
-    when(() => mockIsolatedBox.keys).thenAnswer((_) async => []);
-    when(() => mockIsolatedBox.get(any())).thenAnswer((_) async => null);
 
     mockDateService = MockDateService();
     I.registerSingleton<DateService>(mockDateService);
 
     repository = ScoresRepositoryHive();
 
-    // Mock the getBox, getLazyBox, and getIsolatedBox methods
+    // Mock the getBox and getLazyBox methods
     when(() => mockHive.getBox<ScoreEntity>(any()))
         .thenAnswer((_) async => mockBox);
     when(() => mockHive.getLazyBox<ScoreEntity>(any()))
         .thenAnswer((_) async => mockLazyBox);
-    when(() => mockHive.getIsolatedBox<ScoreEntity>(any()))
-        .thenAnswer((_) async => mockIsolatedBox);
     I.registerSingleton<HiveService>(mockHive);
 
     // Register fallback values for ScoreEntity
@@ -112,22 +101,22 @@ void main() {
               change: 10,
               modified: 0),
         ];
-        // Mock IsolatedBox since useIsolatedHive = true
-        when(() => mockIsolatedBox.isEmpty).thenAnswer((_) async => false);
-        when(() => mockIsolatedBox.keys).thenAnswer((_) async => ['test']);
-        when(() => mockIsolatedBox.get('test')).thenAnswer((_) async => scores[0]);
+        // Mock LazyBox since useLazyBox = true
+        when(() => mockLazyBox.isEmpty).thenReturn(false);
+        when(() => mockLazyBox.keys).thenReturn(['test']);
+        when(() => mockLazyBox.get('test')).thenAnswer((_) async => scores[0]);
 
         await repository.scorePurge(1);
 
-        verifyNever(() => mockIsolatedBox.deleteAll(any()));
+        verifyNever(() => mockLazyBox.deleteAll(any()));
       });
 
       test('should not purge if box is empty', () async {
-        when(() => mockIsolatedBox.isEmpty).thenAnswer((_) async => true);
+        when(() => mockLazyBox.isEmpty).thenReturn(true);
 
         await repository.scorePurge(1);
 
-        verifyNever(() => mockIsolatedBox.deleteAll(any()));
+        verifyNever(() => mockLazyBox.deleteAll(any()));
       });
 
       test('should purge if last score date is older than today', () async {
@@ -142,27 +131,27 @@ void main() {
               change: 10,
               modified: 0),
         ];
-        when(() => mockIsolatedBox.isEmpty).thenAnswer((_) async => false);
-        when(() => mockIsolatedBox.keys).thenAnswer((_) async => ['1']);
-        when(() => mockIsolatedBox.get('1')).thenAnswer((_) async => scores[0]);
+        when(() => mockLazyBox.isEmpty).thenReturn(false);
+        when(() => mockLazyBox.keys).thenReturn(['1']);
+        when(() => mockLazyBox.get('1')).thenAnswer((_) async => scores[0]);
 
         // This will use the actual ScoreUtil.obsoleteScoreKeys
         await repository.scorePurge(1);
 
         // The ScoreUtil.obsoleteScoreKeys would return the keys to delete
         // For this test, it would return an empty list since there's only one score per vkey
-        verify(() => mockIsolatedBox.deleteAll(any())).called(1);
+        verify(() => mockLazyBox.deleteAll(any())).called(1);
       });
 
       test('should handle null return when getting the last score date',
           () async {
-        when(() => mockIsolatedBox.isEmpty).thenAnswer((_) async => false);
-        when(() => mockIsolatedBox.keys).thenAnswer((_) async => ['1']);
-        when(() => mockIsolatedBox.get('1')).thenAnswer((_) async => null);
+        when(() => mockLazyBox.isEmpty).thenReturn(false);
+        when(() => mockLazyBox.keys).thenReturn(['1']);
+        when(() => mockLazyBox.get('1')).thenAnswer((_) async => null);
 
         await repository.scorePurge(1);
 
-        verifyNever(() => mockIsolatedBox.deleteAll(any()));
+        verifyNever(() => mockLazyBox.deleteAll(any()));
       });
 
       test('should not purge new scores or high scores', () async {
@@ -241,26 +230,26 @@ void main() {
               modified: 0),
         ];
 
-        when(() => mockIsolatedBox.isEmpty).thenAnswer((_) async => false);
-        when(() => mockIsolatedBox.keys).thenAnswer((_) async => ['1', '2', '11', '12', '13', '14', '15', '16', '17', '18']);
+        when(() => mockLazyBox.isEmpty).thenReturn(false);
+        when(() => mockLazyBox.keys).thenReturn(['1', '2', '11', '12', '13', '14', '15', '16', '17', '18']);
         
         // Mock getting individual scores
-        when(() => mockIsolatedBox.get('1')).thenAnswer((_) async => scores[0]);
-        when(() => mockIsolatedBox.get('2')).thenAnswer((_) async => scores[1]);
-        when(() => mockIsolatedBox.get('11')).thenAnswer((_) async => scores[2]);
-        when(() => mockIsolatedBox.get('12')).thenAnswer((_) async => scores[3]);
-        when(() => mockIsolatedBox.get('13')).thenAnswer((_) async => scores[4]);
-        when(() => mockIsolatedBox.get('14')).thenAnswer((_) async => scores[5]);
-        when(() => mockIsolatedBox.get('15')).thenAnswer((_) async => scores[6]);
-        when(() => mockIsolatedBox.get('16')).thenAnswer((_) async => scores[7]);
-        when(() => mockIsolatedBox.get('17')).thenAnswer((_) async => scores[8]);
-        when(() => mockIsolatedBox.get('18')).thenAnswer((_) async => scores[9]);
+        when(() => mockLazyBox.get('1')).thenAnswer((_) async => scores[0]);
+        when(() => mockLazyBox.get('2')).thenAnswer((_) async => scores[1]);
+        when(() => mockLazyBox.get('11')).thenAnswer((_) async => scores[2]);
+        when(() => mockLazyBox.get('12')).thenAnswer((_) async => scores[3]);
+        when(() => mockLazyBox.get('13')).thenAnswer((_) async => scores[4]);
+        when(() => mockLazyBox.get('14')).thenAnswer((_) async => scores[5]);
+        when(() => mockLazyBox.get('15')).thenAnswer((_) async => scores[6]);
+        when(() => mockLazyBox.get('16')).thenAnswer((_) async => scores[7]);
+        when(() => mockLazyBox.get('17')).thenAnswer((_) async => scores[8]);
+        when(() => mockLazyBox.get('18')).thenAnswer((_) async => scores[9]);
 
         // The actual ScoreUtil.obsoleteScoreKeys would identify the first score as obsolete
         await repository.scorePurge(1);
 
         // Verify deleteAll is called with the correct key
-        verify(() => mockIsolatedBox.deleteAll(['1'])).called(1);
+        verify(() => mockLazyBox.deleteAll(['1'])).called(1);
       });
     });
   });

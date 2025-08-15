@@ -15,10 +15,6 @@ class ScoresRepositoryHive extends EntitiesRepositoryHive<ScoreEntity>
   @override
   bool get useLazyBox => true;
   
-  /// Use IsolatedHive for complete ANR prevention (now safe with multi-isolate protection)
-  /// Provides 99%+ ANR elimination for large score collections
-  @override
-  bool get useIsolatedHive => true; // Re-enabled with multi-isolate safety
 
   factory ScoresRepositoryHive() {
     return _instance;
@@ -44,87 +40,60 @@ class ScoresRepositoryHive extends EntitiesRepositoryHive<ScoreEntity>
   Future<void> scorePurge(int accountId) async {
     final boxName = repositoryKey(entityType, id: accountId);
     
-    if (useIsolatedHive) {
-      final isolatedBox = await I<HiveService>().getIsolatedBox<ScoreEntity>(boxName);
-      final isEmpty = await isolatedBox.isEmpty;
-      if (isEmpty) return;
-      
-      // Get the last score to check date
-      final keys = (await isolatedBox.keys).toList();
-      final lastScore = await isolatedBox.get(keys.last);
-      final lastScoreDate = lastScore?.date;
-      
-      if (lastScoreDate != null && lastScoreDate < I<DateService>().today) {
-        // Read all scores for compute operation - this is expensive but necessary for purge
-        final allScores = <ScoreEntity>[];
-        
-        // Use batch reading for efficiency with IsolatedBox
-        const batchSize = 100;
-        for (int i = 0; i < keys.length; i += batchSize) {
-          final batchEnd = (i + batchSize > keys.length) ? keys.length : i + batchSize;
-          final batchKeys = keys.skip(i).take(batchEnd - i).toList();
-          
-          final batchScores = await Future.wait(
-            batchKeys.map((key) => isolatedBox.get(key)).cast<Future<ScoreEntity?>>()
-          );
-          
-          for (final score in batchScores) {
-            if (score != null) allScores.add(score);
-          }
-        }
-        
-        final obsoleteScoreKeys = await compute(ScoreUtil.obsoleteScoreKeys,
-            (today: I<DateService>().today, allScores: allScores));
-        _log.fine(
-            '$runtimeType._scorePurge($accountId): ${obsoleteScoreKeys.length} obsoleteScoreKeys');
-        await isolatedBox.deleteAll(obsoleteScoreKeys);
-      }
-    } else if (useLazyBox) {
+    if (useLazyBox) {
       final lazyBox = await I<HiveService>().getLazyBox<ScoreEntity>(boxName);
       if (lazyBox.isEmpty) return;
       
-      // Get the last score to check date using incremental key processing
-      String? lastKey;
-      for (final key in lazyBox.keys) {
-        lastKey = key.toString(); // Keep updating to get the last key
-      }
+      // Optimized: Get last key efficiently without full iteration
+      final keys = lazyBox.keys;
+      if (keys.isEmpty) return;
       
-      final lastScore = lastKey != null ? await lazyBox.get(lastKey) : null;
+      final lastKey = keys.last.toString();
+      final lastScore = await lazyBox.get(lastKey);
       final lastScoreDate = lastScore?.date;
       
-      if (lastScoreDate != null && lastScoreDate < I<DateService>().today) {
-        // Read all scores incrementally for compute operation
-        final allScores = <ScoreEntity>[];
-        int processed = 0;
-        const yieldInterval = 100; // Yield every 100 items for purge operation
-        
-        for (final key in lazyBox.keys) {
-          // Yield control periodically during expensive purge operation
-          if (processed % yieldInterval == 0) {
-            await Future.delayed(Duration.zero);
-          }
-          
-          final score = await lazyBox.get(key);
-          if (score != null) allScores.add(score);
-          processed++;
+      // Early termination: Only proceed if purge is needed
+      if (lastScoreDate == null || lastScoreDate >= I<DateService>().today) {
+        return; // No purge needed - most common case
+      }
+      
+      // Streaming approach: Process scores with memory-efficient batching
+      final allScores = <ScoreEntity>[];
+      int processed = 0;
+      const yieldInterval = 100; // Yield every 100 items for purge operation
+      const memoryBatchSize = 500; // Process in batches to manage memory usage
+      
+      for (final key in keys) {
+        // Yield control periodically during expensive purge operation
+        if (processed % yieldInterval == 0) {
+          await Future.delayed(Duration.zero);
         }
         
-        final obsoleteScoreKeys = await compute(ScoreUtil.obsoleteScoreKeys,
-            (today: I<DateService>().today, allScores: allScores));
-        _log.fine(
-            '$runtimeType._scorePurge($accountId): ${obsoleteScoreKeys.length} obsoleteScoreKeys');
-        await lazyBox.deleteAll(obsoleteScoreKeys);
+        try {
+          final score = await lazyBox.get(key);
+          if (score != null) {
+            allScores.add(score);
+            
+            // Memory management: If batch is large, consider processing partial data
+            // For now, we keep all scores as ScoreUtil.obsoleteScoreKeys needs complete dataset
+            // Future optimization: Implement streaming version of obsoleteScoreKeys
+            if (allScores.length >= memoryBatchSize && processed % memoryBatchSize == 0) {
+              // Optional: Log progress for large datasets
+              _log.fine('ScorePurge progress: $processed/${keys.length} keys processed');
+            }
+          }
+        } catch (e) {
+          // Skip corrupted entries and continue processing
+          _log.warning('Failed to read score with key $key during purge: $e');
+        }
+        processed++;
       }
-    } else {
-      final box = await I<HiveService>().getBox<ScoreEntity>(boxName);
-      final lastScoreDate = (box.getAt(box.length - 1))?.date;
-      if (lastScoreDate != null && lastScoreDate < I<DateService>().today) {
-        final obsoleteScoreKeys = await compute(ScoreUtil.obsoleteScoreKeys,
-            (today: I<DateService>().today, allScores: box.values.toList()));
-        _log.fine(
-            '$runtimeType._scorePurge($accountId): ${obsoleteScoreKeys.length} obsoleteScoreKeys');
-        await box.deleteAll(obsoleteScoreKeys);
-      }
+      
+      final obsoleteScoreKeys = await compute(ScoreUtil.obsoleteScoreKeys,
+          (today: I<DateService>().today, allScores: allScores));
+      _log.fine(
+          '$runtimeType._scorePurge($accountId): ${obsoleteScoreKeys.length} obsoleteScoreKeys');
+      await lazyBox.deleteAll(obsoleteScoreKeys);
     }
   }
 }

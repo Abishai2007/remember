@@ -34,15 +34,14 @@ class BoxManagerService {
   }
 
   /// Start background preloading of boxes after UI is ready
-  /// Supports LazyBox and IsolatedHive based on configuration
+  /// Uses LazyBox optimization for memory-efficient large collection access
   /// Call this after the initial screen is rendered
   Future<void> startBackgroundPreloading() async {
     if (_isPreloadingStarted) return;
     _isPreloadingStarted = true;
     _isPreloadingFailed = false;
     
-    final preloadingType = AnrPreventionConfig.enableIsolatedHive ? 'IsolatedHive' : 'LazyBox';
-    _log.info('Starting background $preloadingType preloading for ANR prevention');
+    _log.info('Starting background LazyBox preloading for ANR prevention');
     
     _activePreloadingTask = _performPreloading();
     await _activePreloadingTask;
@@ -67,12 +66,12 @@ class BoxManagerService {
     }
   }
   
-  /// Preload verses LazyBox by accessing a small sample
-  /// This opens the box and loads keys into memory
+  /// Preload verses using LazyBox for memory-efficient access
+  /// This opens the LazyBox and loads keys into memory for fast access
   Future<void> _preloadVerses() async {
     try {
       final repo = I<EntitiesRepositoryHive<VerseEntity>>();
-      // Just check if any verses exist - this opens the LazyBox
+      // Access repository to initialize LazyBox for memory-efficient storage
       final sampleVerses = await repo.readList().timeout(
         TimeoutConstants.repositoryReadTimeout,
         onTimeout: () {
@@ -86,7 +85,7 @@ class BoxManagerService {
     }
   }
   
-  /// Preload tags LazyBox
+  /// Preload tags using LazyBox for memory-efficient access
   Future<void> _preloadTags() async {
     try {
       final repo = I<EntitiesRepositoryHive<TagEntity>>();
@@ -103,11 +102,12 @@ class BoxManagerService {
     }
   }
   
-  /// Preload scores LazyBox (potentially the largest)
+  /// Preload scores using LazyBox for memory-efficient access
+  /// Scores are potentially the largest collection
   Future<void> _preloadScores() async {
     try {
       final repo = I<EntitiesRepositoryHive<ScoreEntity>>();
-      // For scores, just open the box without reading all data
+      // Initialize LazyBox without reading all data into memory
       final sampleScores = await repo.readList().timeout(
         TimeoutConstants.repositoryReadTimeout,
         onTimeout: () {

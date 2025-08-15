@@ -13,31 +13,17 @@ import '../../repository.dart';
 ///
 class HiveService {
   static final _log = Logger('HiveService');
-  static bool _isolatedHiveAvailable = false;
-  static int _isolatedHiveInitAttempts = 0;
-  
-  /// Check if IsolatedHive is available on this platform
-  static bool get isolatedHiveAvailable => _isolatedHiveAvailable;
   
   void init(String path) {
     // Initialize regular Hive
     Hive.init(path);
     _registerHiveAdapters();
-    
-    // Try to initialize IsolatedHive with retry logic
-    _initializeIsolatedHiveWithRetry();
   }
   
   /// Register additional adapters that may be registered by other parts of the app
-  /// This ensures IsolatedHive has the same adapters as regular Hive
   void registerAdditionalAdapter<T>(TypeAdapter<T> adapter, String adapterName) {
     // Register for regular Hive
     _safeRegisterAdapter(() => Hive.registerAdapter<T>(adapter), adapterName, adapter.typeId);
-    
-    // Register for IsolatedHive if available
-    if (_isolatedHiveAvailable) {
-      _safeRegisterAdapter(() => IsolatedHive.registerAdapter<T>(adapter), adapterName, adapter.typeId);
-    }
   }
   
   /// Register all adapters for regular Hive
@@ -168,112 +154,8 @@ class HiveService {
     }
   }
   
-  /// Get IsolatedBox for complete ANR prevention
-  /// All operations run in separate isolate, providing maximum ANR protection
-  /// Note: Falls back to LazyBox if IsolatedHive is not available
-  Future<dynamic> getIsolatedBox<T extends Entity>(String boxName) async {
-    // Try to reinitialize IsolatedHive if it was disabled but not at max attempts
-    if (!_isolatedHiveAvailable && _isolatedHiveInitAttempts < TimeoutConstants.maxRetryAttempts) {
-      _log.info('Attempting to reinitialize IsolatedHive (attempt ${_isolatedHiveInitAttempts + 1}/${TimeoutConstants.maxRetryAttempts})');
-      await _initializeIsolatedHiveWithRetry();
-    }
-    
-    if (_isolatedHiveAvailable) {
-      try {
-        return await IsolatedHive.openBox<T>(boxName).timeout(
-          TimeoutConstants.databaseOpenTimeout,
-          onTimeout: () async {
-            // Note: Cannot use targeted recovery for IsolatedHive due to isolate boundaries
-            throw TimeoutException(
-              'Opening isolated box $boxName timed out after ${TimeoutConstants.databaseOpenTimeout}',
-            );
-          },
-        );
-      } catch (e) {
-        _log.warning('Failed to open IsolatedBox for $boxName, falling back to LazyBox: $e');
-        
-        // If this is a typeId error, disable IsolatedHive temporarily
-        if (e.toString().contains('typeId') || e.toString().contains('Cannot read, unknown typeId')) {
-          _log.severe('TypeId mismatch detected in IsolatedHive - disabling temporarily');
-          _isolatedHiveAvailable = false;
-        }
-        
-        // Fall through to LazyBox
-      }
-    }
-    
-    // Fallback to LazyBox for platforms that don't support IsolatedHive
-    _log.fine('Using LazyBox fallback for $boxName (IsolatedHive not available)');
-    return await getLazyBox<T>(boxName);
-  }
   
-  /// Get generic IsolatedBox for complete ANR prevention with non-Entity types
-  /// All operations run in separate isolate, providing maximum ANR protection
-  /// Note: Falls back to LazyBox if IsolatedHive is not available
-  Future<dynamic> getGenericIsolatedBox<T>(String boxName) async {
-    // Try to reinitialize IsolatedHive if it was disabled but not at max attempts
-    if (!_isolatedHiveAvailable && _isolatedHiveInitAttempts < TimeoutConstants.maxRetryAttempts) {
-      _log.info('Attempting to reinitialize IsolatedHive (attempt ${_isolatedHiveInitAttempts + 1}/${TimeoutConstants.maxRetryAttempts})');
-      await _initializeIsolatedHiveWithRetry();
-    }
-    
-    if (_isolatedHiveAvailable) {
-      try {
-        return await IsolatedHive.openBox<T>(boxName).timeout(
-          TimeoutConstants.databaseOpenTimeout,
-          onTimeout: () async {
-            // Note: Cannot use targeted recovery for IsolatedHive due to isolate boundaries
-            throw TimeoutException(
-              'Opening generic isolated box $boxName timed out after ${TimeoutConstants.databaseOpenTimeout}',
-            );
-          },
-        );
-      } catch (e) {
-        _log.warning('Failed to open generic IsolatedBox for $boxName, falling back to LazyBox: $e');
-        
-        // If this is a typeId error, disable IsolatedHive temporarily
-        if (e.toString().contains('typeId') || e.toString().contains('Cannot read, unknown typeId')) {
-          _log.severe('TypeId mismatch detected in IsolatedHive - disabling temporarily');
-          _isolatedHiveAvailable = false;
-        }
-        
-        // Fall through to LazyBox
-      }
-    }
-    
-    // Fallback to LazyBox for platforms that don't support IsolatedHive
-    _log.fine('Using generic LazyBox fallback for $boxName (IsolatedHive not available)');
-    return await getGenericLazyBox<T>(boxName);
-  }
   
-  /// Initialize IsolatedHive with retry logic
-  static Future<void> _initializeIsolatedHiveWithRetry() async {
-    for (int attempt = 0; attempt < TimeoutConstants.maxRetryAttempts; attempt++) {
-      _isolatedHiveInitAttempts = attempt + 1;
-      
-      try {
-        // Use Flutter-specific initialization with IsolateNameServer for safety
-        IsolatedHive.initFlutter();
-        _registerIsolatedHiveAdapters();
-        _isolatedHiveAvailable = true;
-        _log.info('IsolatedHive initialized successfully on attempt $_isolatedHiveInitAttempts');
-        return;
-      } catch (e) {
-        _log.warning('IsolatedHive initialization attempt $_isolatedHiveInitAttempts failed: $e');
-        
-        if (attempt < TimeoutConstants.maxRetryAttempts - 1) {
-          // Wait before retry with exponential backoff
-          final delay = TimeoutConstants.initialRetryDelay * (attempt + 1);
-          _log.fine('Retrying IsolatedHive initialization after ${delay.inSeconds}s');
-          await Future.delayed(delay);
-        } else {
-          // Final attempt failed
-          _log.warning('IsolatedHive initialization failed after ${TimeoutConstants.maxRetryAttempts} attempts');
-          _isolatedHiveAvailable = false;
-        }
-      }
-    }
-  }
   
   /// Targeted recovery for a specific box instead of global Hive.close()
   static Future<void> _recoverBox(String boxName) async {
@@ -304,18 +186,4 @@ class HiveService {
     }
   }
   
-  /// Register all adapters for IsolatedHive
-  static void _registerIsolatedHiveAdapters() {
-    // Critical: Use try-catch to prevent registration conflicts
-    _safeRegisterAdapter(() => IsolatedHive.registerAdapter<LocalDate>(LocalDateAdapter()), 'LocalDate', 0);
-    _safeRegisterAdapter(() => IsolatedHive.registerAdapter<VerseEntity>(VerseEntityAdapter()), 'VerseEntity', 1);
-    _safeRegisterAdapter(() => IsolatedHive.registerAdapter<TagEntity>(TagEntityAdapter()), 'TagEntity', 2);
-    _safeRegisterAdapter(() => IsolatedHive.registerAdapter<AccountEntity>(AccountEntityAdapter()), 'AccountEntity', 3);
-    _safeRegisterAdapter(() => IsolatedHive.registerAdapter<ScoreEntity>(ScoreEntityAdapter()), 'ScoreEntity', 4);
-    _safeRegisterAdapter(() => IsolatedHive.registerAdapter<Locale>(LocaleAdapter()), 'Locale', 5);
-    _safeRegisterAdapter(() => IsolatedHive.registerAdapter<Canon>(CanonAdapter()), 'Canon', 6);
-    _safeRegisterAdapter(() => IsolatedHive.registerAdapter<FontType>(FontTypeAdapter()), 'FontType', 7);
-    _safeRegisterAdapter(() => IsolatedHive.registerAdapter<VerseOrder>(VerseOrderAdapter()), 'VerseOrder', 8);
-    _safeRegisterAdapter(() => IsolatedHive.registerAdapter<Color>(ColorAdapter()), 'Color', 9);
-  }
 }

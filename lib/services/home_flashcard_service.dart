@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
+import 'package:logging/logging.dart';
 import 'package:rxdart/rxdart.dart';
 
 import '../blocs/blocs.dart';
@@ -8,6 +9,7 @@ import '../models/models.dart';
 import '../paths/paths.dart';
 
 class HomeFlashcardService {
+  static final _log = Logger('HomeFlashcardService');
   static final HomeFlashcardService _instance = HomeFlashcardService._internal();
 
   factory HomeFlashcardService() {
@@ -52,25 +54,46 @@ class HomeFlashcardService {
       HomeFlashcardPath path) async {
     VerseBox? box;
     List<Verse> verses = [];
+    
+    _log.info('Looking for verse ID ${path.id}');
+    _log.fine('TabBloc isBoxed: ${I<TabBloc>().state.isBoxed}');
+    
     if (I<TabBloc>().state.isBoxed) {
       final verseLists = await Future.wait([
         _orderedVerses(I<OrderedVersesNewBloc>()),
         _orderedVerses(I<OrderedVersesDueBloc>()),
         _orderedVerses(I<OrderedVersesKnownBloc>()),
       ]);
+      
+      _log.fine('Verse counts - NEW: ${verseLists[0].length}, DUE: ${verseLists[1].length}, KNOWN: ${verseLists[2].length}');
+      
       final i =
       verseLists.indexWhere((it) => it.any((verse) => verse.id == path.id));
       if (i > -1) {
         box = VerseBox.values[i];
         verses = verseLists[i];
+        _log.info('Found verse ${path.id} in box: $box');
+      } else {
+        _log.warning('Verse ${path.id} NOT FOUND in any box');
+        _log.fine('NEW box IDs (first 5): ${verseLists[0].map((v) => v.id).take(5).toList()}');
+        _log.fine('DUE box IDs (first 5): ${verseLists[1].map((v) => v.id).take(5).toList()}');
+        _log.fine('KNOWN box IDs (first 5): ${verseLists[2].map((v) => v.id).take(5).toList()}');
       }
     } else {
       final it = await _orderedVerses(I<OrderedVersesAllBloc>());
+      _log.fine('ALL verses count: ${it.length}');
+      
       if (it.any((verse) => verse.id == path.id)) {
         box = VerseBox.ALL;
         verses = it;
+        _log.info('Found verse ${path.id} in ALL verses');
+      } else {
+        _log.warning('Verse ${path.id} NOT FOUND in ALL verses');
+        _log.fine('Sample ALL verse IDs (first 10): ${it.map((v) => v.id).take(10).toList()}');
       }
     }
+    
+    _log.info('Returning box: $box with ${verses.length} verses');
     return (box, [...verses]);
   }
 
