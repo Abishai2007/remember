@@ -41,10 +41,18 @@ class FromEntitiesArgsOptimized {
 
 /// Cache for pre-compiled book regex patterns to eliminate repeated compilation
 /// during verse ranking operations. Patterns are cached by language reference.
+/// 
+/// The cache maintains patterns for all languages encountered during the app's
+/// lifetime. This approach is optimal because:
+/// - Pattern compilation is expensive (regex parsing)
+/// - Memory footprint is minimal (only regex objects)
+/// - Users who switch languages benefit from instant pattern availability
+/// - No need to recompile patterns when switching between accounts
 class _BookPatternCache {
   static final Map<String, Map<String, RegExp>> _cache = {};
   
   /// Get pre-compiled regex patterns for the given language and books
+  /// Creates and caches patterns if not already present for the language
   static Map<String, RegExp> getPatterns(String langRef, Map<String, Book> books) {
     if (!_cache.containsKey(langRef)) {
       _cache[langRef] = _compilePatterns(books);
@@ -69,7 +77,9 @@ class _BookPatternCache {
     return patterns;
   }
   
-  /// Clear all cached patterns (call when language settings change)
+  /// Clear all cached patterns
+  /// Note: Generally not needed as the cache efficiently handles multiple languages
+  /// Only call if memory constraints require cache cleanup
   static void clearCache() => _cache.clear();
 }
 
@@ -82,7 +92,9 @@ abstract class VerseUtil {
     return _BookPatternCache.getPatterns(langRef, books);
   }
 
-  /// Clear all cached regex patterns (call when language settings change)
+  /// Clear all cached regex patterns
+  /// Note: Generally not needed as the cache efficiently handles multiple languages
+  /// Only call if memory constraints require cache cleanup
   static void clearPatternCache() {
     _BookPatternCache.clearCache();
   }
