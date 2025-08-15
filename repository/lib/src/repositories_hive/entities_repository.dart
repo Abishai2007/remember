@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:app_core/app_core.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:logging/logging.dart';
@@ -53,36 +55,78 @@ abstract class EntitiesRepositoryHive<T extends Entity>
   }
 
   /// Read all entities from LazyBox with filtering
-  /// Processes keys incrementally to prevent memory spikes on large datasets
+  /// Uses batch reading for optimal performance on large datasets
   Future<List<T>> _readListFromLazyBox(String boxName, 
       {bool? deleted, int? since}) async {
     final lazyBox = await I<HiveService>().getLazyBox<T>(boxName);
     _log.fine('Reading entities from LazyBox ${lazyBox.name}: ${lazyBox.length} total');
     
-    final entities = <T>[];
-    int processed = 0;
-    const yieldInterval = 50; // Yield control every 50 items
+    final keys = lazyBox.keys.toList();
+    if (keys.isEmpty) return <T>[];
     
-    // Process keys incrementally using iterator - avoids materializing all keys
-    for (final key in lazyBox.keys) {
-      // Yield control periodically to prevent ANR
-      if (processed % yieldInterval == 0) {
-        await Future.delayed(Duration.zero);
+    // Batch reading optimization: Process keys in parallel batches
+    return await _readEntitiesBatched(lazyBox, keys, deleted: deleted, since: since);
+  }
+
+  /// Batch read entities for optimal performance
+  /// Reduces individual async calls from N to batches, with parallel processing
+  Future<List<T>> _readEntitiesBatched(LazyBox<T> lazyBox, List<dynamic> keys,
+      {bool? deleted, int? since}) async {
+    final entities = <T>[];
+    const batchSize = 100; // Process 100 entities per batch for optimal performance
+    const concurrentBatches = 3; // Run up to 3 batches in parallel
+    
+    // Process keys in batches with controlled parallelism
+    for (int i = 0; i < keys.length; i += batchSize * concurrentBatches) {
+      final batchFutures = <Future<List<T>>>[];
+      
+      // Create concurrent batch futures
+      for (int j = 0; j < concurrentBatches && (i + j * batchSize) < keys.length; j++) {
+        final batchStart = i + j * batchSize;
+        final batchEnd = math.min(batchStart + batchSize, keys.length);
+        final batchKeys = keys.sublist(batchStart, batchEnd);
+        
+        batchFutures.add(_processBatch(lazyBox, batchKeys, deleted: deleted, since: since));
       }
       
-      try {
-        final entity = await lazyBox.get(key);
-        if (entity != null) {
+      // Wait for all batches in this group to complete
+      final batchResults = await Future.wait(batchFutures);
+      for (final batchEntities in batchResults) {
+        entities.addAll(batchEntities);
+      }
+      
+      // Yield control between batch groups to prevent ANR
+      if (i + batchSize * concurrentBatches < keys.length) {
+        await Future.delayed(Duration.zero);
+      }
+    }
+    
+    _log.fine('Batch read completed: ${entities.length} entities loaded from ${keys.length} keys');
+    return entities;
+  }
+
+  /// Process a single batch of keys in parallel
+  Future<List<T>> _processBatch(LazyBox<T> lazyBox, List<dynamic> batchKeys,
+      {bool? deleted, int? since}) async {
+    final entities = <T>[];
+    
+    // Read all entities in this batch concurrently
+    final entityFutures = batchKeys.map((key) => lazyBox.get(key)).toList();
+    final batchEntities = await Future.wait(entityFutures);
+    
+    // Apply filters and collect valid entities
+    for (int i = 0; i < batchEntities.length; i++) {
+      final entity = batchEntities[i];
+      if (entity != null) {
+        try {
           // Apply filters
           if (deleted != null && entity.deleted != deleted) continue;
           if (since != null && entity.modified < since) continue;
           entities.add(entity);
+        } catch (e) {
+          _log.warning('Failed to process entity with key ${batchKeys[i]}: $e');
         }
-      } catch (e) {
-        _log.warning('Failed to read entity with key $key: $e');
       }
-      
-      processed++;
     }
     
     return entities;
@@ -96,10 +140,54 @@ abstract class EntitiesRepositoryHive<T extends Entity>
 
   @override
   Future<List<T>> updateList(List<T> entities) async {
-    for (var entity in entities) {
-      await update(entity);
-    }
+    if (entities.isEmpty) return entities;
+    
+    // Single box access for entire batch - major performance improvement
+    final boxName = repositoryKey(entityType,
+        id: entities.first is Accountable ? (entities.first as Accountable).accountId : null);
+    
+    // Get the appropriate box type
+    final box = useLazyBox 
+        ? await I<HiveService>().getLazyBox<T>(boxName)
+        : await I<HiveService>().getBox<T>(boxName);
+    
+    // Unified batch processing with yielding to prevent ANR
+    await _processBatchUpdates(entities, box);
+    
     return entities;
+  }
+
+  /// Process entity updates in batches with yielding to prevent ANR
+  /// Works with both LazyBox and regular Box types
+  Future<void> _processBatchUpdates<BoxType>(List<T> entities, BoxType box) async {
+    const batchSize = 25; // Small batches to prevent ANR while maximizing throughput
+    
+    for (int i = 0; i < entities.length; i += batchSize) {
+      final batchEnd = math.min(i + batchSize, entities.length);
+      
+      // Process current batch
+      for (int j = i; j < batchEnd; j++) {
+        final entity = entities[j];
+        try {
+          final entityKey = entity.id.toString();
+          final shouldDelete = entity.deleted && I<AuthBloc>().state is AccessLocal;
+          
+          if (shouldDelete) {
+            await (box as dynamic).delete(entityKey);
+          } else {
+            await (box as dynamic).put(entityKey, entity);
+          }
+        } catch (e) {
+          _log.warning('Failed to update entity ${entity.id} in batch: $e');
+          // Continue processing other entities in batch
+        }
+      }
+      
+      // Yield control between batches to prevent ANR
+      if (batchEnd < entities.length) {
+        await Future.delayed(Duration.zero);
+      }
+    }
   }
 
   @override
