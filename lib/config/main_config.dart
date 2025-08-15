@@ -46,7 +46,7 @@ Future<void> mainConfig() async {
     var appDir = await getApplicationDocumentsDirectory();
     storagePath = appDir.path;
     hive.init(storagePath);
-    // Register Verse adapter for both Hive and IsolatedHive to prevent typeId conflicts
+    // Register Verse adapter for Hive to prevent typeId conflicts
     hive.registerAdditionalAdapter<Verse>(VerseAdapter(), 'Verse'); // #10
     if (Platform.isAndroid) {
       // Defer certificate installation to avoid blocking main thread

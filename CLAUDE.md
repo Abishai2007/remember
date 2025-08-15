@@ -30,11 +30,10 @@ else registerRepositoriesMobile();                       // Replication
 
 ## 🛡️ ANR Prevention (MANDATORY)
 
-### Triple-Mode Hive
+### LazyBox-First Hive
 ```dart
-if (useIsolatedHive) getIsolatedBox<T>();     // 99%+ ANR elimination
-else if (useLazyBox) getLazyBox<T>();         // Memory efficient
-else getBox<T>();                             // Standard
+if (useLazyBox) getLazyBox<T>();              // Memory efficient, ANR prevention
+else getBox<T>();                             // Standard fallback
 ```
 
 ### Essential Patterns
@@ -57,21 +56,21 @@ catch (e) { Log.e(TAG, "Silent fail", e) } // No user messages
 ```
 
 ### Protected Systems
-Database (triple-mode), Audio/TTS (circuit breaker), Platform channels (guard), Text processing (yielding), Image processing (isolate), Android widgets (silent+timeout), MainActivity (clean bridge)
+Database (LazyBox-first), Audio/TTS (circuit breaker), Platform channels (guard), Text processing (yielding), Image processing (isolate), Android widgets (silent+timeout), MainActivity (clean bridge)
 
 ## 📁 Key Files
 ```
 lib/config/main_config.dart                    # DI setup
 lib/config/anr_prevention_config.dart          # Feature flags
 lib/util/platform_channel_guard.dart          # Circuit breaker
-repository/lib/src/services/hive_service.dart # Triple-mode Hive
+repository/lib/src/services/hive_service.dart # LazyBox-first Hive
 android/.../StackWidgetProvider.kt             # Silent widgets
 android/.../MainActivity.kt                    # Clean bridge
 ```
 
 ## 🚨 Rules
 **NEVER**: Block main thread >16ms, sync I/O without timeout, large collections without batching, platform channels without fallback, hardcoded user messages in widgets
-**ALWAYS**: Use triple-mode repos, PlatformChannelGuard, compute for heavy work, yield in loops, timeout async ops, silent widget failures
+**ALWAYS**: Use LazyBox repos, PlatformChannelGuard, compute for heavy work, yield in loops, timeout async ops, silent widget failures
 
 ## 🧪 Testing
 
