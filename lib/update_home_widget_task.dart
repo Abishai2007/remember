@@ -7,7 +7,6 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:home_widget/home_widget.dart';
-import 'package:intl/intl.dart';
 import 'package:logging/logging.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:workmanager/workmanager.dart';
@@ -48,7 +47,7 @@ void callbackDispatcher() {
       
       try {
         // Basic safety check
-        if (taskName == null || taskName.isEmpty || inputData == null) {
+        if (taskName.isEmpty || inputData == null) {
           debugPrint('WorkManager: Invalid task parameters - taskName: $taskName, inputData: $inputData');
           return false;
         }
@@ -131,28 +130,39 @@ abstract class HomeWidgetTask {
           throw TimeoutException('WorkManager initialization timeout');
         });
         _log.info('Workmanager initialized successfully');
+      } on PlatformException catch (e) {
+        if (e.message?.contains('channel-error') ?? false) {
+          _log.warning('WorkManager platform channel not available - likely running in background isolate');
+          _log.info('Skipping WorkManager scheduling in background context');
+          return;
+        }
+        _log.severe('Workmanager initialization failed with platform error: $e');
+        return;
       } catch (e) {
         _log.severe('Workmanager initialization failed: $e');
         return;
       }
       
-      // Calculate delay and create unique task name
+      // Calculate delay until 2:01am
       final initialDelay = DateService().durationUntilDayChanged();
-      final DateFormat formatter = DateFormat('yyyyMMdd.HHmm');
-      final taskName = 'me.remem.app.update.${formatter.format(DateTime.now())}';
       
-      _log.info('Scheduling task $taskName with delay: $initialDelay');
+      _log.info('Scheduling daily widget update task with initial delay: $initialDelay');
       
-      // Register the task with safety checks
+      // Cancel any existing tasks before registering new one
+      await cancelAllTasks();
+      
+      // Register the periodic task with safety checks
       try {
         await Future.microtask(() {
-          Workmanager().registerOneOffTask(
-            taskName,
-            taskName,
+          Workmanager().registerPeriodicTask(
+            'daily-widget-update', // Fixed unique task ID
+            'widgetUpdate',        // Task name
+            frequency: Duration(hours: 24),
+            initialDelay: initialDelay,
+            existingWorkPolicy: ExistingPeriodicWorkPolicy.replace,
             inputData: {
               'storagePath': storagePath,
             },
-            initialDelay: initialDelay,
             // Remove constraints to avoid enum compatibility issues
             // The background task should run regardless of device state
           );
@@ -160,8 +170,14 @@ abstract class HomeWidgetTask {
           throw TimeoutException('WorkManager task registration timeout');
         });
         
-        _log.fine('HomeWidgetTask.schedule() completed - task will run in $initialDelay');
-        _log.info('Task registration successful');
+        _log.fine('HomeWidgetTask.schedule() completed - periodic task will run daily at 2:01am, first run in $initialDelay');
+        _log.info('Periodic task registration successful');
+      } on PlatformException catch (e) {
+        if (e.message?.contains('channel-error') ?? false) {
+          _log.warning('WorkManager platform channel not available for task registration');
+          return;
+        }
+        _log.severe('Task registration failed with platform error: $e');
       } catch (e) {
         _log.severe('Task registration failed: $e');
       }
@@ -218,14 +234,8 @@ abstract class HomeWidgetTask {
       // Initialize logging first (safe in background isolate)
       setupLog();
       
-      // Schedule next update with error handling
-      try {
-        await schedule(storagePath);
-        _log.info('Next update scheduled');
-      } catch (e) {
-        _log.warning('Failed to schedule next update: $e');
-        // Not critical, continue with update
-      }
+      // Periodic task will automatically reschedule, no need to manually reschedule
+      _log.info('Periodic task will run again in 24 hours');
       
       // Trigger widget refresh with native storage
       // Since we removed Hive dependency, we can only refresh the widget display

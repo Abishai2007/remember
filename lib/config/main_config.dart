@@ -53,6 +53,7 @@ Future<void> mainConfig() async {
       _installCertificatesAsync();
     }
   }
+  I.registerSingleton(DateService());
   I.registerSingleton<Settings>(await Settings().init());
   I.registerSingleton(PlaybackService());
   final ttsService = TtsService();
@@ -77,6 +78,16 @@ Future<void> mainConfig() async {
     try {
       await HomeWidgetTask.schedule(storagePath);
       Logger('mainConfig').info('HomeWidgetTask scheduled successfully');
+      
+      // Listen for day changes to maintain task timing accuracy
+      I<DateService>().todayStream.skip(1).listen((_) async {
+        try {
+          Logger('mainConfig').info('Day changed, rescheduling widget update task');
+          await HomeWidgetTask.schedule(storagePath);
+        } catch (e) {
+          Logger('mainConfig').warning('Failed to reschedule widget task on day change: $e');
+        }
+      });
     } catch (e, stack) {
       Logger('mainConfig').severe('Failed to schedule HomeWidgetTask: $e\nStack trace: $stack');
       // Don't fail app startup if background task scheduling fails
@@ -94,7 +105,6 @@ Future<void> mainConfig() async {
 
 Future<void> registerServices() async {
   I.registerLazySingleton<AudioPlayerFactory>(() => AudioPlayerFactory());
-  I.registerSingleton(DateService());
   I.registerSingleton(MessageService());
   I.registerSingleton(BibleService());
   registerConnectionBlocs();
