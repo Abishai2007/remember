@@ -19,14 +19,13 @@ class HiveService {
   /// Check if IsolatedHive is available on this platform
   static bool get isolatedHiveAvailable => _isolatedHiveAvailable;
   
-  Future<void> init(String path) async {
+  void init(String path) {
     // Initialize regular Hive
     Hive.init(path);
     _registerHiveAdapters();
     
-    // CRITICAL: Initialize IsolatedHive synchronously during startup to prevent ANR race condition
-    // This ensures all subsequent repository operations use IsolatedHive instead of falling back to main thread
-    await _initializeIsolatedHiveWithRetry();
+    // Try to initialize IsolatedHive with retry logic
+    _initializeIsolatedHiveWithRetry();
   }
   
   /// Register additional adapters that may be registered by other parts of the app
@@ -257,7 +256,7 @@ class HiveService {
         IsolatedHive.initFlutter();
         _registerIsolatedHiveAdapters();
         _isolatedHiveAvailable = true;
-        _log.info('IsolatedHive initialized successfully on attempt $_isolatedHiveInitAttempts - ANR prevention ACTIVE');
+        _log.info('IsolatedHive initialized successfully on attempt $_isolatedHiveInitAttempts');
         return;
       } catch (e) {
         _log.warning('IsolatedHive initialization attempt $_isolatedHiveInitAttempts failed: $e');
@@ -268,8 +267,8 @@ class HiveService {
           _log.fine('Retrying IsolatedHive initialization after ${delay.inSeconds}s');
           await Future.delayed(delay);
         } else {
-          // Final attempt failed - this is critical for ANR prevention
-          _log.severe('CRITICAL: IsolatedHive initialization failed after ${TimeoutConstants.maxRetryAttempts} attempts - ANR protection DEGRADED');
+          // Final attempt failed
+          _log.warning('IsolatedHive initialization failed after ${TimeoutConstants.maxRetryAttempts} attempts');
           _isolatedHiveAvailable = false;
         }
       }

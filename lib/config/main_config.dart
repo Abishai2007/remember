@@ -45,9 +45,7 @@ Future<void> mainConfig() async {
   if (!kIsWeb) {
     var appDir = await getApplicationDocumentsDirectory();
     storagePath = appDir.path;
-    // CRITICAL ANR FIX: Ensure IsolatedHive is initialized BEFORE repository registration
-    // This prevents the race condition where large data operations happen on main thread
-    await hive.init(storagePath);
+    hive.init(storagePath);
     // Register Verse adapter for both Hive and IsolatedHive to prevent typeId conflicts
     hive.registerAdditionalAdapter<Verse>(VerseAdapter(), 'Verse'); // #10
     if (Platform.isAndroid) {
@@ -91,13 +89,6 @@ Future<void> mainConfig() async {
   I.registerSingleton(ZoomCubit());
   I.registerSingleton(TextFocus());
   await registerServices();
-  
-  // Verify ANR prevention is active before starting app
-  if (!kIsWeb) {
-    final anrStatus = HiveService.isolatedHiveAvailable;
-    Logger('mainConfig').info('ANR Protection Status: ${anrStatus ? "ACTIVE" : "DEGRADED"}');
-  }
-  
   runApp(App(key: UniqueKey()));
 }
 
