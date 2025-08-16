@@ -11,8 +11,9 @@ import home_widget
   ) -> Bool {
     GeneratedPluginRegistrant.register(with: self)
     
-    // Configure background fetch for widget updates (15 minute minimum interval)
-    application.setMinimumBackgroundFetchInterval(TimeInterval(60 * 15))
+    // Configure background fetch for widget updates (2 hour interval)
+    // This ensures updates happen between 2am-4am without excessive battery usage
+    application.setMinimumBackgroundFetchInterval(TimeInterval(60 * 120))
     
     // Register WorkManager plugin callback for background isolate
     WorkmanagerPlugin.setPluginRegistrantCallback { registry in

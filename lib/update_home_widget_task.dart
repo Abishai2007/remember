@@ -213,43 +213,47 @@ abstract class HomeWidgetTask {
       // iOS background updates rely on the system background fetch
       // and the plugin registration setup in AppDelegate.swift
       
-      // Wait a bit for the App Group to be properly set in app.dart
-      await Future.delayed(Duration(milliseconds: 100));
+      // TODO: Re-enable the following code when iOS widget is implemented
+      // Currently iOS widget is not implemented, so WorkManager is disabled on iOS
       
-      // Save configuration for background updates
-      try {
-        await HomeWidget.saveWidgetData<String>('backgroundStoragePath', storagePath ?? '');
-        _log.info('iOS background storage path saved successfully');
-      } catch (e) {
-        _log.warning('Failed to save iOS background storage path: $e');
-        // Continue without saving the path
-      }
+      // // Wait a bit for the App Group to be properly set in app.dart
+      // await Future.delayed(Duration(milliseconds: 100));
       
-      // Register the background callback for WorkManager on iOS
-      // This will be used when the system triggers background fetch
-      try {
-        await Workmanager().initialize(callbackDispatcher);
-        _log.info('iOS WorkManager callback registered successfully');
-      } catch (e) {
-        _log.warning('iOS WorkManager callback registration failed: $e');
-        // Continue - the system background fetch should still work
-      }
+      // // Save configuration for background updates
+      // try {
+      //   await HomeWidget.saveWidgetData<String>('backgroundStoragePath', storagePath ?? '');
+      //   _log.info('iOS background storage path saved successfully');
+      // } catch (e) {
+      //   _log.warning('Failed to save iOS background storage path: $e');
+      //   // Continue without saving the path
+      // }
       
-      // Trigger an immediate widget update to test the setup
-      try {
-        await HomeWidget.updateWidget(
-          name: 'StackWidgetProvider',
-          androidName: 'StackWidgetProvider',
-          iOSName: 'StackWidget',
-          qualifiedAndroidName: 'me.remem.app.StackWidgetProvider',
-        );
-        _log.info('iOS widget immediate update triggered successfully');
-      } catch (e) {
-        _log.warning('iOS widget immediate update failed: $e');
-      }
+      // // Register the background callback for WorkManager on iOS
+      // // This will be used when the system triggers background fetch
+      // try {
+      //   await Workmanager().initialize(callbackDispatcher);
+      //   _log.info('iOS WorkManager callback registered successfully');
+      // } catch (e) {
+      //   _log.warning('iOS WorkManager callback registration failed: $e');
+      //   // Continue - the system background fetch should still work
+      // }
       
-      _log.info('iOS background updates configured - relies on system background fetch (15 min intervals)');
-      _log.info('Background fetch interval set to 15 minutes in AppDelegate.swift');
+      // // Trigger an immediate widget update to test the setup
+      // try {
+      //   await HomeWidget.updateWidget(
+      //     name: 'StackWidgetProvider',
+      //     androidName: 'StackWidgetProvider',
+      //     iOSName: 'StackWidget',
+      //     qualifiedAndroidName: 'me.remem.app.StackWidgetProvider',
+      //   );
+      //   _log.info('iOS widget immediate update triggered successfully');
+      // } catch (e) {
+      //   _log.warning('iOS widget immediate update failed: $e');
+      // }
+      
+      _log.info('iOS background updates configured - relies on system background fetch (2 hour intervals)');
+      _log.info('Background fetch interval set to 2 hours in AppDelegate.swift');
+      _log.info('WorkManager disabled on iOS until widget is implemented');
       
     } catch (e) {
       _log.severe('iOS background update setup failed: $e');
