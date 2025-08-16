@@ -16,6 +16,8 @@ abstract class SimplePath extends AppRoutePath {
       return VerseBinPath.fromUri(uri);
     } else if (AccountBinPath.matches(uri)) {
       return AccountBinPath.fromUri(uri);
+    } else if (DebugWidgetPath.matches(uri)) {
+      return DebugWidgetPath.fromUri(uri);
     }
     throw InvalidPathException('Invalid simple path: ${uri.path}');
   }
@@ -24,7 +26,8 @@ abstract class SimplePath extends AppRoutePath {
     return ScoresPath.matches(uri) ||
         StylesPath.matches(uri) ||
         VerseBinPath.matches(uri) ||
-        AccountBinPath.matches(uri);
+        AccountBinPath.matches(uri) ||
+        DebugWidgetPath.matches(uri);
   }
 
   @override
@@ -96,6 +99,20 @@ class AccountBinPath extends SimplePath {
   const AccountBinPath() : super();
 
   const AccountBinPath.fromUri(Uri uri);
+
+  static bool matches(Uri uri) =>
+      uri.pathSegments.length == 1 && uri.pathSegments[0] == name;
+
+  @override
+  String get segment => name;
+}
+
+class DebugWidgetPath extends SimplePath {
+  static const String name = 'debug-widget';
+
+  const DebugWidgetPath() : super();
+
+  const DebugWidgetPath.fromUri(Uri uri);
 
   static bool matches(Uri uri) =>
       uri.pathSegments.length == 1 && uri.pathSegments[0] == name;

@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:home_widget/home_widget.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:logging/logging.dart';
@@ -72,6 +73,10 @@ Future<void> mainConfig() async {
     final notificationService = NotificationService();
     await notificationService.init();
     I.registerSingleton(notificationService);
+    
+    // Set up home widget App Group ID before WorkManager initialization
+    // This must happen before any HomeWidget operations
+    HomeWidget.setAppGroupId('me.remem.app');
     
     // Initialize background task scheduling for home widget updates
     // This ensures the widget refreshes daily even if the app isn't opened
