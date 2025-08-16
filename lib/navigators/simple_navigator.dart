@@ -34,6 +34,11 @@ class SimpleNavigator extends InnerNavigator {
             child: StylesScreen(),
             key: ValueKey('StylesPage'),
           ),
+        if (path is DebugWidgetPath)
+          const FadeAnimationPage(
+            child: DebugWidgetScreen(),
+            key: ValueKey('DebugWidgetPage'),
+          ),
         if (path is VerseBinPath)
           FadeAnimationPage(
             child: _verseBin(context, I<CurrentAccount>().state!),

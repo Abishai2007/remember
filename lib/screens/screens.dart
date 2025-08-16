@@ -14,3 +14,4 @@ export 'collection_detail_screen.dart';
 export 'flashcard_screen.dart';
 export 'tags_screen.dart';
 export 'settings_screen.dart';
+export 'debug_widget_screen.dart';

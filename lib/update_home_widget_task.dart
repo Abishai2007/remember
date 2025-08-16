@@ -25,22 +25,6 @@ void callbackDispatcher() {
     // Ensure Flutter binding is initialized for background isolate
     WidgetsFlutterBinding.ensureInitialized();
     
-    // Register plugins in background isolate to fix MissingPluginException
-    // This is critical for home_widget plugin to work in background tasks
-    try {
-      // Attempt to initialize key plugins needed for background tasks
-      // Flutter's default plugin registration should handle most cases
-      if (Platform.isIOS || Platform.isAndroid) {
-        // Force initialization of platform channels if needed
-        // This helps ensure plugins are properly registered in the isolate
-        WidgetsBinding.instance.scheduleFrame();
-      }
-      debugPrint('WorkManager: Plugin environment initialized');
-    } catch (e) {
-      debugPrint('WorkManager: Plugin registration failed: $e');
-      // Continue execution - plugin registration failure shouldn't block task
-    }
-    
     // Basic workmanager execution with minimal dependencies
     Workmanager().executeTask((taskName, inputData) async {
       debugPrint('WorkManager: Task execution started: $taskName');
@@ -151,10 +135,32 @@ abstract class HomeWidgetTask {
       // Cancel any existing tasks before registering new one
       await cancelAllTasks();
       
+      // Register an immediate one-time task for testing
+      try {
+        _log.info('Registering immediate one-time task for testing');
+        await Future.microtask(() async {
+          await Workmanager().registerOneOffTask(
+            'immediate-test-update', // Unique task ID
+            'widgetUpdate',          // Task name
+            initialDelay: Duration(seconds: 10), // Run after 10 seconds
+            existingWorkPolicy: ExistingWorkPolicy.replace,
+            inputData: {
+              'storagePath': storagePath,
+              'isTest': true,
+            },
+          );
+        }).timeout(const Duration(seconds: 3), onTimeout: () {
+          _log.warning('One-time task registration timeout');
+        });
+        _log.info('One-time test task scheduled to run in 10 seconds');
+      } catch (e) {
+        _log.warning('Failed to register one-time test task: $e');
+      }
+      
       // Register the periodic task with safety checks
       try {
-        await Future.microtask(() {
-          Workmanager().registerPeriodicTask(
+        await Future.microtask(() async {
+          await Workmanager().registerPeriodicTask(
             'daily-widget-update', // Fixed unique task ID
             'widgetUpdate',        // Task name
             frequency: Duration(hours: 24),
@@ -199,6 +205,11 @@ abstract class HomeWidgetTask {
       _log.fine('taskName: $taskName');
       _log.fine('inputData: ${jsonEncode(inputData)}');
       var storagePath = inputData?['storagePath'] as String?;
+      final isTest = inputData?['isTest'] as bool? ?? false;
+      
+      if (isTest) {
+        _log.info('Running TEST background update task');
+      }
       
       // If storagePath is null, try to get it directly in the isolate
       if (storagePath == null) {
@@ -233,6 +244,15 @@ abstract class HomeWidgetTask {
       
       // Initialize logging first (safe in background isolate)
       setupLog();
+      
+      // Log timestamp to SharedPreferences for debugging
+      try {
+        final timestamp = DateTime.now().toIso8601String();
+        await HomeWidget.saveWidgetData<String>('lastBackgroundUpdate', timestamp);
+        _log.info('Logged background update timestamp: $timestamp');
+      } catch (e) {
+        _log.warning('Failed to log timestamp: $e');
+      }
       
       // Periodic task will automatically reschedule, no need to manually reschedule
       _log.info('Periodic task will run again in 24 hours');

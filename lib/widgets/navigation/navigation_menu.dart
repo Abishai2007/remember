@@ -100,7 +100,7 @@ class NavigationMenu extends StatelessWidget {
               leading: const Icon(Icons.star_rounded),
               title: Text(L10n.of(ctx).t8('Rating.title')),
               onTap: () => _rate(ctx)),
-        if (kDebugMode)
+        if (kDebugMode) ...[
           ListTile(
               leading: const Icon(Icons.style_rounded),
               title: const Text('Styles'),
@@ -108,6 +108,14 @@ class NavigationMenu extends StatelessWidget {
                 nav.go(StylesPath());
                 if (poppable) Navigator.pop(ctx);
               }),
+          ListTile(
+              leading: const Icon(Icons.bug_report_rounded),
+              title: const Text('Widget Background Debug'),
+              onTap: () async {
+                nav.go(DebugWidgetPath());
+                if (poppable) Navigator.pop(ctx);
+              }),
+        ],
       ]);
     });
   }

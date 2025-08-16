@@ -10,3 +10,9 @@ extension HiveRegistrar on HiveInterface {
     registerAdapter(VerseAdapter());
   }
 }
+
+extension IsolatedHiveRegistrar on IsolatedHiveInterface {
+  void registerAdapters() {
+    registerAdapter(VerseAdapter());
+  }
+}
