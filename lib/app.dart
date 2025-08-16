@@ -42,7 +42,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     if (!kIsWeb) {
       RatingService().countDownToRating();
-      HomeWidget.setAppGroupId('me.remem.app');
+      // Note: HomeWidget.setAppGroupId is now set earlier in main_config.dart
     }
 
     // Start background LazyBox preloading after initial UI render

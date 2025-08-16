@@ -93,104 +93,166 @@ abstract class HomeWidgetTask {
     try {
       _log.info('Starting schedule with storagePath: $storagePath');
       
-      // WorkManager is enabled by default
-      
-      // Verify callback handle before proceeding
-      final callback = PluginUtilities.getCallbackHandle(callbackDispatcher);
-      if (callback == null) {
-        _log.severe('Failed to get callback handle for callbackDispatcher - function may not be properly annotated');
+      // Platform-specific background task handling
+      if (Platform.isAndroid) {
+        await _scheduleAndroidWorkManager(storagePath);
+      } else if (Platform.isIOS) {
+        await _scheduleIOSBackgroundUpdates(storagePath);
+      } else {
+        _log.info('Background tasks not supported on this platform');
         return;
-      }
-      
-      _log.fine('Callback handle obtained: ${callback.toRawHandle()}');
-      
-      // Initialize workmanager with enhanced error handling
-      try {
-        // Defer initialization to prevent ANR
-        await Future.delayed(Duration.zero);
-        await Future.microtask(() {
-          Workmanager().initialize(callbackDispatcher);
-        }).timeout(const Duration(seconds: 5), onTimeout: () {
-          throw TimeoutException('WorkManager initialization timeout');
-        });
-        _log.info('Workmanager initialized successfully');
-      } on PlatformException catch (e) {
-        if (e.message?.contains('channel-error') ?? false) {
-          _log.warning('WorkManager platform channel not available - likely running in background isolate');
-          _log.info('Skipping WorkManager scheduling in background context');
-          return;
-        }
-        _log.severe('Workmanager initialization failed with platform error: $e');
-        return;
-      } catch (e) {
-        _log.severe('Workmanager initialization failed: $e');
-        return;
-      }
-      
-      // Calculate delay until 2:01am
-      final initialDelay = DateService().durationUntilDayChanged();
-      
-      _log.info('Scheduling daily widget update task with initial delay: $initialDelay');
-      
-      // Cancel any existing tasks before registering new one
-      await cancelAllTasks();
-      
-      // Register an immediate one-time task for testing
-      try {
-        _log.info('Registering immediate one-time task for testing');
-        await Future.microtask(() async {
-          await Workmanager().registerOneOffTask(
-            'immediate-test-update', // Unique task ID
-            'widgetUpdate',          // Task name
-            initialDelay: Duration(seconds: 10), // Run after 10 seconds
-            existingWorkPolicy: ExistingWorkPolicy.replace,
-            inputData: {
-              'storagePath': storagePath,
-              'isTest': true,
-            },
-          );
-        }).timeout(const Duration(seconds: 3), onTimeout: () {
-          _log.warning('One-time task registration timeout');
-        });
-        _log.info('One-time test task scheduled to run in 10 seconds');
-      } catch (e) {
-        _log.warning('Failed to register one-time test task: $e');
-      }
-      
-      // Register the periodic task with safety checks
-      try {
-        await Future.microtask(() async {
-          await Workmanager().registerPeriodicTask(
-            'daily-widget-update', // Fixed unique task ID
-            'widgetUpdate',        // Task name
-            frequency: Duration(hours: 24),
-            initialDelay: initialDelay,
-            existingWorkPolicy: ExistingPeriodicWorkPolicy.replace,
-            inputData: {
-              'storagePath': storagePath,
-            },
-            // Remove constraints to avoid enum compatibility issues
-            // The background task should run regardless of device state
-          );
-        }).timeout(const Duration(seconds: 3), onTimeout: () {
-          throw TimeoutException('WorkManager task registration timeout');
-        });
-        
-        _log.fine('HomeWidgetTask.schedule() completed - periodic task will run daily at 2:01am, first run in $initialDelay');
-        _log.info('Periodic task registration successful');
-      } on PlatformException catch (e) {
-        if (e.message?.contains('channel-error') ?? false) {
-          _log.warning('WorkManager platform channel not available for task registration');
-          return;
-        }
-        _log.severe('Task registration failed with platform error: $e');
-      } catch (e) {
-        _log.severe('Task registration failed: $e');
       }
       
     } catch (e, stackTrace) {
       _log.severe('HomeWidgetTask.schedule() failed: $e');
       _log.severe('Stack trace: $stackTrace');
+    }
+  }
+
+  static Future<void> _scheduleAndroidWorkManager(String? storagePath) async {
+    _log.info('Setting up Android WorkManager background tasks');
+    
+    // Verify callback handle before proceeding
+    final callback = PluginUtilities.getCallbackHandle(callbackDispatcher);
+    if (callback == null) {
+      _log.severe('Failed to get callback handle for callbackDispatcher - function may not be properly annotated');
+      return;
+    }
+    
+    _log.fine('Callback handle obtained: ${callback.toRawHandle()}');
+    
+    // Initialize workmanager with enhanced error handling
+    try {
+      // Defer initialization to prevent ANR
+      await Future.delayed(Duration.zero);
+      await Future.microtask(() {
+        Workmanager().initialize(callbackDispatcher);
+      }).timeout(const Duration(seconds: 5), onTimeout: () {
+        throw TimeoutException('WorkManager initialization timeout');
+      });
+      _log.info('Workmanager initialized successfully');
+    } on PlatformException catch (e) {
+      if (e.message?.contains('channel-error') ?? false) {
+        _log.warning('WorkManager platform channel not available - likely running in background isolate');
+        _log.info('Skipping WorkManager scheduling in background context');
+        return;
+      }
+      _log.severe('Workmanager initialization failed with platform error: $e');
+      return;
+    } catch (e) {
+      _log.severe('Workmanager initialization failed: $e');
+      return;
+    }
+      
+    // Calculate delay until 2:01am
+    final initialDelay = DateService().durationUntilDayChanged();
+    
+    _log.info('Scheduling daily widget update task with initial delay: $initialDelay');
+    
+    // Cancel any existing tasks before registering new one
+    await cancelAllTasks();
+    
+    // Register an immediate one-time task for testing
+    try {
+      _log.info('Registering immediate one-time task for testing');
+      await Future.microtask(() async {
+        await Workmanager().registerOneOffTask(
+          'immediate-test-update', // Unique task ID
+          'widgetUpdate',          // Task name
+          initialDelay: Duration(seconds: 10), // Run after 10 seconds
+          existingWorkPolicy: ExistingWorkPolicy.replace,
+          inputData: {
+            'storagePath': storagePath,
+            'isTest': true,
+          },
+        );
+      }).timeout(const Duration(seconds: 3), onTimeout: () {
+        _log.warning('One-time task registration timeout');
+      });
+      _log.info('One-time test task scheduled to run in 10 seconds');
+    } catch (e) {
+      _log.warning('Failed to register one-time test task: $e');
+    }
+    
+    // Register the periodic task with safety checks
+    try {
+      await Future.microtask(() async {
+        await Workmanager().registerPeriodicTask(
+          'daily-widget-update', // Fixed unique task ID
+          'widgetUpdate',        // Task name
+          frequency: Duration(hours: 24),
+          initialDelay: initialDelay,
+          existingWorkPolicy: ExistingPeriodicWorkPolicy.replace,
+          inputData: {
+            'storagePath': storagePath,
+          },
+          // Remove constraints to avoid enum compatibility issues
+          // The background task should run regardless of device state
+        );
+      }).timeout(const Duration(seconds: 3), onTimeout: () {
+        throw TimeoutException('WorkManager task registration timeout');
+      });
+      
+      _log.fine('Android WorkManager setup completed - periodic task will run daily at 2:01am, first run in $initialDelay');
+      _log.info('Android WorkManager periodic task registration successful');
+    } on PlatformException catch (e) {
+      if (e.message?.contains('channel-error') ?? false) {
+        _log.warning('WorkManager platform channel not available for task registration');
+        return;
+      }
+      _log.severe('Android WorkManager task registration failed with platform error: $e');
+    } catch (e) {
+      _log.severe('Android WorkManager task registration failed: $e');
+    }
+  }
+
+  static Future<void> _scheduleIOSBackgroundUpdates(String? storagePath) async {
+    _log.info('Setting up iOS background widget updates');
+    
+    try {
+      // iOS background updates rely on the system background fetch
+      // and the plugin registration setup in AppDelegate.swift
+      
+      // Wait a bit for the App Group to be properly set in app.dart
+      await Future.delayed(Duration(milliseconds: 100));
+      
+      // Save configuration for background updates
+      try {
+        await HomeWidget.saveWidgetData<String>('backgroundStoragePath', storagePath ?? '');
+        _log.info('iOS background storage path saved successfully');
+      } catch (e) {
+        _log.warning('Failed to save iOS background storage path: $e');
+        // Continue without saving the path
+      }
+      
+      // Register the background callback for WorkManager on iOS
+      // This will be used when the system triggers background fetch
+      try {
+        await Workmanager().initialize(callbackDispatcher);
+        _log.info('iOS WorkManager callback registered successfully');
+      } catch (e) {
+        _log.warning('iOS WorkManager callback registration failed: $e');
+        // Continue - the system background fetch should still work
+      }
+      
+      // Trigger an immediate widget update to test the setup
+      try {
+        await HomeWidget.updateWidget(
+          name: 'StackWidgetProvider',
+          androidName: 'StackWidgetProvider',
+          iOSName: 'StackWidget',
+          qualifiedAndroidName: 'me.remem.app.StackWidgetProvider',
+        );
+        _log.info('iOS widget immediate update triggered successfully');
+      } catch (e) {
+        _log.warning('iOS widget immediate update failed: $e');
+      }
+      
+      _log.info('iOS background updates configured - relies on system background fetch (15 min intervals)');
+      _log.info('Background fetch interval set to 15 minutes in AppDelegate.swift');
+      
+    } catch (e) {
+      _log.severe('iOS background update setup failed: $e');
     }
   }
 
