@@ -17,12 +17,6 @@ class AppRouteInformationParser extends RouteInformationParser<AppRoutePath> {
     try {
       _log.fine('parseRouteInformation $uri');
       
-      // Skip widget URIs during warm starts (when app is already initialized)
-      if (uri.scheme == 'app' && I<TabBloc>().state.isInitialized) {
-        _log.fine('Ignoring widget URI during warm start: $uri');
-        return I<NavigationCubit>().state;
-      }
-      
       final path = AppRoutePath.fromUri(uri);
       if (I<AuthBloc>().state is AuthInitialState) {
         if (path is StartBasePath || path is! StartPath) {

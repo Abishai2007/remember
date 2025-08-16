@@ -37,6 +37,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     super.initState();
     
     // Update date immediately on app start to ensure blocs have current date
+    // Note: Using unawaited to avoid making initState async
     DateService().updateToday();
     
     WidgetsBinding.instance.addObserver(this);
@@ -101,7 +102,13 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) async {
     _log.fine('App.didChangeAppLifecycleState: $state');
     if (state == AppLifecycleState.resumed) {
-      DateService().updateToday();
+      // Update date synchronously to ensure it completes before any navigation
+      _log.fine('Updating date on app resume...');
+      await DateService().updateToday();
+      // Add delay to ensure date propagates to all BLoCs
+      await Future.delayed(Duration(milliseconds: 200));
+      _log.fine('Date update completed on resume');
+      
       if (!kIsWeb) {
         RatingService().countDownToRating();
         if (I<AuthBloc>().state is AccessRemote) {
@@ -127,17 +134,31 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     super.didChangeDependencies();
     if (!kIsWeb && Platform.isAndroid) {
       _checkForDeepLinkLaunch();
-      HomeWidget.widgetClicked.listen((uri) {
+      HomeWidget.widgetClicked.listen((uri) async {
         _log.fine('_AppState.widgetClicked $uri');
-        _launchedFromWidget(uri);
+        await _launchedFromWidget(uri);
       });
     }
   }
 
-  void _launchedFromWidget(Uri? uri) {
+  Future<void> _launchedFromWidget(Uri? uri) async {
     if (uri != null && uri.scheme == 'app') {
       _log.fine('_launchedFromWidget $uri');
+      
+      // Ensure date is current before widget navigation to prevent race condition
+      _log.fine('Updating date before widget navigation...');
+      await DateService().updateToday();
+      
+      // Trigger DateChanged event to refresh FilteredVersesBloc with current date
+      // This ensures verses are re-categorized (KNOWN -> DUE) after date change
+      _log.fine('Triggering DateChanged event for BLoC refresh...');
+      I<FilteredVersesBloc>().add(DateChanged(DateService().today));
+      
+      // Allow time for BLoC refresh to complete
+      await Future.delayed(Duration(milliseconds: 500));
+      
       if (HomePath.matches(uri)) {
+        _log.fine('Navigating to path from widget: $uri');
         I<NavigationCubit>().go(HomePath.fromUri(uri), propagates: false);
       }
     }
