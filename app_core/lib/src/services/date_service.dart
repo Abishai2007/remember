@@ -41,12 +41,9 @@ class DateService {
     return targetTime.difference(now);
   }
 
-  Future<void> updateToday() async {
-    final currentToday = LocalDate.today();
-    if (_todaySubject.value != currentToday) {
-      _todaySubject.add(currentToday);
-      // Small delay to ensure the stream emission propagates
-      await Future.delayed(Duration(milliseconds: 50));
+  void updateToday() {
+    if (_todaySubject.value != LocalDate.today()) {
+      _todaySubject.add(LocalDate.today());
     }
   }
 }

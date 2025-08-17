@@ -30,6 +30,11 @@ class HomeFlashcardBloc extends FlashcardBloc {
         .where((path) => path is HomeFlashcardPath)
         .map((path) => path as HomeFlashcardPath)
         .listen((path) async {
+          // this gets called before the blocs have updated their state after date change
+      // Allow time for BLoC refresh to complete
+      // TODO: Find a better way to ensure BLoCs are ready
+      await Future.delayed(Duration(milliseconds: 500));
+      _log.fine('Date update and BLoC refresh completed, proceeding with verse lookup');
       final event = await HomeFlashcardService().toFlashcardLoaded(path);
       if (event.box == null) {
         nav.goHome();

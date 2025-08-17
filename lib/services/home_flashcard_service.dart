@@ -54,22 +54,8 @@ class HomeFlashcardService {
       HomeFlashcardPath path) async {
     VerseBox? box;
     List<Verse> verses = [];
-    
-    // Ensure date is current before verse lookup to prevent race condition
-    // after overnight date changes when verses move between boxes
-    _log.fine('Ensuring date is current before verse lookup...');
-    await DateService().updateToday();
-    
-    // Trigger DateChanged event to refresh FilteredVersesBloc with current date
-    // This ensures verses are re-categorized (KNOWN -> DUE) after date change
-    _log.fine('Triggering DateChanged event for BLoC refresh...');
-    I<FilteredVersesBloc>().add(DateChanged(DateService().today));
-    
-    // Allow time for BLoC refresh to complete
-    await Future.delayed(Duration(milliseconds: 500));
-    _log.fine('Date update and BLoC refresh completed, proceeding with verse lookup');
-    
-    _log.fine('Looking for verse ID ${path.id} (after date sync)');
+
+    _log.info('Looking for verse ID ${path.id}');
     _log.fine('TabBloc isBoxed: ${I<TabBloc>().state.isBoxed}');
     
     if (I<TabBloc>().state.isBoxed) {

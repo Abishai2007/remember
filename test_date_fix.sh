@@ -28,9 +28,9 @@ echo "4. Starting log capture..."
 adb logcat > date_fix_test.log &
 LOGCAT_PID=$!
 
-# Set date to Aug 16 (verse 486395494926114 is KNOWN)
-echo "5. Setting date to Aug 16 (verse is KNOWN, due tomorrow)..."
-adb shell date 081618002025.00
+# Set date to Aug 17 (verse 710332058001763 is KNOWN)
+echo "5. Setting date to Aug 17 (verse is KNOWN, due tomorrow)..."
+adb shell date 081718002025.00
 sleep 2
 
 # Launch app normally
@@ -43,15 +43,15 @@ echo "7. Sending app to background..."
 adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME
 sleep 2
 
-# Change date to Aug 17 (verse becomes DUE)
-echo "8. Changing date to Aug 17 (verse becomes DUE)..."
-adb shell date 081708002025.00
+# Change date to Aug 18 (verse becomes DUE)
+echo "8. Changing date to Aug 18 (verse becomes DUE)..."
+adb shell date 081808002025.00
 adb shell am broadcast -a android.intent.action.TIME_SET
 sleep 2
 
 # Launch from widget
 echo "9. Simulating widget click..."
-adb shell am start -a es.antonborri.home_widget.action.LAUNCH -d "app://remem.me/verses/486395494926114" -n me.remem.app/.MainActivity
+adb shell am start -a es.antonborri.home_widget.action.LAUNCH -d "app://remem.me/verses/710332058001763" -n me.remem.app/.MainActivity
 sleep 5
 
 # Stop logging
