@@ -108,9 +108,10 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       if (!kIsWeb) {
         RatingService().countDownToRating();
         if (I<AuthBloc>().state is AccessRemote) {
-          if (I<ReplicationBloc>().state is ReplicationSuccess) {
+          final replState = I<ReplicationBloc>().state;
+          if (replState is ReplicationSuccess) {
             I<ReplicationBloc>().add(RplPolled());
-          } else if (I<ReplicationBloc>().state is ReplicationDirty) {
+          } else if (replState is ReplicationDirty) {
             I<ReplicationBloc>().add(RplStarted());
           }
         }

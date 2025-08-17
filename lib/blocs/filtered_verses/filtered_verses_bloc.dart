@@ -157,19 +157,14 @@ class FilteredVersesBloc
     final state = this.state;
     final tagged = _versesBloc.state;
     if (state is FilteredVersesSuccess && tagged is TaggedVersesSuccess) {
-      // Phase 1: Immediately set isUpdating=true to signal BLoCs are updating
-      _log.fine('DateChanged: Setting isUpdating=true');
+      // Signal that update is in progress before processing
       yield state.copyWith(isUpdating: true);
-      
-      // Phase 2: Process the date change and yield final state
-      _log.fine('DateChanged: Processing date change for ${event.today}');
       final result = await compute(_filteredVersesLoadSuccess, (
         tagged: tagged,
         queryFilter: state.queryFilter,
         reviewedTodayFilter: ReviewedTodayFilter(event.today, null),
         sharedFilter: state.sharedFilter,
       ));
-      _log.fine('DateChanged: Completed, setting isUpdating=false');
       yield result;
     }
   }

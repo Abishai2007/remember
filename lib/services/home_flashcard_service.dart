@@ -18,6 +18,14 @@ class HomeFlashcardService {
 
   HomeFlashcardService._internal();
 
+  // Configurable delay for testing
+  Duration _blocSyncDelay = Duration(milliseconds: 20);
+  
+  /// Set delay for testing
+  void setBlocSyncDelay(Duration delay) {
+    _blocSyncDelay = delay;
+  }
+
   Future<FlashcardLoaded> toFlashcardLoaded(HomeFlashcardPath path) async {
     var (box, verses) = await findBoxOfVerse(path);
     var index = verses.indexWhere((verse) => verse.id == path.id);
@@ -52,8 +60,8 @@ class HomeFlashcardService {
 
   Future<(VerseBox?, List<Verse>)> findBoxOfVerse(
       HomeFlashcardPath path) async {
-    // Wait to ensure all async BLoC states are isUpdating=true
-    await Future.delayed(Duration(milliseconds: 20));
+    // Wait for BLoC state synchronization after date changes
+    await Future.delayed(_blocSyncDelay);
     
     VerseBox? box;
     List<Verse> verses = [];
@@ -102,14 +110,11 @@ class HomeFlashcardService {
 
 
   Future<List<Verse>> _orderedVerses(OrderedVersesBloc bloc) {
-    _log.fine('_orderedVerses: ${bloc.runtimeType} current state: ${bloc.state}');
     return bloc.stream
         .startWith(bloc.state)
         .where((orderedState) {
-          final isValidState = [OrderSuccess, OrderFailure].contains(orderedState.runtimeType) &&
+          return [OrderSuccess, OrderFailure].contains(orderedState.runtimeType) &&
               (orderedState is! OrderSuccess || !orderedState.isUpdating);
-          _log.fine('_orderedVerses: ${bloc.runtimeType} checking state: $orderedState, isValid: $isValidState');
-          return isValidState;
         })
         .map((orderedState) =>
     orderedState is OrderSuccess ? orderedState.verses : <Verse>[])
