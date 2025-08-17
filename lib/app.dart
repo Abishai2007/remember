@@ -35,10 +35,10 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
-    
+
     // Update date immediately on app start to ensure blocs have current date
     DateService().updateToday();
-    
+
     WidgetsBinding.instance.addObserver(this);
     if (!kIsWeb) {
       RatingService().countDownToRating();
@@ -100,14 +100,18 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) async {
     _log.fine('App.didChangeAppLifecycleState: $state');
+    if (state == AppLifecycleState.inactive) {   // hidden -> inactive
+      DateService().updateToday();
+    }
     if (state == AppLifecycleState.resumed) {
       DateService().updateToday();
       if (!kIsWeb) {
         RatingService().countDownToRating();
         if (I<AuthBloc>().state is AccessRemote) {
-          if (I<ReplicationBloc>().state is ReplicationSuccess) {
+          final replState = I<ReplicationBloc>().state;
+          if (replState is ReplicationSuccess) {
             I<ReplicationBloc>().add(RplPolled());
-          } else if (I<ReplicationBloc>().state is ReplicationDirty) {
+          } else if (replState is ReplicationDirty) {
             I<ReplicationBloc>().add(RplStarted());
           }
         }
@@ -136,6 +140,10 @@ class _AppState extends State<App> with WidgetsBindingObserver {
 
   void _launchedFromWidget(Uri? uri) {
     if (uri != null && uri.scheme == 'app') {
+      if (I<HomeFlashcardBloc>().state is FlashcardRun) {
+        I<HomeFlashcardBloc>().add(FlashcardCancelled());
+        _log.fine('Cancelled FlashcardRun before widget navigation');
+      }
       _log.fine('_launchedFromWidget $uri');
       if (HomePath.matches(uri)) {
         I<NavigationCubit>().go(HomePath.fromUri(uri), propagates: false);

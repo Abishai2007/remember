@@ -18,6 +18,14 @@ class HomeFlashcardService {
 
   HomeFlashcardService._internal();
 
+  // Configurable delay for testing
+  Duration _blocSyncDelay = Duration(milliseconds: 20);
+  
+  /// Set delay for testing
+  void setBlocSyncDelay(Duration delay) {
+    _blocSyncDelay = delay;
+  }
+
   Future<FlashcardLoaded> toFlashcardLoaded(HomeFlashcardPath path) async {
     var (box, verses) = await findBoxOfVerse(path);
     var index = verses.indexWhere((verse) => verse.id == path.id);
@@ -52,9 +60,12 @@ class HomeFlashcardService {
 
   Future<(VerseBox?, List<Verse>)> findBoxOfVerse(
       HomeFlashcardPath path) async {
+    // Wait for BLoC state synchronization after date changes
+    await Future.delayed(_blocSyncDelay);
+    
     VerseBox? box;
     List<Verse> verses = [];
-    
+
     _log.info('Looking for verse ID ${path.id}');
     _log.fine('TabBloc isBoxed: ${I<TabBloc>().state.isBoxed}');
     
@@ -97,13 +108,21 @@ class HomeFlashcardService {
     return (box, [...verses]);
   }
 
+
   Future<List<Verse>> _orderedVerses(OrderedVersesBloc bloc) {
     return bloc.stream
         .startWith(bloc.state)
-        .where((orderedState) =>
-        [OrderSuccess, OrderFailure].contains(orderedState.runtimeType))
+        .where((orderedState) {
+          return [OrderSuccess, OrderFailure].contains(orderedState.runtimeType) &&
+              (orderedState is! OrderSuccess || !orderedState.isUpdating);
+        })
         .map((orderedState) =>
     orderedState is OrderSuccess ? orderedState.verses : <Verse>[])
-        .first;
+        .first
+        .timeout(Duration(seconds: 10), onTimeout: () {
+      _log.warning('Timeout waiting for OrderedVersesBloc to finish updating');
+      final currentState = bloc.state;
+      return currentState is OrderSuccess ? currentState.verses : <Verse>[];
+    });
   }
 }

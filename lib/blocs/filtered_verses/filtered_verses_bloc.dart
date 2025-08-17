@@ -157,12 +157,15 @@ class FilteredVersesBloc
     final state = this.state;
     final tagged = _versesBloc.state;
     if (state is FilteredVersesSuccess && tagged is TaggedVersesSuccess) {
-      yield await compute(_filteredVersesLoadSuccess, (
+      // Signal that update is in progress before processing
+      yield state.copyWith(isUpdating: true);
+      final result = await compute(_filteredVersesLoadSuccess, (
         tagged: tagged,
         queryFilter: state.queryFilter,
         reviewedTodayFilter: ReviewedTodayFilter(event.today, null),
         sharedFilter: state.sharedFilter,
       ));
+      yield result;
     }
   }
 

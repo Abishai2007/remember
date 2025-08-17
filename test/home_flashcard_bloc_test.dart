@@ -5,6 +5,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/paths/paths.dart';
+import 'package:remem_me/services/home_flashcard_service.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -63,6 +64,9 @@ void main() {
     when(() => settings.deviceId).thenReturn(0);
     when(() => tabBloc.state)
         .thenReturn(const TabState(true, VerseBox.KNOWN));
+    
+    // Disable delay for testing
+    HomeFlashcardService().setBlocSyncDelay(Duration.zero);
   });
 
   group('HomeFlashcardBloc DUE box', () {
@@ -80,15 +84,15 @@ void main() {
       I.registerSingleton<OrderedVersesKnownBloc>(versesKnownBloc);
       when(() => versesNewBloc.state).thenReturn(OrderInProgress());
       when(() => versesNewBloc.stream).thenAnswer((_) => Stream.fromIterable([
-        const OrderSuccess(VerseOrder.ALPHABET, []),
+        const OrderSuccess(VerseOrder.ALPHABET, [], isUpdating: false),
       ]));
       when(() => versesDueBloc.state).thenReturn(OrderInProgress());
       when(() => versesDueBloc.stream).thenAnswer((_) => Stream.fromIterable([
-        OrderSuccess(VerseOrder.ALPHABET, _testVerses()),
+        OrderSuccess(VerseOrder.ALPHABET, _testVerses(), isUpdating: false),
       ]));
       when(() => versesKnownBloc.state).thenReturn(OrderInProgress());
       when(() => versesKnownBloc.stream).thenAnswer((_) => Stream.fromIterable([
-        const OrderSuccess(VerseOrder.ALPHABET, []),
+        const OrderSuccess(VerseOrder.ALPHABET, [], isUpdating: false),
       ]));
     });
 
@@ -133,6 +137,7 @@ void main() {
         I.registerSingleton<NavigationCubit>(nav);
       },
       build: () => HomeFlashcardBloc(),
+      wait: Duration(milliseconds: 100), // Wait for async operations to complete
       expect: () => [
         FlashcardRun(
             verses: _testVerses().sublist(0, 2),
@@ -164,6 +169,7 @@ void main() {
         I.registerSingleton<NavigationCubit>(nav);
       },
       build: () => HomeFlashcardBloc(),
+      wait: Duration(milliseconds: 100), // Wait for async operations to complete
       expect: () => [
         FlashcardRun(
             verses: _testVerses().sublist(0, 2),
@@ -237,15 +243,15 @@ void main() {
       I.registerSingleton<OrderedVersesKnownBloc>(versesKnownBloc);
       when(() => versesNewBloc.state).thenReturn(OrderInProgress());
       when(() => versesNewBloc.stream).thenAnswer((_) => Stream.fromIterable([
-        const OrderSuccess(VerseOrder.ALPHABET, []),
+        const OrderSuccess(VerseOrder.ALPHABET, [], isUpdating: false),
       ]));
       when(() => versesDueBloc.state).thenReturn(OrderInProgress());
       when(() => versesDueBloc.stream).thenAnswer((_) => Stream.fromIterable([
-        const OrderSuccess(VerseOrder.ALPHABET, []),
+        const OrderSuccess(VerseOrder.ALPHABET, [], isUpdating: false),
       ]));
       when(() => versesKnownBloc.state).thenReturn(OrderInProgress());
       when(() => versesKnownBloc.stream).thenAnswer((_) => Stream.fromIterable([
-        OrderSuccess(VerseOrder.ALPHABET, _testVerses()),
+        OrderSuccess(VerseOrder.ALPHABET, _testVerses(), isUpdating: false),
       ]));
     });
 
@@ -271,6 +277,7 @@ void main() {
         I.registerSingleton<NavigationCubit>(nav);
       },
       build: () => HomeFlashcardBloc(),
+      wait: Duration(milliseconds: 100), // Wait for async operations to complete
       expect: () => [
         isA<FlashcardRun>()
             .having((run) => run.verses, 'verses', hasLength(2))
@@ -295,6 +302,7 @@ void main() {
         I.registerSingleton<NavigationCubit>(nav);
       },
       build: () => HomeFlashcardBloc(),
+      wait: Duration(milliseconds: 100), // Wait for async operations to complete
       expect: () => [
         isA<FlashcardRun>()
             .having((run) => run.verses, 'verses', hasLength(3))

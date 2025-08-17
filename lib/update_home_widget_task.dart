@@ -152,28 +152,6 @@ abstract class HomeWidgetTask {
     // Cancel any existing tasks before registering new one
     await cancelAllTasks();
     
-    // Register an immediate one-time task for testing
-    try {
-      _log.info('Registering immediate one-time task for testing');
-      await Future.microtask(() async {
-        await Workmanager().registerOneOffTask(
-          'immediate-test-update', // Unique task ID
-          'widgetUpdate',          // Task name
-          initialDelay: Duration(seconds: 10), // Run after 10 seconds
-          existingWorkPolicy: ExistingWorkPolicy.replace,
-          inputData: {
-            'storagePath': storagePath,
-            'isTest': true,
-          },
-        );
-      }).timeout(const Duration(seconds: 3), onTimeout: () {
-        _log.warning('One-time task registration timeout');
-      });
-      _log.info('One-time test task scheduled to run in 10 seconds');
-    } catch (e) {
-      _log.warning('Failed to register one-time test task: $e');
-    }
-    
     // Register the periodic task with safety checks
     try {
       await Future.microtask(() async {
