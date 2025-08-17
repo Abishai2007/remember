@@ -52,6 +52,9 @@ class HomeFlashcardService {
 
   Future<(VerseBox?, List<Verse>)> findBoxOfVerse(
       HomeFlashcardPath path) async {
+    // Wait to ensure all async BLoC states are isUpdating=true
+    await Future.delayed(Duration(milliseconds: 20));
+    
     VerseBox? box;
     List<Verse> verses = [];
 
@@ -97,13 +100,24 @@ class HomeFlashcardService {
     return (box, [...verses]);
   }
 
+
   Future<List<Verse>> _orderedVerses(OrderedVersesBloc bloc) {
+    _log.fine('_orderedVerses: ${bloc.runtimeType} current state: ${bloc.state}');
     return bloc.stream
         .startWith(bloc.state)
-        .where((orderedState) =>
-        [OrderSuccess, OrderFailure].contains(orderedState.runtimeType))
+        .where((orderedState) {
+          final isValidState = [OrderSuccess, OrderFailure].contains(orderedState.runtimeType) &&
+              (orderedState is! OrderSuccess || !orderedState.isUpdating);
+          _log.fine('_orderedVerses: ${bloc.runtimeType} checking state: $orderedState, isValid: $isValidState');
+          return isValidState;
+        })
         .map((orderedState) =>
     orderedState is OrderSuccess ? orderedState.verses : <Verse>[])
-        .first;
+        .first
+        .timeout(Duration(seconds: 10), onTimeout: () {
+      _log.warning('Timeout waiting for OrderedVersesBloc to finish updating');
+      final currentState = bloc.state;
+      return currentState is OrderSuccess ? currentState.verses : <Verse>[];
+    });
   }
 }

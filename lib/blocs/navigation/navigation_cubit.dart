@@ -46,7 +46,11 @@ class NavigationCubit extends Cubit<AppRoutePath> {
   Stream<AppRoutePath> get propagateStream => _propagateController.stream;
 
   void go(AppRoutePath path, {bool propagates = false}) {
-    if (propagates) _propagateController.add(path);
+    if (propagates) {
+      _log.fine('$runtimeType Propagating path: $path');
+      _log.fine(StackTrace.current);
+      _propagateController.add(path);
+    }
     emit(path);
   }
 
