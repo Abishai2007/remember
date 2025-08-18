@@ -82,12 +82,18 @@ class HomeWidgetService {
       
       _log.fine('Selected ${verses.length} verses from box ${box.name} for widget');
       
+      // Limit to 20 verses for widget performance
+      if (verses.length > 20) {
+        verses = verses.take(20).toList();
+        _log.fine('Limited to ${verses.length} verses for widget performance');
+      }
+      
       // Prepare JSON for isolate with timeout protection
       final versesJson = verses.map((entity) => entity.toJson()).toList();
       
       // Strip formatting from passages in an isolate with timeout
       final strippedVerses = await compute(VerseUtil.stripVersesMarkup, versesJson)
-          .timeout(const Duration(seconds: 10), onTimeout: () {
+          .timeout(const Duration(seconds: 5), onTimeout: () {
         _log.warning('Verse markup stripping timed out, using original data');
         return versesJson;
       });
