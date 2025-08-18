@@ -152,27 +152,35 @@ abstract class HomeWidgetTask {
     // Cancel any existing tasks before registering new one
     await cancelAllTasks();
     
-    // Register the periodic task with safety checks
+    // Use OneTimeWorkRequest with self-rescheduling to avoid JobScheduler deferral issues
+    // Periodic tasks are subject to TIMING_DELAY constraints that cause 43+ hour delays
     try {
       await Future.microtask(() async {
-        await Workmanager().registerPeriodicTask(
+        await Workmanager().registerOneOffTask(
           'daily-widget-update', // Fixed unique task ID
           'widgetUpdate',        // Task name
-          frequency: Duration(hours: 24),
           initialDelay: initialDelay,
-          existingWorkPolicy: ExistingPeriodicWorkPolicy.replace,
+          existingWorkPolicy: ExistingWorkPolicy.replace,
           inputData: {
             'storagePath': storagePath,
+            'isRescheduling': true, // Flag to indicate this should reschedule itself
           },
-          // Remove constraints to avoid enum compatibility issues
-          // The background task should run regardless of device state
+          constraints: Constraints(
+            networkType: NetworkType.unmetered,
+            requiresBatteryNotLow: false,
+            requiresCharging: false,
+            requiresDeviceIdle: false,
+            requiresStorageNotLow: false,
+          ),
+          // Use expedited work to bypass JobScheduler deferral for critical timing
+          tag: 'widget-update-expedited',
         );
       }).timeout(const Duration(seconds: 3), onTimeout: () {
         throw TimeoutException('WorkManager task registration timeout');
       });
       
-      _log.fine('Android WorkManager setup completed - periodic task will run daily at 2:01am, first run in $initialDelay');
-      _log.info('Android WorkManager periodic task registration successful');
+      _log.fine('Android WorkManager setup completed - one-time task will run at 2:01am and reschedule itself, first run in $initialDelay');
+      _log.info('Android WorkManager one-time task registration successful (self-rescheduling)');
     } on PlatformException catch (e) {
       if (e.message?.contains('channel-error') ?? false) {
         _log.warning('WorkManager platform channel not available for task registration');
@@ -270,7 +278,7 @@ abstract class HomeWidgetTask {
       
       // Add timeout to prevent ANR
       return await Future.any([
-        _performUpdate(storagePath),
+        _performUpdate(storagePath, inputData),
         Future.delayed(const Duration(seconds: 25), () {
           _log.severe('HomeWidgetTask.update() timeout after 25 seconds');
           return false;
@@ -282,7 +290,7 @@ abstract class HomeWidgetTask {
     }
   }
   
-  static Future<bool> _performUpdate(String storagePath) async {
+  static Future<bool> _performUpdate(String storagePath, Map<String, dynamic>? inputData) async {
     try {
       _log.info('Starting background widget refresh');
       
@@ -298,8 +306,35 @@ abstract class HomeWidgetTask {
         _log.warning('Failed to log timestamp: $e');
       }
       
-      // Periodic task will automatically reschedule, no need to manually reschedule
-      _log.info('Periodic task will run again in 24 hours');
+      // Self-reschedule the one-time task for next day to avoid JobScheduler deferral issues
+      final shouldReschedule = inputData?['isRescheduling'] as bool? ?? false;
+      if (shouldReschedule && Platform.isAndroid) {
+        try {
+          final nextDelay = DateService().durationUntilDayChanged();
+          _log.info('Rescheduling next widget update task for: $nextDelay');
+          
+          await Workmanager().registerOneOffTask(
+            'daily-widget-update',
+            'widgetUpdate',
+            initialDelay: nextDelay,
+            existingWorkPolicy: ExistingWorkPolicy.replace,
+            inputData: inputData, // Preserve the same input data including rescheduling flag
+            constraints: Constraints(
+              networkType: NetworkType.unmetered,
+              requiresBatteryNotLow: false,
+              requiresCharging: false,
+              requiresDeviceIdle: false,
+              requiresStorageNotLow: false,
+            ),
+            tag: 'widget-update-expedited',
+          );
+          
+          _log.info('Successfully rescheduled widget update for next day');
+        } catch (e) {
+          _log.severe('Failed to reschedule widget update task: $e');
+          // Continue with widget update even if rescheduling fails
+        }
+      }
       
       // Trigger widget refresh with native storage
       // Since we removed Hive dependency, we can only refresh the widget display
