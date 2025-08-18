@@ -166,7 +166,7 @@ abstract class HomeWidgetTask {
             'isRescheduling': true, // Flag to indicate this should reschedule itself
           },
           constraints: Constraints(
-            networkType: NetworkType.unmetered,
+            // No network constraint - widget updates are purely local operations
             requiresBatteryNotLow: false,
             requiresCharging: false,
             requiresDeviceIdle: false,
@@ -320,7 +320,7 @@ abstract class HomeWidgetTask {
             existingWorkPolicy: ExistingWorkPolicy.replace,
             inputData: inputData, // Preserve the same input data including rescheduling flag
             constraints: Constraints(
-              networkType: NetworkType.unmetered,
+              // No network constraint - widget updates are purely local operations
               requiresBatteryNotLow: false,
               requiresCharging: false,
               requiresDeviceIdle: false,
