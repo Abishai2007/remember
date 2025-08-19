@@ -28,7 +28,7 @@ class HomeWidgetService {
   HomeWidgetService._internal() {
     // Set up debounced stream processing similar to FilteredVersesBloc
     _updateSubscription = _updateController.stream
-        .debounceTime(const Duration(seconds: 3))
+        .debounceTime(const Duration(milliseconds: 500))
         .listen((verses) {
       _performUpdate(verses);
     });
@@ -82,17 +82,23 @@ class HomeWidgetService {
       
       _log.fine('Selected ${verses.length} verses from box ${box.name} for widget');
       
+      // Limit to 12 verses for widget performance
+      if (verses.length > 12) {
+        verses = verses.take(12).toList();
+        _log.fine('Limited to ${verses.length} verses for widget performance');
+      }
+      
       // Prepare JSON for isolate with timeout protection
       final versesJson = verses.map((entity) => entity.toJson()).toList();
       
-      // Strip formatting from passages in an isolate with timeout
-      final strippedVerses = await compute(VerseUtil.stripVersesMarkup, versesJson)
-          .timeout(const Duration(seconds: 10), onTimeout: () {
-        _log.warning('Verse markup stripping timed out, using original data');
+      // Efficiently truncate passages and strip markup in a single compute operation
+      final processedVerses = await compute(VerseUtil.prepareVersesForWidget, versesJson)
+          .timeout(const Duration(seconds: 5), onTimeout: () {
+        _log.warning('Verse processing timed out, using original data');
         return versesJson;
       });
       
-      _log.fine('Processed ${strippedVerses.length} verses for widget');
+      _log.fine('Processed ${processedVerses.length} verses for widget (truncated to 500 chars and stripped markup)');
       
       // Update widget data with individual error handling
       // Save both verse data AND account settings to native storage
@@ -100,7 +106,7 @@ class HomeWidgetService {
         _safeWidgetDataSave('topicPreferred', topicPreferred),
         _safeWidgetDataSave('box', box.name),
         _safeWidgetDataSave('empty', emptyMessage),
-        _safeWidgetDataSave('verses', jsonEncode(strippedVerses)),
+        _safeWidgetDataSave('verses', jsonEncode(processedVerses)),
         // Account settings for background widget task
         _safeWidgetDataSave('reviewFrequency', account.reviewFrequency),
         _safeWidgetDataSave('dailyGoal', account.dailyGoal),

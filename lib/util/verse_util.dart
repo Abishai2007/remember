@@ -315,16 +315,28 @@ abstract class VerseUtil {
     return a.compareTo(b);
   }
 
-  static List<Map<String, dynamic>> stripVersesMarkup(
-      List<Map<String, dynamic>> versesJson) {
-    return versesJson.map(_stripVerseMarkup).toList();
+  /// Efficiently processes verses for widget display by truncating passages 
+  /// and stripping markup in a single operation for optimal performance.
+  /// This method processes all verses in one pass, avoiding multiple iterations.
+  static List<Map<String, dynamic>> prepareVersesForWidget(
+      List<Map<String, dynamic>> versesJson, {int maxPassageLength = 500}) {
+    return versesJson.map((verseJson) => _prepareVerseForWidget(verseJson, maxPassageLength)).toList();
   }
 
-  static Map<String, dynamic> _stripVerseMarkup(
-      Map<String, dynamic> verseJson) {
+  /// Efficiently processes a single verse by truncating then stripping markup.
+  /// Order matters: truncate first to avoid processing unnecessary text.
+  static Map<String, dynamic> _prepareVerseForWidget(
+      Map<String, dynamic> verseJson, int maxPassageLength) {
     if (verseJson.containsKey('passage') && verseJson['passage'] is String) {
-      verseJson['passage'] =
-          TextUtil.stripMarkup(verseJson['passage'] as String);
+      String passage = verseJson['passage'] as String;
+      
+      // First truncate to avoid processing unnecessary text
+      if (passage.length > maxPassageLength) {
+        passage = '${passage.substring(0, maxPassageLength)}...';
+      }
+      
+      // Then strip markup from the truncated text
+      verseJson['passage'] = TextUtil.stripMarkup(passage);
     }
     return verseJson;
   }
