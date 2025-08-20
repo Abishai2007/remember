@@ -83,7 +83,7 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
 
   @override
   Future<void> setInitialRoutePath(AppRoutePath configuration) {
-    _log.fine('Initial route $configuration. Nav.state ${_nav.state}');
+    _log.info('setInitialRoutePath called - configuration: ${configuration.runtimeType}, current nav state: ${_nav.state.runtimeType}, timestamp: ${DateTime.now().millisecondsSinceEpoch}');
     return _nav.state is StartBasePath && configuration is! StartBasePath
         ? setNewRoutePath(configuration)
         : Future.value();
@@ -91,6 +91,7 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
 
   @override
   Future<void> setNewRoutePath(AppRoutePath configuration) async {
+    _log.info('setNewRoutePath called - configuration: ${configuration.runtimeType}, current nav state: ${_nav.state.runtimeType}, timestamp: ${DateTime.now().millisecondsSinceEpoch}');
     _nav.go(configuration, propagates: true);
   }
 

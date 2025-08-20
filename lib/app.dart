@@ -99,12 +99,29 @@ class _AppState extends State<App> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) async {
-    _log.fine('App.didChangeAppLifecycleState: $state');
+    _log.info('App lifecycle changed to: $state, timestamp: ${DateTime.now().millisecondsSinceEpoch}');
+    
+    // Log navigation state during lifecycle changes
+    final currentRoute = I<NavigationCubit>().state;
+    _log.info('Current NavigationCubit state during $state: ${currentRoute.runtimeType}');
+    
     if (state == AppLifecycleState.inactive) {   // hidden -> inactive
+      _log.info('App going inactive - current route: ${currentRoute.runtimeType}');
       DateService().updateToday();
     }
     if (state == AppLifecycleState.resumed) {
+      _log.info('App resumed - restoring route: ${currentRoute.runtimeType}');
       DateService().updateToday();
+      
+      // Schedule a check to see if route changes during restoration
+      Future.delayed(Duration(milliseconds: 50), () {
+        final restoredRoute = I<NavigationCubit>().state;
+        _log.info('Route after restoration: ${restoredRoute.runtimeType}');
+        if (currentRoute.runtimeType != restoredRoute.runtimeType) {
+          _log.warning('Route changed during app resume: ${currentRoute.runtimeType} -> ${restoredRoute.runtimeType}');
+        }
+      });
+      
       if (!kIsWeb) {
         RatingService().countDownToRating();
         if (I<AuthBloc>().state is AccessRemote) {
@@ -140,13 +157,54 @@ class _AppState extends State<App> with WidgetsBindingObserver {
 
   void _launchedFromWidget(Uri? uri) {
     if (uri != null && uri.scheme == 'app') {
+      _log.info('Widget clicked - URI: $uri, timestamp: ${DateTime.now().millisecondsSinceEpoch}');
+      
+      // Log current navigation state
+      final currentRoute = I<NavigationCubit>().state;
+      _log.info('Current NavigationCubit state before widget nav: ${currentRoute.runtimeType}');
+      
+      // Log HomeFlashcardBloc state
+      final flashcardState = I<HomeFlashcardBloc>().state;
+      _log.info('HomeFlashcardBloc state before widget nav: ${flashcardState.runtimeType}');
+      
       if (I<HomeFlashcardBloc>().state is FlashcardRun) {
         I<HomeFlashcardBloc>().add(FlashcardCancelled());
-        _log.fine('Cancelled FlashcardRun before widget navigation');
+        _log.info('Cancelled FlashcardRun before widget navigation');
       }
-      _log.fine('_launchedFromWidget $uri');
+      
       if (HomePath.matches(uri)) {
-        I<NavigationCubit>().go(HomePath.fromUri(uri), propagates: false);
+        final path = HomePath.fromUri(uri);
+        _log.info('Navigating to widget path: ${path.runtimeType} - $path');
+        
+        // CRITICAL FIX: HomeFlashcardBloc listens to propagateStream, so we must use propagates: true
+        // for widget navigation to work properly, especially after app restoration
+        final startTime = DateTime.now().millisecondsSinceEpoch;
+        
+        // Wait briefly to ensure app restoration is complete before navigating
+        Future.delayed(Duration(milliseconds: 50), () {
+          _log.info('Executing delayed widget navigation after app restoration');
+          I<NavigationCubit>().go(path, propagates: true); // CHANGED: propagates: true
+          
+          // Schedule a check to verify navigation completed
+          Future.delayed(Duration(milliseconds: 100), () {
+            final endTime = DateTime.now().millisecondsSinceEpoch;
+            final newRoute = I<NavigationCubit>().state;
+            _log.info('Widget navigation result after ${endTime - startTime}ms: ${newRoute.runtimeType}');
+            _log.info('Expected: ${path.runtimeType}, Actual: ${newRoute.runtimeType}');
+            
+            if (newRoute.runtimeType != path.runtimeType) {
+              _log.warning('Widget navigation FAILED - expected ${path.runtimeType} but got ${newRoute.runtimeType}');
+              
+              // Retry once more with additional delay
+              Future.delayed(Duration(milliseconds: 200), () {
+                _log.info('Retrying widget navigation due to failure');
+                I<NavigationCubit>().go(path, propagates: true);
+              });
+            }
+          });
+        });
+      } else {
+        _log.warning('URI does not match HomePath pattern: $uri');
       }
     }
   }

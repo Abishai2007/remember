@@ -46,8 +46,26 @@ class NavigationCubit extends Cubit<AppRoutePath> {
   Stream<AppRoutePath> get propagateStream => _propagateController.stream;
 
   void go(AppRoutePath path, {bool propagates = false}) {
-      if (propagates) _propagateController.add(path);
+    final currentState = state;
+    _log.info('NavigationCubit.go() called - from: ${currentState.runtimeType} to: ${path.runtimeType}, propagates: $propagates, timestamp: ${DateTime.now().millisecondsSinceEpoch}');
+    
+    if (propagates) {
+      _log.info('Propagating to inner state: ${path.runtimeType}');
+      _propagateController.add(path);
+    }
+    
+    _log.info('Emitting navigation state: ${path.runtimeType}');
     emit(path);
+    
+    // Schedule a verification that the state actually changed
+    Future.delayed(Duration(milliseconds: 10), () {
+      final newState = state;
+      if (newState.runtimeType == path.runtimeType) {
+        _log.info('Navigation successful - state is now: ${newState.runtimeType}');
+      } else {
+        _log.warning('Navigation may have failed - expected: ${path.runtimeType}, actual: ${newState.runtimeType}');
+      }
+    });
   }
 
   void goHome() {
