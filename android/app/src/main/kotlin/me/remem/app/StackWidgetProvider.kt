@@ -19,7 +19,7 @@ import android.util.Log
 
 /**
  * Launch with
- * `adb shell am start -a es.antonborri.home_widget.action.LAUNCH -d "app://remem.me/verses/695306087601153" -n me.remem.app/.MainActivity`
+ * `adb shell am start -a es.antonborri.home_widget.action.LAUNCH -d "https://web.remem.me/verses/695306087601153" -n me.remem.app/.MainActivity`
  * Update with
  * `adb shell am broadcast -a es.antonborri.home_widget.action.BACKGROUND -n me.remem.app/.HomeWidgetBackgroundReceiver`
  */
@@ -227,7 +227,7 @@ class StackWidgetProvider : HomeWidgetProvider() {
     }
 
     private fun fillInIntent(id: Long): Intent {
-        return Intent.parseUri("app://remem.me/verses/$id", 0)
+        return Intent.parseUri("https://web.remem.me/verses/$id", 0)
     }
     
     
