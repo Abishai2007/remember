@@ -24,37 +24,20 @@ class HomeFlashcardBloc extends FlashcardBloc {
   late StreamSubscription _launchedSubscription;
 
   HomeFlashcardBloc([super.initialState = const FlashcardLoadInProgress()]) {
-    _log.info('HomeFlashcardBloc constructor called, timestamp: ${DateTime.now().millisecondsSinceEpoch}');
-    
     versesBloc = I<VersesBloc>();
     scoresBloc = I<ScoresBloc>();
     _launchedSubscription = nav.propagateStream
         .where((path) => path is HomeFlashcardPath)
         .map((path) => path as HomeFlashcardPath)
         .listen((path) async {
-      _log.info('HomeFlashcardBloc received navigation to HomeFlashcardPath: verse ID ${path.id}, timestamp: ${DateTime.now().millisecondsSinceEpoch}');
-      
-      try {
-        final event = await HomeFlashcardService().toFlashcardLoaded(path);
-        _log.info('HomeFlashcardService.toFlashcardLoaded returned: box=${event.box}, verses count=${event.verses.length}');
-        
-        if (event.box == null) {
-          _log.warning('HomeFlashcardService returned null box - navigating to home');
-          nav.goHome();
-          return; // RETURN
-        }
-        
-        _log.info('Adding FlashcardLoaded event to bloc');
-        add(event);
-        I<TabBloc>().add(TabUpdated(event.box!, propagates: true));
-        _log.info('Updated TabBloc with box: ${event.box}');
-      } catch (e, stackTrace) {
-        _log.severe('Error in HomeFlashcardBloc navigation listener', e, stackTrace);
+      final event = await HomeFlashcardService().toFlashcardLoaded(path);
+      if (event.box == null) {
         nav.goHome();
+        return; // RETURN
       }
+      add(event);
+      I<TabBloc>().add(TabUpdated(event.box!, propagates: true));
     });
-    
-    _log.info('HomeFlashcardBloc initialization completed');
   }
 
   @override
