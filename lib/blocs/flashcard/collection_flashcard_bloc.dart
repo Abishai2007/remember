@@ -33,7 +33,7 @@ class CollectionFlashcardBloc extends FlashcardBloc {
     final collectionState = await collectionBloc.stream
         .startWith(collectionBloc.state)
         .firstWhere((state) =>
-            state is CollectionDetailLoadSuccess ||
+            (state is CollectionDetailLoadSuccess && !state.loadingVerses) ||
             state is CollectionDetailLoadFailure);
     if (collectionState is CollectionDetailLoadSuccess) {
       final index = collectionState.collection.verses
