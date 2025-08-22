@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:hive_ce_flutter/adapters.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/services/verse_service.dart';
@@ -15,6 +16,7 @@ import '../util/verse_util.dart';
 
 class HomeWidgetService {
   static final _log = Logger('HomeWidgetService');
+  static const _storageName = 'homeWidget';
   static final HomeWidgetService _instance = HomeWidgetService._internal();
 
   // Stream for debouncing widget updates
@@ -45,6 +47,17 @@ class HomeWidgetService {
     _log.fine('$runtimeType._performUpdate(${verses.length} verses)');
     final account = I<CurrentAccount>();
     final allVerses = await VerseService().fromEntities(verses);
+    
+    // Store widget data for background updates
+    await _storeWidgetData(
+      allVerses,
+      orderDue: account.orderDue,
+      orderKnown: account.orderKnown,
+      orderNew: account.orderNew,
+      topicPreferred: account.topicPreferred,
+      emptyMessage: L10n.current.t8('Verse.passage.default'),
+    );
+    
     return _updateStackWidget(
       allVerses,
       orderDue: account.orderDue,
@@ -158,6 +171,81 @@ class HomeWidgetService {
     _updateSubscription.cancel();
     _updateController.close();
     _log.fine('HomeWidgetService disposed');
+  }
+
+  /// Update widget from stored data (used by background task)
+  Future<bool> updateFromStorage() async {
+    _log.fine('$runtimeType.updateFromStorage()');
+    final box = await Hive.openBox(_storageName);
+    final lastDate = box.get('date') as LocalDate?;
+    final today = DateService().today;
+    
+    if (lastDate == null || lastDate < today) {
+      _log.fine('Updating widget from storage - lastDate ($lastDate) < today ($today)');
+      await box.put('date', today);
+      
+      final verses = (box.get('verses') ?? []).cast<Verse>();
+      final orderDue = box.get('orderDue') as VerseOrder? ?? VerseOrder.DATE;
+      final orderKnown = box.get('orderKnown') as VerseOrder? ?? VerseOrder.DATE;
+      final orderNew = box.get('orderNew') as VerseOrder? ?? VerseOrder.DATE;
+      final topicPreferred = box.get('topicPreferred') as bool? ?? false;
+      final emptyMessage = box.get('emptyMessage') as String? ?? '';
+      
+      // For background updates, use the current account from DI if available
+      // This will work in the background isolate since we initialize DI
+      CurrentAccount currentAccount;
+      try {
+        currentAccount = I<CurrentAccount>();
+      } catch (e) {
+        _log.warning('CurrentAccount not available in background, creating default: $e');
+        currentAccount = CurrentAccount();
+      }
+      
+      return _updateStackWidget(
+        verses,
+        orderDue: orderDue,
+        orderKnown: orderKnown,
+        orderNew: orderNew,
+        topicPreferred: topicPreferred,
+        emptyMessage: emptyMessage,
+        account: currentAccount,
+      );
+    } else {
+      _log.fine('Widget already updated today');
+      return true;
+    }
+  }
+
+  /// Store widget data for background updates
+  Future<void> _storeWidgetData(
+    List<Verse> allVerses, {
+    required VerseOrder orderDue,
+    required VerseOrder orderKnown,
+    required VerseOrder orderNew,
+    required bool topicPreferred,
+    required String emptyMessage,
+  }) async {
+    _log.fine('HomeWidgetService._storeWidgetData(${allVerses.length} verses)');
+    final box = await Hive.openBox(_storageName);
+    
+    // Get current account for background storage
+    final account = I<CurrentAccount>();
+    
+    await Future.wait<void>([
+      box.put('date', DateService().today),
+      box.put('verses', allVerses),
+      box.put('orderDue', orderDue),
+      box.put('orderKnown', orderKnown),
+      box.put('orderNew', orderNew),
+      box.put('topicPreferred', topicPreferred),
+      box.put('emptyMessage', emptyMessage),
+      // Store account info for background context
+      box.put('accountId', account.id),
+      box.put('reviewFrequency', account.reviewFrequency),
+      box.put('dailyGoal', account.dailyGoal),
+      box.put('reviewLimit', account.reviewLimit),
+      box.put('language', account.language.toString()),
+    ]);
   }
 
 }
