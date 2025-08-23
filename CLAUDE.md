@@ -106,6 +106,11 @@ setUpAll(() async {
 - **Date formatting**: `LocalDate.formatDate()` needs `initializeDateFormatting()`
 - **BLoC streams**: Mock with `Stream.empty()` to avoid infinite animations
 
+## Web Platform Notes
+**Image Caching**: `CachedNetworkImage` has minimal web support and doesn't cache on web platforms. On web, relies on browser cache with HTTP `Cache-Control` headers. Badge image fade-in on navigation is expected behavior on web due to widget recreation clearing Flutter's image references (browser cache intact but Flutter doesn't reuse it).
+
+**Navigation Reloading**: Collection detail pages intentionally reload on back navigation to refresh verse data after flashcard sessions (verses can be modified/removed). This is necessary for data consistency.
+
 ## Dependencies
 State: `flutter_bloc ^9.0.0`, `get_it ^8.0.3`  
 DB: `hive_ce_flutter ^2.2.0`  

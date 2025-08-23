@@ -112,6 +112,8 @@ class _VerseBadgeState extends State<VerseBadge>
               errorWidget: (ctx, url, err) => const SizedBox.shrink(),
               imageUrl: widget.verse.image!,
               imageRenderMethodForWeb: ImageRenderMethodForWeb.HttpGet,
+              placeholder: (context, url) => Container(color: Colors.grey[300]),
+              imageBuilder: (context, imageProvider) => Image(image: imageProvider, fit: BoxFit.cover),
             )));
   }
 

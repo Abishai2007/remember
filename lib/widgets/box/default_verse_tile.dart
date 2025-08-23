@@ -46,6 +46,8 @@ class SimpleVerseTile extends StatelessWidget {
               errorWidget: (ctx, url, err) => const SizedBox.shrink(),
               imageUrl: verse.image!,
               imageRenderMethodForWeb: ImageRenderMethodForWeb.HttpGet,
+              placeholder: (context, url) => Container(color: Colors.grey[300]),
+              imageBuilder: (context, imageProvider) => Image(image: imageProvider, fit: BoxFit.cover),
             )));
   }
 
