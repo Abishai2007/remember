@@ -33,7 +33,7 @@ class OptimizedBackgroundImage extends StatelessWidget {
   }
 
   Widget _buildBlurredImage() {
-    _log.info('Building efficient blurred image for: $imageUrl');
+    _log.fine('Building efficient blurred image for: $imageUrl');
     return RepaintBoundary(
       key: ValueKey('optimized_blurred_$imageUrl'),
       child: SizedBox.expand(

@@ -113,19 +113,18 @@ abstract class FlashcardLayout extends StatelessWidget {
   }
 
   /// Preload background images for better navigation performance
+  /// Uses context-free preloading suitable for BLoC and service layer usage
   static Future<void> preloadBackgroundImages(
-    List<FlashcardRun> runs, [
-    BuildContext? context,
-  ]) async {
+    List<FlashcardRun> runs,
+  ) async {
     final imageUrls = runs
         .where((run) => run.verse.image != null)
         .map((run) => run.verse.image!)
         .toSet()
         .toList();
 
-    if (imageUrls.isNotEmpty && context != null) {
-      // Use the efficient blur preloader only if context is available
-      await EfficientBlurPreloader.preloadBlurredImages(context, imageUrls);
+    if (imageUrls.isNotEmpty) {
+      await EfficientBlurPreloader.preloadImagesDirectly(imageUrls);
     }
   }
 
