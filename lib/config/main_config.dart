@@ -39,6 +39,12 @@ import 'config.dart';
 Future<void> mainConfig() async {
   usePathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
+  
+  // Configure ImageCache for better badge image retention
+  // Increase limits to prevent cache eviction during navigation  
+  PaintingBinding.instance.imageCache.maximumSize = 500; // Default is 1000
+  PaintingBinding.instance.imageCache.maximumSizeBytes = 200 << 20; // 200MB (default is 100MB)
+  
   setupLog();
   String? storagePath;
   var hive = HiveService();

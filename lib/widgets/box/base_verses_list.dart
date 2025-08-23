@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:logging/logging.dart';
 import 'package:remem_me/models/models.dart';
 
 import 'package:remem_me/widgets/box/verse_tile.dart';
@@ -14,7 +13,6 @@ import '../zoom/zoom_cubit.dart';
 /// Base widget for displaying lists of verses with tips
 /// Provides common functionality for VersesList and CollectionVersesList
 class BaseVersesList extends StatelessWidget {
-  static final _log = Logger('BaseVersesList');
   final List<Verse> verses;
   final List<Tip> tips;
   final Widget Function(BuildContext context, Verse verse, double height)
