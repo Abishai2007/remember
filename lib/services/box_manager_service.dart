@@ -2,6 +2,8 @@ import 'package:logging/logging.dart';
 import 'package:repository/repository.dart';
 import 'package:app_core/app_core.dart';
 import '../config/anr_prevention_config.dart';
+import '../services/bible_service.dart';
+import '../blocs/current_account/current_account.dart';
 
 /// Manages deferred Hive box opening to prevent ANR during startup
 /// 
@@ -53,6 +55,7 @@ class BoxManagerService {
       await _preloadVerses();
       await _preloadTags(); 
       await _preloadScores(); // Scores last as they're the largest
+      await _preloadBibleService(); // Warm up BibleService for flashcard menu
       
       _isPreloadingComplete = true;
       _log.info('Background preloading completed');
@@ -118,6 +121,28 @@ class BoxManagerService {
       _log.fine('Scores LazyBox preloaded - ${sampleScores.length} scores available');
     } catch (e) {
       _log.warning('Failed to preload scores: $e');
+    }
+  }
+  
+  /// Preload BibleService for better flashcard menu performance
+  /// This warms up the BibleService with the current user's language
+  Future<void> _preloadBibleService() async {
+    try {
+      final currentAccount = I<CurrentAccount>();
+      final languageCode = currentAccount.language.languageCode;
+      if (languageCode.isNotEmpty) {
+        _log.info('Background BibleService warm-up START for language: $languageCode');
+        await I<BibleService>().init(currentAccount.language).timeout(
+          const Duration(seconds: 10),
+          onTimeout: () {
+            _log.warning('BibleService warm-up timed out after 10 seconds');
+          },
+        );
+        _log.info('Background BibleService warm-up completed');
+      }
+    } catch (e) {
+      _log.warning('Failed to warm up BibleService: $e');
+      // Non-critical failure - don't rethrow
     }
   }
   

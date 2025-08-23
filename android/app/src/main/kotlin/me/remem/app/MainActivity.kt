@@ -59,7 +59,16 @@ class MainActivity: AudioServiceActivity() {
             val action = intent.action
             val data = intent.data
             if (Intent.ACTION_VIEW == action && data != null) {
-                deepLink = data.toString()
+                var link = data.toString()
+                
+                // Convert old app:// scheme to new https:// scheme for compatibility
+                if (link.startsWith("app://remem.me/")) {
+                    val path = link.substring("app://remem.me/".length)
+                    link = "https://web.remem.me/$path"
+                    Log.i(TAG, "Converted app:// URL to https:// URL: $link")
+                }
+                
+                deepLink = link
                 Log.i(TAG, "Deep link received: $deepLink")
             }
         } catch (e: Exception) {

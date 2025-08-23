@@ -6,12 +6,17 @@ import 'dart:io';
 import 'package:app_core/app_core.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:hive_ce_flutter/adapters.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:logging/logging.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:repository/repository.dart';
 import 'package:workmanager/workmanager.dart';
 
+import 'blocs/blocs.dart';
 import 'config/config.dart';
+import 'models/verse.dart';
+import 'services/home_widget_service.dart';
 
 
 /// Used for Background Updates using Workmanager Plugin
@@ -150,17 +155,23 @@ abstract class HomeWidgetTask {
     _log.info('Scheduling daily widget update task with initial delay: $initialDelay');
     
     // Cancel any existing tasks before registering new one
+    // Note: cancelAll() is Android-only functionality. Future iOS implementation
+    // will need platform-specific cancellation approach using cancelByUniqueName()
     await cancelAllTasks();
+    
+    // Generate unique task ID to prevent conflicts and eliminate race conditions
+    // This approach eliminates the need for timing delays after cancellation
+    final timestamp = DateTime.now().millisecondsSinceEpoch;
+    final uniqueTaskId = 'widget-update-$timestamp';
     
     // Use OneTimeWorkRequest with self-rescheduling to avoid JobScheduler deferral issues
     // Periodic tasks are subject to TIMING_DELAY constraints that cause 43+ hour delays
     try {
       await Future.microtask(() async {
         await Workmanager().registerOneOffTask(
-          'daily-widget-update', // Fixed unique task ID
+          uniqueTaskId,          // Unique task ID prevents conflicts
           'widgetUpdate',        // Task name
           initialDelay: initialDelay,
-          existingWorkPolicy: ExistingWorkPolicy.replace,
           inputData: {
             'storagePath': storagePath,
             'isRescheduling': true, // Flag to indicate this should reschedule itself
@@ -172,8 +183,6 @@ abstract class HomeWidgetTask {
             requiresDeviceIdle: false,
             requiresStorageNotLow: false,
           ),
-          // Use expedited work to bypass JobScheduler deferral for critical timing
-          tag: 'widget-update-expedited',
         );
       }).timeout(const Duration(seconds: 3), onTimeout: () {
         throw TimeoutException('WorkManager task registration timeout');
@@ -199,6 +208,8 @@ abstract class HomeWidgetTask {
       // iOS background updates rely on the system background fetch
       // and the plugin registration setup in AppDelegate.swift
       
+      // Note: iOS WorkManager implementation cannot use cancelAll() (Android-only)
+      // iOS cancellation must be done per-task using cancelByUniqueName()
       // TODO: Re-enable the following code when iOS widget is implemented
       // Currently iOS widget is not implemented, so WorkManager is disabled on iOS
       
@@ -313,11 +324,14 @@ abstract class HomeWidgetTask {
           final nextDelay = DateService().durationUntilDayChanged();
           _log.info('Rescheduling next widget update task for: $nextDelay');
           
+          // Generate unique task ID for next day's job
+          final timestamp = DateTime.now().millisecondsSinceEpoch;
+          final uniqueTaskId = 'widget-update-$timestamp';
+          
           await Workmanager().registerOneOffTask(
-            'daily-widget-update',
+            uniqueTaskId,
             'widgetUpdate',
             initialDelay: nextDelay,
-            existingWorkPolicy: ExistingWorkPolicy.replace,
             inputData: inputData, // Preserve the same input data including rescheduling flag
             constraints: Constraints(
               // No network constraint - widget updates are purely local operations
@@ -326,7 +340,6 @@ abstract class HomeWidgetTask {
               requiresDeviceIdle: false,
               requiresStorageNotLow: false,
             ),
-            tag: 'widget-update-expedited',
           );
           
           _log.info('Successfully rescheduled widget update for next day');
@@ -336,23 +349,19 @@ abstract class HomeWidgetTask {
         }
       }
       
-      // Trigger widget refresh with native storage
-      // Since we removed Hive dependency, we can only refresh the widget display
-      // The widget will show data from the last app-driven update stored in native storage
+      // Initialize Hive and update widget from stored data
       try {
-        _log.info('Refreshing widget display using native storage');
-        final updateResult = await HomeWidget.updateWidget(
-          name: 'StackWidgetProvider',
-          androidName: 'StackWidgetProvider',
-          iOSName: 'StackWidget',
-          qualifiedAndroidName: 'me.remem.app.StackWidgetProvider',
-        ).timeout(const Duration(seconds: 15), onTimeout: () {
-          _log.warning('Widget refresh timeout after 15 seconds');
-          return false;
-        });
+        _log.info('Initializing Hive for background widget update');
+        HiveService().init(storagePath);
+        Hive.registerAdapter<Verse>(VerseAdapter()); // Required for Verse storage
+        I.registerSingleton<Settings>(await Settings().init());
+        I.registerSingleton<CurrentAccount>(CurrentAccount()); // Required for widget service
         
-        _log.info('Widget refresh completed: ${updateResult ?? false}');
-        return updateResult ?? false;
+        _log.info('Updating widget from stored data');
+        final updateResult = await HomeWidgetService().updateFromStorage();
+        
+        _log.info('Widget update from storage completed: $updateResult');
+        return updateResult;
       } on MissingPluginException catch (e) {
         _log.warning('Widget plugin not available in background isolate: $e');
         _log.info('Background task completed successfully (widget update skipped)');
@@ -364,10 +373,23 @@ abstract class HomeWidgetTask {
         _log.info('Background task completed (platform limitation)');
         // Return true for platform limitations (like simulator)
         return true;
-      } catch (e) {
-        _log.severe('Unexpected widget refresh error: $e');
-        // Return true to prevent task retry loops for non-critical widget updates
-        return true;
+      } catch (e, stackTrace) {
+        _log.severe('Unexpected widget update error: $e');
+        _log.severe('Stack trace: $stackTrace');
+        // Try fallback widget refresh without data update
+        try {
+          _log.info('Attempting fallback widget refresh');
+          final fallbackResult = await HomeWidget.updateWidget(
+            name: 'StackWidgetProvider',
+            androidName: 'StackWidgetProvider',
+            iOSName: 'StackWidget',
+            qualifiedAndroidName: 'me.remem.app.StackWidgetProvider',
+          );
+          return fallbackResult ?? false;
+        } catch (fallbackError) {
+          _log.severe('Fallback widget refresh also failed: $fallbackError');
+          return true; // Return true to prevent task retry loops
+        }
       }
       
     } catch (e, stackTrace) {
