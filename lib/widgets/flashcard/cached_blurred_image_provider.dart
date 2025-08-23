@@ -26,6 +26,11 @@ class _BlurParams {
 
 /// High-performance image provider that integrates blurred image caching 
 /// directly with Flutter's image caching system
+/// 
+/// @deprecated This CPU-intensive implementation has been replaced by 
+/// EfficientBlurContainer which uses GPU-accelerated ImageFiltered for 
+/// significantly better performance. Use EfficientBlurContainer instead.
+@Deprecated('Use EfficientBlurContainer instead for better performance')
 class CachedBlurredImageProvider extends ImageProvider<CachedBlurredImageProvider> {
   const CachedBlurredImageProvider({
     required this.imageUrl,
