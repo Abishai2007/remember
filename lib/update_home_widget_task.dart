@@ -155,17 +155,23 @@ abstract class HomeWidgetTask {
     _log.info('Scheduling daily widget update task with initial delay: $initialDelay');
     
     // Cancel any existing tasks before registering new one
+    // Note: cancelAll() is Android-only functionality. Future iOS implementation
+    // will need platform-specific cancellation approach using cancelByUniqueName()
     await cancelAllTasks();
+    
+    // Generate unique task ID to prevent conflicts and eliminate race conditions
+    // This approach eliminates the need for timing delays after cancellation
+    final timestamp = DateTime.now().millisecondsSinceEpoch;
+    final uniqueTaskId = 'widget-update-$timestamp';
     
     // Use OneTimeWorkRequest with self-rescheduling to avoid JobScheduler deferral issues
     // Periodic tasks are subject to TIMING_DELAY constraints that cause 43+ hour delays
     try {
       await Future.microtask(() async {
         await Workmanager().registerOneOffTask(
-          'daily-widget-update', // Fixed unique task ID
+          uniqueTaskId,          // Unique task ID prevents conflicts
           'widgetUpdate',        // Task name
           initialDelay: initialDelay,
-          existingWorkPolicy: ExistingWorkPolicy.replace,
           inputData: {
             'storagePath': storagePath,
             'isRescheduling': true, // Flag to indicate this should reschedule itself
@@ -177,8 +183,6 @@ abstract class HomeWidgetTask {
             requiresDeviceIdle: false,
             requiresStorageNotLow: false,
           ),
-          // Use expedited work to bypass JobScheduler deferral for critical timing
-          tag: 'widget-update-expedited',
         );
       }).timeout(const Duration(seconds: 3), onTimeout: () {
         throw TimeoutException('WorkManager task registration timeout');
@@ -204,6 +208,8 @@ abstract class HomeWidgetTask {
       // iOS background updates rely on the system background fetch
       // and the plugin registration setup in AppDelegate.swift
       
+      // Note: iOS WorkManager implementation cannot use cancelAll() (Android-only)
+      // iOS cancellation must be done per-task using cancelByUniqueName()
       // TODO: Re-enable the following code when iOS widget is implemented
       // Currently iOS widget is not implemented, so WorkManager is disabled on iOS
       
@@ -318,11 +324,14 @@ abstract class HomeWidgetTask {
           final nextDelay = DateService().durationUntilDayChanged();
           _log.info('Rescheduling next widget update task for: $nextDelay');
           
+          // Generate unique task ID for next day's job
+          final timestamp = DateTime.now().millisecondsSinceEpoch;
+          final uniqueTaskId = 'widget-update-$timestamp';
+          
           await Workmanager().registerOneOffTask(
-            'daily-widget-update',
+            uniqueTaskId,
             'widgetUpdate',
             initialDelay: nextDelay,
-            existingWorkPolicy: ExistingWorkPolicy.replace,
             inputData: inputData, // Preserve the same input data including rescheduling flag
             constraints: Constraints(
               // No network constraint - widget updates are purely local operations
@@ -331,7 +340,6 @@ abstract class HomeWidgetTask {
               requiresDeviceIdle: false,
               requiresStorageNotLow: false,
             ),
-            tag: 'widget-update-expedited',
           );
           
           _log.info('Successfully rescheduled widget update for next day');
