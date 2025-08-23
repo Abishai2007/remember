@@ -2,7 +2,6 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:logging/logging.dart';
-import '../../util/web_performance_tracker.dart';
 
 /// Efficient blur container using Flutter's native ImageFiltered widget
 /// This replaces the CPU-intensive pixel-based blur with GPU-accelerated blur
@@ -28,8 +27,6 @@ class EfficientBlurContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    _log.info('Building efficient blur for: $imageUrl');
-    WebPerformanceTracker.markStart('blur-$imageUrl');
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -59,23 +56,9 @@ class EfficientBlurContainer extends StatelessWidget {
                   ),
                   errorWidget: (context, url, error) {
                     _log.warning('Error loading image for blur: $error');
-                    WebPerformanceTracker.markEnd('blur-$imageUrl');
                     return errorWidget ?? const SizedBox.shrink();
                   },
                   imageBuilder: (context, imageProvider) {
-                    // Track when blur is actually rendered
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      WebPerformanceTracker.markEnd('blur-$imageUrl');
-                      
-                      // Calculate and track blur performance
-                      final startTime = WebPerformanceTracker.getStartTime('blur-$imageUrl');
-                      if (startTime != null) {
-                        final duration = DateTime.now().millisecondsSinceEpoch - startTime;
-                        WebPerformanceTracker.trackBlurPerformance(imageUrl, duration);
-                      }
-                      
-                      _log.info('Efficient blur completed for: $imageUrl');
-                    });
                     return Image(
                       image: imageProvider,
                       fit: fit,
