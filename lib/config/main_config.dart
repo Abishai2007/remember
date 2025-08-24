@@ -34,6 +34,7 @@ import '../routers/routers.dart';
 import '../services/audio_player_factory.dart';
 import '../services/start_service.dart';
 import '../update_home_widget_task.dart';
+import 'anr_prevention_config.dart';
 import 'config.dart';
 
 Future<void> mainConfig() async {
@@ -80,18 +81,23 @@ Future<void> mainConfig() async {
     await notificationService.init();
     I.registerSingleton(notificationService);
     
-    // Set up home widget App Group ID before WorkManager initialization
-    // This must happen before any HomeWidget operations
-    HomeWidget.setAppGroupId('me.remem.app');
-    
-    // Initialize background task scheduling for home widget updates
-    // This ensures the widget refreshes daily even if the app isn't opened
-    try {
-      await HomeWidgetTask.schedule(storagePath);
-      Logger('mainConfig').info('HomeWidgetTask scheduled successfully');
-    } catch (e, stack) {
-      Logger('mainConfig').severe('Failed to schedule HomeWidgetTask: $e\nStack trace: $stack');
-      // Don't fail app startup if background task scheduling fails
+    // Initialize iOS home widget functionality only if enabled
+    if (Platform.isIOS && AnrPreventionConfig.enableIosHomeWidgets) {
+      // Set up home widget App Group ID before WorkManager initialization
+      // This must happen before any HomeWidget operations
+      HomeWidget.setAppGroupId('me.remem.app');
+      
+      // Initialize background task scheduling for home widget updates
+      // This ensures the widget refreshes daily even if the app isn't opened
+      try {
+        await HomeWidgetTask.schedule(storagePath);
+        Logger('mainConfig').info('HomeWidgetTask scheduled successfully');
+      } catch (e, stack) {
+        Logger('mainConfig').severe('Failed to schedule HomeWidgetTask: $e\nStack trace: $stack');
+        // Don't fail app startup if background task scheduling fails
+      }
+    } else {
+      Logger('mainConfig').info('iOS HomeWidget functionality disabled via feature flag');
     }
   }
   I.registerFactory<http.Client>(() => http.Client());
