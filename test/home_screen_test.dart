@@ -10,6 +10,7 @@ import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/screens/home_screen.dart';
+import 'package:remem_me/services/playback_service.dart';
 import 'package:remem_me/services/score_service.dart';
 import 'package:remem_me/services/tts_service.dart';
 import 'package:remem_me/widgets/widgets.dart';
@@ -20,6 +21,8 @@ import 'package:rxdart/rxdart.dart';
 import 'tts_controller_test.dart';
 
 class MockL10n extends Mock implements L10n {}
+
+class MockTabBloc2 extends Mock implements TabBloc {}
 
 class MockSettings extends Mock implements Settings {}
 
@@ -62,7 +65,17 @@ class MockTtsService extends Mock implements TtsService {}
 
 class MockTtsHandler extends Mock implements TtsHandler {}
 
+class MockAccountsRepository extends Mock implements AccountsRepository {}
+
+class MockReplicationBloc extends Mock implements ReplicationBloc {}
+
+class MockConnectivityCubit extends Mock implements ConnectivityCubit {}
+
+class MockPlaybackService extends Mock implements PlaybackService {}
+
 class LocaleFake extends Fake implements Locale {}
+
+class PlaybackStateFake extends Fake implements PlaybackState {}
 
 void main() {
   group('HomeScreen', () {
@@ -99,6 +112,7 @@ void main() {
       final ttsHandler = MockTtsHandler();
       playback = BehaviorSubject<PlaybackState>();
       registerFallbackValue(LocaleFake());
+      registerFallbackValue(PlaybackStateFake());
       I.registerSingleton<L10n>(l10n);
       I.registerSingleton<Settings>(settings);
       I.registerSingleton<CurrentAccount>(currentAccount);
@@ -306,6 +320,106 @@ void main() {
       expect(fabFinder, findsOneWidget);
       expect(transcriptionDialogFinder, findsOneWidget);
       expect(transcriptionFinder, findsOneWidget);
+    });
+
+    testWidgets('Shows loading indicator when tab not initialized', (tester) async {
+      // Mock tab not initialized
+      when(() => tabBloc.state)
+          .thenReturn(const TabState(false, VerseBox.NEW, 0, false));
+      
+      await tester.pumpWidget(_boilerplate(const HomeScreen(true)));
+      
+      // Should show loading indicator when tab not initialized
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    });
+
+    testWidgets('Tab initialization when no account exists', (tester) async {
+      // Create a separate TabBloc mock to isolate the test
+      final testTabBloc = MockTabBloc2();
+      final testCurrentAccount = MockCurrentAccount();
+      
+      // Mock tab not initialized initially
+      when(() => testTabBloc.state)
+          .thenReturn(const TabState(false, VerseBox.NEW, 0, false));
+      when(() => testTabBloc.stream).thenAnswer((_) => NeverStream());
+      when(() => testTabBloc.propagateStream).thenAnswer((_) => NeverStream());
+      
+      // Mock CurrentAccount with no account (null state)
+      when(() => testCurrentAccount.state).thenReturn(null);
+      when(() => testCurrentAccount.selected()).thenAnswer((_) => Stream.value(null));
+      when(() => testCurrentAccount.stream).thenAnswer((_) => Stream.value(null));
+      when(() => testCurrentAccount.dailyGoal).thenReturn(0);
+      when(() => testCurrentAccount.id).thenReturn(-1);
+      when(() => testCurrentAccount.langRef).thenReturn(const Locale('en'));
+      when(() => testCurrentAccount.language).thenReturn(const Locale('en'));
+      when(() => testCurrentAccount.topicPreferred).thenReturn(false);
+      when(() => testCurrentAccount.font).thenReturn('serif');
+
+      // Mock all services needed for AccountsBloc
+      final testAuthBloc = MockAuthBloc();
+      when(() => testAuthBloc.stream).thenAnswer((_) => NeverStream());
+      when(() => testAuthBloc.state).thenReturn(const NoAuth());
+
+      final testRepo = MockAccountsRepository();
+      when(() => testRepo.readList()).thenAnswer((_) async => []);
+
+      final testReplicationBloc = MockReplicationBloc();
+      when(() => testReplicationBloc.stream).thenAnswer((_) => NeverStream());
+      when(() => testReplicationBloc.state).thenReturn(ReplicationInitial());
+
+      final testConnectivityCubit = MockConnectivityCubit();
+      when(() => testConnectivityCubit.stream).thenAnswer((_) => NeverStream());
+
+      final testUndoBloc = MockUndoBloc();
+      when(() => testUndoBloc.stream).thenAnswer((_) => NeverStream());
+
+      final testTtsHandler = MockTtsHandler();
+      when(() => testTtsHandler.stop()).thenAnswer((_) async {});
+      when(() => testTtsHandler.playbackState).thenAnswer((_) => playback);
+
+      final testPlaybackService = MockPlaybackService();
+      when(() => testPlaybackService.init).thenAnswer((_) async {});
+      when(() => testPlaybackService.createMediaItems(any())).thenReturn([]);
+      when(() => testPlaybackService.activateSession()).thenAnswer((_) async => true);
+      when(() => testPlaybackService.played(any(), any(), any(), any())).thenReturn(
+          PlaybackState(processingState: AudioProcessingState.ready));
+      when(() => testPlaybackService.stopped(any())).thenReturn(
+          PlaybackState(processingState: AudioProcessingState.ready));
+      when(() => testPlaybackService.paused(any())).thenReturn(
+          PlaybackState(processingState: AudioProcessingState.ready));
+
+      // Replace services in GetIt - unregister safely
+      if (I.isRegistered<TabBloc>()) I.unregister<TabBloc>();
+      if (I.isRegistered<CurrentAccount>()) I.unregister<CurrentAccount>();
+      if (I.isRegistered<AuthBloc>()) I.unregister<AuthBloc>();
+      if (I.isRegistered<EntitiesRepository<AccountEntity>>()) I.unregister<EntitiesRepository<AccountEntity>>();
+      if (I.isRegistered<TtsHandler>()) I.unregister<TtsHandler>();
+
+      // Register the services we don't have in setUpAll but AccountsBloc needs
+      if (!I.isRegistered<ReplicationBloc>()) I.registerSingleton<ReplicationBloc>(testReplicationBloc);
+      if (!I.isRegistered<ConnectivityCubit>()) I.registerSingleton<ConnectivityCubit>(testConnectivityCubit);
+      if (!I.isRegistered<PlaybackService>()) I.registerSingleton<PlaybackService>(testPlaybackService);
+
+      I.registerSingleton<TabBloc>(testTabBloc);
+      I.registerSingleton<CurrentAccount>(testCurrentAccount);
+      I.registerSingleton<AuthBloc>(testAuthBloc);
+      I.registerSingleton<EntitiesRepository<AccountEntity>>(testRepo);
+      I.registerSingleton<TtsHandler>(testTtsHandler);
+
+      // Create real AccountsBloc that will trigger the account selection listener
+      final realAccountsBloc = AccountsBloc();
+      I.unregister<AccountsBloc>();
+      I.registerSingleton<AccountsBloc>(realAccountsBloc);
+
+      await tester.pumpWidget(_boilerplate(const HomeScreen(true)));
+
+      // Should show loading indicator when tab not initialized
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+      // Verify TabInitialized event was called with NEW box for no account
+      verify(() => testTabBloc.add(
+          const TabInitialized(VerseBox.NEW, isBoxed: true)
+      )).called(1);
     });
   });
 }
