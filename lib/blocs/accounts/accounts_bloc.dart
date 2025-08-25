@@ -7,6 +7,7 @@ import 'package:app_core/app_core.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
 import 'package:repository/repository.dart';
+import 'package:rxdart/rxdart.dart';
 
 import '../../models/models.dart';
 import '../blocs.dart';
@@ -60,12 +61,20 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
         if (state != null) {
           // Has account: check DUE verses to determine default tab
           final dueBloc = I<OrderedVersesDueBloc>();
-          var orderState = await dueBloc.stream.firstWhere(dueBloc.completed);
-          tabBloc.add(TabInitialized(
-              orderState is OrderSuccess && orderState.verses.isNotEmpty
-                  ? VerseBox.DUE
-                  : VerseBox.NEW,
-              isBoxed: true));
+          try {
+            var orderState = await dueBloc.stream
+                .startWith(dueBloc.state)
+                .firstWhere(dueBloc.completed)
+                .timeout(const Duration(seconds: 10));
+            tabBloc.add(TabInitialized(
+                orderState is OrderSuccess && orderState.verses.isNotEmpty
+                    ? VerseBox.DUE
+                    : VerseBox.NEW,
+                isBoxed: true));
+          } on TimeoutException {
+            _log.warning('OrderedVersesDueBloc completion timeout, defaulting to NEW tab');
+            tabBloc.add(TabInitialized(VerseBox.NEW, isBoxed: true));
+          }
         } else {
           // No account: initialize with NEW tab as default
           tabBloc.add(TabInitialized(VerseBox.NEW, isBoxed: true));
