@@ -7,6 +7,7 @@ import 'package:app_core/app_core.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
 import 'package:repository/repository.dart';
+import 'package:rxdart/rxdart.dart';
 
 import '../../models/models.dart';
 import '../blocs.dart';
@@ -57,13 +58,17 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
       final tabBloc = I.get<TabBloc>();
       // Only initialize tab if not already initialized
       if (!tabBloc.state.isInitialized) {
-        final dueBloc = I<OrderedVersesDueBloc>();
-        var orderState = await dueBloc.stream.firstWhere(dueBloc.completed);
-        tabBloc.add(TabInitialized(
-            orderState is OrderSuccess && orderState.verses.isNotEmpty
-                ? VerseBox.DUE
-                : VerseBox.NEW,
-            isBoxed: true));
+        if (state != null) {
+          // Has account: check DUE verses to determine default tab
+          final orderState = await _waitForDueBlocCompletion();
+          final box = (orderState is OrderSuccess && orderState.verses.isNotEmpty)
+              ? VerseBox.DUE
+              : VerseBox.NEW;
+          tabBloc.add(TabInitialized(box, isBoxed: true));
+        } else {
+          // No account: initialize with NEW tab as default
+          tabBloc.add(TabInitialized(VerseBox.NEW, isBoxed: true));
+        }
       }
     });
   }
@@ -168,6 +173,20 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
         emit(const InitialEntitiesState<AccountEntity>());
       }
     });
+  }
+
+  /// Waits for the OrderedVersesDueBloc to complete loading with timeout protection
+  Future<OrderedVersesState?> _waitForDueBlocCompletion() async {
+    final dueBloc = I<OrderedVersesDueBloc>();
+    try {
+      return await dueBloc.stream
+          .startWith(dueBloc.state)
+          .firstWhere(dueBloc.completed)
+          .timeout(TimeoutConstants.standardTimeout);
+    } on TimeoutException {
+      _log.warning('OrderedVersesDueBloc completion timeout after ${TimeoutConstants.standardTimeout}, defaulting to NEW tab');
+      return null;
+    }
   }
 
   @override
