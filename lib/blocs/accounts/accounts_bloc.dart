@@ -60,21 +60,11 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
       if (!tabBloc.state.isInitialized) {
         if (state != null) {
           // Has account: check DUE verses to determine default tab
-          final dueBloc = I<OrderedVersesDueBloc>();
-          try {
-            var orderState = await dueBloc.stream
-                .startWith(dueBloc.state)
-                .firstWhere(dueBloc.completed)
-                .timeout(const Duration(seconds: 10));
-            tabBloc.add(TabInitialized(
-                orderState is OrderSuccess && orderState.verses.isNotEmpty
-                    ? VerseBox.DUE
-                    : VerseBox.NEW,
-                isBoxed: true));
-          } on TimeoutException {
-            _log.warning('OrderedVersesDueBloc completion timeout, defaulting to NEW tab');
-            tabBloc.add(TabInitialized(VerseBox.NEW, isBoxed: true));
-          }
+          final orderState = await _waitForDueBlocCompletion();
+          final box = (orderState is OrderSuccess && orderState.verses.isNotEmpty)
+              ? VerseBox.DUE
+              : VerseBox.NEW;
+          tabBloc.add(TabInitialized(box, isBoxed: true));
         } else {
           // No account: initialize with NEW tab as default
           tabBloc.add(TabInitialized(VerseBox.NEW, isBoxed: true));
@@ -183,6 +173,20 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
         emit(const InitialEntitiesState<AccountEntity>());
       }
     });
+  }
+
+  /// Waits for the OrderedVersesDueBloc to complete loading with timeout protection
+  Future<OrderedVersesState?> _waitForDueBlocCompletion() async {
+    final dueBloc = I<OrderedVersesDueBloc>();
+    try {
+      return await dueBloc.stream
+          .startWith(dueBloc.state)
+          .firstWhere(dueBloc.completed)
+          .timeout(TimeoutConstants.standardTimeout);
+    } on TimeoutException {
+      _log.warning('OrderedVersesDueBloc completion timeout after ${TimeoutConstants.standardTimeout}, defaulting to NEW tab');
+      return null;
+    }
   }
 
   @override
