@@ -57,13 +57,19 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
       final tabBloc = I.get<TabBloc>();
       // Only initialize tab if not already initialized
       if (!tabBloc.state.isInitialized) {
-        final dueBloc = I<OrderedVersesDueBloc>();
-        var orderState = await dueBloc.stream.firstWhere(dueBloc.completed);
-        tabBloc.add(TabInitialized(
-            orderState is OrderSuccess && orderState.verses.isNotEmpty
-                ? VerseBox.DUE
-                : VerseBox.NEW,
-            isBoxed: true));
+        if (state != null) {
+          // Has account: check DUE verses to determine default tab
+          final dueBloc = I<OrderedVersesDueBloc>();
+          var orderState = await dueBloc.stream.firstWhere(dueBloc.completed);
+          tabBloc.add(TabInitialized(
+              orderState is OrderSuccess && orderState.verses.isNotEmpty
+                  ? VerseBox.DUE
+                  : VerseBox.NEW,
+              isBoxed: true));
+        } else {
+          // No account: initialize with NEW tab as default
+          tabBloc.add(TabInitialized(VerseBox.NEW, isBoxed: true));
+        }
       }
     });
   }
