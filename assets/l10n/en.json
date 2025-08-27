@@ -270,7 +270,7 @@
   "User.register.error.summary": "Unfortunately, your registration with Remember Me could not be completed.",
   "User.register.error.title": "Registration Failed",
   "User.register.submit": "Sign up",
-  "User.register.success.summary": "You can now log in to Remember Me using your e-mail address and password (button 'LOG IN').",
+  "User.register.success.summary": "You can now log in to Remember Me using your e-mail address and password (button '#1').",
   "User.register.success.title": "Registration Completed",
   "User.register.title": "Register on remem.me",
   "User.resetPassword.submit": "Save",

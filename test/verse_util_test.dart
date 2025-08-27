@@ -1,12 +1,15 @@
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/book_service.dart';
 import 'package:remem_me/util/verse_util.dart';
 import 'package:repository/repository.dart';
+
+final I = GetIt.instance;
 
 class MockSettings extends Mock implements Settings {}
 
@@ -16,6 +19,56 @@ class MockAuthBloc extends Mock implements AuthBloc {}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('VerseUtil English Protestant books', () {
+    late Map<String, Book> books;
+
+    setUpAll(() async {
+      // Mock Settings for BookService
+      final mockSettings = MockSettings();
+      when(() => mockSettings.deviceId).thenReturn(123); // deviceId is int
+      I.registerSingleton<Settings>(mockSettings);
+      
+      books = await BookService().loadBooks(const Locale('en'), Canon.protestant);
+    });
+
+    tearDownAll(() {
+      I.unregister<Settings>();
+    });
+
+    test('Hebrews reference should have correct rank', () async {
+      const reference = "Hebrews 4:12-13";
+      
+      // Test book lookup
+      final book = VerseUtil.book(reference, books);
+      final rank = VerseUtil.rank(reference, books);
+      
+      // Should return the correct book
+      expect(book.key, 'HEB');
+      expect(book.index, 73);
+      
+      // Should return the correct rank (73 * 1000000 + 4 * 1000 + 12 = 73004012)
+      expect(rank, 73004012);
+    });
+
+    test('Other English books should also have consistent ranking', () async {
+      // Test a few other books to ensure the issue isn't widespread
+      final testCases = [
+        {'ref': 'Genesis 1:1', 'rank': 1001001},
+        {'ref': 'James 1:1', 'rank': 74001001},
+        {'ref': 'Revelation 22:21', 'rank': 81022021},
+      ];
+      
+      for (final testCase in testCases) {
+        final ref = testCase['ref'] as String;
+        final expectedRank = testCase['rank'] as int;
+        
+        final rank = VerseUtil.rank(ref, books);
+        
+        expect(rank, expectedRank, reason: 'Failed for $ref');
+      }
+    });
+  });
 
   group('VerseUtil Korean books', ()  {
     late Map<String, Book> books;

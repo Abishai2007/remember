@@ -270,7 +270,7 @@
   "User.register.error.summary": "Vaši registraci u Remember Me bohužel nebylo možné dokončit.",
   "User.register.error.title": "Registrace se nezdařila",
   "User.register.submit": "Registrovat",
-  "User.register.success.summary": "Nyní se můžete přihlásit k Remember Me pomocí e-mailu a hesla (tlačítko 'PŘIHLÁSIT').",
+  "User.register.success.summary": "Nyní se můžete přihlásit k Remember Me pomocí e-mailu a hesla (tlačítko '#1').",
   "User.register.success.title": "Registrace dokončena",
   "User.register.title": "Zaregistrujte se na remem.me",
   "User.resetPassword.submit": "Uložit",

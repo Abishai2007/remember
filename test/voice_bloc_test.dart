@@ -13,13 +13,6 @@ class MockFlashcardBloc extends Mock implements FlashcardBloc {}
 
 class MockRecord extends Mock implements AudioRecorder {}
 
-class MockVoiceBloc extends VoiceBloc {
-  MockVoiceBloc(super.flashcardBloc);
-  
-  @override
-  Future<String> getRecordingPath() async => 'test_recording_path.m4a';
-}
-
 void main() {
   late VoiceBloc voiceBloc;
   late MockFlashcardBloc mockFlashcardBloc;
@@ -40,9 +33,11 @@ void main() {
     final mockAudioPlayerFactory = MockAudioPlayerFactory(mockAudioPlayer);
     I.registerSingleton<AudioPlayerFactory>(mockAudioPlayerFactory);
 
-    voiceBloc = MockVoiceBloc(mockFlashcardBloc)
-      ..recorder = mockRecord
-      ..player = mockAudioPlayer;
+    voiceBloc = VoiceBloc(
+      mockFlashcardBloc,
+      recorder: mockRecord,
+      player: mockAudioPlayer,
+    );
   });
 
   tearDown(() {

@@ -270,7 +270,7 @@
   "User.register.error.summary": "Din păcate, înregistrarea dvs. la Remember Me nu a putut fi finalizată.",
   "User.register.error.title": "Înregistrare eșuată",
   "User.register.submit": "Înregistrare",
-  "User.register.success.summary": "Acum vă puteți autentifica în Remember Me folosind adresa de email și parola (butonul 'AUTENTIFICARE').",
+  "User.register.success.summary": "Acum vă puteți autentifica în Remember Me folosind adresa de email și parola (butonul '#1').",
   "User.register.success.title": "Înregistrare completă",
   "User.register.title": "Înregistrez pe remem.me",
   "User.resetPassword.submit": "Salvează",

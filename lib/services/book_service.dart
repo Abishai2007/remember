@@ -29,7 +29,7 @@ class BookService {
         return MapEntry(
             key,
             Book(value[0], canonJsonMap![value[0]] ?? 0, value[1],
-                value.length > 2 ? value[2] : value[1]));
+                value.length > 2 ? value[2] : value[1], key));
       });
       return books;
     } on FlutterError catch (e, stacktrace) {

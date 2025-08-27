@@ -270,7 +270,7 @@
   "User.register.error.summary": "Malheureusement, votre enregistrement avec Remember Me n'a pas pu être complété.",
   "User.register.error.title": "L'enregistrement a échoué",
   "User.register.submit": "Enregistrer",
-  "User.register.success.summary": "Vous pouvez maintenant vous connecter à Remember Me à l'aide de votre adresse e-mail et de votre mot de passe (bouton 'CONNEXION').",
+  "User.register.success.summary": "Vous pouvez maintenant vous connecter à Remember Me à l'aide de votre adresse e-mail et de votre mot de passe (bouton '#1').",
   "User.register.success.title": "Enregistrement terminé",
   "User.register.title": "S'inscrire sur remem.me",
   "User.resetPassword.submit": "Enregistrer",
