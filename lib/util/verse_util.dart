@@ -27,77 +27,11 @@ class FromEntitiesArgs {
       this.reviewFrequency, this.deviceId);
 }
 
-class FromEntitiesArgsOptimized {
-  final Iterable<VerseEntity> entities;
-  final Map<String, Book> books;
-  final Map<String, RegExp> precompiledPatterns;
-  final int reviewLimit;
-  final double reviewFrequency;
-  final int deviceId;
 
-  FromEntitiesArgsOptimized(this.entities, this.books, this.precompiledPatterns,
-      this.reviewLimit, this.reviewFrequency, this.deviceId);
-}
-
-/// Cache for pre-compiled book regex patterns to eliminate repeated compilation
-/// during verse ranking operations. Patterns are cached by language reference.
-/// 
-/// The cache maintains patterns for all languages encountered during the app's
-/// lifetime. This approach is optimal because:
-/// - Pattern compilation is expensive (regex parsing)
-/// - Memory footprint is minimal (only regex objects)
-/// - Users who switch languages benefit from instant pattern availability
-/// - No need to recompile patterns when switching between accounts
-class _BookPatternCache {
-  static final Map<String, Map<String, RegExp>> _cache = {};
-  
-  /// Get pre-compiled regex patterns for the given language and books
-  /// Creates and caches patterns if not already present for the language
-  static Map<String, RegExp> getPatterns(String langRef, Map<String, Book> books) {
-    if (!_cache.containsKey(langRef)) {
-      _cache[langRef] = _compilePatterns(books);
-    }
-    return _cache[langRef]!;
-  }
-  
-  /// Pre-compile all book patterns for faster verse ranking
-  static Map<String, RegExp> _compilePatterns(Map<String, Book> books) {
-    final patterns = <String, RegExp>{};
-    for (final entry in books.entries) {
-      final key = entry.key.toLowerCase();
-      final name = entry.value.name?.toLowerCase() ?? '';
-      patterns[entry.key] = RegExp(r'(' +
-          key +
-          r'\.?|' +
-          name +
-          r')\s*(?=\d+\s*(' +
-          VerseUtil.delimiter +
-          r'|$))');
-    }
-    return patterns;
-  }
-  
-  /// Clear all cached patterns
-  /// Note: Generally not needed as the cache efficiently handles multiple languages
-  /// Only call if memory constraints require cache cleanup
-  static void clearCache() => _cache.clear();
-}
 
 abstract class VerseUtil {
   static const String delimiter = r'[:.,。：、．]';
 
-  /// Get precompiled patterns for the given language and books
-  /// Public API for VerseService to access cached patterns
-  static Map<String, RegExp> getPrecompiledPatterns(String langRef, Map<String, Book> books) {
-    return _BookPatternCache.getPatterns(langRef, books);
-  }
-
-  /// Clear all cached regex patterns
-  /// Note: Generally not needed as the cache efficiently handles multiple languages
-  /// Only call if memory constraints require cache cleanup
-  static void clearPatternCache() {
-    _BookPatternCache.clearCache();
-  }
 
   static List<Verse> fromEntities(FromEntitiesArgs args) {
     return args.entities
@@ -116,22 +50,6 @@ abstract class VerseUtil {
         .toList();
   }
 
-  static List<Verse> fromEntitiesOptimized(FromEntitiesArgsOptimized args) {
-    return args.entities
-        .map<Verse>((VerseEntity entity) => Verse.fromEntity(
-              entity,
-              due: due(
-                  commit: entity.commit,
-                  review: entity.review,
-                  level: entity.level,
-                  reviewLimit: args.reviewLimit,
-                  reviewFrequency: args.reviewFrequency),
-              color: color(entity.level),
-              rank: rank(entity.reference, args.books, precompiledPatterns: args.precompiledPatterns),
-              modifiedBy: args.deviceId,
-            ))
-        .toList();
-  }
 
   static List<Verse> mapVersesToBoxAll(VersesParams params) {
     final result = params.verses.where((verse) => true).toList();
@@ -187,47 +105,26 @@ abstract class VerseUtil {
     return level < 1 ? 0 : min(pow(reviewFrequency, level - 1).truncate(), 999);
   }
 
-  static int rank(String reference, Map<String, Book> books, 
-      {Map<String, RegExp>? precompiledPatterns}) {
-    final bk = book(reference, books, precompiledPatterns: precompiledPatterns).index;
+  static int rank(String reference, Map<String, Book> books) {
+    final bk = book(reference, books).index;
     final ch = bk > 0 ? chapter(reference) : 0;
     final vs = bk > 0 && ch > 0 ? first(reference) : 0;
     return bk * 1000000 + ch * 1000 + vs;
   }
 
-  static Book book(String reference, Map<String, Book> books, 
-      {Map<String, RegExp>? precompiledPatterns}) {
+  static Book book(String reference, Map<String, Book> books) {
     final refLower = reference.toLowerCase();
     
-    // Use precompiled patterns if available for massive performance boost
-    if (precompiledPatterns != null) {
-      for (final entry in books.entries) {
-        final pattern = precompiledPatterns[entry.key];
-        if (pattern != null && pattern.hasMatch(refLower)) {
-          return entry.value;
-        }
+    // Simply use the pattern from each Book instance
+    for (final entry in books.entries) {
+      if (entry.value.pattern.hasMatch(refLower)) {
+        return entry.value;
       }
-    } else {
-      // Fallback to original implementation if patterns not available
-      final book = books.entries
-          .firstWhereOrNull(
-              (entry) => refLower.startsWith(_bookPattern(entry)))
-          ?.value;
-      if (book != null) return book;
     }
     
-    return Book(null, 0, null, null);
+    return Book(null, 0, null, null, null);
   }
 
-  static RegExp _bookPattern(MapEntry<String, Book> entry) {
-    return RegExp(r'(' +
-        entry.key.toLowerCase() +
-        r'\.?|' +
-        entry.value.name!.toLowerCase() +
-        r')\s*(?=\d+\s*(' +
-        delimiter +
-        r'|$))');
-  }
 
   static int chapter(String reference) {
     final pattern = RegExp(r'(?<=\D+)\d+');

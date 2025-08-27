@@ -404,7 +404,7 @@ void main() {
 
     // Set up test data
     final Map<String, Book> testBooks = {
-      'Genesis': Book('GEN', 0, 'Genesis', 'Genesis'),
+      'Genesis': Book('GEN', 0, 'Genesis', 'Genesis', 'genesis'),
     };
     
     // Mock BibleService internal state that would normally be loaded by init()

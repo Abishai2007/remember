@@ -36,27 +36,19 @@ void main() {
       I.unregister<Settings>();
     });
 
-    test('Hebrews reference should have correct rank with and without precompiled patterns', () async {
+    test('Hebrews reference should have correct rank', () async {
       const reference = "Hebrews 4:12-13";
       
-      // Test with precompiled patterns
-      final precompiledPatterns = VerseUtil.getPrecompiledPatterns('en', books);
-      final bookWithPatterns = VerseUtil.book(reference, books, precompiledPatterns: precompiledPatterns);
-      final rankWithPatterns = VerseUtil.rank(reference, books, precompiledPatterns: precompiledPatterns);
+      // Test book lookup
+      final book = VerseUtil.book(reference, books);
+      final rank = VerseUtil.rank(reference, books);
       
-      // Test without precompiled patterns (original implementation)
-      final bookWithoutPatterns = VerseUtil.book(reference, books);
-      final rankWithoutPatterns = VerseUtil.rank(reference, books);
+      // Should return the correct book
+      expect(book.key, 'HEB');
+      expect(book.index, 73);
       
-      // Both should return the same book
-      expect(bookWithPatterns.key, 'HEB');
-      expect(bookWithPatterns.index, 73);
-      expect(bookWithoutPatterns.key, 'HEB');
-      expect(bookWithoutPatterns.index, 73);
-      
-      // Both should return the same rank (73 * 1000000 + 4 * 1000 + 12 = 73004012)
-      expect(rankWithPatterns, 73004012);
-      expect(rankWithoutPatterns, 73004012);
+      // Should return the correct rank (73 * 1000000 + 4 * 1000 + 12 = 73004012)
+      expect(rank, 73004012);
     });
 
     test('Other English books should also have consistent ranking', () async {
@@ -71,12 +63,9 @@ void main() {
         final ref = testCase['ref'] as String;
         final expectedRank = testCase['rank'] as int;
         
-        final precompiledPatterns = VerseUtil.getPrecompiledPatterns('en', books);
-        final rankWithPatterns = VerseUtil.rank(ref, books, precompiledPatterns: precompiledPatterns);
-        final rankWithoutPatterns = VerseUtil.rank(ref, books);
+        final rank = VerseUtil.rank(ref, books);
         
-        expect(rankWithPatterns, expectedRank, reason: 'Failed for $ref with precompiled patterns');
-        expect(rankWithoutPatterns, expectedRank, reason: 'Failed for $ref without precompiled patterns');
+        expect(rank, expectedRank, reason: 'Failed for $ref');
       }
     });
   });
