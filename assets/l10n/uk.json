@@ -270,7 +270,7 @@
   "User.register.error.summary": "На жаль, Ваша реєстрація в пам'яті Мене не може бути завершена.",
   "User.register.error.title": "Реєстрація не вдалася",
   "User.register.submit": "Register",
-  "User.register.success.summary": "Тепер ви можете увійти в Пам'ятай Mеня, використовуючи свою адресу електронної пошти та пароль (кнопка 'УВІЙТИ').",
+  "User.register.success.summary": "Тепер ви можете увійти в Пам'ятай Mеня, використовуючи свою адресу електронної пошти та пароль (кнопка '#1').",
   "User.register.success.title": "Реєстрація завершена",
   "User.register.title": "Зареєструйтесь на remem.me",
   "User.resetPassword.submit": "Зберегти",

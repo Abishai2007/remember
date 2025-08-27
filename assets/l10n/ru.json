@@ -270,7 +270,7 @@
   "User.register.error.summary": "К сожалению, не удалось завершить вашу регистрацию с помощью Remember Me.",
   "User.register.error.title": "Регистрация не удалась",
   "User.register.submit": "Зарегистрироваться",
-  "User.register.success.summary": "Теперь вы можете войти в Remember Me, используя свой адрес электронной почты и пароль (кнопка 'ВОЙТИ').",
+  "User.register.success.summary": "Теперь вы можете войти в Remember Me, используя свой адрес электронной почты и пароль (кнопка '#1').",
   "User.register.success.title": "Регистрация завершена",
   "User.register.title": "Зарегистрироваться в remem.me",
   "User.resetPassword.submit": "Сохранить",

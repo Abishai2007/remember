@@ -270,7 +270,7 @@
   "User.register.error.summary": "Tyvärr kunde din registrering hos Remember Me inte slutföras.",
   "User.register.error.title": "Registreringen misslyckades",
   "User.register.submit": "Registrera",
-  "User.register.success.summary": "Du kan nu logga in på Remember Me med din e-postadress och lösenord (knapp 'LOGGA IN').",
+  "User.register.success.summary": "Du kan nu logga in på Remember Me med din e-postadress och lösenord (knapp '#1').",
   "User.register.success.title": "Registrering slutförd",
   "User.register.title": "Registrera dig med remem.me",
   "User.resetPassword.submit": "Spara",

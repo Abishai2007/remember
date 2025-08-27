@@ -97,7 +97,7 @@ class StartBloc extends Bloc<StartEvent, StartState> {
     yield StartInfo(state.credentials,
         dialogId: 'register-success',
         title: L10n.current.t8('User.register.success.title'),
-        message: L10n.current.t8('User.register.success.summary'));
+        message: L10n.current.t8('User.register.success.summary', [L10n.current.t8('Start.login')]));
   }
 
   Stream<StartState> mapActivateFailedToState(ActivateFailed event) async* {

@@ -269,7 +269,7 @@
   "User.register.error.summary": "За съжаление, регистрацията Ви в Запомни ме не можа да бъде завършена.",
   "User.register.error.title": "Регистрацията е неуспешна",
   "User.register.submit": "Регистрация",
-  "User.register.success.summary": "Вече можете да влезете в Запомни ме с имейл адрес и парола (бутон 'ВХОД').",
+  "User.register.success.summary": "Вече можете да влезете в Запомни ме с имейл адрес и парола (бутон '#1').",
   "User.register.success.title": "Регистрацията е завършена",
   "User.register.title": "Регистрирайте се в remem.me",
   "User.resetPassword.submit": "Запази",

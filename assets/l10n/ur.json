@@ -269,7 +269,7 @@
   "User.register.error.summary": "بدقسمتی سے، ریمیمبر میں آپ کا رجسٹریشن مکمل نہیں ہوسکا۔",
   "User.register.error.title": "رجسٹریشن ناکام ہوا",
   "User.register.submit": "رجسٹر کریں",
-  "User.register.success.summary": "اب آپ ریمیمبر میں اپنے ای میل ایڈریس اور پاس ورڈ کے ساتھ لاگ ان کرسکتے ہیں۔ (بٹن 'لاگ ان')",
+  "User.register.success.summary": "اب آپ ریمیمبر میں اپنے ای میل ایڈریس اور پاس ورڈ کے ساتھ لاگ ان کرسکتے ہیں۔ (بٹن '#1')",
   "User.register.success.title": "رجسٹریشن مکمل ہوگیا",
   "User.register.title": "ریمیمبر میں رجسٹر کریں",
   "User.resetPassword.submit": "محفوظ کریں",

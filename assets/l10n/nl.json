@@ -270,7 +270,7 @@
   "User.register.error.summary": "Helaas kon uw registratie bij Remember Me niet worden voltooid.",
   "User.register.error.title": "Registratie mislukt",
   "User.register.submit": "Registreren",
-  "User.register.success.summary": "U kunt nu inloggen bij Remember Me met uw e-mailadres en wachtwoord (knop 'INLOGGEN').",
+  "User.register.success.summary": "U kunt nu inloggen bij Remember Me met uw e-mailadres en wachtwoord (knop '#1').",
   "User.register.success.title": "Registratie voltooid",
   "User.register.title": "Registreren op remem.me",
   "User.resetPassword.submit": "Opslaan",

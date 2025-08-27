@@ -270,7 +270,7 @@
   "User.register.error.summary": "죄송합니다. 리멤버 미 등록을 완료할 수 없습니다.",
   "User.register.error.title": "등록 실패",
   "User.register.submit": "등록",
-  "User.register.success.summary": "이제 이메일 주소와 암호를 사용하여 기억하기에 로그인할 수 있습니다 ('로그인' 버튼).",
+  "User.register.success.summary": "이제 이메일 주소와 암호를 사용하여 기억하기에 로그인할 수 있습니다 ('#1' 버튼).",
   "User.register.success.title": "등록 완료",
   "User.register.title": "remem.me에 등록",
   "User.resetPassword.submit": "저장",

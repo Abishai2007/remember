@@ -270,7 +270,7 @@
   "User.register.error.summary": "不幸的是，您在記念我的註冊無法完成。",
   "User.register.error.title": "註冊失敗",
   "User.register.submit": "註冊",
-  "User.register.success.summary": "您現在可以用您的電子郵件地址和密碼登錄到記住我（'登錄'按鈕）。",
+  "User.register.success.summary": "您現在可以用您的電子郵件地址和密碼登錄到記住我（'#1'按鈕）。",
   "User.register.success.title": "註冊完成",
   "User.register.title": "在remem.me上註冊",
   "User.resetPassword.submit": "保存",
