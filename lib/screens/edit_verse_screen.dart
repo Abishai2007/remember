@@ -375,12 +375,13 @@ class EditVerseScreenState
     ];
   }
 
-  void _createQuery() {
+  Future<void> _createQuery() async {
     if (_referenceKey.currentState!.value != null &&
         _sourceKey.currentState!.value != null) {
+      final query = await I<BibleService>().query(_sourceKey.currentState!.value,
+          _referenceKey.currentState!.value, widget.account.books);
       setState(() {
-        _query = I<BibleService>().query(_sourceKey.currentState!.value,
-            _referenceKey.currentState!.value, widget.account.books);
+        _query = query;
       });
     }
   }

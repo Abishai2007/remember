@@ -437,7 +437,7 @@ void main() {
     };
     
     // Test valid query
-    final query = bibleService.query('TST', 'Genesis 1:1-5', testBooks);
+    final query = await bibleService.query('TST', 'Genesis 1:1-5', testBooks);
     
     expect(query, isNotNull);
     expect(query!.bookKey, 'GEN');
@@ -446,7 +446,7 @@ void main() {
     expect(query.last, 5);
     
     // Test invalid version
-    final invalidQuery = bibleService.query('INVALID', 'Genesis 1:1', testBooks);
+    final invalidQuery = await bibleService.query('INVALID', 'Genesis 1:1', testBooks);
     expect(invalidQuery, isNull);
   });
 }

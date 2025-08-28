@@ -27,6 +27,7 @@ class BibleService {
   Map<String, BibleVersion>? versions;
   late Map<String, Map<String, String>> books;
   int _api = 0;
+  Completer<void>? _initCompleter;
   
   BibleService._internal();
 
@@ -37,8 +38,14 @@ class BibleService {
   Future<void> init(Locale locale, {bool checksApi = false}) async {
     locale = TextUtil.bibleLocale(locale) ?? L10n.current.locale;
 
+    // Create completer if not already created
+    _initCompleter ??= Completer<void>();
+
     // Check if already initialized for this locale
     if (!checksApi && _api > 0 && _locale != null && TextUtil.localeScriptEqual(_locale, locale)) {
+      if (!_initCompleter!.isCompleted) {
+        _initCompleter!.complete();
+      }
       return;
     }
 
@@ -71,6 +78,11 @@ class BibleService {
       versions = _versionsFromJson(body);
       if (_api > prevApi) I<Settings>().putInt(Settings.BIBLE_API, _api);
     }
+    
+    // Complete initialization
+    if (!_initCompleter!.isCompleted) {
+      _initCompleter!.complete();
+    }
   }
 
   /// Reset the service state - useful for testing
@@ -78,12 +90,19 @@ class BibleService {
   void reset() {
     _api = 0;
     _locale = null;
-    // Note: _initGuard cannot be reset, but that's fine for testing
-    // since it will just return the cached result for subsequent calls
+    _initCompleter = null;
   }
 
-  BibleQuery? query(
-      String versionKey, String reference, Map<String, Book> books) {
+  Future<BibleQuery?> query(
+      String versionKey, String reference, Map<String, Book> books) async {
+    // Wait for initialization to complete
+    if (_initCompleter != null) {
+      await _initCompleter!.future;
+    }
+    
+    // Yield to prevent ANR
+    await Future.delayed(Duration.zero);
+    
     final book = VerseUtil.book(reference, books);
     final chapter = VerseUtil.chapter(reference);
     var first = VerseUtil.first(reference);

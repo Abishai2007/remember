@@ -183,8 +183,13 @@ void main() {
       await tester.pumpAndSettle();
 
       // The date picker is now open
-      // Select any day that's different from the default (let's pick day 10)
-      await tester.tap(find.text('10').last);
+      // Navigate to next month to ensure a different month than the default date
+      final nextMonthButton = find.byTooltip('Next month');
+      await tester.tap(nextMonthButton);
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+      
+      // Now select day 15 in the next month
+      await tester.tap(find.text('15').last);
       await tester.pumpAndSettle();
       
       // Confirm the date selection
@@ -199,7 +204,11 @@ void main() {
       // Verify a date was returned and it's different from the default
       expect(result, isNotNull);
       expect(result, isNot(equals(defaultDate)));
-      expect(result?.day, 10);
+      expect(result?.day, 15);
+      
+      // Should be next month from the default date (with December->January wraparound)
+      final expectedMonth = defaultDate.month == 12 ? 1 : defaultDate.month + 1;
+      expect(result?.month, expectedMonth);
     });
 
   });
