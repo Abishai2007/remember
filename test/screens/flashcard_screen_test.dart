@@ -162,7 +162,7 @@ void main() {
     when(() => mockPublisher.id).thenReturn(2);
     when(() => mockCurrentAccount.books).thenReturn({});
     when(() => mockBibleService.init(any())).thenAnswer((_) async {});
-    when(() => mockBibleService.query(any(), any(), any())).thenReturn(null);
+    when(() => mockBibleService.query(any(), any(), any())).thenAnswer((_) async => null);
   });
 
   tearDown(() {

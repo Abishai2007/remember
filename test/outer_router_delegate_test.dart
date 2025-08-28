@@ -165,7 +165,7 @@ void main() {
     final bibleService = MockBibleService();
     when(() => bibleService.init(any(), checksApi: any(named: 'checksApi')))
         .thenAnswer((_) => Future<void>.value());
-    when(() => bibleService.query(any(), any(), any())).thenReturn(null);
+    when(() => bibleService.query(any(), any(), any())).thenAnswer((_) async => null);
     I.registerSingleton<BibleService>(bibleService);
 
     final notificationService = MockNotificationService();

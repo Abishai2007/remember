@@ -303,18 +303,19 @@ class FlashcardScreen extends StatelessWidget {
     }
   }
 
-  Uri? _getUri(Verse verse) {
+  Future<Uri?> _getUri(Verse verse) async {
     final source = verse.source;
     final books = I<CurrentAccount>().books;
     if (source == null || books.isEmpty) return null; // RETURN
-    return I<BibleService>().query(source, verse.reference, books)?.display;
+    final query = await I<BibleService>().query(source, verse.reference, books);
+    return query?.display;
   }
 
   void _bible(BuildContext ctx, Verse verse) async {
     final source = verse.source;
     final books = I<CurrentAccount>().books;
     if (source == null || books.isEmpty) return; // RETURN
-    var uri = _getUri(verse);
+    var uri = await _getUri(verse);
     if (uri != null) await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
