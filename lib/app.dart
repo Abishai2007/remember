@@ -146,7 +146,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       }
       _log.fine('_launchedFromWidget $uri');
       if (HomePath.matches(uri)) {
-        I<NavigationCubit>().go(HomePath.fromUri(uri), propagates: false);
+        I<NavigationCubit>().go(HomePath.fromUri(uri), propagates: true);
       }
     }
   }
