@@ -121,7 +121,9 @@ void main() {
               isA<FlashcardRun>(),
               isA<FlashcardLoadInProgress>(),
             ],
-        verify: (bloc) => verify(() => nav.goHome()).called(1));
+        verify: (bloc) => {
+          // Navigation is now handled by the caller, not the cancel handler
+        });
 
     blocTest<HomeFlashcardBloc, FlashcardState>(
       'emits [FlashcardRun()] when passage review session is started by navigation event',
@@ -226,7 +228,9 @@ void main() {
         expect: () => [
               isA<FlashcardLoadInProgress>(),
             ],
-        verify: (bloc) => verify(() => nav.goHome()).called(1));
+        verify: (bloc) => {
+          // Navigation is now handled by the caller, not the cancel handler
+        });
   });
 
   
