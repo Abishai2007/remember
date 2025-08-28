@@ -52,7 +52,7 @@ class HomeFlashcardBloc extends FlashcardBloc {
 
   @override
   Stream<FlashcardState> mapCancelledToState(FlashcardCancelled event) {
-    nav.goHome();
+    // Let caller handle navigation to avoid race conditions
     return super.mapCancelledToState(event);
   }
 

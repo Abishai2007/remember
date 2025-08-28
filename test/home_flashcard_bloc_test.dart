@@ -205,7 +205,9 @@ void main() {
               isA<FlashcardLoadInProgress>(),
               isA<FlashcardRun>(),
             ],
-        verify: (bloc) => verify(() => nav.goHome()).called(1));
+        verify: (bloc) => {
+          // Navigation is now handled by the caller, not the cancel handler
+        });
 
     blocTest<HomeFlashcardBloc, FlashcardState>(
         'does not add FlashcardCancelled from any other state than HomeFlashcardPath to HomePath.',
