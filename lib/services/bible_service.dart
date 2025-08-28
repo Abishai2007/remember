@@ -96,7 +96,9 @@ class BibleService {
   Future<BibleQuery?> query(
       String versionKey, String reference, Map<String, Book> books) async {
     // Wait for initialization to complete
-    await _initCompleter?.future;
+    if (_initCompleter != null) {
+      await _initCompleter!.future;
+    }
     
     // Yield to prevent ANR
     await Future.delayed(Duration.zero);
