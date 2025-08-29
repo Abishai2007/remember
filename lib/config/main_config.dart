@@ -40,12 +40,13 @@ import 'config.dart';
 Future<void> mainConfig() async {
   usePathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   // Configure ImageCache for better badge image retention
-  // Increase limits to prevent cache eviction during navigation  
+  // Increase limits to prevent cache eviction during navigation
   PaintingBinding.instance.imageCache.maximumSize = 500; // Default is 1000
-  PaintingBinding.instance.imageCache.maximumSizeBytes = 200 << 20; // 200MB (default is 100MB)
-  
+  PaintingBinding.instance.imageCache.maximumSizeBytes =
+      200 << 20; // 200MB (default is 100MB)
+
   setupLog();
   String? storagePath;
   var hive = HiveService();
@@ -65,7 +66,7 @@ Future<void> mainConfig() async {
   I.registerSingleton<Settings>(await Settings().init());
   I.registerSingleton(PlaybackService());
   final ttsService = TtsService();
-  await ttsService.init();  // Initialize TTS once during app startup
+  await ttsService.init(); // Initialize TTS once during app startup
   I.registerSingleton(ttsService);
   I.registerSingleton(await AudioService.init<TtsHandler>(
     builder: () => TtsHandler(),
@@ -76,30 +77,7 @@ Future<void> mainConfig() async {
       androidNotificationOngoing: true,
     ),
   ));
-  if (!kIsWeb) {
-    final notificationService = NotificationService();
-    await notificationService.init();
-    I.registerSingleton(notificationService);
-    
-    // Initialize iOS home widget functionality only if enabled
-    if (Platform.isIOS && AnrPreventionConfig.enableIosHomeWidgets) {
-      // Set up home widget App Group ID before WorkManager initialization
-      // This must happen before any HomeWidget operations
-      HomeWidget.setAppGroupId('me.remem.app');
-      
-      // Initialize background task scheduling for home widget updates
-      // This ensures the widget refreshes daily even if the app isn't opened
-      try {
-        await HomeWidgetTask.schedule(storagePath);
-        Logger('mainConfig').info('HomeWidgetTask scheduled successfully');
-      } catch (e, stack) {
-        Logger('mainConfig').severe('Failed to schedule HomeWidgetTask: $e\nStack trace: $stack');
-        // Don't fail app startup if background task scheduling fails
-      }
-    } else {
-      Logger('mainConfig').info('iOS HomeWidget functionality disabled via feature flag');
-    }
-  }
+  if (!kIsWeb) await _scheduleHomeWidgetUpdate(storagePath);
   I.registerFactory<http.Client>(() => http.Client());
   I.registerSingleton<HomeWidgetService>(HomeWidgetService());
 
@@ -136,7 +114,7 @@ Future<void> registerServices() async {
 }
 
 void registerDependingOnAuth(AuthState auth) {
-  if(auth is! Access) return;   // RETURN
+  if (auth is! Access) return; // RETURN
   // Keep the current dependencies on NoAuth for cleaning up
   unregisterDependingOnAuth();
   if (auth is AccessLocal) {
@@ -241,14 +219,15 @@ void registerRepositoriesMobile() {
     }
     // Subsequent calls while replication in progress are silently ignored
   }
-  
+
   I.registerSingleton<EntitiesRepository<AccountEntity>>(
       AccountsRepositoryRpl(onUpdate: onUpdate));
   I.registerSingleton<EntitiesRepository<VerseEntity>>(
       VersesRepositoryRpl(onUpdate: onUpdate));
   I.registerSingleton<EntitiesRepository<TagEntity>>(
       TagsRepositoryRpl(onUpdate: onUpdate));
-  I.registerSingleton<EntitiesRepository<ScoreEntity>>(ScoresRepositoryRpl(onUpdate: onUpdate));
+  I.registerSingleton<EntitiesRepository<ScoreEntity>>(
+      ScoresRepositoryRpl(onUpdate: onUpdate));
 }
 
 void registerReplicators() {
@@ -265,14 +244,19 @@ void registerReplicators() {
 }
 
 void unregisterDependingOnAuth() {
-  if(I.isRegistered<EntitiesRepository<AccountEntity>>()) I.unregister<EntitiesRepository<AccountEntity>>();
-  if(I.isRegistered<EntitiesRepository<VerseEntity>>()) I.unregister<EntitiesRepository<VerseEntity>>();
-  if(I.isRegistered<EntitiesRepository<TagEntity>>()) I.unregister<EntitiesRepository<TagEntity>>();
-  if(I.isRegistered<EntitiesRepository<ScoreEntity>>()) I.unregister<EntitiesRepository<ScoreEntity>>();
+  if (I.isRegistered<EntitiesRepository<AccountEntity>>())
+    I.unregister<EntitiesRepository<AccountEntity>>();
+  if (I.isRegistered<EntitiesRepository<VerseEntity>>())
+    I.unregister<EntitiesRepository<VerseEntity>>();
+  if (I.isRegistered<EntitiesRepository<TagEntity>>())
+    I.unregister<EntitiesRepository<TagEntity>>();
+  if (I.isRegistered<EntitiesRepository<ScoreEntity>>())
+    I.unregister<EntitiesRepository<ScoreEntity>>();
 }
 
 void setupLog() {
-  Logger.root.level = kReleaseMode ? Level.INFO : Level.ALL; // defaults to Level.INFO
+  Logger.root.level =
+      kReleaseMode ? Level.INFO : Level.ALL; // defaults to Level.INFO
   final DateFormat logFormatter = DateFormat('HH:mm:ss.SSS');
   Logger.root.onRecord.listen((record) {
     debugPrint(
@@ -293,10 +277,51 @@ void _installCertificatesAsync() async {
   }
 }
 
-
 Future<void> _installCertificate(String filename) async {
   // https://stackoverflow.com/questions/69511057/flutter-on-android-7-certificate-verify-failed-with-letsencrypt-ssl-cert-after-s
   ByteData data = await PlatformAssetBundle().load('assets/ca/$filename');
   SecurityContext.defaultContext
       .setTrustedCertificatesBytes(data.buffer.asUint8List());
+}
+
+Future<void> _scheduleHomeWidgetUpdate(String? storagePath) async {
+  final notificationService = NotificationService();
+  await notificationService.init();
+  I.registerSingleton(notificationService);
+
+  // Initialize home widget functionality based on platform
+  if (Platform.isAndroid) {
+    // Android widget updates are always enabled
+    try {
+      await HomeWidgetTask.schedule(storagePath);
+      Logger('mainConfig')
+          .info('Android HomeWidgetTask scheduled successfully');
+    } catch (e, stack) {
+      Logger('mainConfig').severe(
+          'Failed to schedule Android HomeWidgetTask: $e\nStack trace: $stack');
+      // Don't fail app startup if background task scheduling fails
+    }
+  } else if (Platform.isIOS) {
+    if (AnrPreventionConfig.enableIosHomeWidgets) {
+      // iOS widgets only enabled when feature flag is set
+      // Set up home widget App Group ID before WorkManager initialization
+      // This must happen before any HomeWidget operations
+      HomeWidget.setAppGroupId('me.remem.app');
+
+      // Initialize background task scheduling for home widget updates
+      // This ensures the widget refreshes daily even if the app isn't opened
+      try {
+        await HomeWidgetTask.schedule(storagePath);
+        Logger('mainConfig')
+            .info('iOS HomeWidgetTask scheduled successfully');
+      } catch (e, stack) {
+        Logger('mainConfig').severe(
+            'Failed to schedule iOS HomeWidgetTask: $e\nStack trace: $stack');
+        // Don't fail app startup if background task scheduling fails
+      }
+    } else {
+      Logger('mainConfig')
+          .info('iOS HomeWidget functionality disabled via feature flag');
+    }
+  }
 }
