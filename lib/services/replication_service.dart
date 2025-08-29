@@ -86,6 +86,7 @@ class ReplicationService {
     _settings.delete(Settings.RPL_DEVICE_ID);
   }
 
+
   Future<void> clearLastReceived() async {
     for (var entityType in _order) {
       await _deleteLastReceived(entityType);
