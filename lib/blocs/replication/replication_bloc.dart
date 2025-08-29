@@ -4,7 +4,6 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:equatable/equatable.dart';
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
-import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:remem_me/services/replication_service.dart';
 import 'package:repository/repository.dart';
 
@@ -157,13 +156,7 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
     try {
       yield ReplicationInProgress();
       await ReplicationService().send();
-      
-      // ROBUST CLEANUP: Close all boxes first to prevent access conflicts
-      await Hive.close();
-      
-      // Now delete from disk - guaranteed to work since all boxes are closed
       await ReplicationService().clearLocalStorage();
-      
       yield ReplicationSuccess();
     } on MessageException catch (e) {
       debugPrint(e.messages['messages']!.join('\n'));
