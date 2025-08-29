@@ -20,18 +20,10 @@ abstract class EntitiesRepositoryHive<T extends Entity>
   Future<void> clear([int? accountId]) async {
     final boxName = repositoryKey(entityType, id: accountId);
     if (await Hive.boxExists(boxName)) {
-      // Close any open boxes before deleting
-      if (useLazyBox && Hive.isBoxOpen(boxName)) {
-        await Hive.lazyBox(boxName).close();
-        Hive.deleteBoxFromDisk(boxName);
-      } else if (!useLazyBox && Hive.isBoxOpen(boxName)) {
-        await Hive.box(boxName).close();
-        Hive.deleteBoxFromDisk(boxName);
-      } else {
-        Hive.deleteBoxFromDisk(boxName);
-      }
+      await Hive.deleteBoxFromDisk(boxName);
     }
   }
+
 
   @override
   Future<List<T>> readList(
