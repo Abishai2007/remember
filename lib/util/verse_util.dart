@@ -283,4 +283,60 @@ abstract class VerseUtil {
     }
     return verseJson;
   }
+
+  static bool hasRange(String reference, Map<String, Book> books) {
+    // First check existing pattern for multi-chapter books (strict)
+    if (reference.contains(
+        RegExp(r'\d+\s*' + delimiter + r'\s*\d*\s*' + rangeDelimiter + r'[\d\s]*$'))) {
+      return true;
+    }
+    
+    // Only if that fails, check for single-chapter book ranges (strict)
+    return _hasSingleChapterBookRange(reference, books);
+  }
+
+  static int last(String reference, Map<String, Book> books) {
+    // First try existing pattern for multi-chapter books (strict)
+    final pattern = RegExp(r'(?<=\d+\s*' +
+        delimiter +
+        r'\s*\d*\s*' + rangeDelimiter + r'\s*)\d+(?=\w*\s*$)');
+    final match = pattern.firstMatch(reference);
+    if (match != null) {
+      return int.parse(match.group(0)!);
+    }
+    
+    // Only if that fails, try single-chapter book pattern (strict)
+    return _lastFromSingleChapterRange(reference, books);
+  }
+
+  /// Checks if reference is a single-chapter book range (strict detection)
+  static bool _hasSingleChapterBookRange(String reference, Map<String, Book> books) {
+    // First, extract the book from the reference
+    final bk = book(reference, books);
+    
+    // Only proceed if this is a confirmed single-chapter book
+    if (!singleChapterBooks.contains(bk.key)) {
+      return false;
+    }
+    
+    // Now check if it has a verse range pattern without chapter delimiter
+    // Pattern: "BookName Number-Number" (no colon or period)
+    final pattern = RegExp(r'\d+\s*' + rangeDelimiter + r'\s*\d+');
+    return pattern.hasMatch(reference) && 
+           !reference.contains(RegExp(delimiter));
+  }
+
+  /// Extracts the last verse number from single-chapter book ranges
+  static int _lastFromSingleChapterRange(String reference, Map<String, Book> books) {
+    // First verify this is a single-chapter book
+    final bk = book(reference, books);
+    if (!singleChapterBooks.contains(bk.key)) {
+      return 0;
+    }
+    
+    // Extract the last number after the range delimiter
+    final pattern = RegExp(r'(?<=\d+\s*' + rangeDelimiter + r'\s*)\d+');
+    final match = pattern.firstMatch(reference);
+    return match == null ? 0 : int.parse(match.group(0)!);
+  }
 }

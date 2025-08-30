@@ -303,6 +303,23 @@ void main() {
       expect(VerseService().last('invalid reference'), 0);
     });
 
+    test('last() should return the ending verse number for single-chapter book ranges', () {
+      // Set up test books for this test
+      final testBooks = {
+        'Jude': Book('JUD', 80, 'Jude', 'Jude', 'ju?de?'),
+        'Philemon': Book('PHM', 72, 'Philemon', 'Philemon', 'p(h?i?l?e?m|hilemon)'),
+      };
+      I<CurrentAccount>().setAccount(Account('Test', books: testBooks));
+      
+      // Test single-chapter book ranges
+      expect(VerseService().last('Jude 24-25'), 25);
+      expect(VerseService().last('Philemon 5—10'), 10);
+      expect(VerseService().last('Jude 3〜5'), 5);
+      
+      // Test single-chapter book without range
+      expect(VerseService().last('Jude 24'), 0);
+    });
+
     test('hasRange() should detect if a reference contains a verse range', () {
       // Test with standard dash
       expect(VerseService().hasRange('John 1:3-5'), isTrue);
@@ -419,29 +436,19 @@ void main() {
       test('spokenReference should handle single-chapter book verse range with hyphen', () async {
         // Test "Jude 24-25" - may not detect range, but should parse correctly
         final spoken = await VerseService().spokenReference('Jude 24-25');
-        expect(spoken, contains('Jude'));
-        expect(spoken, contains('1'));
-        expect(spoken, contains('24'));
-        // Range detection depends on VerseService implementation
-        // Just verify it produces a valid spoken reference
+        expect(spoken, equals('Jude, 24 to 25'));
       });
 
       test('spokenReference should handle single-chapter book verse range with en dash', () async {
         // Test "Philemon 5—10" (en dash)
         final spoken = await VerseService().spokenReference('Philemon 5—10');
-        expect(spoken, contains('Philemon'));
-        expect(spoken, contains('1'));
-        expect(spoken, contains('5'));
-        // Range detection depends on VerseService implementation
+        expect(spoken, equals('Philemon, 5 to 10'));
       });
 
       test('spokenReference should handle single-chapter book explicit chapter range', () async {
         // Test "Jude 1:20-23"
         final spoken = await VerseService().spokenReference('Jude 1:20-23');
-        expect(spoken, contains('Jude'));
-        expect(spoken, contains('1'));
-        expect(spoken, contains('20'));
-        expect(spoken, contains('23'));
+        expect(spoken, equals('Jude 1, 20 to 23'));
       });
 
       test('spokenReference should handle various single-chapter book range formats', () async {

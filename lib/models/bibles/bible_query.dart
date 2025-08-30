@@ -7,6 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import 'package:remem_me/services/bible_service.dart';
 import 'package:remem_me/services/text_service.dart';
+import 'package:remem_me/util/verse_util.dart';
+import 'package:remem_me/models/book.dart';
 import 'package:repository/repository.dart';
 import 'bibles.dart';
 import 'package:app_core/app_core.dart';
@@ -35,6 +37,35 @@ class BibleQuery {
     _uri = _getUri();
     _proxyUri = _getProxyUri(versionKey);
     _display = _getDisplay() ?? _uri;
+  }
+
+  /// Factory method to create a BibleQuery from a verse reference
+  static BibleQuery? fromReference(
+    String versionKey, 
+    String reference, 
+    Map<String, Book> books,
+    Map<String, BibleVersion> versions
+  ) {
+    final book = VerseUtil.book(reference, books);
+    final chapter = VerseUtil.chapter(reference, books);
+    var first = VerseUtil.first(reference, books);
+    var last = VerseUtil.last(reference, books);
+    var hasRange = VerseUtil.hasRange(reference, books);
+    
+    BibleVersion? version = versions[versionKey];
+    
+    if (version != null && book.key != null && chapter > 0) {
+      return BibleQuery(
+        versionKey,
+        version,
+        book.key!,
+        chapter,
+        first > 0 ? first : 1,
+        last > 0 ? last : hasRange ? 0 : first
+      );
+    }
+    
+    return null;
   }
 
   Future<String> get() async {

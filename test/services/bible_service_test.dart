@@ -401,13 +401,17 @@ void main() {
   });
 
   test('query method returns BibleQuery object for valid reference', () async {
-    // Create a fresh BibleService instance with all dependencies
-    final bibleService = await setupBibleService();
-
     // Set up test data
     final Map<String, Book> testBooks = {
       'Genesis': Book('GEN', 0, 'Genesis', 'Genesis', 'genesis'),
     };
+    
+    // Register the real CurrentAccount with books before setupBibleService
+    I.registerSingleton<CurrentAccount>(CurrentAccount());
+    I<CurrentAccount>().setAccount(Account('Test', books: testBooks));
+    
+    // Create a fresh BibleService instance with all dependencies
+    final bibleService = await setupBibleService();
     
     // Mock BibleService internal state that would normally be loaded by init()
     bibleService.sites = {
@@ -457,8 +461,6 @@ void main() {
     late Map<String, Book> testBooks;
 
     setUp(() async {
-      bibleService = await setupBibleService();
-      
       // Set up test books including single-chapter books
       testBooks = {
         'Obadiah': Book('OBA', 31, 'Obadiah', 'Obadiah', 'oba(diah)?'),
@@ -469,6 +471,12 @@ void main() {
         'Genesis': Book('GEN', 1, 'Genesis', 'Genesis', 'g(n|en?|enesis)'),
         'Matthew': Book('MAT', 55, 'Matthew', 'Matthew', 'm(a?tt?|atthew)'),
       };
+      
+      // Register the real CurrentAccount with books before setupBibleService
+      I.registerSingleton<CurrentAccount>(CurrentAccount());
+      I<CurrentAccount>().setAccount(Account('Test', books: testBooks));
+      
+      bibleService = await setupBibleService();
 
       // Mock BibleService internal state
       bibleService.sites = {
@@ -624,7 +632,7 @@ void main() {
       expect(query!.bookKey, 'JUD');
       expect(query.chapter, 1);
       expect(query.first, 24);
-      expect(query.last, 25);  // Should detect range correctly
+      expect(query.last, 25);
     });
 
     test('query method should handle single-chapter book verse range with en dash', () async {
@@ -635,7 +643,7 @@ void main() {
       expect(query!.bookKey, '2JN');
       expect(query.chapter, 1);
       expect(query.first, 4);
-      expect(query.last, 6);  // Should detect en dash range correctly
+      expect(query.last, 6);
     });
 
     test('query method should handle single-chapter book explicit chapter range', () async {
