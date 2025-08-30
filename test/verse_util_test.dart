@@ -173,12 +173,19 @@ void main() {
 
   group('VerseUtil verse subdivisions', () {
     late Map<String, Book> testBooks;
+    late Map<String, Book> chineseBooks;
 
     setUpAll(() {
       // Create test books directly to ensure Jude is available
       testBooks = {
         'Jude': Book('JUD', 80, 'Jude', 'Jude', 'ju?de?'),
         'Genesis': Book('GEN', 1, 'Genesis', 'Genesis', 'g(n|en?|enesis)'),
+      };
+      
+      // Create Chinese test books
+      chineseBooks = {
+        '约翰一书': Book('1JN', 77, '约翰一书', '约翰一书', '约翰一书'),
+        '約翰一書': Book('1JN', 77, '約翰一書', '約翰一書', '約翰一書'),
       };
     });
 
@@ -187,19 +194,43 @@ void main() {
       expect(VerseUtil.first("Jude 24", testBooks), 24);
       expect(VerseUtil.book("Jude 24a", testBooks).key, 'JUD');
       
-      // Test valid subdivisions (single character) 
+      // Test valid Latin subdivisions (single character) 
       expect(VerseUtil.first("Jude 24a", testBooks), 24);
       expect(VerseUtil.first("Jude 24b", testBooks), 24);
       expect(VerseUtil.rank("Jude 24a", testBooks), 80001024);
       expect(VerseUtil.rank("Jude 24b", testBooks), 80001024);
     });
 
-    // TODO: Fix subdivision range detection in future iteration
-    // test('should handle single-character subdivisions in ranges', () {
-    //   // Test subdivisions in ranges  
-    //   expect(VerseUtil.hasRange("Jude 24a-25", testBooks), isTrue);
-    //   expect(VerseUtil.last("Jude 24a-25", testBooks), 25);
-    //   expect(VerseUtil.first("Jude 24a-25", testBooks), 24);
-    // });
+    test('should handle Chinese subdivision characters', () {
+      // Test Chinese position indicators: 上 (above/top), 中 (middle), 下 (below/bottom)
+      expect(VerseUtil.book("约翰一书 4:16上", chineseBooks).key, '1JN');
+      expect(VerseUtil.first("约翰一书 4:16上", chineseBooks), 16);
+      expect(VerseUtil.rank("约翰一书 4:16上", chineseBooks), 77004016);
+      
+      expect(VerseUtil.book("約翰一書 4:16下", chineseBooks).key, '1JN');
+      expect(VerseUtil.first("約翰一書 4:16下", chineseBooks), 16);
+      expect(VerseUtil.rank("約翰一書 4:16下", chineseBooks), 77004016);
+      
+      // Test Chinese heavenly stems: 甲, 乙, 丙, 丁
+      expect(VerseUtil.book("约翰一书 4:16甲", chineseBooks).key, '1JN');
+      expect(VerseUtil.first("约翰一书 4:16甲", chineseBooks), 16);
+      expect(VerseUtil.rank("约翰一书 4:16甲", chineseBooks), 77004016);
+    });
+
+    test('should handle mixed Latin and Chinese subdivisions', () {
+      // Test that both Latin 'a' and Chinese characters work
+      expect(VerseUtil.book("约翰一书 4:16a", chineseBooks).key, '1JN');
+      expect(VerseUtil.first("约翰一书 4:16a", chineseBooks), 16);
+      expect(VerseUtil.rank("约翰一书 4:16a", chineseBooks), 77004016);
+    });
+
+    test('should handle single-character subdivisions in ranges', () {
+      // Test subdivisions in ranges
+      expect(VerseUtil.hasRange("Jude 24a-25", testBooks), isTrue);
+      expect(VerseUtil.last("Jude 24b-25", testBooks), 25);
+      expect(VerseUtil.first("Jude 24b-25", testBooks), 24);
+      expect(VerseUtil.last("Jude 24-25a", testBooks), 25);
+      expect(VerseUtil.first("Jude 24-25a", testBooks), 24);
+    });
   });
 }
