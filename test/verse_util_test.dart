@@ -226,9 +226,10 @@ void main() {
 
     test('should handle single-character subdivisions in ranges', () {
       // Test subdivisions in ranges
-      expect(VerseUtil.hasRange("Jude 24a-25", testBooks), isTrue);
+      expect(VerseUtil.hasRange("Jude 24b-25", testBooks), isTrue);
       expect(VerseUtil.last("Jude 24b-25", testBooks), 25);
       expect(VerseUtil.first("Jude 24b-25", testBooks), 24);
+      expect(VerseUtil.hasRange("Jude 24-25a", testBooks), isTrue);
       expect(VerseUtil.last("Jude 24-25a", testBooks), 25);
       expect(VerseUtil.first("Jude 24-25a", testBooks), 24);
     });
