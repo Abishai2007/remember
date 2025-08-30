@@ -462,8 +462,8 @@ void main() {
         for (final reference in testCases) {
           final spoken = await VerseService().spokenReference(reference);
           
-          // Should contain chapter 1 (since these are single-chapter books)
-          expect(spoken, contains('1'), reason: 'Missing chapter 1 for $reference');
+          // Should not contain chapter 1 for implicit ranges
+          expect(spoken, isNot(contains(' 1,')), reason: 'Should not contain chapter 1 for $reference');
           
           // Should produce a valid spoken reference (exact format depends on range detection)
           expect(spoken.length, greaterThan(5), reason: 'Spoken reference too short for $reference');
@@ -477,9 +477,9 @@ void main() {
         
         I<CurrentAccount>().setAccount(Account('Test', books: booksWithMultiChapter));
 
-        // Single-chapter book range should be "Book 1, verses X-Y"
+        // Single-chapter book range should be "Book, verses X-Y" (without chapter)
         final singleChapterSpoken = await VerseService().spokenReference('Jude 20-25');
-        expect(singleChapterSpoken, contains('1'));
+        expect(singleChapterSpoken, isNot(contains(' 1,')));
         
         // Multi-chapter book range should be "Book Chapter, verses X-Y"
         final multiChapterSpoken = await VerseService().spokenReference('Matthew 5:3-8');

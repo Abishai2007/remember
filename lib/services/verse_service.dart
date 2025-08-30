@@ -183,20 +183,38 @@ class VerseService {
 
   Future<String> spokenReference(String reference) async {
     await _updateRefL10n();
-    final book = VerseUtil.book(reference, _account.books).spokenName;
+    final book = VerseUtil.book(reference, _account.books);
     final chapter = VerseUtil.chapter(reference, _account.books);
     final first = VerseUtil.first(reference, _account.books);
     final last = this.last(reference);
-    return book != null && chapter > 0
-        ? first > 0
-            ? last > 0
-                ? '$book $chapter, ${_refL10n!.t8('Verses.range', [
-                        first.toString(),
-                        last.toString()
-                      ])}'
-                : '$book $chapter, $first'
-            : '$book $chapter'
-        : reference;
+    
+    // Check if this is a single-chapter book range without explicit chapter delimiter
+    final isSingleChapterBook = VerseUtil.singleChapterBooks.contains(book.key);
+    final hasExplicitChapter = reference.contains(RegExp(VerseUtil.delimiter));
+    final isRange = last > 0;
+    final shouldOmitChapter = isSingleChapterBook && !hasExplicitChapter && isRange;
+    
+    if (book.spokenName != null && chapter > 0) {
+      if (first > 0) {
+        if (last > 0) {
+          // Range format
+          final baseRef = shouldOmitChapter 
+            ? book.spokenName! 
+            : '${book.spokenName!} $chapter';
+          return '$baseRef, ${_refL10n!.t8('Verses.range', [first.toString(), last.toString()])}';
+        } else {
+          // Single verse format  
+          final baseRef = shouldOmitChapter 
+            ? book.spokenName! 
+            : '${book.spokenName!} $chapter';
+          return '$baseRef, $first';
+        }
+      } else {
+        // Chapter only format
+        return '${book.spokenName!} $chapter';
+      }
+    }
+    return reference;
   }
 
   String formattedReference(String reference) {
