@@ -57,8 +57,8 @@ void main() {
         {'ref': 'Genesis 1:1', 'rank': 1001001},
         {'ref': 'James 1:1', 'rank': 74001001},
         {'ref': 'Revelation 22:21', 'rank': 81022021},
-        {'ref': 'Jude 24', 'rank': 80024000},
-        {'ref': 'Jude 24-25', 'rank': 80024000},  // Range should not affect rank
+        {'ref': 'Jude 24', 'rank': 80001024},  // Single chapter book: ch 1, v 24
+        {'ref': 'Jude 24-25', 'rank': 80001024},  // Range should not affect rank
       ];
       
       for (final testCase in testCases) {
@@ -163,7 +163,10 @@ void main() {
     test('Chinese book with chapter and verse should be ranked', () async {
       expect(VerseUtil.rank("路加福音 1:1", books), 57001001);
       expect(VerseUtil.rank("约翰福音 1:1", books), 58001001);
-      expect(VerseUtil.rank("哥林多前书 11:23-26", books), 61011023);
+      expect(VerseUtil.rank("哥林多前书 11:23—26", books), 61011023);
+      expect(VerseUtil.rank("哥林多前书 11 : 23 ～ 26", books), 61011023);
+      expect(VerseUtil.rank("犹大书 24至25", books), 80001024);
+      expect(VerseUtil.rank("犹大书 24 - 25", books), 80001024);
       expect(VerseUtil.rank("约翰一书 1:1", books), 77001001);
     });
   });

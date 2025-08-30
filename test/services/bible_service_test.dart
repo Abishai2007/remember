@@ -38,6 +38,8 @@ void main() {
     when(() => settings.getInt(Settings.BIBLE_API)).thenReturn(0);
     when(() => settings.putInt(any(), any()))
         .thenAnswer((_) async => true);
+    when(() => settings.deviceId).thenReturn(0);
+    when(() => settings.put(captureAny(), captureAny())).thenAnswer((_) async {});
     I.registerSingleton<Settings>(settings);
   });
   
@@ -448,5 +450,224 @@ void main() {
     // Test invalid version
     final invalidQuery = await bibleService.query('INVALID', 'Genesis 1:1', testBooks);
     expect(invalidQuery, isNull);
+  });
+
+  group('BibleService single-chapter book tests', () {
+    late BibleService bibleService;
+    late Map<String, Book> testBooks;
+
+    setUp(() async {
+      bibleService = await setupBibleService();
+      
+      // Set up test books including single-chapter books
+      testBooks = {
+        'Obadiah': Book('OBA', 31, 'Obadiah', 'Obadiah', 'oba(diah)?'),
+        'Philemon': Book('PHM', 72, 'Philemon', 'Philemon', 'p(h?i?l?e?m|hilemon)'),
+        '2 John': Book('2JN', 78, '2 John', 'Second John', r'(2|II)(nd)?\s?jo?h?n?'),
+        '3 John': Book('3JN', 79, '3 John', 'Third John', r'(3|III)(rd)?\s?jo?h?n?'),
+        'Jude': Book('JUD', 80, 'Jude', 'Jude', 'ju?de?'),
+        'Genesis': Book('GEN', 1, 'Genesis', 'Genesis', 'g(n|en?|enesis)'),
+        'Matthew': Book('MAT', 55, 'Matthew', 'Matthew', 'm(a?tt?|atthew)'),
+      };
+
+      // Mock BibleService internal state
+      bibleService.sites = {
+        'example': BibleSite(
+          'Example Bible',
+          'https://example.com/bible/%(book)s/%(chap)d/%(start)d-%(end)d',
+          'pattern: <p>(.*?)</p>',
+          removeClutter: {'<span.*?>': '', '</span>': ''},
+          removeNumbers: {'<sup>\\d+</sup>': ''},
+          keepNumbers: {'<sup>(\\d+)</sup>': '\\1 '},
+          display: 'https://example.com/read/%(book)s/%(chap)d/%(start)d-%(end)d',
+        )
+      };
+
+      bibleService.versions = {
+        'TST': BibleVersion(
+          'Test Version',
+          'TST',
+          bibleService.sites['example'],
+          {
+            'OBA': 'Obadiah',
+            'PHM': 'Philemon',
+            '2JN': '2 John',
+            '3JN': '3 John', 
+            'JUD': 'Jude',
+            'GEN': 'Genesis',
+            'MAT': 'Matthew'
+          },
+        )
+      };
+
+      bibleService.books = {
+        'standard': {
+          'OBA': 'Obadiah',
+          'PHM': 'Philemon',
+          '2JN': '2 John',
+          '3JN': '3 John',
+          'JUD': 'Jude',
+          'GEN': 'Genesis',
+          'MAT': 'Matthew'
+        }
+      };
+    });
+
+    test('query method should handle single-chapter book simple reference', () async {
+      // Test "Jude 24" - should be parsed as chapter 1, verse 24
+      final query = await bibleService.query('TST', 'Jude 24', testBooks);
+      
+      expect(query, isNotNull);
+      expect(query!.bookKey, 'JUD');
+      expect(query.chapter, 1);
+      expect(query.first, 24);
+      expect(query.last, 24);
+    });
+
+    test('query method should handle single-chapter book explicit chapter reference', () async {
+      // Test "Jude 1:24" - should be parsed as chapter 1, verse 24
+      final query = await bibleService.query('TST', 'Jude 1:24', testBooks);
+      
+      expect(query, isNotNull);
+      expect(query!.bookKey, 'JUD');
+      expect(query.chapter, 1);
+      expect(query.first, 24);
+      expect(query.last, 24);
+    });
+
+    test('query method should handle all single-chapter books', () async {
+      final testCases = [
+        {'reference': 'Obadiah 15', 'book': 'OBA', 'chapter': 1, 'verse': 15},
+        {'reference': 'Philemon 10', 'book': 'PHM', 'chapter': 1, 'verse': 10},
+        {'reference': '2 John 5', 'book': '2JN', 'chapter': 1, 'verse': 5},
+        {'reference': '3 John 8', 'book': '3JN', 'chapter': 1, 'verse': 8},
+        {'reference': 'Jude 3', 'book': 'JUD', 'chapter': 1, 'verse': 3},
+      ];
+
+      for (final testCase in testCases) {
+        final query = await bibleService.query('TST', testCase['reference'] as String, testBooks);
+        
+        expect(query, isNotNull, reason: 'Failed for ${testCase['reference']}');
+        expect(query!.bookKey, testCase['book'], reason: 'Book key failed for ${testCase['reference']}');
+        expect(query.chapter, testCase['chapter'], reason: 'Chapter failed for ${testCase['reference']}');
+        expect(query.first, testCase['verse'], reason: 'Verse failed for ${testCase['reference']}');
+        expect(query.last, testCase['verse'], reason: 'Last verse failed for ${testCase['reference']}');
+      }
+    });
+
+    test('query method should handle multi-chapter books normally', () async {
+      // Test that multi-chapter books still work as expected
+      final query = await bibleService.query('TST', 'Matthew 5:3', testBooks);
+      
+      expect(query, isNotNull);
+      expect(query!.bookKey, 'MAT');
+      expect(query.chapter, 5);
+      expect(query.first, 3);
+      expect(query.last, 3);
+    });
+  });
+
+  group('BibleService single-chapter book range tests', () {
+    late BibleService bibleService;
+    late Map<String, Book> testBooks;
+
+    setUp(() async {
+      testBooks = {
+        'Obadiah': Book('OBA', 31, 'Obadiah', 'Obadiah', 'oba(diah)?'),
+        'Philemon': Book('PHM', 72, 'Philemon', 'Philemon', 'p(h?i?l?e?m|hilemon)'),
+        '2 John': Book('2JN', 78, '2 John', 'Second John', r'(2|II)(nd)?\s?jo?h?n?'),
+        'Jude': Book('JUD', 80, 'Jude', 'Jude', 'ju?de?'),
+      };
+      
+      // Register the real CurrentAccount before setupBibleService
+      I.registerSingleton<CurrentAccount>(CurrentAccount());
+      I<CurrentAccount>().setAccount(Account('Test', books: testBooks));
+      
+      bibleService = await setupBibleService();
+      
+      // Note: BibleService creates its own VerseService instances, so mocks won't work
+      // We'll test with real VerseService behavior
+
+      // Mock BibleService internal state
+      bibleService.sites = {
+        'example': BibleSite(
+          'Example Bible',
+          'https://example.com/bible/%(book)s/%(chap)d/%(start)d-%(end)d',
+          'pattern: <p>(.*?)</p>',
+          removeClutter: {'<span.*?>': '', '</span>': ''},
+          removeNumbers: {'<sup>\\d+</sup>': ''},
+          keepNumbers: {'<sup>(\\d+)</sup>': '\\1 '},
+          display: 'https://example.com/read/%(book)s/%(chap)d/%(start)d-%(end)d',
+        )
+      };
+
+      bibleService.versions = {
+        'TST': BibleVersion(
+          'Test Version',
+          'TST',
+          bibleService.sites['example'],
+          {
+            'OBA': 'Obadiah',
+            'PHM': 'Philemon',
+            '2JN': '2 John',
+            'JUD': 'Jude'
+          },
+        )
+      };
+    });
+
+    test('query method should handle single-chapter book verse range with hyphen', () async {
+      // Test "Jude 24-25" - strict range detection should work
+      final query = await bibleService.query('TST', 'Jude 24-25', testBooks);
+      
+      expect(query, isNotNull);
+      expect(query!.bookKey, 'JUD');
+      expect(query.chapter, 1);
+      expect(query.first, 24);
+      expect(query.last, 25);  // Should detect range correctly
+    });
+
+    test('query method should handle single-chapter book verse range with en dash', () async {
+      // Test "2 John 4—6" (en dash)  
+      final query = await bibleService.query('TST', '2 John 4—6', testBooks);
+      
+      expect(query, isNotNull);
+      expect(query!.bookKey, '2JN');
+      expect(query.chapter, 1);
+      expect(query.first, 4);
+      expect(query.last, 6);  // Should detect en dash range correctly
+    });
+
+    test('query method should handle single-chapter book explicit chapter range', () async {
+      // Test "Jude 1:20-23"
+      final query = await bibleService.query('TST', 'Jude 1:20-23', testBooks);
+      
+      expect(query, isNotNull);
+      expect(query!.bookKey, 'JUD');
+      expect(query.chapter, 1);
+      expect(query.first, 20);
+      expect(query.last, 23);  // Should detect explicit verse range correctly
+    });
+
+    test('query method should handle various single-chapter book range formats', () async {
+      final testCases = [
+        {'reference': 'Philemon 5-10', 'first': 5, 'last': 10},
+        {'reference': 'Jude 24-25', 'first': 24, 'last': 25},
+        {'reference': 'Obadiah 10-15', 'first': 10, 'last': 15},
+      ];
+
+      for (final testCase in testCases) {
+        final reference = testCase['reference'] as String;
+        final expectedFirst = testCase['first'] as int;
+        final expectedLast = testCase['last'] as int;
+        
+        final query = await bibleService.query('TST', reference, testBooks);
+        
+        expect(query, isNotNull, reason: 'Failed for $reference');
+        expect(query!.chapter, 1, reason: 'Chapter should be 1 for $reference');
+        expect(query.first, expectedFirst, reason: 'First verse incorrect for $reference');
+        expect(query.last, expectedLast, reason: 'Last verse incorrect for $reference');
+      }
+    });
   });
 }

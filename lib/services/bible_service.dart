@@ -104,8 +104,8 @@ class BibleService {
     await Future.delayed(Duration.zero);
     
     final book = VerseUtil.book(reference, books);
-    final chapter = VerseUtil.chapter(reference);
-    var first = VerseUtil.first(reference);
+    final chapter = VerseUtil.chapter(reference, books);
+    var first = VerseUtil.first(reference, books);
     var last = VerseService().last(reference);
     var hasRange = VerseService().hasRange(reference);
     BibleVersion? version = versions?[versionKey];

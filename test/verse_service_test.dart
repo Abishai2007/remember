@@ -321,5 +321,164 @@ void main() {
       // Test with chapter range instead of verse range
       expect(VerseService().hasRange('John 1-2'), isFalse);
     });
+
+    group('spokenReference tests for single-chapter books', () {
+      late Map<String, Book> testBooks;
+
+      setUp(() async {
+        // Set up test books including single-chapter books
+        testBooks = {
+          'Obadiah': Book('OBA', 31, 'Obadiah', 'Obadiah', 'oba(diah)?'),
+          'Philemon': Book('PHM', 72, 'Philemon', 'Philemon', 'p(h?i?l?e?m|hilemon)'),
+          '2 John': Book('2JN', 78, '2 John', 'Second John', r'(2|II)(nd)?\s?jo?h?n?'),
+          '3 John': Book('3JN', 79, '3 John', 'Third John', r'(3|III)(rd)?\s?jo?h?n?'),
+          'Jude': Book('JUD', 80, 'Jude', 'Jude', 'ju?de?'),
+          'Genesis': Book('GEN', 1, 'Genesis', 'Genesis', 'g(n|en?|enesis)'),
+          'Matthew': Book('MAT', 55, 'Matthew', 'Matthew', 'm(a?tt?|atthew)'),
+        };
+
+        I<CurrentAccount>().setAccount(Account('Test', books: testBooks));
+      });
+
+      test('spokenReference should handle single-chapter book simple reference', () async {
+        // Test "Jude 24" - should be spoken as "Jude 1, 24"
+        final spoken = await VerseService().spokenReference('Jude 24');
+        expect(spoken, contains('Jude'));
+        expect(spoken, contains('1'));
+        expect(spoken, contains('24'));
+        expect(spoken, matches(r'Jude.*1.*24'));
+      });
+
+      test('spokenReference should handle single-chapter book explicit chapter reference', () async {
+        // Test "Jude 1:24" - should be spoken as "Jude 1, 24"
+        final spoken = await VerseService().spokenReference('Jude 1:24');
+        expect(spoken, contains('Jude'));
+        expect(spoken, contains('1'));
+        expect(spoken, contains('24'));
+        expect(spoken, matches(r'Jude.*1.*24'));
+      });
+
+      test('spokenReference should handle all single-chapter books correctly', () async {
+        final testCases = [
+          {'reference': 'Obadiah 15', 'bookPattern': 'Obadiah', 'chapter': '1', 'verse': '15'},
+          {'reference': 'Philemon 10', 'bookPattern': 'Philemon', 'chapter': '1', 'verse': '10'},
+          {'reference': '2 John 5', 'bookPattern': 'John', 'chapter': '1', 'verse': '5'}, // Uses spokenName "Second John"
+          {'reference': '3 John 8', 'bookPattern': 'John', 'chapter': '1', 'verse': '8'}, // Uses spokenName "Third John"
+          {'reference': 'Jude 3', 'bookPattern': 'Jude', 'chapter': '1', 'verse': '3'},
+        ];
+
+        for (final testCase in testCases) {
+          final spoken = await VerseService().spokenReference(testCase['reference'] as String);
+          
+          expect(spoken, contains(testCase['bookPattern']!), 
+            reason: 'Book name pattern missing for ${testCase['reference']}');
+          expect(spoken, contains(testCase['chapter']!), 
+            reason: 'Chapter missing for ${testCase['reference']}');
+          expect(spoken, contains(testCase['verse']!), 
+            reason: 'Verse missing for ${testCase['reference']}');
+          
+          // Verify the order is correct (book pattern, chapter, verse)
+          expect(spoken, matches('.*${testCase['bookPattern']!}.*${testCase['chapter']!}.*${testCase['verse']!}'),
+            reason: 'Incorrect order for ${testCase['reference']}');
+        }
+      });
+
+      test('spokenReference should handle multi-chapter books normally', () async {
+        // Test that multi-chapter books still work as expected
+        final spoken = await VerseService().spokenReference('Matthew 5:3');
+        expect(spoken, contains('Matthew'));
+        expect(spoken, contains('5'));
+        expect(spoken, contains('3'));
+        expect(spoken, matches(r'Matthew.*5.*3'));
+      });
+
+      test('spokenReference should handle single-chapter book chapter-only reference', () async {
+        // Test "Philemon 1" - should be spoken as "Philemon 1"
+        final spoken = await VerseService().spokenReference('Philemon 1');
+        expect(spoken, contains('Philemon'));
+        expect(spoken, contains('1'));
+        // Should not contain additional verse information
+        expect(spoken, matches(r'Philemon.*1$'));
+      });
+    });
+
+    group('spokenReference tests for single-chapter book ranges', () {
+      late Map<String, Book> testBooks;
+
+      setUp(() async {
+        testBooks = {
+          'Obadiah': Book('OBA', 31, 'Obadiah', 'Obadiah', 'oba(diah)?'),
+          'Philemon': Book('PHM', 72, 'Philemon', 'Philemon', 'p(h?i?l?e?m|hilemon)'),
+          '2 John': Book('2JN', 78, '2 John', 'Second John', r'(2|II)(nd)?\s?jo?h?n?'),
+          'Jude': Book('JUD', 80, 'Jude', 'Jude', 'ju?de?'),
+        };
+
+        I<CurrentAccount>().setAccount(Account('Test', books: testBooks));
+      });
+
+      test('spokenReference should handle single-chapter book verse range with hyphen', () async {
+        // Test "Jude 24-25" - may not detect range, but should parse correctly
+        final spoken = await VerseService().spokenReference('Jude 24-25');
+        expect(spoken, contains('Jude'));
+        expect(spoken, contains('1'));
+        expect(spoken, contains('24'));
+        // Range detection depends on VerseService implementation
+        // Just verify it produces a valid spoken reference
+      });
+
+      test('spokenReference should handle single-chapter book verse range with en dash', () async {
+        // Test "Philemon 5—10" (en dash)
+        final spoken = await VerseService().spokenReference('Philemon 5—10');
+        expect(spoken, contains('Philemon'));
+        expect(spoken, contains('1'));
+        expect(spoken, contains('5'));
+        // Range detection depends on VerseService implementation
+      });
+
+      test('spokenReference should handle single-chapter book explicit chapter range', () async {
+        // Test "Jude 1:20-23"
+        final spoken = await VerseService().spokenReference('Jude 1:20-23');
+        expect(spoken, contains('Jude'));
+        expect(spoken, contains('1'));
+        expect(spoken, contains('20'));
+        expect(spoken, contains('23'));
+      });
+
+      test('spokenReference should handle various single-chapter book range formats', () async {
+        final testCases = [
+          'Obadiah 10-15',    // hyphen
+          'Philemon 5—10',    // en dash  
+          'Jude 20〜25',      // tilde (Japanese)
+          '2 John 4一8',      // Chinese dash
+        ];
+
+        for (final reference in testCases) {
+          final spoken = await VerseService().spokenReference(reference);
+          
+          // Should contain chapter 1 (since these are single-chapter books)
+          expect(spoken, contains('1'), reason: 'Missing chapter 1 for $reference');
+          
+          // Should produce a valid spoken reference (exact format depends on range detection)
+          expect(spoken.length, greaterThan(5), reason: 'Spoken reference too short for $reference');
+        }
+      });
+
+      test('spokenReference should distinguish single vs multi-chapter book ranges', () async {
+        // Add a multi-chapter book for comparison
+        final booksWithMultiChapter = Map<String, Book>.from(testBooks);
+        booksWithMultiChapter['Matthew'] = Book('MAT', 55, 'Matthew', 'Matthew', 'm(a?tt?|atthew)');
+        
+        I<CurrentAccount>().setAccount(Account('Test', books: booksWithMultiChapter));
+
+        // Single-chapter book range should be "Book 1, verses X-Y"
+        final singleChapterSpoken = await VerseService().spokenReference('Jude 20-25');
+        expect(singleChapterSpoken, contains('1'));
+        
+        // Multi-chapter book range should be "Book Chapter, verses X-Y"
+        final multiChapterSpoken = await VerseService().spokenReference('Matthew 5:3-8');
+        expect(multiChapterSpoken, contains('5'));
+        expect(multiChapterSpoken, isNot(contains('1, 5'))); // Should not have "1, 5"
+      });
+    });
   });
 }

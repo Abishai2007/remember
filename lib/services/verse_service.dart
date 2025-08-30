@@ -167,16 +167,28 @@ class VerseService {
   }
 
   bool hasRange(String reference) {
-    return reference.contains(
-        RegExp(r'\d+\s*' + VerseUtil.delimiter + r'\s*\d*\s*[-〜一—][\d\s]*$'));
+    // First check existing pattern for multi-chapter books (strict)
+    if (reference.contains(
+        RegExp(r'\d+\s*' + VerseUtil.delimiter + r'\s*\d*\s*' + VerseUtil.rangeDelimiter + r'[\d\s]*$'))) {
+      return true;
+    }
+    
+    // Only if that fails, check for single-chapter book ranges (strict)
+    return _hasSingleChapterBookRange(reference);
   }
 
   int last(String reference) {
+    // First try existing pattern for multi-chapter books (strict)
     final pattern = RegExp(r'(?<=\d+\s*' +
         VerseUtil.delimiter +
-        r'\s*\d*\s*[-〜一—]\s*)\d+(?=\w*\s*$)');
+        r'\s*\d*\s*' + VerseUtil.rangeDelimiter + r'\s*)\d+(?=\w*\s*$)');
     final match = pattern.firstMatch(reference);
-    return match == null ? 0 : int.parse(match.group(0)!);
+    if (match != null) {
+      return int.parse(match.group(0)!);
+    }
+    
+    // Only if that fails, try single-chapter book pattern (strict)
+    return _lastFromSingleChapterRange(reference);
   }
 
   String? numberPart(String reference) {
@@ -185,11 +197,42 @@ class VerseService {
     return match?.group(0);
   }
 
+  /// Checks if reference is a single-chapter book range (strict detection)
+  bool _hasSingleChapterBookRange(String reference) {
+    // First, extract the book from the reference
+    final book = VerseUtil.book(reference, _account.books);
+    
+    // Only proceed if this is a confirmed single-chapter book
+    if (!VerseUtil.singleChapterBooks.contains(book.key)) {
+      return false;
+    }
+    
+    // Now check if it has a verse range pattern without chapter delimiter
+    // Pattern: "BookName Number-Number" (no colon or period)
+    final pattern = RegExp(r'\d+\s*' + VerseUtil.rangeDelimiter + r'\s*\d+');
+    return pattern.hasMatch(reference) && 
+           !reference.contains(RegExp(VerseUtil.delimiter));
+  }
+
+  /// Extracts the last verse number from single-chapter book ranges
+  int _lastFromSingleChapterRange(String reference) {
+    // First verify this is a single-chapter book
+    final book = VerseUtil.book(reference, _account.books);
+    if (!VerseUtil.singleChapterBooks.contains(book.key)) {
+      return 0;
+    }
+    
+    // Extract the last number after the range delimiter
+    final pattern = RegExp(r'(?<=\d+\s*' + VerseUtil.rangeDelimiter + r'\s*)\d+');
+    final match = pattern.firstMatch(reference);
+    return match == null ? 0 : int.parse(match.group(0)!);
+  }
+
   Future<String> spokenReference(String reference) async {
     await _updateRefL10n();
     final book = VerseUtil.book(reference, _account.books).spokenName;
-    final chapter = VerseUtil.chapter(reference);
-    final first = VerseUtil.first(reference);
+    final chapter = VerseUtil.chapter(reference, _account.books);
+    final first = VerseUtil.first(reference, _account.books);
     final last = this.last(reference);
     return book != null && chapter > 0
         ? first > 0
