@@ -163,7 +163,7 @@ void main() {
     test('Chinese book with chapter and verse should be ranked', () async {
       expect(VerseUtil.rank("路加福音 1:1", books), 57001001);
       expect(VerseUtil.rank("约翰福音 1:1", books), 58001001);
-      expect(VerseUtil.rank("哥林多前书 11:23—26", books), 61011023);
+      expect(VerseUtil.rank("哥林多前书 11:23下—26上", books), 61011023);
       expect(VerseUtil.rank("哥林多前书 11 : 23 ～ 26", books), 61011023);
       expect(VerseUtil.rank("犹大书 24至25", books), 80001024);
       expect(VerseUtil.rank("犹大书 24 - 25", books), 80001024);

@@ -173,8 +173,9 @@ abstract class VerseUtil {
   
   // Helper method to get verse number for single-chapter books
   static int _firstForSingleChapterBook(String reference) {
-    // Pattern to match: BookName Number (not BookName Number:Number)
-    final simplePattern = RegExp(r'(?<=\D+)\s*(\d+)(?:\s*' + rangeDelimiter + r'\s*\d+)?(?:\s*' + subdivisionChars + r')?\s*$');
+    // Pattern to match: BookName Number[subdivision][range] (not BookName Number:Number)
+    // Use Unicode letter class to support all languages
+    final simplePattern = RegExp(r'\p{L}+\s+(\d+)(?:' + subdivisionChars + r')?(?:\s*' + rangeDelimiter + r'\s*\d+' + subdivisionChars + r'?)?\s*$', unicode: true);
     final match = simplePattern.firstMatch(reference);
     
     if (match != null && !reference.contains(RegExp(delimiter))) {
@@ -340,7 +341,8 @@ abstract class VerseUtil {
     }
     
     // Extract the last number after the range delimiter
-    final pattern = RegExp(r'(?<=\d+\s*' + rangeDelimiter + r'\s*)\d+');
+    // Pattern accounts for optional subdivision characters before the range delimiter
+    final pattern = RegExp(r'(?<=\d+' + subdivisionChars + r'?\s*' + rangeDelimiter + r'\s*)\d+');
     final match = pattern.firstMatch(reference);
     return match == null ? 0 : int.parse(match.group(0)!);
   }

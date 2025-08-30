@@ -24,7 +24,7 @@ class Book {
         VerseUtil.delimiter +
         r'|' +
         VerseUtil.rangeDelimiter +
-        r'|' + VerseUtil.subdivisionChars + r'?\s*' +  // Allow optional single character subdivision followed by optional space
-        r'$))');
+        r'|' + VerseUtil.subdivisionChars + r'?\s*(' + VerseUtil.rangeDelimiter + r'|$)' +  // Allow subdivision followed by range delimiter or end
+        r'))');
   }
 }
