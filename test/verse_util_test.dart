@@ -57,6 +57,8 @@ void main() {
         {'ref': 'Genesis 1:1', 'rank': 1001001},
         {'ref': 'James 1:1', 'rank': 74001001},
         {'ref': 'Revelation 22:21', 'rank': 81022021},
+        {'ref': 'Jude 24', 'rank': 80024000},
+        {'ref': 'Jude 24-25', 'rank': 80024000},  // Range should not affect rank
       ];
       
       for (final testCase in testCases) {
