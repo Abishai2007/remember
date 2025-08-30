@@ -171,7 +171,7 @@ abstract class VerseUtil {
   // Helper method to get verse number for single-chapter books
   static int _firstForSingleChapterBook(String reference) {
     // Pattern to match: BookName Number (not BookName Number:Number)
-    final simplePattern = RegExp(r'(?<=\D+)\s*(\d+)(?:\s*' + rangeDelimiter + r'\s*\d+)?(?:\s*\w*)?$');
+    final simplePattern = RegExp(r'(?<=\D+)\s*(\d+)(?:\s*' + rangeDelimiter + r'\s*\d+)?(?:\s*\w)?\s*$');
     final match = simplePattern.firstMatch(reference);
     
     if (match != null && !reference.contains(RegExp(delimiter))) {
@@ -286,8 +286,10 @@ abstract class VerseUtil {
 
   static bool hasRange(String reference, Map<String, Book> books) {
     // First check existing pattern for multi-chapter books (strict)
+    // Pattern allows: chapter:verse[subdivision]-[verse[subdivision]] or incomplete ranges
+    // The pattern after range delimiter allows: optional digits, optional single char subdivision, optional whitespace
     if (reference.contains(
-        RegExp(r'\d+\s*' + delimiter + r'\s*\d*\s*' + rangeDelimiter + r'[\d\s]*$'))) {
+        RegExp(r'\d+\s*' + delimiter + r'\s*\d*\w?\s*' + rangeDelimiter + r'(?:\s*\d+\w?)?(?:\s*)$'))) {
       return true;
     }
     
@@ -320,8 +322,8 @@ abstract class VerseUtil {
     }
     
     // Now check if it has a verse range pattern without chapter delimiter
-    // Pattern: "BookName Number-Number" (no colon or period)
-    final pattern = RegExp(r'\d+\s*' + rangeDelimiter + r'\s*\d+');
+    // Pattern: "BookName Number[subdivision]-Number[subdivision]" (no colon or period)
+    final pattern = RegExp(r'\d+\w?\s*' + rangeDelimiter + r'\s*\d+\w?');
     return pattern.hasMatch(reference) && 
            !reference.contains(RegExp(delimiter));
   }

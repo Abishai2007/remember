@@ -180,6 +180,12 @@ class VerseService {
     return match?.group(0);
   }
 
+  /// Helper method to build base reference for spoken output
+  String _buildBaseReference(Book book, int chapter, bool shouldOmitChapter) {
+    return shouldOmitChapter 
+      ? book.spokenName! 
+      : '${book.spokenName!} $chapter';
+  }
 
   Future<String> spokenReference(String reference) async {
     await _updateRefL10n();
@@ -196,17 +202,12 @@ class VerseService {
     
     if (book.spokenName != null && chapter > 0) {
       if (first > 0) {
+        final baseRef = _buildBaseReference(book, chapter, shouldOmitChapter);
         if (last > 0) {
           // Range format
-          final baseRef = shouldOmitChapter 
-            ? book.spokenName! 
-            : '${book.spokenName!} $chapter';
           return '$baseRef, ${_refL10n!.t8('Verses.range', [first.toString(), last.toString()])}';
         } else {
           // Single verse format  
-          final baseRef = shouldOmitChapter 
-            ? book.spokenName! 
-            : '${book.spokenName!} $chapter';
           return '$baseRef, $first';
         }
       } else {

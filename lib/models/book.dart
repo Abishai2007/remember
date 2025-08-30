@@ -15,7 +15,7 @@ class Book {
     final namePart = name?.toLowerCase() ?? '';
     
     // Build the pattern with proper anchoring
-    // Support both chapter:verse delimiters and verse range delimiters
+    // Support both chapter:verse delimiters, verse range delimiters, and verse subdivisions
     return RegExp(r'^(' +
         keyPart +
         r'\.?|' +
@@ -24,6 +24,7 @@ class Book {
         VerseUtil.delimiter +
         r'|' +
         VerseUtil.rangeDelimiter +
-        r'|$))');
+        r'|\w?' +  // Allow optional single character subdivision
+        r'$))');
   }
 }

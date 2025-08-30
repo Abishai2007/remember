@@ -454,6 +454,10 @@ void main() {
     // Test invalid version
     final invalidQuery = await bibleService.query('INVALID', 'Genesis 1:1', testBooks);
     expect(invalidQuery, isNull);
+    
+    // Test invalid book reference (should return null for unrecognized books)
+    final invalidBookQuery = await bibleService.query('TST', 'UnknownBook 1:1', testBooks);
+    expect(invalidBookQuery, isNull);
   });
 
   group('BibleService single-chapter book tests', () {

@@ -54,7 +54,7 @@ class BibleQuery {
     
     BibleVersion? version = versions[versionKey];
     
-    if (version != null && book.key != null && chapter > 0) {
+    if (version != null && book.key != null && book.key!.isNotEmpty && chapter > 0) {
       return BibleQuery(
         versionKey,
         version,
