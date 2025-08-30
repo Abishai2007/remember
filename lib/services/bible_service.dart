@@ -96,34 +96,16 @@ class BibleService {
   Future<BibleQuery?> query(
       String versionKey, String reference, Map<String, Book> books) async {
     // Wait for initialization to complete
-    if (_initCompleter != null) {
-      await _initCompleter!.future;
-    }
+    await _initCompleter?.future;
+    
+    // Guard against uninitialized state
+    final currentVersions = versions;
+    if (currentVersions == null) return null;
     
     // Yield to prevent ANR
     await Future.delayed(Duration.zero);
     
-    final book = VerseUtil.book(reference, books);
-    final chapter = VerseUtil.chapter(reference);
-    var first = VerseUtil.first(reference);
-    var last = VerseService().last(reference);
-    var hasRange = VerseService().hasRange(reference);
-    BibleVersion? version = versions?[versionKey];
-    if (version != null && book.key != null && chapter > 0) {
-      return BibleQuery(
-          versionKey,
-          version,
-          book.key!,
-          chapter,
-          first > 0 ? first : 1,
-          last > 0
-              ? last
-              : hasRange
-                  ? 0
-                  : first);
-    } else {
-      return null;
-    }
+    return BibleQuery.fromReference(versionKey, reference, books, currentVersions);
   }
 
   Future<int> _fetchApiVersion() async {

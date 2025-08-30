@@ -15,12 +15,16 @@ class Book {
     final namePart = name?.toLowerCase() ?? '';
     
     // Build the pattern with proper anchoring
+    // Support both chapter:verse delimiters, verse range delimiters, and verse subdivisions
     return RegExp(r'^(' +
         keyPart +
         r'\.?|' +
         namePart +
         r')\s*(?=\d+\s*(' +
         VerseUtil.delimiter +
-        r'|$))');
+        r'|' +
+        VerseUtil.rangeDelimiter +
+        r'|' + VerseUtil.subdivisionChars + r'?\s*(' + VerseUtil.rangeDelimiter + r'|$)' +  // Allow subdivision followed by range delimiter or end
+        r'))');
   }
 }

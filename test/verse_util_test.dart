@@ -57,6 +57,8 @@ void main() {
         {'ref': 'Genesis 1:1', 'rank': 1001001},
         {'ref': 'James 1:1', 'rank': 74001001},
         {'ref': 'Revelation 22:21', 'rank': 81022021},
+        {'ref': 'Jude 24', 'rank': 80001024},  // Single chapter book: ch 1, v 24
+        {'ref': 'Jude 24-25', 'rank': 80001024},  // Range should not affect rank
       ];
       
       for (final testCase in testCases) {
@@ -161,8 +163,75 @@ void main() {
     test('Chinese book with chapter and verse should be ranked', () async {
       expect(VerseUtil.rank("路加福音 1:1", books), 57001001);
       expect(VerseUtil.rank("约翰福音 1:1", books), 58001001);
-      expect(VerseUtil.rank("哥林多前书 11:23-26", books), 61011023);
+      expect(VerseUtil.rank("哥林多前书 11:23下—26上", books), 61011023);
+      expect(VerseUtil.rank("哥林多前书 11 : 23 ～ 26", books), 61011023);
+      expect(VerseUtil.rank("犹大书 24至25", books), 80001024);
+      expect(VerseUtil.rank("犹大书 24 - 25", books), 80001024);
       expect(VerseUtil.rank("约翰一书 1:1", books), 77001001);
+    });
+  });
+
+  group('VerseUtil verse subdivisions', () {
+    late Map<String, Book> testBooks;
+    late Map<String, Book> chineseBooks;
+
+    setUpAll(() {
+      // Create test books directly to ensure Jude is available
+      testBooks = {
+        'Jude': Book('JUD', 80, 'Jude', 'Jude', 'ju?de?'),
+        'Genesis': Book('GEN', 1, 'Genesis', 'Genesis', 'g(n|en?|enesis)'),
+      };
+      
+      // Create Chinese test books
+      chineseBooks = {
+        '约翰一书': Book('1JN', 77, '约翰一书', '约翰一书', '约翰一书'),
+        '約翰一書': Book('1JN', 77, '約翰一書', '約翰一書', '約翰一書'),
+      };
+    });
+
+    test('should handle valid single-character verse subdivisions', () {
+      // First test that basic parsing works without subdivision
+      expect(VerseUtil.first("Jude 24", testBooks), 24);
+      expect(VerseUtil.book("Jude 24a", testBooks).key, 'JUD');
+      
+      // Test valid Latin subdivisions (single character) 
+      expect(VerseUtil.first("Jude 24a", testBooks), 24);
+      expect(VerseUtil.first("Jude 24b", testBooks), 24);
+      expect(VerseUtil.rank("Jude 24a", testBooks), 80001024);
+      expect(VerseUtil.rank("Jude 24b", testBooks), 80001024);
+    });
+
+    test('should handle Chinese subdivision characters', () {
+      // Test Chinese position indicators: 上 (above/top), 中 (middle), 下 (below/bottom)
+      expect(VerseUtil.book("约翰一书 4:16上", chineseBooks).key, '1JN');
+      expect(VerseUtil.first("约翰一书 4:16上", chineseBooks), 16);
+      expect(VerseUtil.rank("约翰一书 4:16上", chineseBooks), 77004016);
+      
+      expect(VerseUtil.book("約翰一書 4:16下", chineseBooks).key, '1JN');
+      expect(VerseUtil.first("約翰一書 4:16下", chineseBooks), 16);
+      expect(VerseUtil.rank("約翰一書 4:16下", chineseBooks), 77004016);
+      
+      // Test Chinese heavenly stems: 甲, 乙, 丙, 丁
+      expect(VerseUtil.book("约翰一书 4:16甲", chineseBooks).key, '1JN');
+      expect(VerseUtil.first("约翰一书 4:16甲", chineseBooks), 16);
+      expect(VerseUtil.rank("约翰一书 4:16甲", chineseBooks), 77004016);
+    });
+
+    test('should handle mixed Latin and Chinese subdivisions', () {
+      // Test that both Latin 'a' and Chinese characters work
+      expect(VerseUtil.book("约翰一书 4:16a", chineseBooks).key, '1JN');
+      expect(VerseUtil.first("约翰一书 4:16a", chineseBooks), 16);
+      expect(VerseUtil.rank("约翰一书 4:16a", chineseBooks), 77004016);
+    });
+
+    test('should handle single-character subdivisions in ranges', () {
+      // Test subdivisions in ranges
+      expect(VerseUtil.hasRange("Jude 24b-25", testBooks), isTrue);
+      expect(VerseUtil.last("Jude 24b-25", testBooks), 25);
+      expect(VerseUtil.first("Jude 24b-25", testBooks), 24);
+      expect(VerseUtil.hasRange("Jude 24-25a", testBooks), isTrue);
+      expect(VerseUtil.last("Jude 24-25a", testBooks), 25);
+      expect(VerseUtil.first("Jude 24-25a", testBooks), 24);
     });
   });
 }

@@ -31,6 +31,18 @@ class FromEntitiesArgs {
 
 abstract class VerseUtil {
   static const String delimiter = r'[:.,。：、．]';
+  static const String rangeDelimiter = r'[-〜一—至]';
+  
+  // Character class for verse subdivisions (Latin, Chinese, Japanese, Korean)
+  static const String subdivisionChars = r'[a-zA-Z上中下甲乙丙丁戊己庚辛壬癸ァ-ヶぁ-ゖ가-힣ㄱ-ㅎ]';
+  
+  static const Set<String> singleChapterBooks = {
+    'OBA',  // Obadiah
+    'PHM',  // Philemon
+    '2JN',  // 2 John
+    '3JN',  // 3 John
+    'JUD',  // Jude
+  };
 
 
   static List<Verse> fromEntities(FromEntitiesArgs args) {
@@ -106,10 +118,13 @@ abstract class VerseUtil {
   }
 
   static int rank(String reference, Map<String, Book> books) {
-    final bk = book(reference, books).index;
-    final ch = bk > 0 ? chapter(reference) : 0;
-    final vs = bk > 0 && ch > 0 ? first(reference) : 0;
-    return bk * 1000000 + ch * 1000 + vs;
+    final bk = book(reference, books);
+    if (bk.index == 0) return 0;
+    
+    final ch = chapter(reference, books);
+    final vs = ch > 0 ? first(reference, books) : 0;
+    
+    return bk.index * 1000000 + ch * 1000 + vs;
   }
 
   static Book book(String reference, Map<String, Book> books) {
@@ -126,17 +141,52 @@ abstract class VerseUtil {
   }
 
 
-  static int chapter(String reference) {
+  static int chapter(String reference, Map<String, Book> books) {
+    final bk = book(reference, books);
+    
+    // Check if this is a single-chapter book
+    if (singleChapterBooks.contains(bk.key)) {
+      return 1; // Single-chapter books always have chapter 1
+    }
+    
+    // Normal parsing for multi-chapter books
     final pattern = RegExp(r'(?<=\D+)\d+');
     // does not work in Safari (https://stackoverflow.com/questions/51568821/works-in-chrome-but-breaks-in-safari-invalid-regular-expression-invalid-group)
     final match = pattern.firstMatch(reference);
     return match == null ? 0 : int.parse(match.group(0)!);
   }
 
-  static int first(String reference) {
+  static int first(String reference, Map<String, Book> books) {
+    final bk = book(reference, books);
+    
+    // Check if this is a single-chapter book
+    if (singleChapterBooks.contains(bk.key)) {
+      // For single-chapter books, use the special parsing logic
+      return _firstForSingleChapterBook(reference);
+    }
+    
+    // Normal parsing for multi-chapter books
     final pattern = RegExp(r'(?<=\d+\s*' + delimiter + r'\s*)\d+');
     final match = pattern.firstMatch(reference);
     return match == null ? 0 : int.parse(match.group(0)!);
+  }
+  
+  // Helper method to get verse number for single-chapter books
+  static int _firstForSingleChapterBook(String reference) {
+    // Pattern to match: BookName Number[subdivision][range] (not BookName Number:Number)
+    // Use Unicode letter class to support all languages
+    final simplePattern = RegExp(r'\p{L}+\s+(\d+)(?:' + subdivisionChars + r')?(?:\s*' + rangeDelimiter + r'\s*\d+' + subdivisionChars + r'?)?\s*$', unicode: true);
+    final match = simplePattern.firstMatch(reference);
+    
+    if (match != null && !reference.contains(RegExp(delimiter))) {
+      // This is "BookName Number" format - the number is the verse
+      return int.parse(match.group(1)!);
+    } else {
+      // This is "BookName Chapter:Verse" format - use normal parsing
+      final pattern = RegExp(r'(?<=\d+\s*' + delimiter + r'\s*)\d+');
+      final match = pattern.firstMatch(reference);
+      return match == null ? 0 : int.parse(match.group(0)!);
+    }
   }
 
   static int Function(Verse, Verse) compare(VerseOrder order) {
@@ -236,5 +286,64 @@ abstract class VerseUtil {
       verseJson['passage'] = TextUtil.stripMarkup(passage);
     }
     return verseJson;
+  }
+
+  static bool hasRange(String reference, Map<String, Book> books) {
+    // First check existing pattern for multi-chapter books (strict)
+    // Pattern allows: chapter:verse[subdivision]-[verse[subdivision]] or incomplete ranges
+    // The pattern after range delimiter allows: optional digits, optional single char subdivision, optional whitespace
+    if (reference.contains(
+        RegExp(r'\d+\s*' + delimiter + r'\s*\d*' + subdivisionChars + r'?\s*' + rangeDelimiter + r'(?:\s*\d+' + subdivisionChars + r'?)?(?:\s*)$'))) {
+      return true;
+    }
+    
+    // Only if that fails, check for single-chapter book ranges (strict)
+    return _hasSingleChapterBookRange(reference, books);
+  }
+
+  static int last(String reference, Map<String, Book> books) {
+    // First try existing pattern for multi-chapter books (strict)
+    final pattern = RegExp(r'(?<=\d+\s*' +
+        delimiter +
+        r'\s*\d*\s*' + rangeDelimiter + r'\s*)\d+(?=' + subdivisionChars + r'*\s*$)');
+    final match = pattern.firstMatch(reference);
+    if (match != null) {
+      return int.parse(match.group(0)!);
+    }
+    
+    // Only if that fails, try single-chapter book pattern (strict)
+    return _lastFromSingleChapterRange(reference, books);
+  }
+
+  /// Checks if reference is a single-chapter book range (strict detection)
+  static bool _hasSingleChapterBookRange(String reference, Map<String, Book> books) {
+    // First, extract the book from the reference
+    final bk = book(reference, books);
+    
+    // Only proceed if this is a confirmed single-chapter book
+    if (!singleChapterBooks.contains(bk.key)) {
+      return false;
+    }
+    
+    // Now check if it has a verse range pattern without chapter delimiter
+    // Pattern: "BookName Number[subdivision]-Number[subdivision]" (no colon or period)
+    final pattern = RegExp(r'\d+' + subdivisionChars + r'?\s*' + rangeDelimiter + r'\s*\d+' + subdivisionChars + r'?');
+    return pattern.hasMatch(reference) && 
+           !reference.contains(RegExp(delimiter));
+  }
+
+  /// Extracts the last verse number from single-chapter book ranges
+  static int _lastFromSingleChapterRange(String reference, Map<String, Book> books) {
+    // First verify this is a single-chapter book
+    final bk = book(reference, books);
+    if (!singleChapterBooks.contains(bk.key)) {
+      return 0;
+    }
+    
+    // Extract the last number after the range delimiter
+    // Pattern accounts for optional subdivision characters before the range delimiter
+    final pattern = RegExp(r'(?<=\d+' + subdivisionChars + r'?\s*' + rangeDelimiter + r'\s*)\d+');
+    final match = pattern.firstMatch(reference);
+    return match == null ? 0 : int.parse(match.group(0)!);
   }
 }
