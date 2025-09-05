@@ -12,6 +12,7 @@ import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/routers/deep_link_handler.dart';
 import 'package:remem_me/services/box_manager_service.dart';
+import 'package:remem_me/services/home_widget_initializer.dart';
 import 'package:remem_me/services/rating_service.dart';
 import 'package:remem_me/widgets/zoom/zoom.dart';
 import 'package:repository/repository.dart';
@@ -48,6 +49,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     // Start background LazyBox preloading after initial UI render
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _startBackgroundPreloading();
+      _startDeferredHomeWidgetInit();
     });
   }
 
@@ -62,6 +64,23 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       _log.info('Background LazyBox preloading initiated');
     } catch (e) {
       _log.warning('Failed to start background preloading: $e');
+    }
+  }
+
+  /// Initialize HomeWidget after Flutter engine is fully stable
+  /// This prevents Impeller surface allocation conflicts during startup
+  void _startDeferredHomeWidgetInit() async {
+    try {
+      final success = await HomeWidgetInitializer.initializeDeferred();
+      if (success) {
+        _log.info('HomeWidget initialization completed successfully');
+      } else {
+        _log.warning('HomeWidget initialization failed but app continues normally');
+      }
+    } catch (e, stackTrace) {
+      // Defensive exception handling - prevent crashes from HomeWidget issues
+      _log.severe('Unexpected error during HomeWidget initialization: $e', e, stackTrace);
+      // App continues to function normally regardless of HomeWidget issues
     }
   }
 
