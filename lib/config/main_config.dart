@@ -77,7 +77,13 @@ Future<void> mainConfig() async {
       androidNotificationOngoing: true,
     ),
   ));
-  if (!kIsWeb) await _scheduleHomeWidgetUpdate(storagePath);
+  // HomeWidget initialization moved to App class to prevent Impeller surface allocation conflicts
+  // NotificationService still needs to be registered early for settings access
+  if (!kIsWeb) {
+    final notificationService = NotificationService();
+    await notificationService.init();
+    I.registerSingleton(notificationService);
+  }
   I.registerFactory<http.Client>(() => http.Client());
   I.registerSingleton<HomeWidgetService>(HomeWidgetService());
 
@@ -284,44 +290,3 @@ Future<void> _installCertificate(String filename) async {
       .setTrustedCertificatesBytes(data.buffer.asUint8List());
 }
 
-Future<void> _scheduleHomeWidgetUpdate(String? storagePath) async {
-  final notificationService = NotificationService();
-  await notificationService.init();
-  I.registerSingleton(notificationService);
-
-  // Initialize home widget functionality based on platform
-  if (Platform.isAndroid) {
-    // Android widget updates are always enabled
-    try {
-      await HomeWidgetTask.schedule(storagePath);
-      Logger('mainConfig')
-          .info('Android HomeWidgetTask scheduled successfully');
-    } catch (e, stack) {
-      Logger('mainConfig').severe(
-          'Failed to schedule Android HomeWidgetTask: $e\nStack trace: $stack');
-      // Don't fail app startup if background task scheduling fails
-    }
-  } else if (Platform.isIOS) {
-    if (AnrPreventionConfig.enableIosHomeWidgets) {
-      // iOS widgets only enabled when feature flag is set
-      // Set up home widget App Group ID before WorkManager initialization
-      // This must happen before any HomeWidget operations
-      HomeWidget.setAppGroupId('me.remem.app');
-
-      // Initialize background task scheduling for home widget updates
-      // This ensures the widget refreshes daily even if the app isn't opened
-      try {
-        await HomeWidgetTask.schedule(storagePath);
-        Logger('mainConfig')
-            .info('iOS HomeWidgetTask scheduled successfully');
-      } catch (e, stack) {
-        Logger('mainConfig').severe(
-            'Failed to schedule iOS HomeWidgetTask: $e\nStack trace: $stack');
-        // Don't fail app startup if background task scheduling fails
-      }
-    } else {
-      Logger('mainConfig')
-          .info('iOS HomeWidget functionality disabled via feature flag');
-    }
-  }
-}
