@@ -156,6 +156,7 @@ class TtsService {
         // Treat it like a cancel to match mobile behavior
         _notify(cancelHandlers);
       } else {
+        MessageService().warn(L10n.current.t8('Speech.ttsEngineError', [e.toString()]));
         _notify(errorHandlers);
       }
     });
@@ -179,7 +180,7 @@ class TtsService {
 
   /// Load available voices (async, non-blocking)
   Future<void> _loadAvailableVoices() async {
-    if (isVoiceSelectable && _basicInitComplete) {
+    if (isVoiceSelectable) {
       try {
         // Use PlatformChannelGuard to prevent ANR with circuit breaker protection
         final voices = await PlatformChannelGuard.execute<List<dynamic>?>(
@@ -240,10 +241,12 @@ class TtsService {
 
   Future<void> speakText(String key, String text, Locale locale,
       {bool isResumed = false}) async {
+    _key = key;
     await _ensureBasicInit();
     
     if (!_basicInitComplete) {
       _log.warning('TTS not initialized, skipping speech request');
+      MessageService().warn(L10n.current.t8('Speech.notInitialized'));
       _notify(errorHandlers);
       return;
     }
@@ -252,13 +255,13 @@ class TtsService {
       await _ensureEngineReady();
       if (locale.languageCode == 'he') text = TextService().removeVowels(text);
       _isStopRequested = false;
-      _key = key;
       await _configureEngine();
       await _updateVoice(locale);
       if (!isResumed || _chunks.isEmpty) _chunks = TextService().lines(text);
       await _speakNextChunk();
     } catch (e) {
       _log.warning('TtsService.speakText failed: $e');
+      MessageService().warn(L10n.current.t8('Speech.setupFailed', [e.toString()]));
       _notify(errorHandlers);
     }
   }
@@ -331,11 +334,6 @@ class TtsService {
 
   Future<void> _speakNextChunk() async {
     assert(_chunks.isNotEmpty);
-    if (!_basicInitComplete) {
-      _log.warning('TTS not initialized, cancelling speech');
-      _notify(errorHandlers);
-      return;
-    }
 
     try {
       final chunk = _chunks.first;
@@ -352,6 +350,7 @@ class TtsService {
       _log.fine('TtsService._speakNextChunk result: $result');
     } catch (e) {
       _log.warning('Failed to speak chunk: $e');
+      MessageService().warn(L10n.current.t8('Speech.playbackFailed', [e.toString()]));
       _notify(errorHandlers);
     }
   }
