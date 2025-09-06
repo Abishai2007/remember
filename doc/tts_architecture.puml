@@ -1,0 +1,249 @@
+@startuml TTS Architecture
+!define RECTANGLE class
+
+skinparam backgroundColor #FEFEFE
+skinparam class {
+    BackgroundColor #FFFFCC
+    BorderColor #000000
+    ArrowColor #000000
+}
+
+title TTS (Text-to-Speech) Component Architecture
+
+package "BLoC Layer" #E6E6FA {
+    class TtsHandler {
+        - controller: TtsController
+        - verses: List<Verse>
+        - index: int
+        - box: VerseBox?
+        - pending: Pending?
+        - playTimer: Timer?
+        - debouncer: Debouncer
+        --
+        + setUp(verses, index, box)
+        + play(single: bool)
+        + pause()
+        + stop()
+        + skipToNext()
+        + skipToPrevious()
+        + skipToQueueItem(index)
+        - _speak(index, next, willPause, single)
+        - _onSpeakingChanged(engineState)
+        - _onTimerSettingChanged()
+    }
+
+    class TtsController {
+        - verse: Verse?
+        - progress: int
+        - stages: List<Stage>
+        - silence: Timer?
+        --
+        + speakVerse(verse)
+        + stop()
+        + pause()
+        - speakReference(isResumed)
+        - speakPassage(isResumed)
+        - speakTopic(isResumed)
+        - speakSilence(isResumed, seconds)
+        - _proceed()
+    }
+
+    class TranscriptionCubit {
+        - settings: Settings
+        --
+        + flash(Transcription)
+        + clear(TranscriptionMode)
+    }
+
+    enum Speaking {
+        started
+        paused
+        cancelled
+        completed
+        failed
+    }
+
+    enum Stage {
+        reference
+        topic
+        passage
+        breather
+        rest
+    }
+}
+
+package "Service Layer" #FFE4E1 {
+    class TtsService {
+        - ttsCompleter: Completer<FlutterTts>
+        - currentEngine: String
+        - isStopRequested: bool
+        - chunks: List<String>
+        - voices: List<Voice>
+        - basicInitComplete: bool
+        - engineInitComplete: bool
+        --
+        + init()
+        + speakText(key, text, locale, isResumed)
+        + stop()
+        + registerCompleteHandler(key, fn)
+        + registerCancelHandler(key, fn)
+        + registerErrorHandler(key, fn)
+        - _ensureBasicInit()
+        - _ensureEngineReady()
+        - _configureEngine()
+        - _updateVoice(locale)
+        - _speakNextChunk()
+        - _loadAvailableVoices()
+    }
+
+    class PlaybackService {
+        - defaultArt: DefaultArt
+        --
+        + createMediaItems(verses): List<MediaItem>
+        + activateSession(): bool
+        + played(state, willPause, repeat, playlist)
+        + stopped(state)
+        + paused(state)
+    }
+
+    class TextService {
+        --
+        + lines(text): List<String>
+        + stripVerseNumbers(text): String
+        + spokenVerseNumbers(text): String
+        + removeVowels(text): String
+        + stripMarkup(text): String
+    }
+
+    class VerseService {
+        --
+        + spokenReference(reference): String
+    }
+
+    class PlatformChannelGuard {
+        --
+        {static} + execute(channel, operation, fallback)
+    }
+}
+
+package "Models" #E0FFFF {
+    class Verse {
+        + id: String
+        + reference: String
+        + passage: String
+        + topic: String?
+        + source: String
+        + image: String?
+    }
+
+    class Voice {
+        + name: String
+        + idiom: String
+    }
+
+    class Transcription {
+        + text: String
+        + mode: TranscriptionMode
+    }
+
+    enum TranscriptionMode {
+        caption
+        script
+    }
+
+    class MediaItem {
+        + id: String
+        + title: String
+        + album: String?
+        + artist: String?
+        + artUri: Uri?
+    }
+
+    class Pending {
+        + trigger: Speaking
+        + callback: Function
+    }
+}
+
+package "External Libraries" #F0E68C {
+    class FlutterTts {
+        + speak(text)
+        + stop()
+        + setLanguage(lang)
+        + setVoice(voice)
+        + setSpeechRate(rate)
+        + setVolume(volume)
+        + getVoices()
+        + getLanguages()
+        + setCompletionHandler(fn)
+        + setCancelHandler(fn)
+        + setErrorHandler(fn)
+    }
+
+    class AudioService {
+        + androidForceEnableMediaButtons()
+    }
+
+    class AudioSession {
+        + configure(config)
+        + setActive(bool)
+    }
+}
+
+' Main relationships
+TtsHandler --> TtsController : controls
+TtsHandler --> PlaybackService : uses
+TtsHandler ..> MediaItem : creates via PlaybackService
+TtsHandler ..> Verse : plays
+
+TtsController --> TtsService : delegates speech
+TtsController --> Speaking : emits state
+TtsController --> Stage : processes stages
+TtsController --> TranscriptionCubit : updates
+TtsController --> TextService : text processing
+TtsController --> VerseService : reference formatting
+
+TtsService --> FlutterTts : wraps
+TtsService --> PlatformChannelGuard : ANR protection
+TtsService ..> Voice : manages
+TtsService --> TextService : text chunking
+
+PlaybackService --> AudioSession : manages
+PlaybackService --> AudioService : interacts
+
+TranscriptionCubit ..> Transcription : emits
+Transcription --> TranscriptionMode : has mode
+
+' Event flow annotations
+note right of TtsHandler
+    1. Receives play command
+    2. Sets up verse queue
+    3. Activates audio session
+    4. Delegates to controller
+end note
+
+note left of TtsController
+    Stages:
+    1. Topic (optional)
+    2. Reference
+    3. Breather
+    4. Passage
+    5. Reference (optional)
+    6. Rest
+end note
+
+note right of TtsService
+    ANR Prevention:
+    - Async initialization
+    - Platform channel guard
+    - Timeout protection
+    - Circuit breaker pattern
+end note
+
+' Color coding for component types
+TtsHandler -[#blue]-> TtsController : command
+TtsController -[#green]-> TtsService : speech request
+TtsService -[#red]-> FlutterTts : platform call
+TtsHandler <-[#purple]- TtsController : state updates
+
+@enduml
