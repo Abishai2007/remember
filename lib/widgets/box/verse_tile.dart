@@ -17,14 +17,14 @@ class VerseTile extends StatelessWidget {
   /// - [v]: The [Verse] object used to determine the tile's content and size.
   static double verseHeight(double f, Verse v) {
     return (v.source == null || v.source!.isEmpty) &&
-            (v.topic == null || v.topic!.isEmpty) ||
+                (v.topic == null || v.topic!.isEmpty) ||
             v.tags.isEmpty
-        ? 14.0 + 41.0 * f // reduced size
-        : 14.0 + 54.0 * f; // full size
+        ? 14.0 + (23.0 * f).ceilToDouble() + (20.0 * f).ceilToDouble() // reduced size
+        : 9.0 + (23.0 * f).ceilToDouble() + (20.0 * f).ceilToDouble() + (17.0 * f).ceilToDouble(); // full size
   }
 
   final Verse verse;
-  final double? height;
+  final double height;
   final void Function() onTap;
   final void Function() onLongPress;
   final Color? tileColor;
@@ -34,7 +34,7 @@ class VerseTile extends StatelessWidget {
   const VerseTile(
       {super.key,
       required this.verse,
-      this.height,
+      required this.height,
       required this.onTap,
       required this.onLongPress,
       this.tileColor,
@@ -45,45 +45,32 @@ class VerseTile extends StatelessWidget {
   Widget build(BuildContext context) {
     // Cache theme colors to avoid repeated lookups
     final colorScheme = Theme.of(context).colorScheme;
-    Widget listTile = ListTile(
-      minVerticalPadding: 0.0,
-      horizontalTitleGap: 12.0,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 8.0),
-      tileColor: colorScheme.surfaceContainerLowest,
-      splashColor: colorScheme.surfaceContainerHigh,
-      leading: SizedBox.square(dimension: 48.0, child: verseBadge),
-      titleAlignment: ListTileTitleAlignment.titleHeight,
-      title: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 56.0),
-          child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                const SizedBox(height: 4.0),
-                _VerseDescription(verse: verse),
-                _VerseTags(verse: verse),
-              ])),
-      onTap: () => onTap(),
-      onLongPress: () => onLongPress(),
-      selected: selected,
-    );
-
-    // Apply height constraint if provided
-    if (height != null) {
-      return SizedBox(
-          height: height,
-          child: Column(children: [
-            Expanded(child: listTile),
-            const VerseDivider(),
-          ]));
-    }
-
-    return Column(
-      children: [
-        listTile,
-        const VerseDivider(),
-      ],
-    );
+    return SizedBox(
+        height: height,
+        child: Column(children: [
+          Expanded(
+              child: ListTile(
+            minVerticalPadding: 0.0,
+            horizontalTitleGap: 12.0,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 8.0),
+            tileColor: colorScheme.surfaceContainerLowest,
+            splashColor: colorScheme.surfaceContainerHigh,
+            leading: SizedBox.square(dimension: 48.0, child: verseBadge),
+            titleAlignment: ListTileTitleAlignment.titleHeight,
+            title: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  const SizedBox(height: 4.0),
+                  _VerseDescription(verse: verse),
+                  _VerseTags(verse: verse),
+                ]),
+            onTap: () => onTap(),
+            onLongPress: () => onLongPress(),
+            selected: selected,
+          )),
+          const VerseDivider(),
+        ]));
   }
 }
 
