@@ -289,15 +289,21 @@ class TtsService {
         );
         
         if (defaultEngine is String && _currentEngine != defaultEngine) {
-          _currentEngine = defaultEngine;
-          _log.info('TtsService._init set default engine to $defaultEngine');
-          // Use PlatformChannelGuard to prevent ANR with circuit breaker protection
-          await PlatformChannelGuard.execute<void>(
-            'flutter_tts.setEngine',
-            () => ttsInstance.setEngine(defaultEngine),
-            timeout: const Duration(seconds: 5),
-          );
-          _log.fine('TtsService._init default engine set');
+          if (_currentEngine.isEmpty) {
+            // First time - just store the engine name, don't recreate instance
+            // The TTS instance already uses the default engine on creation
+            _currentEngine = defaultEngine;
+            _log.info('TTS using default engine: $_currentEngine');
+          } else {
+            // Legitimate engine change - proceed with setEngine
+            _currentEngine = defaultEngine;
+            _log.info('TTS switching to engine: $_currentEngine');
+            await PlatformChannelGuard.execute<void>(
+              'flutter_tts.setEngine',
+              () => ttsInstance.setEngine(defaultEngine),
+              timeout: const Duration(seconds: 5),
+            );
+          }
         }
       } catch (e) {
         _log.warning('Failed to update engine: $e');
