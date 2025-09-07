@@ -156,7 +156,7 @@ class _HomeScreenState extends State<HomeScreen>
           return BlocBuilder<CurrentAccount, Account?>(
               bloc: I<CurrentAccount>(),
               builder: (context, account) {
-                _log.fine('$runtimeType._tabView account.id ${account?.id}');
+                _log.fine('$runtimeType._tabView account.id ${account?.id ?? "null"}');
                 return widget.isBoxedView
               ? TabBarView(
                   key: const ValueKey('tabBarView'),
