@@ -10,9 +10,9 @@ import '../widgets.dart';
 /// Layout for displaying a verse in a list
 class SelectableVerseTile extends StatelessWidget {
   final Verse verse;
-  final double? height;
+  final double height;
 
-  const SelectableVerseTile(this.verse, {this.height, super.key});
+  const SelectableVerseTile(this.verse, {required this.height, super.key});
 
   @override
   Widget build(BuildContext ctx) {

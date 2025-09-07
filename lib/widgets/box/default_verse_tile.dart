@@ -8,10 +8,10 @@ import '../widgets.dart';
 /// Layout for displaying a verse in a list
 class SimpleVerseTile extends StatelessWidget {
   final Verse verse;
-  final double? height;
+  final double height;
   final void Function()? onTap;
 
-  const SimpleVerseTile(this.verse, {this.height, super.key, this.onTap});
+  const SimpleVerseTile(this.verse, {required this.height, super.key, this.onTap});
 
   @override
   Widget build(BuildContext ctx) {
