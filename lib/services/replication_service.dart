@@ -35,7 +35,16 @@ class ReplicationService {
 
   Future<void> send({bool all = false}) async {
     if(!I.isRegistered<L10n>()) await L10n.initialized;
-    final accountState = _replicators[AccountEntity]!.bloc.state;
+    
+    // Safely get account replicator to prevent null pointer exceptions
+    final accountReplicator = _replicators[AccountEntity];
+    if (accountReplicator == null) {
+      throw MessageException({
+        'messages': [L10n.current.t8('Account.none')]
+      });
+    }
+    
+    final accountState = accountReplicator.bloc.state;
     if (accountState is! EntitiesLoadSuccess<AccountEntity>) {
       throw MessageException({
         'messages': [L10n.current.t8('Account.none')]
@@ -77,12 +86,27 @@ class ReplicationService {
   }
 
   Future<void> clearLocalStorage() async {
-    final accountState = _replicators[AccountEntity]!.bloc.state
-        as EntitiesLoadSuccess<AccountEntity>;
-    for (var entityType in _order) {
-      await _replicators[entityType]!.clearLocalStorage(accountState.items);
-      _deleteLastReceived(entityType);
+    // Get accounts safely - handle case where state isn't EntitiesLoadSuccess
+    List<AccountEntity> accounts = [];
+    final accountState = _replicators[AccountEntity]?.bloc.state;
+    if (accountState is EntitiesLoadSuccess<AccountEntity>) {
+      accounts = accountState.items;
     }
+    
+    // Clear all entity storage
+    for (var entityType in _order) {
+      try {
+        if (_replicators[entityType] != null) {
+          await _replicators[entityType]!.clearLocalStorage(accounts);
+          _deleteLastReceived(entityType);
+        }
+      } catch (e) {
+        _log.fine('Error clearing $entityType: $e');
+        // Continue clearing other types
+      }
+    }
+    
+    // Clear device ID
     _settings.delete(Settings.RPL_DEVICE_ID);
   }
 

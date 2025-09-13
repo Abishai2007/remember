@@ -3,7 +3,7 @@ import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:equatable/equatable.dart';
 import 'package:app_core/app_core.dart';
-import 'package:flutter/foundation.dart';
+import 'package:logging/logging.dart';
 import 'package:remem_me/services/replication_service.dart';
 import 'package:repository/repository.dart';
 
@@ -32,6 +32,7 @@ part 'replication_state.dart';
 /// - Manual sync via ReplicationButton widget
 /// - Database version changes requiring full resync
 class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
+  static final _log = Logger('ReplicationBloc');
   
   ReplicationBloc() : super(ReplicationInitial()) {
     on<ReplicationEvent>(
@@ -72,7 +73,7 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
       await ReplicationService().send();
       yield ReplicationSuccess();
     } on MessageException catch (e) {
-      debugPrint(e.messages['messages']!.join('\n'));
+      _log.fine(e.messages['messages']!.join('\n'));
       yield ReplicationDirty();
     } finally {
       // Reset the replication flag regardless of success or failure
@@ -98,7 +99,7 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
       await ReplicationService().receive(all: event.all);
       yield ReplicationSuccess();
     } on MessageException catch (e) {
-      debugPrint(e.messages['messages']!.join('\n'));
+      _log.fine(e.messages['messages']!.join('\n'));
       yield ReplicationFailure(e.messages);
     }
   }
@@ -130,39 +131,56 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
       await ReplicationService().replicate(all: event.all);
       yield ReplicationSuccess();
     } on MessageException catch (e) {
-      debugPrint(e.messages['messages']!.join('\n'));
+      _log.fine(e.messages['messages']!.join('\n'));
       yield ReplicationFailure(e.messages);
     }
   }
 
   /// Handles logout cleanup operations with data synchronization.
   /// 
-  /// This operation performs a final push of any local changes before
-  /// clearing all local storage and triggering user logout. Ensures no
-  /// local data is lost during the logout process.
+  /// This operation performs a best-effort push of any local changes before
+  /// clearing all local storage and triggering user logout. Ensures logout
+  /// always completes successfully even when the backend is unavailable.
   /// 
   /// Process flow:
-  /// 1. Send any pending local changes to server
+  /// 1. Attempt to send any pending local changes to server (best-effort)
   /// 2. Clear all local storage (Hive boxes, cached data)
   /// 3. Trigger authentication revocation
   /// 
-  /// The authentication revocation ([Revoked] event) is always triggered
-  /// in the finally block regardless of sync success/failure to ensure
-  /// the user is logged out even if network operations fail.
-  /// 
-  /// On success: transitions to [ReplicationSuccess] then triggers logout
-  /// On failure: transitions to [ReplicationFailure] but still triggers logout
+  /// Uses timeout protection and catches ALL exceptions to ensure the BLoC
+  /// stream always completes, preventing infinite hangs in sequential processing.
   Stream<ReplicationState> mapLoggedOutToState() async* {
     try {
       yield ReplicationInProgress();
-      await ReplicationService().send();
-      await ReplicationService().clearLocalStorage();
+      
+      // Timeout wrapper for entire logout operation to prevent infinite hangs
+      await Future(() async {
+        // Try to send pending changes, but don't fail logout if it errors
+        try {
+          await ReplicationService().send();
+        } catch (e) {
+          _log.fine('Send failed during logout: $e');
+          // Continue with logout regardless
+        }
+        
+        // Clear local storage
+        await ReplicationService().clearLocalStorage();
+      }).timeout(const Duration(seconds: 15));
+      
       yield ReplicationSuccess();
-    } on MessageException catch (e) {
-      debugPrint(e.messages['messages']!.join('\n'));
-      yield ReplicationFailure(e.messages);
+    } catch (e) {
+      // Catch ALL exceptions, not just MessageException, to ensure stream completes
+      _log.warning('Logout failed: $e');
+      yield ReplicationFailure({
+        'messages': ['Logout completed with errors: ${e.toString()}']
+      });
     } finally {
-      I<AuthBloc>().add(Revoked());
+      // Protect the Revoked() call to prevent secondary failures
+      try {
+        I<AuthBloc>().add(Revoked());
+      } catch (e) {
+        _log.severe('Failed to revoke authentication: $e');
+      }
     }
   }
 }
