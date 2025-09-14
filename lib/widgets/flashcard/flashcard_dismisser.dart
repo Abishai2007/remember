@@ -58,7 +58,7 @@ class ReviewedDismisser extends StatelessWidget {
     return Container(
         alignment: Alignment.centerLeft,
         child: Icon(
-          Icons.done,
+          Icons.done_rounded,
           size: 64.0,
           color: Theme.of(ctx).colorScheme.secondary,
         ));
