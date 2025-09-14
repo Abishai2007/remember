@@ -12,9 +12,6 @@ class MainActivity: AudioServiceActivity() {
     companion object {
         private const val TAG = "MainActivity"
         private const val CHANNEL = "me.remem.web"
-        
-        @Volatile
-        private var isEngineAttached = false
     }
     
     private var deepLink: String? = null
@@ -23,26 +20,13 @@ class MainActivity: AudioServiceActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        
-        // Check if launched from history (not a fresh intent)
-        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) {
-            Log.w(TAG, "Activity launched from history, finishing to prevent duplicate")
-            finish()
-            return
-        }
-        
+        Log.d(TAG, "MainActivity onCreate with action: ${intent.action}")
         handleIntent(intent)
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
-        // Guard against multiple attachments
-        if (isEngineAttached) {
-            Log.w(TAG, "FlutterEngine already attached, skipping configuration")
-            return
-        }
-        
         super.configureFlutterEngine(flutterEngine)
-        isEngineAttached = true
+        Log.d(TAG, "FlutterEngine configured successfully")
         
         try {
             methodChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
@@ -71,12 +55,10 @@ class MainActivity: AudioServiceActivity() {
         super.onNewIntent(intent)
         setIntent(intent) // Update the activity's intent
         
-        // Only handle valid share intents or view intents
-        if (intent.action == Intent.ACTION_SEND || intent.action == Intent.ACTION_VIEW) {
-            handleIntent(intent)
-        } else {
-            Log.d(TAG, "Ignoring intent with action: ${intent.action}")
-        }
+        Log.d(TAG, "onNewIntent called: action=${intent.action}")
+        
+        // Handle all intents - dispatcher ensures only valid ones reach here
+        handleIntent(intent)
     }
 
     private fun handleIntent(intent: Intent) {
@@ -100,12 +82,12 @@ class MainActivity: AudioServiceActivity() {
                 deepLink = link
                 Log.i(TAG, "Deep link received: $deepLink")
             }
-            // Handle ACTION_SEND (shared text)
-            else if (Intent.ACTION_SEND == action && intent.type == "text/plain") {
+            // Handle ACTION_SEND (shared text) - forwarded from ShareDispatcherActivity
+            else if (Intent.ACTION_SEND == action && intent.type?.startsWith("text/") == true) {
                 val sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)
                 if (sharedText != null) {
-                    Log.i(TAG, "Shared text received via ACTION_SEND: $sharedText")
-                    // Let share_handler package handle this through its normal flow
+                    Log.i(TAG, "Shared text received from dispatcher: $sharedText")
+                    // share_handler package will handle this through its normal stream
                 }
             }
         } catch (e: Exception) {
@@ -113,18 +95,11 @@ class MainActivity: AudioServiceActivity() {
         }
     }
 
-    override fun detachFromFlutterEngine() {
-        super.detachFromFlutterEngine()
-        isEngineAttached = false
-        Log.d(TAG, "Detached from FlutterEngine")
-    }
-    
     override fun onDestroy() {
         super.onDestroy()
         mainScope.cancel()
         methodChannel?.setMethodCallHandler(null)
         methodChannel = null
-        isEngineAttached = false
         Log.d(TAG, "Activity destroyed")
     }
 }
