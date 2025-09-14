@@ -20,11 +20,13 @@ class MainActivity: AudioServiceActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Log.d(TAG, "MainActivity onCreate with action: ${intent.action}")
         handleIntent(intent)
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        Log.d(TAG, "FlutterEngine configured successfully")
         
         try {
             methodChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
@@ -51,13 +53,22 @@ class MainActivity: AudioServiceActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        setIntent(intent) // Update the activity's intent
+        
+        Log.d(TAG, "onNewIntent called: action=${intent.action}")
+        
+        // Handle all intents - dispatcher ensures only valid ones reach here
         handleIntent(intent)
     }
 
     private fun handleIntent(intent: Intent) {
         try {
+            Log.d(TAG, "Handling intent: action=${intent.action}, data=${intent.data}, type=${intent.type}")
+            
             val action = intent.action
             val data = intent.data
+            
+            // Handle ACTION_VIEW (deep links)
             if (Intent.ACTION_VIEW == action && data != null) {
                 var link = data.toString()
                 
@@ -71,6 +82,14 @@ class MainActivity: AudioServiceActivity() {
                 deepLink = link
                 Log.i(TAG, "Deep link received: $deepLink")
             }
+            // Handle ACTION_SEND (shared text) - forwarded from ShareDispatcherActivity
+            else if (Intent.ACTION_SEND == action && intent.type?.startsWith("text/") == true) {
+                val sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)
+                if (sharedText != null) {
+                    Log.i(TAG, "Shared text received from dispatcher: $sharedText")
+                    // share_handler package will handle this through its normal stream
+                }
+            }
         } catch (e: Exception) {
             Log.e(TAG, "Error handling intent", e)
         }
@@ -81,5 +100,6 @@ class MainActivity: AudioServiceActivity() {
         mainScope.cancel()
         methodChannel?.setMethodCallHandler(null)
         methodChannel = null
+        Log.d(TAG, "Activity destroyed")
     }
 }

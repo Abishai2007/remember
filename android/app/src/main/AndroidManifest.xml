@@ -29,7 +29,6 @@
             android:name="${applicationName}"
             android:label="@string/app_name"
             android:icon="@mipmap/ic_launcher"
-            android:taskAffinity=""
             android:usesCleartextTraffic="true">
         <receiver android:name=".StackWidgetProvider" android:exported="true">
             <intent-filter>
@@ -68,10 +67,25 @@
                 <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
             </intent-filter>
         </receiver>
+        <!-- Dispatcher activity to handle share intents and forward to MainActivity -->
+        <activity
+                android:name=".ShareDispatcherActivity"
+                android:exported="true"
+                android:theme="@style/NoDisplayTheme"
+                android:taskAffinity=""
+                android:excludeFromRecents="true">
+            <!-- Receive shared text -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/*" />
+            </intent-filter>
+        </activity>
+        
         <activity
                 android:name=".MainActivity"
                 android:exported="true"
-                android:launchMode="singleInstance"
+                android:launchMode="singleTask"
                 android:theme="@style/LaunchTheme"
                 android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
                 android:hardwareAccelerated="true"
@@ -104,12 +118,6 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
-            </intent-filter>
-            <!-- Receive shared text -->
-            <intent-filter>
-                <action android:name="android.intent.action.SEND" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="text/*" />
             </intent-filter>
         </activity>        <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

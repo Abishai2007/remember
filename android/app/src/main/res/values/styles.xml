@@ -64,4 +64,8 @@
         <item name="android:layout_height">64dp</item>
         <item name="android:layout_width">194dp</item>
     </style>
+    
+    <!-- Invisible theme for dispatcher activities -->
+    <style name="NoDisplayTheme" parent="@android:style/Theme.NoDisplay">
+    </style>
 </resources>
