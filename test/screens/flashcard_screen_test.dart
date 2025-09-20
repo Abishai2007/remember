@@ -218,6 +218,7 @@ void main() {
       when(() => state.visible).thenReturn(true);
       when(() => state.flipping).thenReturn(false);
       when(() => state.discrete).thenReturn(false);
+      when(() => state.quizzing).thenReturn(true);
 
       when(() => mockFlashcardBloc.state).thenReturn(state);
       
@@ -248,6 +249,7 @@ void main() {
       when(() => state.visible).thenReturn(true);
       when(() => state.flipping).thenReturn(false);
       when(() => state.discrete).thenReturn(false);
+      when(() => state.quizzing).thenReturn(true);
 
       when(() => mockFlashcardBloc.state).thenReturn(state);
       
@@ -283,6 +285,7 @@ void main() {
       when(() => state.visible).thenReturn(true);
       when(() => state.flipping).thenReturn(false);
       when(() => state.discrete).thenReturn(false);
+      when(() => state.quizzing).thenReturn(true);
 
       when(() => mockFlashcardBloc.state).thenReturn(state);
 
@@ -320,6 +323,7 @@ void main() {
       when(() => state.visible).thenReturn(true);
       when(() => state.flipping).thenReturn(false);
       when(() => state.discrete).thenReturn(false);
+      when(() => state.quizzing).thenReturn(true);
 
       when(() => mockFlashcardBloc.state).thenReturn(state);
 
@@ -366,6 +370,7 @@ void main() {
       when(() => state.visible).thenReturn(true);
       when(() => state.flipping).thenReturn(false);
       when(() => state.discrete).thenReturn(false);
+      when(() => state.quizzing).thenReturn(true);
 
       when(() => mockHomeFlashcardBloc.state).thenReturn(state);
 
@@ -390,6 +395,7 @@ void main() {
       when(() => state.visible).thenReturn(true);
       when(() => state.flipping).thenReturn(false);
       when(() => state.discrete).thenReturn(false);
+      when(() => state.quizzing).thenReturn(true);
 
       when(() => mockFlashcardBloc.state).thenReturn(state);
 

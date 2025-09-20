@@ -15,7 +15,7 @@ class FlashcardLoadInProgress extends FlashcardState {
 class FlashcardEnd extends FlashcardState {}
 
 class FlashcardRun extends FlashcardState {
-  final VerseBox? box;  // null if running on a Collection
+  final VerseBox? box; // null if running on a Collection
   final List<Verse> verses;
   final int index;
   final bool inverse; // true -> passage on front, reference on back
@@ -23,6 +23,7 @@ class FlashcardRun extends FlashcardState {
   final bool reverse; // true -> back is visible
   final bool visible; // false -> hide card (e.g. during app navigation)
   final bool discrete; // true -> review each forgotten card immediately
+  final bool quizzing; // true -> front with quiz title
   final Set<FlashcardHint>? hinting;
   final int revealLines; // 2 -> display 2 lines of the passage
   final int countRemembered;
@@ -38,6 +39,7 @@ class FlashcardRun extends FlashcardState {
     this.flipping = false,
     this.visible = true,
     this.discrete = false,
+    this.quizzing = true,
     this.hinting,
     this.revealLines = 0,
     this.countRemembered = 0,
@@ -55,6 +57,7 @@ class FlashcardRun extends FlashcardState {
         flipping,
         visible,
         discrete,
+        quizzing,
         hinting,
         revealLines,
         countRemembered,
@@ -67,6 +70,7 @@ class FlashcardRun extends FlashcardState {
     bool? flipping,
     bool? visible,
     bool? discrete,
+    bool? quizzing,
     Set<FlashcardHint>? hinting,
     int? revealLines,
     int? index,
@@ -83,6 +87,7 @@ class FlashcardRun extends FlashcardState {
       flipping: flipping ?? this.flipping,
       visible: visible ?? this.visible,
       discrete: discrete ?? this.discrete,
+      quizzing: quizzing ?? this.quizzing,
       hinting: hinting ?? this.hinting,
       revealLines: revealLines ?? this.revealLines,
       index: index ?? this.index,
@@ -100,7 +105,7 @@ class FlashcardRun extends FlashcardState {
   String toString() {
     return 'FlashcardRun { verses: ${verses.length}, box: $box, '
         'inverse: $inverse, reverse: $reverse, flipping: $flipping, '
-        'visible: $visible, discrete: $discrete, '
+        'visible: $visible, discrete: $discrete, quizzing: $quizzing, '
         'hinting: $hinting, revealLines: $revealLines, '
         'index: $index, countRemembered: $countRemembered, '
         'countForgotten: $countForgotten, previous: ${previous != null} }';

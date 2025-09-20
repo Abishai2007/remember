@@ -71,26 +71,16 @@ class _FlashcardControllerState extends State<FlashcardController> {
   }
 
   Widget _buildToolbar(FlashcardRun state) {
-    if (!state.reverse) {
+    if (!state.reverse || !state.quizzing) {
       return FlipToolbar(
         animatorKey: _animatorKey,
         bloc: widget.bloc,
       );
-    }
-    switch (state.box) {
-      case VerseBox.NEW:
-        return CommitToolbar(animatorKey: _animatorKey, bloc: widget.bloc);
-      case VerseBox.ALL:
-        return FlipToolbar(animatorKey: _animatorKey, bloc: widget.bloc);
-      case VerseBox.KNOWN:
-        return state.inverse
-            ? ReviewToolbar(
-                animatorKey: _animatorKey, bloc: widget.bloc, run: state)
-            : FlipToolbar(animatorKey: _animatorKey, bloc: widget.bloc);
-      case VerseBox.DUE:
-      default: // running on a collection
-        return ReviewToolbar(
-            animatorKey: _animatorKey, bloc: widget.bloc, run: state);
+    } else if (state.box == VerseBox.NEW) {
+      return CommitToolbar(animatorKey: _animatorKey, bloc: widget.bloc);
+    } else {
+      return ReviewToolbar(
+          animatorKey: _animatorKey, bloc: widget.bloc, run: state);
     }
   }
 }

@@ -75,6 +75,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
         reverse: event.reverse,
         visible: event.reverse,
         discrete: event.discrete,
+        quizzing: event.quizzing,
         flipping: false);
 
     yield flashcardRun;

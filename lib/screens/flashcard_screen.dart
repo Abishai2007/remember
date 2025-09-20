@@ -108,8 +108,7 @@ class FlashcardScreen extends StatelessWidget {
 
   String _titleText(BuildContext ctx, FlashcardState state) {
     if (state is FlashcardRun) {
-      if ((state.box == VerseBox.ALL ||
-              state.box == VerseBox.KNOWN && !state.inverse ||
+      if ((!state.quizzing ||
               state.reverse) &&
           (!I<CurrentAccount>().referenceIncluded ||
               [VerseService().lines(state.verse).length, 0]
