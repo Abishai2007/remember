@@ -58,9 +58,11 @@ class _ImageDialogState extends State<ImageDialog> {
           contentPadding: const EdgeInsets.all(12),
           suffixIcon: IconButton(
               icon: const Icon(Icons.search_rounded),
-              onPressed: () => _photosBloc.add(PhotosInitiated(_searchController.value.text)))),
+              onPressed: () => _photosBloc
+                  .add(PhotosInitiated(_searchController.value.text)))),
       textInputAction: TextInputAction.search,
-      onSubmitted: (_) => _photosBloc.add(PhotosInitiated(_searchController.value.text)),
+      onSubmitted: (_) =>
+          _photosBloc.add(PhotosInitiated(_searchController.value.text)),
     );
   }
 
@@ -68,10 +70,18 @@ class _ImageDialogState extends State<ImageDialog> {
     return BlocBuilder<PhotosBloc, PhotosState>(builder: (context, state) {
       switch (state.fetchStatus) {
         case Status.broken:
-          return Center(child: Text(L10n.of(context).t8('Photo.fetch.error')));
+          return Container(
+              padding: EdgeInsets.symmetric(horizontal: 16.0),
+              width: double.infinity,
+              child: Text(L10n.of(context).t8('Photo.fetch.error'),
+                  textAlign: TextAlign.center));
         case Status.done:
           if (state.photos.isEmpty) {
-            return Center(child: Text(L10n.of(context).t8('Photo.no.results')));
+            return Container(
+                padding: EdgeInsets.symmetric(horizontal: 16.0),
+                width: double.infinity,
+                child: Text(L10n.of(context).t8('Photo.no.results'),
+                    textAlign: TextAlign.center));
           }
           return GridView.builder(
             gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
