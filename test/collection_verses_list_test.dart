@@ -188,6 +188,37 @@ void main() {
           )).called(1);
     });
 
+    testWidgets('navigates to secondary flashcard when verse is long pressed',
+        (WidgetTester tester) async {
+      // Arrange
+      when(() => settings.getBool(Settings.TIP_COLLECTION_VERSE))
+          .thenReturn(true);
+      when(() => settings.listenable(keys: any(named: 'keys')))
+          .thenReturn(ValueNotifier(mockBox));
+      when(() => nav.go(any(), propagates: true)).thenReturn(null);
+
+      // Act
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MultiBlocProvider(
+            providers: [
+              BlocProvider<NavigationCubit>.value(value: nav),
+            ],
+            child: Material(
+                child: CollectionVersesList(collection: testCollection)),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.longPress(find.text('ref1'));
+
+      // Assert
+      verify(() => nav.go(
+            CollectionFlashcardPath(id: 1, verseId: 1, secondary: true),
+            propagates: true,
+          )).called(1);
+    });
+
     testWidgets('renders empty list when collection has no verses',
         (WidgetTester tester) async {
       // Arrange

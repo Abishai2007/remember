@@ -78,7 +78,8 @@ class ReviewToolbar extends StatelessWidget {
                 '${L10n.of(ctx).t8('Flashcard.nextLine')} ${kIsWeb ? '⏺️' : '•'}',
             color: Theme.of(ctx).colorScheme.secondary,
             icon: Icons.spellcheck_rounded,
-            onPressed: run.flipping ? null : () => bloc.add(const LineRevealed()),
+            onPressed:
+                run.flipping ? null : () => bloc.add(const LineRevealed()),
           );
   }
 
@@ -123,10 +124,12 @@ class CommitToolbar extends StatelessWidget {
           tooltip: L10n.of(ctx).t8('Flashcard.commit'),
           color: Theme.of(ctx).colorScheme.primary,
           icon: Icons.launch_rounded,
-          onPressed: run.flipping ? null : () {
-            animatorKey.currentState!.slipRight(
-                (_) => bloc.add(const FlashcardAction(VerseAction.COMMITTED)));
-          }),
+          onPressed: run.flipping
+              ? null
+              : () {
+                  animatorKey.currentState!.slipRight((_) =>
+                      bloc.add(const FlashcardAction(VerseAction.COMMITTED)));
+                }),
     ]);
   }
 }
@@ -169,10 +172,9 @@ class FlipToolbar extends StatelessWidget {
                   tooltip:
                       '${L10n.of(ctx).t8('Flashcard.flip')} ${kIsWeb ? '↩️' : '↩'}',
                   icon: Icons.flip_rounded,
-                  color: (run.box == VerseBox.ALL ||
-                          run.box == VerseBox.KNOWN && !run.inverse)
-                      ? Theme.of(ctx).iconTheme.color
-                      : Theme.of(ctx).colorScheme.primary,
+                  color: run.quizzing
+                      ? Theme.of(ctx).colorScheme.primary
+                      : Theme.of(ctx).iconTheme.color,
                   onPressed: run.flipping ? null : () => _flip(),
                 )
         ]),
@@ -227,7 +229,6 @@ class FlipToolbar extends StatelessWidget {
         .slipDown((_) => bloc.add(const FlashcardAction(VerseAction.SKIPPED)));
   }
 }
-
 
 class CardCounter extends StatelessWidget {
   final FlashcardState state;

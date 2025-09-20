@@ -24,7 +24,8 @@ class CollectionFlashcardBloc extends FlashcardBloc {
         .startWith(nav.state)
         .where((path) => path is CollectionFlashcardPath)
         .listen((path) {
-      add(FlashcardInitiated((path as CollectionFlashcardPath).verseId));
+      final flashcardPath = path as CollectionFlashcardPath;
+      add(FlashcardInitiated(flashcardPath.verseId, secondary: flashcardPath.secondary));
     });
   }
 
@@ -47,8 +48,9 @@ class CollectionFlashcardBloc extends FlashcardBloc {
             box: null,
             verses: collectionState.collection.verses,
             index: index,
-            inverse: false,
-            discrete: true));
+            inverse: event.secondary,
+            discrete: true,
+            quizzing: !event.secondary));
       }
     }
   }

@@ -28,6 +28,30 @@ else if (kIsWeb) registerRepositoriesWeb();              // HTTP
 else registerRepositoriesMobile();                       // Replication
 ```
 
+### Flashcard Launch Contexts
+**Dual-Context System**: Flashcards launch via two different paths with appropriate logic for each context.
+
+**App Launch Context** (`home_flashcard_service.dart`): Simple defaults for direct navigation
+```dart
+FlashcardLoaded(
+  verses: verses, box: box, index: index,
+  reverse: false,              // Always primary mode
+  discrete: false,             // Normal flow (default)
+  inverse: box == VerseBox.KNOWN,  // Only KNOWN is inverse
+  quizzing: true,              // Always quiz mode (default)
+)
+```
+
+**Tile Selection Context** (`selectable_verse_tile.dart`): Complex logic for secondary mode support
+```dart
+FlashcardLoaded(
+  inverse: bloc.box == VerseBox.KNOWN || bloc.box == VerseBox.ALL && inSecondaryMode,
+  reverse: bloc.box != VerseBox.KNOWN && bloc.box != VerseBox.ALL && inSecondaryMode,
+  discrete: true,              // Immediate review mode
+  quizzing: bloc.box != VerseBox.ALL && (bloc.box != VerseBox.KNOWN || !inSecondaryMode),
+)
+```
+
 ## 🛡️ ANR Prevention (MANDATORY)
 
 ### LazyBox-First Hive
@@ -64,6 +88,8 @@ lib/config/main_config.dart                    # DI setup
 lib/config/anr_prevention_config.dart          # Feature flags
 lib/util/platform_channel_guard.dart          # Circuit breaker
 repository/lib/src/services/hive_service.dart # LazyBox-first Hive
+lib/services/home_flashcard_service.dart       # App launch flashcard logic
+lib/widgets/box/selectable_verse_tile.dart     # Tile selection flashcard logic
 android/.../StackWidgetProvider.kt             # Silent widgets
 android/.../MainActivity.kt                    # Clean bridge
 ```

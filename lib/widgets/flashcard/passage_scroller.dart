@@ -86,7 +86,7 @@ class _PassageScrollerState extends State<PassageScroller> {
 
   String _text(FlashcardRun run) {
     final lines =
-        VerseService().lines(run.verse, referenceIncluded: !run.inverse);
+        VerseService().lines(run.verse, referenceIncluded: !run.inverse || !run.quizzing);
     return run.revealLines == 0 || run.revealLines == lines.length
         ? lines.join()
         : '${lines.getRange(0, run.revealLines).join()}...';

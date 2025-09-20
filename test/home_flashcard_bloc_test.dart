@@ -126,6 +126,51 @@ void main() {
         });
 
     blocTest<HomeFlashcardBloc, FlashcardState>(
+      'emits FlashcardRun with correct quizzing parameter for DUE box navigation',
+      setUp: () {
+        if (I.isRegistered<NavigationCubit>()) {
+          I.unregister<NavigationCubit>();
+        }
+        nav = MockNavigationCubit();
+        when(() => nav.propagateStream).thenAnswer((_) => Stream.fromIterable([
+              HomePath(),
+              HomeFlashcardPath(id: 3),
+            ]));
+        I.registerSingleton<NavigationCubit>(nav);
+      },
+      build: () => HomeFlashcardBloc(),
+      wait: Duration(milliseconds: 100), // Wait for async operations to complete
+      expect: () => [
+        isA<FlashcardRun>()
+            .having((run) => run.quizzing, 'quizzing', isTrue)
+            .having((run) => run.box, 'box', equals(VerseBox.DUE))
+            .having((run) => run.inverse, 'inverse', isFalse)
+            .having((run) => run.verses, 'verses', hasLength(2)),
+      ],
+    );
+
+    blocTest<HomeFlashcardBloc, FlashcardState>(
+      'emits FlashcardRun with correct quizzing=false when given FlashcardLoaded event',
+      build: () => HomeFlashcardBloc(),
+      act: (bloc) {
+        // Directly test FlashcardLoaded with quizzing=false (ALL box scenario)
+        bloc.add(FlashcardLoaded(
+            verses: _testVerses(),
+            box: VerseBox.ALL,
+            index: 0,
+            inverse: true,
+            quizzing: false));
+      },
+      expect: () => [
+        isA<FlashcardRun>()
+            .having((run) => run.quizzing, 'quizzing', isFalse)
+            .having((run) => run.box, 'box', equals(VerseBox.ALL))
+            .having((run) => run.inverse, 'inverse', isTrue)
+            .having((run) => run.verses, 'verses', hasLength(3)),
+      ],
+    );
+
+    blocTest<HomeFlashcardBloc, FlashcardState>(
       'emits [FlashcardRun()] when passage review session is started by navigation event',
       setUp: () {
         if (I.isRegistered<NavigationCubit>()) {

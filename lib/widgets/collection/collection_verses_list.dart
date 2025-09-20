@@ -39,6 +39,7 @@ class CollectionVersesList extends StatelessWidget {
               verse,
               height: height,
               onTap: () => _goToFlashcard(context, collection.id, verse),
+              onLongPress: () => _goToFlashcardSecondary(context, collection.id, verse),
             ),
           );
         });
@@ -47,6 +48,12 @@ class CollectionVersesList extends StatelessWidget {
   void _goToFlashcard(BuildContext ctx, int collectionId, Verse verse) {
     BlocProvider.of<NavigationCubit>(ctx).go(
         CollectionFlashcardPath(id: collectionId, verseId: verse.id),
+        propagates: true);
+  }
+
+  void _goToFlashcardSecondary(BuildContext ctx, int collectionId, Verse verse) {
+    BlocProvider.of<NavigationCubit>(ctx).go(
+        CollectionFlashcardPath(id: collectionId, verseId: verse.id, secondary: true),
         propagates: true);
   }
 }

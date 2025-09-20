@@ -31,12 +31,12 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
   late AnimationController _flipController;
   late AnimationController _slipController;
   Slip _slip = Slip.downIn;
-  
+
   // ANR Prevention: Animation coordination
   bool _isFlipAnimating = false;
   bool _isSlipAnimating = false;
   final List<VoidCallback> _animationQueue = [];
-  
+
   // Animation queue management
   static const int _maxAnimationQueueSize = 10;
   DateTime? _lastFlipRequest;
@@ -54,8 +54,8 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
       if (state.reverse) _flipController.value = 1.0;
       if (state.previous != null) {
         _slipController
-        ..value = 1.0
-        ..reverse();
+          ..value = 1.0
+          ..reverse();
       }
     }
   }
@@ -88,13 +88,13 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
           return Flipper(
               animationController: _flipController,
               front: SkippedDismisser(
-                      child: _buildFront(ctx, run, onTap: () => flip())),
-              back: run.box == VerseBox.NEW
-                  ? CommittedDismisser(
+                  child: _buildFront(ctx, run, onTap: () => flip())),
+              back: !run.quizzing
+                  ? SkippedDismisser(
                       child: _buildBack(ctx, run, onTap: () => flip()))
-                  : run.box == VerseBox.ALL || run.box == VerseBox.KNOWN && !run.inverse
-                      ? SkippedDismisser(
-                              child: _buildBack(ctx, run, onTap: () => flip()))
+                  : run.box == VerseBox.NEW
+                      ? CommittedDismisser(
+                          child: _buildBack(ctx, run, onTap: () => flip()))
                       : ReviewedDismisser(
                           child: _buildBack(ctx, run, onTap: () => flip())),
               onTap: () => flip());
@@ -130,7 +130,7 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
       return;
     }
     _lastFlipRequest = now;
-    
+
     // Check animation coordination
     if (_isFlipAnimating || _isSlipAnimating) {
       if (_animationQueue.length >= _maxAnimationQueueSize) {
@@ -141,17 +141,17 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
       _animationQueue.add(() => flip());
       return;
     }
-    
+
     AnrPerformanceMonitor.monitorSync(
       'FlashcardAnimator.flip',
       () => _performFlip(),
       metadata: {'isReverse': (widget.bloc.state as FlashcardRun).reverse},
     );
   }
-  
+
   void _performFlip() {
     _isFlipAnimating = true;
-    
+
     // ignore: close_sinks
     if ((widget.bloc.state as FlashcardRun).reverse) {
       _flipController.reverse(from: 1.0).then((_) {
@@ -172,7 +172,7 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
     if (voiceBloc.state.record == Status.active) voiceBloc.add(RecordStopped());
     if (voiceBloc.state.play == Status.active) voiceBloc.add(PlayStopped());
   }
-  
+
   /// Process queued animations to prevent overlaps
   void _processAnimationQueue() {
     if (_animationQueue.isNotEmpty && !_isFlipAnimating && !_isSlipAnimating) {
@@ -205,7 +205,7 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
   void slipDown(FutureOr Function(void) onValue) {
     _performSlip(Slip.downOut, onValue);
   }
-  
+
   /// ANR Prevention: Coordinated slip animation
   void _performSlip(Slip slipDirection, FutureOr Function(void) onValue) {
     if (_isFlipAnimating || _isSlipAnimating) {
@@ -213,14 +213,14 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
       _animationQueue.add(() => _performSlip(slipDirection, onValue));
       return;
     }
-    
+
     AnrPerformanceMonitor.monitorSync(
       'FlashcardAnimator.slip',
       () => _executeSlip(slipDirection, onValue),
       metadata: {'direction': slipDirection.toString()},
     );
   }
-  
+
   void _executeSlip(Slip slipDirection, FutureOr Function(void) onValue) {
     _isSlipAnimating = true;
     _slip = slipDirection;
