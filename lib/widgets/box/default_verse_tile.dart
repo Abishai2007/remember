@@ -10,8 +10,9 @@ class SimpleVerseTile extends StatelessWidget {
   final Verse verse;
   final double height;
   final void Function()? onTap;
+  final void Function()? onLongPress;
 
-  const SimpleVerseTile(this.verse, {required this.height, super.key, this.onTap});
+  const SimpleVerseTile(this.verse, {required this.height, super.key, this.onTap, this.onLongPress});
 
   @override
   Widget build(BuildContext ctx) {
@@ -19,7 +20,7 @@ class SimpleVerseTile extends StatelessWidget {
       verse: verse,
       height: height,
       onTap: onTap ?? () {},
-      onLongPress: () {},
+      onLongPress: onLongPress ?? () {},
       verseBadge: _verseBadge(ctx),
     );
   }

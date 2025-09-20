@@ -58,11 +58,13 @@ class CollectionDetailPath extends CollectionsPath implements ChildPath {
 
 class CollectionFlashcardPath extends CollectionDetailPath {
   final int verseId;
+  final bool secondary;
 
-  const CollectionFlashcardPath({required super.id, required this.verseId});
+  const CollectionFlashcardPath({required super.id, required this.verseId, this.secondary = false});
 
   CollectionFlashcardPath.fromUri(super.uri)
       : verseId = int.parse(uri.pathSegments[2]),
+        secondary = false,
         super.fromUri();
 
   static bool matches(Uri uri) {
@@ -72,7 +74,7 @@ class CollectionFlashcardPath extends CollectionDetailPath {
   }
 
   @override
-  List<Object?> get props => [id, verseId];
+  List<Object?> get props => [id, verseId, secondary];
 
   @override
   String get segment => verseId.toString();
@@ -85,10 +87,12 @@ class CollectionFlashcardPath extends CollectionDetailPath {
   CollectionFlashcardPath copyWith({
     int? id,
     int? verseId,
+    bool? secondary,
   }) {
     return CollectionFlashcardPath(
       id: id ?? this.id,
       verseId: verseId ?? this.verseId,
+      secondary: secondary ?? this.secondary,
     );
   }
 

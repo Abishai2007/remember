@@ -40,14 +40,15 @@ class FlashcardVerseUpdated extends FlashcardEvent {
 
 class FlashcardInitiated extends FlashcardEvent {
   final int id;
+  final bool secondary;
 
-  const FlashcardInitiated(this.id);
-
-  @override
-  List<Object?> get props => [id];
+  const FlashcardInitiated(this.id, {this.secondary = false});
 
   @override
-  String toString() => 'FlashcardInitiated { id: $id }';
+  List<Object?> get props => [id, secondary];
+
+  @override
+  String toString() => 'FlashcardInitiated { id: $id, secondary: $secondary }';
 }
 
 class FlashcardLoaded extends FlashcardEvent {
