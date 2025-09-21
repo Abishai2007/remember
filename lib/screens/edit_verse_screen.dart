@@ -243,7 +243,7 @@ class EditVerseScreenState
         initialValue: widget.shared?.reference ?? widget.entity?.reference,
         fieldKey: _referenceKey,
         textDirection: widget.account.langRefDirection,
-        autofocus: widget.entity == null,
+        autofocus: widget.entity == null && widget.shared?.reference == null,
         autovalidateMode: AutovalidateMode.onUserInteraction,
         validator: Validators.compose([
           Validators.error<String?>(errors['reference'], _reference),
