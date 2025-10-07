@@ -107,9 +107,16 @@ class TaggedVersesBloc extends Bloc<TaggedVersesEvent, TaggedVersesState> {
     TagsLoaded event,
   ) async* {
     if (versesBloc.state is EntitiesLoadSuccess<Verse>) {
-      yield TaggedVersesInProgress();
-      yield await _taggedVersesLoadSuccess(
-          event.tags, (versesBloc.state as EntitiesLoadSuccess<Verse>).items);
+      final currentState = state;
+      if (currentState is TaggedVersesSuccess) {
+        // Already showing - update in place (preserves UI, scroll position)
+        yield await _taggedVersesLoadSuccess(event.tags, currentState.verses);
+      } else {
+        // Initial load - show progress
+        yield TaggedVersesInProgress();
+        yield await _taggedVersesLoadSuccess(
+            event.tags, (versesBloc.state as EntitiesLoadSuccess<Verse>).items);
+      }
     }
   }
 
