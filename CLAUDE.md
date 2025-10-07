@@ -4,7 +4,8 @@
 ## 🚀 Commands
 ```bash
 flutter run lib/config/main_prod.dart                      # Prod
-flutter run lib/config/main_beta.dart --flavor beta        # Beta
+flutter run lib/config/main_beta.dart --flavor beta        # Beta (Android)
+flutter run lib/config/main_beta.dart                      # Beta (iOS - no flavor)
 flutter analyze && flutter test test/ app_core/test repository/test/
 flutter packages pub run build_runner build               # Hive adapters
 ```
