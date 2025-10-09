@@ -168,14 +168,14 @@ class NotificationService {
       await Future.delayed(Duration.zero); // Allow other tasks to run
 
       tz.initializeTimeZones();
-      final String timeZoneName = await FlutterTimezone.getLocalTimezone().timeout(
+      final TimezoneInfo timeZone = await FlutterTimezone.getLocalTimezone().timeout(
         TimeoutConstants.platformChannelTimeout,
         onTimeout: () {
           // Fallback to UTC if timezone detection fails
-          return 'UTC';
+          return TimezoneInfo(identifier: 'UTC');
         },
       );
-      tz.setLocalLocation(tz.getLocation(timeZoneName));
+      tz.setLocalLocation(tz.getLocation(timeZone.identifier));
     } catch (e) {
       // Reset future to allow retries on subsequent calls
       _timezoneConfigFuture = null;

@@ -33,7 +33,7 @@ class NavigationTags extends StatelessWidget {
                       ..._defaultItems(ctx, taggedState, filteredState),
                       ..._tagItems(taggedState, ctx),
                     ]),
-                    if (taggedState.isUpdating) const LoadingIndicator(),
+                    // if (taggedState.isUpdating) const LoadingIndicator(), // re-add if filtering takes too long
                   ],
                 ),
               );

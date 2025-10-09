@@ -4,16 +4,35 @@
 ## 🚀 Commands
 ```bash
 flutter run lib/config/main_prod.dart                      # Prod
-flutter run lib/config/main_beta.dart --flavor beta        # Beta
+flutter run lib/config/main_beta.dart --flavor beta        # Beta (Android)
+flutter run lib/config/main_beta.dart                      # Beta (iOS - no flavor)
 flutter analyze && flutter test test/ app_core/test repository/test/
 flutter packages pub run build_runner build               # Hive adapters
 ```
 
 ## 🏗️ Architecture
-**Triple-layer**: `lib/` (UI+BLoCs) + `repository/` (Data) + `app_core/` (Utils)  
-**State**: BLoC + GetIt DI (`I<Service>()`)  
-**Data**: Auto-select Hive/HTTP/Replication by auth mode  
+**Triple-layer**: `lib/` (UI+BLoCs) + `repository/` (Data) + `app_core/` (Utils)
+**State**: BLoC + GetIt DI (`I<Service>()`)
+**Data**: Auto-select Hive/HTTP/Replication by auth mode
 **Entities**: VerseEntity, TagEntity, ScoreEntity, AccountEntity
+
+### Entity Inheritance Hierarchy
+```
+Entity (base)
+  └─ Accountable (adds accountId)
+      └─ Subscribable (adds originId, originRefreshed)
+          ├─ TagEntity
+          └─ VerseEntity (also has wordCount)
+```
+
+**Subscribable Fields** (@HiveField 41, 42):
+- `originId` (int?): FK to source entity if subscription copy
+- `originRefreshed` (int?): Timestamp (ms) of last sync, null = user-customized
+- Getters: `isFromSubscription` (originId != null), `isSubscriptionControlled` (originRefreshed != null)
+
+**VerseEntity Fields** (17 total):
+- Subscription: `originId`, `originRefreshed` (inherited from Subscribable)
+- Metrics: `wordCount` (int, defaultValue: 0) - non-nullable, 0 = not calculated yet
 
 ### Key Services
 - `BoxManagerService`: Background Hive preloading

@@ -150,8 +150,6 @@ class HomeNavigator extends InnerNavigator {
 
   Widget _verseAddScreen(BuildContext ctx, String? data) => BlocBuilder<
           CurrentAccount, Account?>(
-      buildWhen: (prev, next) =>
-          prev == null && next != null || prev != null && next == null,
       builder: (ctx, state) => state != null
           ? EditVerseScreen(
               key: ValueKey(data),
@@ -159,16 +157,13 @@ class HomeNavigator extends InnerNavigator {
               onSave: (ctx, created) async {
                 var account = state;
                 final accountsBloc = BlocProvider.of<AccountsBloc>(ctx);
-                if (created.source != account.defaultSource) {
-                  if (created.source == null) {
-                    account = account.copyWith(nullValues: ['defaultSource']);
-                  } else {
-                    account = account.copyWith(defaultSource: created.source);
-                  }
+                final newDefaultSource = created.source ?? "";
+                if (newDefaultSource != account.defaultSource) {
+                  account = account.copyWith(defaultSource: newDefaultSource);
                   await RepositoryProvider.of<AccountsRepository>(ctx)
                       .update(account);
                   accountsBloc
-                      .add(EntitiesUpdated<Account>([account], persist: false));
+                      .add(EntitiesUpdated<AccountEntity>([account], persist: false));
                 }
                 await RepositoryProvider.of<VersesRepository>(ctx)
                     .create(created);

@@ -121,5 +121,53 @@ void main() {
         const InitialEntitiesState<AccountEntity>(),
       ],
     );
+
+    blocTest<AccountsBloc, EntitiesState<AccountEntity>>(
+      'clears account defaultSource to empty string when source is removed',
+      build: () => accountsBloc,
+      seed: () => EntitiesLoadSuccess<AccountEntity>([
+        AccountEntity('acc1', id: 1, modified: 0, defaultSource: 'NRSV')
+      ]),
+      act: (bloc) => bloc.add(EntitiesUpdated(
+          [AccountEntity('acc1', id: 1, modified: 0, defaultSource: "")],
+          persist: false)),
+      expect: () => [
+        EntitiesLoadSuccess<AccountEntity>(
+          [AccountEntity('acc1', id: 1, modified: 0, defaultSource: "")],
+        ),
+      ],
+    );
+
+    blocTest<AccountsBloc, EntitiesState<AccountEntity>>(
+      'updates account defaultSource from null to empty string',
+      build: () => accountsBloc,
+      seed: () => EntitiesLoadSuccess<AccountEntity>([
+        AccountEntity('acc1', id: 1, modified: 0, defaultSource: null)
+      ]),
+      act: (bloc) => bloc.add(EntitiesUpdated(
+          [AccountEntity('acc1', id: 1, modified: 0, defaultSource: "")],
+          persist: false)),
+      expect: () => [
+        EntitiesLoadSuccess<AccountEntity>(
+          [AccountEntity('acc1', id: 1, modified: 0, defaultSource: "")],
+        ),
+      ],
+    );
+
+    blocTest<AccountsBloc, EntitiesState<AccountEntity>>(
+      'updates account defaultSource from empty string to new source',
+      build: () => accountsBloc,
+      seed: () => EntitiesLoadSuccess<AccountEntity>([
+        AccountEntity('acc1', id: 1, modified: 0, defaultSource: "")
+      ]),
+      act: (bloc) => bloc.add(EntitiesUpdated(
+          [AccountEntity('acc1', id: 1, modified: 0, defaultSource: "NRSV")],
+          persist: false)),
+      expect: () => [
+        EntitiesLoadSuccess<AccountEntity>(
+          [AccountEntity('acc1', id: 1, modified: 0, defaultSource: "NRSV")],
+        ),
+      ],
+    );
   });
 }

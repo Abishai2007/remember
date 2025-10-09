@@ -25,7 +25,7 @@ class FileExportService {
 
   String encode(List<VerseEntity> verses) {
     final rows = [_header, ...verses.map((v) => encodeVerse(v))];
-    return const ListToCsvConverter().convert(rows);
+    return const ListToCsvConverter(eol: '\n').convert(rows);
   }
 
   List<String> encodeVerse(VerseEntity v) {

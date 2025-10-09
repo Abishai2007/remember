@@ -51,13 +51,13 @@ void main() {
       test('should decode CSV text into VerseEntities', () async {
         const csvText =
             'reference,passage,source,topic,commit,review,level,tags,image\r\n'
-            'John 3:16,"For God so loved the world...",Bible,Love,2023-01-01,2023-01-02,1,tag1; tag2,image.jpg\r\n'
+            '"John 3,16","For God so loved \nthe world...",Bible,Love,2023-01-01,2023-01-02,1,tag1; tag2,image.jpg\n'
             'Romans 8:28,"And we know that in all things...",Bible,Faith,2023-02-01,2023-02-02,2,tag3,';
         final newTags = <TagEntity>[];
         final result = await fileImportService.decodeCsv(csvText, newTags);
         expect(result.length, 2);
-        expect(result[0].reference, 'John 3:16');
-        expect(result[0].passage, 'For God so loved the world...');
+        expect(result[0].reference, 'John 3,16');
+        expect(result[0].passage, 'For God so loved \nthe world...');
         expect(result[0].source, 'Bible');
         expect(result[0].topic, 'Love');
         expect(result[0].commit, LocalDate.parse('2023-01-01'));
