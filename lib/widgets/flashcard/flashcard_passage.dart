@@ -4,9 +4,9 @@ import 'flashcard.dart';
 
 class FlashcardPassage extends FlashcardLayout {
   @override
-  final gradientBegin = Alignment.topRight;
+  final gradientBegin = Alignment.topLeft;
   @override
-  final gradientEnd = Alignment.bottomLeft;
+  final gradientEnd = Alignment.bottomRight;
 
   const FlashcardPassage({
     super.key,
