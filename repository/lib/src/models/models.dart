@@ -1,5 +1,6 @@
 export 'account.dart';
 export 'accountable.dart';
+export 'subscribable.dart';
 export 'deck.dart';
 export 'entity.dart';
 export 'score.dart';

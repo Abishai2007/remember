@@ -20,3 +20,14 @@ extension HiveRegistrar on HiveInterface {
     registerAdapter(VerseOrderAdapter());
   }
 }
+
+extension IsolatedHiveRegistrar on IsolatedHiveInterface {
+  void registerAdapters() {
+    registerAdapter(AccountEntityAdapter());
+    registerAdapter(CanonAdapter());
+    registerAdapter(ScoreEntityAdapter());
+    registerAdapter(TagEntityAdapter());
+    registerAdapter(VerseEntityAdapter());
+    registerAdapter(VerseOrderAdapter());
+  }
+}
