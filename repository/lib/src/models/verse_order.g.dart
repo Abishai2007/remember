@@ -8,7 +8,7 @@ part of 'verse_order.dart';
 
 class VerseOrderAdapter extends TypeAdapter<VerseOrder> {
   @override
-  final int typeId = 8;
+  final typeId = 8;
 
   @override
   VerseOrder read(BinaryReader reader) {

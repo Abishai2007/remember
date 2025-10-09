@@ -7,7 +7,7 @@ import '../../repository.dart';
 part 'verse.g.dart';
 
 @HiveType(typeId: 1)
-class VerseEntity extends Accountable {
+class VerseEntity extends Subscribable {
   @HiveField(3)
   final String reference;
   @HiveField(4)
@@ -28,6 +28,8 @@ class VerseEntity extends Accountable {
   final Map<int, String?> tags;
   @HiveField(16)
   final LocalDate? shared;
+  @HiveField(17, defaultValue: 0)
+  final int wordCount;
 
   VerseEntity(this.reference, this.passage,
       {this.source,
@@ -38,6 +40,9 @@ class VerseEntity extends Accountable {
       this.level = -1,
       this.tags = const {},
       this.shared,
+      this.wordCount = 0,
+      super.originId,
+      super.originRefreshed,
       super.accountId,
       super.id,
       super.modified,
@@ -56,6 +61,9 @@ class VerseEntity extends Accountable {
     int? level,
     Map<int, String?>? tags,
     LocalDate? shared,
+    int? wordCount,
+    int? originId,
+    int? originRefreshed,
     int? accountId,
     int? id,
     int? modified,
@@ -74,6 +82,9 @@ class VerseEntity extends Accountable {
       level: level ?? this.level,
       tags: tags ?? this.tags,
       shared: shared ??  (nullValues.contains('shared') ? null : this.shared),
+      wordCount: wordCount ?? this.wordCount,
+      originId: originId ?? (nullValues.contains('originId') ? null : this.originId),
+      originRefreshed: originRefreshed ?? (nullValues.contains('originRefreshed') ? null : this.originRefreshed),
       accountId: accountId ?? this.accountId,
       id: id ?? this.id,
       modified: modified ?? this.modified,
@@ -95,7 +106,8 @@ class VerseEntity extends Accountable {
         review,
         level,
         tags,
-        shared
+        shared,
+        wordCount
       ];
 
   @override
@@ -121,6 +133,7 @@ class VerseEntity extends Accountable {
       'level': level,
       'tags': tags.keys.toList(),
       'shared': shared?.formatIso(),
+      'word_count': wordCount,
     });
     return map;
   }
@@ -145,6 +158,9 @@ class VerseEntity extends Accountable {
       shared: json['shared'] != null
           ? LocalDate.parse(json['shared'] as String)
           : null,
+      wordCount: json['word_count'] as int? ?? 0,
+      originId: json['origin'] as int?,
+      originRefreshed: json['origin_refreshed'] as int?,
       accountId: json['account'] as int?,
       id: json['id'] as int?,
       modified: json['modified'] as int?,

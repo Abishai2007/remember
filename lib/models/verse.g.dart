@@ -27,6 +27,9 @@ class VerseAdapter extends TypeAdapter<Verse> {
       level: fields[10] == null ? -1 : (fields[10] as num).toInt(),
       tags: fields[11] == null ? {} : (fields[11] as Map).cast<int, String?>(),
       shared: fields[16] as LocalDate?,
+      wordCount: fields[17] == null ? 0 : (fields[17] as num).toInt(),
+      originId: (fields[41] as num?)?.toInt(),
+      originRefreshed: (fields[42] as num?)?.toInt(),
       accountId: (fields[12] as num?)?.toInt(),
       id: (fields[0] as num?)?.toInt(),
       modified: (fields[1] as num?)?.toInt(),
@@ -40,7 +43,7 @@ class VerseAdapter extends TypeAdapter<Verse> {
   @override
   void write(BinaryWriter writer, Verse obj) {
     writer
-      ..writeByte(17)
+      ..writeByte(20)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -69,12 +72,18 @@ class VerseAdapter extends TypeAdapter<Verse> {
       ..write(obj.accountId)
       ..writeByte(16)
       ..write(obj.shared)
+      ..writeByte(17)
+      ..write(obj.wordCount)
       ..writeByte(20)
       ..write(obj.due)
       ..writeByte(21)
       ..write(obj.color)
       ..writeByte(22)
-      ..write(obj.rank);
+      ..write(obj.rank)
+      ..writeByte(41)
+      ..write(obj.originId)
+      ..writeByte(42)
+      ..write(obj.originRefreshed);
   }
 
   @override

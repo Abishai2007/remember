@@ -8,7 +8,7 @@ part of 'score.dart';
 
 class ScoreEntityAdapter extends TypeAdapter<ScoreEntity> {
   @override
-  final int typeId = 4;
+  final typeId = 4;
 
   @override
   ScoreEntity read(BinaryReader reader) {
