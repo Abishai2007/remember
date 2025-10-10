@@ -130,8 +130,8 @@ void main() {
       });
     });
 
-    group('VerseEntity with subscription fields and wordCount', () {
-      test('creates VerseEntity with subscription fields and wordCount', () {
+    group('VerseEntity with subscription fields', () {
+      test('creates VerseEntity with subscription fields', () {
         final verse = VerseEntity(
           'John 3:16',
           'For God so loved the world...',
@@ -140,13 +140,11 @@ void main() {
           accountId: 100,
           originId: 888,
           originRefreshed: 2000,
-          wordCount: 25,
         );
 
         expect(verse.reference, 'John 3:16');
         expect(verse.originId, 888);
         expect(verse.originRefreshed, 2000);
-        expect(verse.wordCount, 25);
         expect(verse.isFromSubscription, true);
         expect(verse.isSubscriptionControlled, true);
       });
@@ -162,12 +160,11 @@ void main() {
 
         expect(verse.originId, null);
         expect(verse.originRefreshed, null);
-        expect(verse.wordCount, 0); // Default value
         expect(verse.isFromSubscription, false);
         expect(verse.isSubscriptionControlled, false);
       });
 
-      test('copyWith updates wordCount and subscription fields', () {
+      test('copyWith updates subscription fields', () {
         final verse = VerseEntity(
           'John 3:16',
           'For God so loved the world...',
@@ -176,15 +173,12 @@ void main() {
           accountId: 100,
           originId: 888,
           originRefreshed: 2000,
-          wordCount: 20,
         );
 
         final updated = verse.copyWith(
-          wordCount: 25,
           originRefreshed: 3000,
         );
 
-        expect(updated.wordCount, 25);
         expect(updated.originRefreshed, 3000);
         expect(updated.originId, 888); // Preserved
       });
@@ -198,7 +192,6 @@ void main() {
           accountId: 100,
           originId: 888,
           originRefreshed: 2000,
-          wordCount: 25,
         );
 
         // User edits passage - mark as customized
@@ -214,7 +207,7 @@ void main() {
         expect(customized.passage, 'Custom translation...');
       });
 
-      test('toJson includes wordCount and subscription fields', () {
+      test('toJson includes subscription fields', () {
         final verse = VerseEntity(
           'John 3:16',
           'For God so loved the world...',
@@ -223,16 +216,14 @@ void main() {
           accountId: 100,
           originId: 888,
           originRefreshed: 2000,
-          wordCount: 25,
         );
 
         final json = verse.toJson();
-        expect(json['word_count'], 25);
         expect(json['origin'], 888);
         expect(json['origin_refreshed'], 2000);
       });
 
-      test('fromJson parses wordCount and subscription fields', () {
+      test('fromJson parses subscription fields', () {
         final json = {
           'id': 1,
           'reference': 'John 3:16',
@@ -241,20 +232,18 @@ void main() {
           'modified': 1000,
           'modified_by': '123',
           'deleted': false,
-          'word_count': 25,
           'origin': 888,
           'origin_refreshed': 2000,
         };
 
         final verse = VerseEntity.fromJson(json);
-        expect(verse.wordCount, 25);
         expect(verse.originId, 888);
         expect(verse.originRefreshed, 2000);
         expect(verse.isFromSubscription, true);
         expect(verse.isSubscriptionControlled, true);
       });
 
-      test('fromJson handles missing wordCount (defaults to 0)', () {
+      test('fromJson handles missing subscription fields (backward compatibility)', () {
         final json = {
           'id': 1,
           'reference': 'John 3:16',
@@ -266,25 +255,10 @@ void main() {
         };
 
         final verse = VerseEntity.fromJson(json);
-        expect(verse.wordCount, 0); // Safe fallback
         expect(verse.originId, null);
         expect(verse.originRefreshed, null);
-      });
-
-      test('fromJson handles null wordCount from backend', () {
-        final json = {
-          'id': 1,
-          'reference': 'John 3:16',
-          'passage': 'For God so loved the world...',
-          'account': 100,
-          'modified': 1000,
-          'modified_by': '123',
-          'deleted': false,
-          'word_count': null, // Backend might send null during transition
-        };
-
-        final verse = VerseEntity.fromJson(json);
-        expect(verse.wordCount, 0); // Safe fallback via ?? 0
+        expect(verse.isFromSubscription, false);
+        expect(verse.isSubscriptionControlled, false);
       });
     });
 
@@ -390,13 +364,13 @@ void main() {
             reason: 'Old tags without originRefreshed are not controlled');
       });
 
-      test('VerseEntityAdapter.read() handles old Hive binary data (14 fields) without wordCount and subscription', () {
+      test('VerseEntityAdapter.read() handles old Hive binary data (14 fields) without subscription fields', () {
         // Create mock BinaryReader that returns old Verse format
-        // Old format: 14 fields (no fields 17, 41, 42)
+        // Old format: 14 fields (no fields 41, 42 for subscription)
         final mockReader = MockBinaryReader();
 
         // Setup sequences
-        // Old Verse had 14 fields: 0-12, 16 (before wordCount=17 and subscription=41,42 were added)
+        // Old Verse had 14 fields: 0-12, 16
         final byteSequence = [
           14,   // numOfFields (old format)
           0,    // field id
@@ -453,9 +427,7 @@ void main() {
         expect(verse.accountId, 100);
         expect(verse.shared, null);
 
-        // Verify new fields default correctly when missing from old data
-        expect(verse.wordCount, 0,
-            reason: 'wordCount should default to 0 when field 17 missing from old data');
+        // Verify subscription fields default correctly when missing from old data
         expect(verse.originId, null,
             reason: 'originId should be null when field 41 missing from old data');
         expect(verse.originRefreshed, null,

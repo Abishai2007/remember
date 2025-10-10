@@ -28,8 +28,6 @@ class VerseEntity extends Subscribable {
   final Map<int, String?> tags;
   @HiveField(16)
   final LocalDate? shared;
-  @HiveField(17, defaultValue: 0)
-  final int wordCount;
 
   VerseEntity(this.reference, this.passage,
       {this.source,
@@ -40,7 +38,6 @@ class VerseEntity extends Subscribable {
       this.level = -1,
       this.tags = const {},
       this.shared,
-      this.wordCount = 0,
       super.originId,
       super.originRefreshed,
       super.accountId,
@@ -61,7 +58,6 @@ class VerseEntity extends Subscribable {
     int? level,
     Map<int, String?>? tags,
     LocalDate? shared,
-    int? wordCount,
     int? originId,
     int? originRefreshed,
     int? accountId,
@@ -82,7 +78,6 @@ class VerseEntity extends Subscribable {
       level: level ?? this.level,
       tags: tags ?? this.tags,
       shared: shared ??  (nullValues.contains('shared') ? null : this.shared),
-      wordCount: wordCount ?? this.wordCount,
       originId: originId ?? (nullValues.contains('originId') ? null : this.originId),
       originRefreshed: originRefreshed ?? (nullValues.contains('originRefreshed') ? null : this.originRefreshed),
       accountId: accountId ?? this.accountId,
@@ -106,8 +101,7 @@ class VerseEntity extends Subscribable {
         review,
         level,
         tags,
-        shared,
-        wordCount
+        shared
       ];
 
   @override
@@ -133,7 +127,6 @@ class VerseEntity extends Subscribable {
       'level': level,
       'tags': tags.keys.toList(),
       'shared': shared?.formatIso(),
-      'word_count': wordCount,
     });
     return map;
   }
@@ -158,7 +151,6 @@ class VerseEntity extends Subscribable {
       shared: json['shared'] != null
           ? LocalDate.parse(json['shared'] as String)
           : null,
-      wordCount: json['word_count'] as int? ?? 0,
       originId: json['origin'] as int?,
       originRefreshed: json['origin_refreshed'] as int?,
       accountId: json['account'] as int?,
