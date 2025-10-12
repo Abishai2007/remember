@@ -8,7 +8,6 @@ import 'package:remem_me/blocs/undo/undo_event.dart';
 import 'package:remem_me/blocs/verses/verses_bloc.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/collection_service.dart';
-import 'package:remem_me/services/replication_service.dart';
 import 'package:repository/repository.dart';
 
 /// Service for managing collection subscriptions client-side with automatic smart sync.
@@ -21,14 +20,12 @@ import 'package:repository/repository.dart';
 /// Key features:
 /// - Lightweight update detection via timestamp comparison
 /// - Automatic smart sync with customization preservation
-/// - Offline-first with replication sync
 /// - Batch metadata checking for efficient update detection
 class SubscriptionService {
   static SubscriptionService? _instance;
   late CollectionService _collectionService;
   late EntitiesRepository<TagEntity> _tagRepo;
   late EntitiesRepository<VerseEntity> _verseRepo;
-  late ReplicationService _replicationService;
   late CurrentAccount _currentAccount;
   late TagsBloc _tagsBloc;
   late VersesBloc _versesBloc;
@@ -49,9 +46,6 @@ class SubscriptionService {
     _collectionService = I<CollectionService>();
     _tagRepo = I<EntitiesRepository<TagEntity>>();
     _verseRepo = I<EntitiesRepository<VerseEntity>>();
-    _replicationService = I.isRegistered<ReplicationService>()
-        ? I<ReplicationService>()
-        : ReplicationService();
     _currentAccount = I<CurrentAccount>();
     _tagsBloc = I<TagsBloc>();
     _versesBloc = I<VersesBloc>();
@@ -62,7 +56,7 @@ class SubscriptionService {
   ///
   /// Fetches the collection from the backend, creates a local TagEntity and
   /// VerseEntity list with origin FKs, and sets originRefreshed to mark them
-  /// as publisher-controlled. All changes are synced via replication.
+  /// as publisher-controlled.
   ///
   /// Throws [FetchException] if the collection cannot be fetched.
   /// Throws [Exception] if already subscribed to this collection.
@@ -113,9 +107,6 @@ class SubscriptionService {
     if (verses.isNotEmpty) {
       _versesBloc.add(EntitiesAdded<VerseEntity>(verses));
     }
-
-    // 4. Sync to backend via existing replication
-    await _replicationService.replicate();
 
     // 5. Add undo action
     _undoBloc.add(UndoAdded([
@@ -232,13 +223,9 @@ class SubscriptionService {
       _versesBloc.add(EntitiesUpdated<VerseEntity>(deletedVerses));
     }
 
-    // Update tag's refresh timestamp (need tag.id, so manual + persist: false)
+    // Update tag's refresh timestamp
     final updatedTag = tag.copyWith(originRefreshed: now);
-    await _tagRepo.update(updatedTag);
-    _tagsBloc.add(EntitiesUpdated<TagEntity>([updatedTag], persist: false));
-
-    // Sync changes to backend
-    await _replicationService.replicate();
+    _tagsBloc.add(EntitiesUpdated<TagEntity>([updatedTag]));
 
     // Add undo action
     _undoBloc.add(UndoAdded([
@@ -322,13 +309,13 @@ class SubscriptionService {
         final deckMetadata = metadata[tag.originId.toString()];
         if (deckMetadata == null) {
           // Collection was deleted or unpublished
-          results[tag.id!] = false;
+          results[tag.id] = false;
         } else {
           final remoteModified = deckMetadata['modified'] as int?;
           if (remoteModified == null) {
-            results[tag.id!] = false;
+            results[tag.id] = false;
           } else {
-            results[tag.id!] = remoteModified > (tag.originRefreshed ?? 0);
+            results[tag.id] = remoteModified > (tag.originRefreshed ?? 0);
           }
         }
       }

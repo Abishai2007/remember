@@ -359,15 +359,12 @@ void main() {
 
       await service.smartSync(10);
 
-      verify(() => mockTagRepo.update(any(
-          that: predicate<TagEntity>(
-              (t) => t.id == 10 && t.originRefreshed != 2000)))).called(1);
       verify(() => mockTagsBloc.add(any(
           that: predicate<EntitiesUpdated<TagEntity>>((event) =>
               event.entities.length == 1 &&
               event.entities[0].id == 10 &&
               event.entities[0].originRefreshed != 2000 &&
-              event.persist == false)))).called(1);
+              event.persist == true)))).called(1);
     });
 
     test('throws exception if tag is not a subscription', () async {
