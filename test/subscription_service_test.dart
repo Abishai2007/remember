@@ -6,6 +6,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/blocs/entities/entities_event.dart';
 import 'package:remem_me/blocs/tags/tags_bloc.dart';
+import 'package:remem_me/blocs/undo/undo_bloc.dart';
 import 'package:remem_me/blocs/verses/verses_bloc.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/models/collections/collections.dart';
@@ -36,6 +37,8 @@ class MockTagsBloc extends Mock implements TagsBloc {}
 
 class MockVersesBloc extends Mock implements VersesBloc {}
 
+class MockUndoBloc extends Mock implements UndoBloc {}
+
 class MockL10n extends Mock implements L10n {}
 
 void main() {
@@ -50,6 +53,7 @@ void main() {
   late MockHttpClient mockHttpClient;
   late MockTagsBloc mockTagsBloc;
   late MockVersesBloc mockVersesBloc;
+  late MockUndoBloc mockUndoBloc;
   late MockL10n mockL10n;
 
   final testAccount = Account.fromEntity(
@@ -73,6 +77,10 @@ void main() {
     registerFallbackValue(EntitiesAdded<VerseEntity>([]));
     registerFallbackValue(EntitiesUpdated<TagEntity>([]));
     registerFallbackValue(EntitiesUpdated<VerseEntity>([]));
+    registerFallbackValue(Undo(EntityAction.create, <TagEntity>[
+      TagEntity('', id: 0, accountId: 0, modified: 0, modifiedBy: 123)
+    ]));
+    registerFallbackValue(<Undo>[]);
   });
 
   setUp(() {
@@ -86,6 +94,7 @@ void main() {
     mockHttpClient = MockHttpClient();
     mockTagsBloc = MockTagsBloc();
     mockVersesBloc = MockVersesBloc();
+    mockUndoBloc = MockUndoBloc();
     mockL10n = MockL10n();
 
     // Reset and register dependencies
@@ -100,6 +109,7 @@ void main() {
     I.registerSingleton<ReplicationService>(mockReplicationService);
     I.registerSingleton<TagsBloc>(mockTagsBloc);
     I.registerSingleton<VersesBloc>(mockVersesBloc);
+    I.registerSingleton<UndoBloc>(mockUndoBloc);
     I.registerSingleton<L10n>(mockL10n);
 
     // Setup default mocks

@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/blocs/entities/entities_event.dart';
 import 'package:remem_me/blocs/tags/tags_bloc.dart';
+import 'package:remem_me/blocs/undo/undo_bloc.dart';
+import 'package:remem_me/blocs/undo/undo_event.dart';
 import 'package:remem_me/blocs/verses/verses_bloc.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/collection_service.dart';
@@ -30,6 +32,7 @@ class SubscriptionService {
   late CurrentAccount _currentAccount;
   late TagsBloc _tagsBloc;
   late VersesBloc _versesBloc;
+  late UndoBloc _undoBloc;
 
   factory SubscriptionService() {
     _instance ??= SubscriptionService._internal();
@@ -52,6 +55,7 @@ class SubscriptionService {
     _currentAccount = I<CurrentAccount>();
     _tagsBloc = I<TagsBloc>();
     _versesBloc = I<VersesBloc>();
+    _undoBloc = I<UndoBloc>();
   }
 
   /// Creates a subscription to a published collection.
@@ -112,6 +116,12 @@ class SubscriptionService {
 
     // 4. Sync to backend via existing replication
     await _replicationService.replicate();
+
+    // 5. Add undo action
+    _undoBloc.add(UndoAdded([
+      Undo(EntityAction.create, <TagEntity>[tag]),
+      if (verses.isNotEmpty) Undo(EntityAction.create, verses),
+    ]));
 
     return SubscriptionResult(
       tagId: tag.id,
@@ -229,6 +239,14 @@ class SubscriptionService {
 
     // Sync changes to backend
     await _replicationService.replicate();
+
+    // Add undo action
+    _undoBloc.add(UndoAdded([
+      if (newVerses.isNotEmpty) Undo(EntityAction.create, newVerses),
+      if (updatedVerses.isNotEmpty) Undo(EntityAction.update, updatedVerses),
+      if (deletedVerses.isNotEmpty) Undo(EntityAction.update, deletedVerses),
+      Undo(EntityAction.update, <TagEntity>[tag]),
+    ]));
 
     return SyncResult(
       added: newVerses.length,
@@ -355,6 +373,14 @@ class SubscriptionService {
       if (updatedVerses.isNotEmpty) {
         _versesBloc.add(EntitiesUpdated<VerseEntity>(updatedVerses));
       }
+
+      // Add undo action
+      _undoBloc.add(UndoAdded([
+        Undo(EntityAction.update, <TagEntity>[tag]),
+        if (updatedVerses.isNotEmpty)
+          Undo(EntityAction.update,
+              allVerses.where((v) => v.tags.containsKey(tagId) && v.originId != null).toList()),
+      ]));
     } else {
       // Soft delete tag and all verses
       final deletedTag = tag.copyWith(deleted: true);
@@ -369,6 +395,13 @@ class SubscriptionService {
       if (deletedVerses.isNotEmpty) {
         _versesBloc.add(EntitiesUpdated<VerseEntity>(deletedVerses));
       }
+
+      // Add undo action
+      _undoBloc.add(UndoAdded([
+        Undo(EntityAction.update, <TagEntity>[tag]),
+        if (deletedVerses.isNotEmpty)
+          Undo(EntityAction.update, allVerses.where((v) => v.tags.containsKey(tagId)).toList()),
+      ]));
     }
   }
 
