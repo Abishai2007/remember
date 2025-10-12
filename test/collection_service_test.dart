@@ -36,6 +36,7 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(Uri.parse('https://example.com'));
+    registerFallbackValue(MockResponse());
     final mockSettings = MockSettings();
     I.registerSingleton<Settings>(mockSettings);
   });
@@ -48,6 +49,7 @@ void main() {
     when(() => mockResponse.body).thenReturn(json.encode(testJson));
 
     // Reset the singleton instance and dependency injection container
+    CollectionService.resetInstance();
     I.reset(dispose: false);
     final mockSettings = MockSettings();
     I.registerSingleton<Settings>(mockSettings);
@@ -55,13 +57,14 @@ void main() {
     service = CollectionService();
   });
 
-  tearDown(() {
+  tearDown() {
+    CollectionService.resetInstance();
     I.reset(dispose: false);
     if (!I.isRegistered<Settings>()) {
       final mockSettings = MockSettings();
       I.registerSingleton<Settings>(mockSettings);
     }
-  });
+  }
 
   test('fetchCollections includes offset parameter in the request', () async {
     Uri? capturedUri;
@@ -115,4 +118,152 @@ void main() {
     expect(collections, isEmpty); // Based on testJson which has empty results
   });
 
+  group('getMetadata()', () {
+    test('returns empty map for empty deck IDs list', () async {
+      final result = await service.getMetadata([]);
+
+      expect(result, isEmpty);
+      verifyNever(() => mockHttpClient.post(any()));
+    });
+
+    test('fetches metadata for single deck ID', () async {
+      final metadataJson = {
+        '123': {'modified': 1234567890}
+      };
+      final testResponse = MockResponse();
+
+      when(() => testResponse.statusCode).thenReturn(200);
+      when(() => testResponse.body).thenReturn(json.encode(metadataJson));
+      when(() => mockHttpClient.post(
+            any(),
+            headers: any(named: 'headers'),
+            body: any(named: 'body'),
+          )).thenAnswer((_) async => testResponse);
+
+      final result = await service.getMetadata([123]);
+
+      expect(result, hasLength(1));
+      expect(result['123'], isNotNull);
+      expect(result['123']!['modified'], 1234567890);
+    });
+
+    test('fetches metadata for multiple deck IDs', () async {
+      final metadataJson = {
+        '123': {'modified': 1234567890},
+        '456': {'modified': 9876543210}
+      };
+      final testResponse = MockResponse();
+
+      when(() => testResponse.statusCode).thenReturn(200);
+      when(() => testResponse.body).thenReturn(json.encode(metadataJson));
+      when(() => mockHttpClient.post(
+            any(),
+            headers: any(named: 'headers'),
+            body: any(named: 'body'),
+          )).thenAnswer((_) async => testResponse);
+
+      final result = await service.getMetadata([123, 456]);
+
+      expect(result, hasLength(2));
+      expect(result['123']!['modified'], 1234567890);
+      expect(result['456']!['modified'], 9876543210);
+    });
+
+    test('handles nested metadata with future fields', () async {
+      final metadataJson = {
+        '123': {
+          'modified': 1234567890,
+          'subscriber_count': 42,
+          'future_field': 'some_value'
+        }
+      };
+      final testResponse = MockResponse();
+
+      when(() => testResponse.statusCode).thenReturn(200);
+      when(() => testResponse.body).thenReturn(json.encode(metadataJson));
+      when(() => mockHttpClient.post(
+            any(),
+            headers: any(named: 'headers'),
+            body: any(named: 'body'),
+          )).thenAnswer((_) async => testResponse);
+
+      final result = await service.getMetadata([123]);
+
+      expect(result['123']!['modified'], 1234567890);
+      expect(result['123']!['subscriber_count'], 42);
+      expect(result['123']!['future_field'], 'some_value');
+    });
+
+    test('throws exception if more than 100 deck IDs', () async {
+      final tooManyIds = List.generate(101, (i) => i);
+
+      expect(
+        () => service.getMetadata(tooManyIds),
+        throwsA(isA<Exception>().having(
+          (e) => e.toString(),
+          'message',
+          contains('Max 100 deck IDs allowed'),
+        )),
+      );
+    });
+
+    test('throws FetchException on non-200 status code', () async {
+      final testResponse = MockResponse();
+      when(() => testResponse.statusCode).thenReturn(404);
+      when(() => mockHttpClient.post(
+            any(),
+            headers: any(named: 'headers'),
+            body: any(named: 'body'),
+          )).thenAnswer((_) async => testResponse);
+
+      expect(
+        () => service.getMetadata([123]),
+        throwsA(isA<FetchException>()),
+      );
+    });
+
+    test('sends correct request body with deck_ids', () async {
+      String? capturedBody;
+      final testResponse = MockResponse();
+
+      when(() => testResponse.statusCode).thenReturn(200);
+      when(() => testResponse.body).thenReturn(json.encode({}));
+      when(() => mockHttpClient.post(
+            any(),
+            headers: any(named: 'headers'),
+            body: any(named: 'body'),
+          )).thenAnswer((invocation) async {
+        capturedBody = invocation.namedArguments[const Symbol('body')] as String?;
+        return testResponse;
+      });
+
+      await service.getMetadata([123, 456]);
+
+      expect(capturedBody, isNotNull);
+      final decodedBody = json.decode(capturedBody!);
+      expect(decodedBody['deck_ids'], [123, 456]);
+    });
+
+    test('sets correct Content-Type header', () async {
+      Map<String, String>? capturedHeaders;
+      final testResponse = MockResponse();
+
+      when(() => testResponse.statusCode).thenReturn(200);
+      when(() => testResponse.body).thenReturn(json.encode({}));
+      when(() => mockHttpClient.post(
+            any(),
+            headers: any(named: 'headers'),
+            body: any(named: 'body'),
+          )).thenAnswer((invocation) async {
+        capturedHeaders =
+            invocation.namedArguments[const Symbol('headers')] as Map<String, String>?;
+        return testResponse;
+      });
+
+      await service.getMetadata([123]);
+
+      expect(capturedHeaders, isNotNull);
+      expect(capturedHeaders!['Content-Type'], 'application/json');
+    });
+  });
 }

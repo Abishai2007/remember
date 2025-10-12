@@ -23,6 +23,7 @@ import 'package:remem_me/services/playback_service.dart';
 import 'package:remem_me/services/replication_service.dart';
 import 'package:remem_me/services/replicator.dart';
 import 'package:remem_me/services/score_service.dart';
+import 'package:remem_me/services/subscription_service.dart';
 import 'package:remem_me/services/tts_service.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:remem_me/widgets/zoom/zoom_cubit.dart';
@@ -114,6 +115,7 @@ Future<void> registerServices() async {
   I.registerSingleton<HomeFlashcardBloc>(HomeFlashcardBloc());
   I.registerSingleton(VerseService());
   I.registerSingleton(ScoreService());
+  I.registerSingleton(SubscriptionService());
   I<AuthBloc>().stream.listen((auth) {
     registerDependingOnAuth(auth);
   });
