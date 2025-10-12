@@ -1,6 +1,9 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
+import 'package:remem_me/blocs/entities/entities_event.dart';
+import 'package:remem_me/blocs/tags/tags_bloc.dart';
+import 'package:remem_me/blocs/verses/verses_bloc.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/collection_service.dart';
 import 'package:remem_me/services/replication_service.dart';
@@ -25,6 +28,8 @@ class SubscriptionService {
   late EntitiesRepository<VerseEntity> _verseRepo;
   late ReplicationService _replicationService;
   late CurrentAccount _currentAccount;
+  late TagsBloc _tagsBloc;
+  late VersesBloc _versesBloc;
 
   factory SubscriptionService() {
     _instance ??= SubscriptionService._internal();
@@ -45,6 +50,8 @@ class SubscriptionService {
         ? I<ReplicationService>()
         : ReplicationService();
     _currentAccount = I<CurrentAccount>();
+    _tagsBloc = I<TagsBloc>();
+    _versesBloc = I<VersesBloc>();
   }
 
   /// Creates a subscription to a published collection.
@@ -70,7 +77,7 @@ class SubscriptionService {
     // 1. Fetch collection from public API
     final collection = await _collectionService.fetchCollection(deckId);
 
-    // 2. Create tag locally with origin FK
+    // 2. Create tag locally with origin FK (need tag.id for verses)
     final now = DateTime.now().millisecondsSinceEpoch;
     final tag = TagEntity(
       collection.label,
@@ -78,9 +85,9 @@ class SubscriptionService {
       originId: collection.id,
       originRefreshed: now, // Publisher controls
     );
-    await _tagRepo.create(tag);
+    _tagsBloc.add(EntitiesAdded<TagEntity>([tag]));
 
-    // 3. Create verses locally with origin FKs
+    // 3. Create verses locally with origin FKs (BLoC handles persistence)
     final verses = collection.verses
         .map((verse) => VerseEntity(
               verse.reference,
@@ -88,10 +95,6 @@ class SubscriptionService {
               source: verse.source,
               topic: verse.topic,
               image: verse.image,
-              commit: verse.commit,
-              review: verse.review,
-              level: verse.level,
-              shared: verse.shared,
               accountId: account.id,
               originId: verse.id,
               originRefreshed: now, // Publisher controls
@@ -100,7 +103,7 @@ class SubscriptionService {
         .toList();
 
     if (verses.isNotEmpty) {
-      await _verseRepo.createList(verses);
+      _versesBloc.add(EntitiesAdded<VerseEntity>(verses));
     }
 
     // 4. Sync to backend via existing replication
@@ -148,8 +151,13 @@ class SubscriptionService {
         v.originId!: v
     };
 
-    int added = 0, updated = 0, preserved = 0, deleted = 0;
     final now = DateTime.now().millisecondsSinceEpoch;
+
+    // Collect verses for batched BLoC events
+    final List<VerseEntity> newVerses = [];
+    final List<VerseEntity> updatedVerses = [];
+    final List<VerseEntity> deletedVerses = [];
+    int preserved = 0;
 
     // Process remote verses
     for (final remoteVerse in remote.verses) {
@@ -157,35 +165,27 @@ class SubscriptionService {
 
       if (localVerse == null) {
         // NEW VERSE - add it
-        final newVerse = VerseEntity(
+        newVerses.add(VerseEntity(
           remoteVerse.reference,
           remoteVerse.passage,
           source: remoteVerse.source,
           topic: remoteVerse.topic,
           image: remoteVerse.image,
-          commit: remoteVerse.commit,
-          review: remoteVerse.review,
-          level: remoteVerse.level,
-          shared: remoteVerse.shared,
           accountId: tag.accountId,
           originId: remoteVerse.id,
           originRefreshed: now, // Publisher controls
           tags: {tagId: tag.text},
-        );
-        await _verseRepo.create(newVerse);
-        added++;
+        ));
       } else if (localVerse.isSubscriptionControlled) {
         // UPDATABLE - publisher still controls (originRefreshed != null)
-        final updatedVerse = localVerse.copyWith(
+        updatedVerses.add(localVerse.copyWith(
           reference: remoteVerse.reference,
           passage: remoteVerse.passage,
           source: remoteVerse.source,
           topic: remoteVerse.topic,
           image: remoteVerse.image,
           originRefreshed: now, // Update timestamp
-        );
-        await _verseRepo.update(updatedVerse);
-        updated++;
+        ));
       } else {
         // USER CUSTOMIZED (originRefreshed == null) - skip update, preserve user's work
         preserved++;
@@ -199,28 +199,34 @@ class SubscriptionService {
           !remoteIds.contains(localVerse.originId) &&
           localVerse.isSubscriptionControlled) {
         // Publisher removed it, user hasn't customized - soft delete
-        final deletedVerse = localVerse.copyWith(
-          deleted: true,
-        );
-        await _verseRepo.update(deletedVerse);
-        deleted++;
+        deletedVerses.add(localVerse.copyWith(deleted: true));
       }
     }
 
-    // Update tag's refresh timestamp
-    final updatedTag = tag.copyWith(
-      originRefreshed: now,
-    );
+    // Emit BLoC events for verses (BLoC handles persistence)
+    if (newVerses.isNotEmpty) {
+      _versesBloc.add(EntitiesAdded<VerseEntity>(newVerses));
+    }
+    if (updatedVerses.isNotEmpty) {
+      _versesBloc.add(EntitiesUpdated<VerseEntity>(updatedVerses));
+    }
+    if (deletedVerses.isNotEmpty) {
+      _versesBloc.add(EntitiesUpdated<VerseEntity>(deletedVerses));
+    }
+
+    // Update tag's refresh timestamp (need tag.id, so manual + persist: false)
+    final updatedTag = tag.copyWith(originRefreshed: now);
     await _tagRepo.update(updatedTag);
+    _tagsBloc.add(EntitiesUpdated<TagEntity>([updatedTag], persist: false));
 
     // Sync changes to backend
     await _replicationService.replicate();
 
     return SyncResult(
-      added: added,
-      updated: updated,
+      added: newVerses.length,
+      updated: updatedVerses.length,
       preserved: preserved,
-      deleted: deleted,
+      deleted: deletedVerses.length,
     );
   }
 
@@ -313,41 +319,33 @@ class SubscriptionService {
       final updatedTag = tag.copyWith(
         nullValues: ['originId', 'originRefreshed'],
       );
-      await _tagRepo.update(updatedTag);
+      _tagsBloc.add(EntitiesUpdated<TagEntity>([updatedTag]));
 
       // Update verses to remove origin FKs
       final allVerses = await _verseRepo.readList(accountId: tag.accountId);
-      final tagVerses = allVerses
+      final updatedVerses = allVerses
           .where((v) => v.tags.containsKey(tagId) && v.originId != null)
+          .map((v) => v.copyWith(nullValues: ['originId', 'originRefreshed']))
           .toList();
 
-      for (final verse in tagVerses) {
-        final updatedVerse = verse.copyWith(
-          nullValues: ['originId', 'originRefreshed'],
-        );
-        await _verseRepo.update(updatedVerse);
+      if (updatedVerses.isNotEmpty) {
+        _versesBloc.add(EntitiesUpdated<VerseEntity>(updatedVerses));
       }
     } else {
       // Soft delete tag and all verses
-      final deletedTag = tag.copyWith(
-        deleted: true,
-      );
-      await _tagRepo.update(deletedTag);
+      final deletedTag = tag.copyWith(deleted: true);
+      _tagsBloc.add(EntitiesUpdated<TagEntity>([deletedTag]));
 
       final allVerses = await _verseRepo.readList(accountId: tag.accountId);
-      final tagVerses =
-          allVerses.where((v) => v.tags.containsKey(tagId)).toList();
+      final deletedVerses = allVerses
+          .where((v) => v.tags.containsKey(tagId))
+          .map((v) => v.copyWith(deleted: true))
+          .toList();
 
-      for (final verse in tagVerses) {
-        final deletedVerse = verse.copyWith(
-          deleted: true,
-        );
-        await _verseRepo.update(deletedVerse);
+      if (deletedVerses.isNotEmpty) {
+        _versesBloc.add(EntitiesUpdated<VerseEntity>(deletedVerses));
       }
     }
-
-    // Sync changes to backend
-    await _replicationService.replicate();
   }
 
   /// Gets all subscriptions for the current account.
@@ -385,6 +383,6 @@ class SubscriptionService {
       nullValues: ['originRefreshed'],
     );
 
-    await _verseRepo.update(updatedVerse);
+    _versesBloc.add(EntitiesUpdated<VerseEntity>([updatedVerse]));
   }
 }

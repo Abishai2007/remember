@@ -4,6 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
+import 'package:remem_me/blocs/entities/entities_event.dart';
+import 'package:remem_me/blocs/tags/tags_bloc.dart';
+import 'package:remem_me/blocs/verses/verses_bloc.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/models/collections/collections.dart';
 import 'package:remem_me/services/collection_service.dart';
@@ -29,6 +32,10 @@ class MockDateService extends Mock implements DateService {}
 
 class MockHttpClient extends Mock implements http.Client {}
 
+class MockTagsBloc extends Mock implements TagsBloc {}
+
+class MockVersesBloc extends Mock implements VersesBloc {}
+
 void main() {
   late SubscriptionService service;
   late MockCollectionService mockCollectionService;
@@ -39,6 +46,8 @@ void main() {
   late MockSettings mockSettings;
   late MockDateService mockDateService;
   late MockHttpClient mockHttpClient;
+  late MockTagsBloc mockTagsBloc;
+  late MockVersesBloc mockVersesBloc;
 
   final testAccount = Account.fromEntity(
     AccountEntity(
@@ -57,6 +66,10 @@ void main() {
         id: 0, accountId: 0, modified: 0, modifiedBy: 123));
     registerFallbackValue(<TagEntity>[]);
     registerFallbackValue(<VerseEntity>[]);
+    registerFallbackValue(EntitiesAdded<TagEntity>([], persist: false));
+    registerFallbackValue(EntitiesAdded<VerseEntity>([]));
+    registerFallbackValue(EntitiesUpdated<TagEntity>([]));
+    registerFallbackValue(EntitiesUpdated<VerseEntity>([]));
   });
 
   setUp(() {
@@ -68,6 +81,8 @@ void main() {
     mockSettings = MockSettings();
     mockDateService = MockDateService();
     mockHttpClient = MockHttpClient();
+    mockTagsBloc = MockTagsBloc();
+    mockVersesBloc = MockVersesBloc();
 
     // Reset and register dependencies
     I.reset(dispose: false);
@@ -79,12 +94,16 @@ void main() {
     I.registerSingleton<DateService>(mockDateService);
     I.registerSingleton<http.Client>(mockHttpClient);
     I.registerSingleton<ReplicationService>(mockReplicationService);
+    I.registerSingleton<TagsBloc>(mockTagsBloc);
+    I.registerSingleton<VersesBloc>(mockVersesBloc);
 
     // Setup default mocks
     when(() => mockCurrentAccount.state).thenReturn(testAccount);
     when(() => mockSettings.deviceId).thenReturn(123);
     when(() => mockDateService.today).thenReturn(LocalDate(2024, 1, 1));
     when(() => mockReplicationService.replicate()).thenAnswer((_) async {});
+    when(() => mockTagsBloc.add(any())).thenReturn(null);
+    when(() => mockVersesBloc.add(any())).thenReturn(null);
 
     service = SubscriptionService();
   });
@@ -137,8 +156,6 @@ void main() {
           accountId: 1,
           modified: 1000,
           modifiedBy: 123));
-      when(() => mockVerseRepo.createList(any()))
-          .thenAnswer((_) async => []);
 
       final result = await service.subscribe(1);
 
@@ -146,12 +163,19 @@ void main() {
       verify(() => mockTagRepo.create(any(
           that: predicate<TagEntity>((t) =>
               t.originId == 1 && t.originRefreshed != null)))).called(1);
-      verify(() => mockVerseRepo.createList(any(
-          that: predicate<List<VerseEntity>>((verses) =>
-              verses.length == 2 &&
-              verses.every((v) =>
+      verify(() => mockTagsBloc.add(any(
+          that: predicate<EntitiesAdded<TagEntity>>((event) =>
+              event.entities.length == 1 &&
+              event.entities[0].originId == 1 &&
+              event.entities[0].originRefreshed != null &&
+              event.persist == false)))).called(1);
+      verify(() => mockVersesBloc.add(any(
+          that: predicate<EntitiesAdded<VerseEntity>>((event) =>
+              event.entities.length == 2 &&
+              event.entities.every((v) =>
                   v.originId != null &&
-                  v.originRefreshed != null))))).called(1);
+                  v.originRefreshed != null) &&
+              event.persist == true)))).called(1);
       verify(() => mockReplicationService.replicate()).called(1);
     });
 
@@ -277,22 +301,16 @@ void main() {
           .thenAnswer((_) async => remoteCollection);
       when(() => mockVerseRepo.readList(accountId: any(named: 'accountId')))
           .thenAnswer((_) async => localVerses);
-      when(() => mockVerseRepo.create(any())).thenAnswer((_) async =>
-          VerseEntity('', '',
-              id: 300, accountId: 1, modified: 1000, modifiedBy: 123));
-      when(() => mockVerseRepo.update(any())).thenAnswer((_) async =>
-          VerseEntity('', '',
-              id: 200, accountId: 1, modified: 1000, modifiedBy: 123));
       when(() => mockTagRepo.update(any())).thenAnswer((_) async => testTag);
 
       await service.smartSync(10);
 
-      verify(() => mockVerseRepo.update(any(
-          that: predicate<VerseEntity>((v) =>
-              v.id == 200 &&
-              v.passage ==
-                  'New passage from publisher' &&
-              v.originRefreshed != null)))).called(1);
+      verify(() => mockVersesBloc.add(any(
+          that: predicate<EntitiesUpdated<VerseEntity>>((event) =>
+              event.entities.any((v) =>
+                  v.id == 200 &&
+                  v.passage == 'New passage from publisher' &&
+                  v.originRefreshed != null))))).called(1);
     });
 
     test('preserves user-customized verses (originRefreshed == null)',
@@ -306,20 +324,15 @@ void main() {
           .thenAnswer((_) async => remoteCollection);
       when(() => mockVerseRepo.readList(accountId: any(named: 'accountId')))
           .thenAnswer((_) async => localVerses);
-      when(() => mockVerseRepo.create(any())).thenAnswer((_) async =>
-          VerseEntity('', '',
-              id: 300, accountId: 1, modified: 1000, modifiedBy: 123));
-      when(() => mockVerseRepo.update(any())).thenAnswer((_) async =>
-          VerseEntity('', '',
-              id: 200, accountId: 1, modified: 1000, modifiedBy: 123));
       when(() => mockTagRepo.update(any())).thenAnswer((_) async => testTag);
 
       final result = await service.smartSync(10);
 
       expect(result.preserved, 1);
-      // Verify that verse 201 was NOT updated
-      verifyNever(() => mockVerseRepo.update(any(
-          that: predicate<VerseEntity>((v) => v.id == 201))));
+      // Verify that verse 201 was NOT updated via BLoC
+      verifyNever(() => mockVersesBloc.add(any(
+          that: predicate<EntitiesUpdated<VerseEntity>>(
+              (event) => event.entities.any((v) => v.id == 201)))));
     });
 
     test('updates tag originRefreshed timestamp', () async {
@@ -332,12 +345,6 @@ void main() {
           .thenAnswer((_) async => remoteCollection);
       when(() => mockVerseRepo.readList(accountId: any(named: 'accountId')))
           .thenAnswer((_) async => localVerses);
-      when(() => mockVerseRepo.create(any())).thenAnswer((_) async =>
-          VerseEntity('', '',
-              id: 300, accountId: 1, modified: 1000, modifiedBy: 123));
-      when(() => mockVerseRepo.update(any())).thenAnswer((_) async =>
-          VerseEntity('', '',
-              id: 200, accountId: 1, modified: 1000, modifiedBy: 123));
       when(() => mockTagRepo.update(any())).thenAnswer((_) async => testTag);
 
       await service.smartSync(10);
@@ -345,6 +352,12 @@ void main() {
       verify(() => mockTagRepo.update(any(
           that: predicate<TagEntity>(
               (t) => t.id == 10 && t.originRefreshed != 2000)))).called(1);
+      verify(() => mockTagsBloc.add(any(
+          that: predicate<EntitiesUpdated<TagEntity>>((event) =>
+              event.entities.length == 1 &&
+              event.entities[0].id == 10 &&
+              event.entities[0].originRefreshed != 2000 &&
+              event.persist == false)))).called(1);
     });
 
     test('throws exception if tag is not a subscription', () async {
@@ -529,8 +542,6 @@ void main() {
       when(() => mockVerseRepo.readList(accountId: any(named: 'accountId')))
           .thenAnswer((_) async => testVerses);
       when(() => mockTagRepo.update(any())).thenAnswer((_) async => testTag);
-      when(() => mockVerseRepo.update(any()))
-          .thenAnswer((_) async => testVerses[0]);
 
       await service.unsubscribe(10, keepVerses: true);
 
@@ -539,12 +550,21 @@ void main() {
               t.id == 10 &&
               t.originId == null &&
               t.originRefreshed == null)))).called(1);
-      verify(() => mockVerseRepo.update(any(
-          that: predicate<VerseEntity>((v) =>
-              v.id == 200 &&
-              v.originId == null &&
-              v.originRefreshed == null &&
-              !v.deleted)))).called(1);
+      verify(() => mockTagsBloc.add(any(
+          that: predicate<EntitiesUpdated<TagEntity>>((event) =>
+              event.entities.length == 1 &&
+              event.entities[0].id == 10 &&
+              event.entities[0].originId == null &&
+              event.entities[0].originRefreshed == null &&
+              event.persist == false)))).called(1);
+      verify(() => mockVersesBloc.add(any(
+          that: predicate<EntitiesUpdated<VerseEntity>>((event) =>
+              event.entities.length == 1 &&
+              event.entities[0].id == 200 &&
+              event.entities[0].originId == null &&
+              event.entities[0].originRefreshed == null &&
+              !event.entities[0].deleted &&
+              event.persist == true)))).called(1);
       verify(() => mockReplicationService.replicate()).called(1);
     });
 
@@ -556,17 +576,24 @@ void main() {
       when(() => mockVerseRepo.readList(accountId: any(named: 'accountId')))
           .thenAnswer((_) async => testVerses);
       when(() => mockTagRepo.update(any())).thenAnswer((_) async => testTag);
-      when(() => mockVerseRepo.update(any()))
-          .thenAnswer((_) async => testVerses[0]);
 
       await service.unsubscribe(10, keepVerses: false);
 
       verify(() => mockTagRepo.update(
           any(that: predicate<TagEntity>((t) => t.id == 10 && t.deleted))))
           .called(1);
-      verify(() => mockVerseRepo.update(any(
-          that: predicate<VerseEntity>(
-              (v) => v.id == 200 && v.deleted)))).called(1);
+      verify(() => mockTagsBloc.add(any(
+          that: predicate<EntitiesUpdated<TagEntity>>((event) =>
+              event.entities.length == 1 &&
+              event.entities[0].id == 10 &&
+              event.entities[0].deleted &&
+              event.persist == false)))).called(1);
+      verify(() => mockVersesBloc.add(any(
+          that: predicate<EntitiesUpdated<VerseEntity>>((event) =>
+              event.entities.length == 1 &&
+              event.entities[0].id == 200 &&
+              event.entities[0].deleted &&
+              event.persist == true)))).called(1);
       verify(() => mockReplicationService.replicate()).called(1);
     });
   });
@@ -674,15 +701,15 @@ void main() {
           originId: 100,
           originRefreshed: 2000);
 
-      when(() => mockVerseRepo.update(any())).thenAnswer((_) async => verse);
-
       await service.onUserEdit(verse);
 
-      verify(() => mockVerseRepo.update(any(
-          that: predicate<VerseEntity>((v) =>
-              v.id == 200 &&
-              v.originId == 100 &&
-              v.originRefreshed == null)))).called(1);
+      verify(() => mockVersesBloc.add(any(
+          that: predicate<EntitiesUpdated<VerseEntity>>((event) =>
+              event.entities.length == 1 &&
+              event.entities[0].id == 200 &&
+              event.entities[0].originId == 100 &&
+              event.entities[0].originRefreshed == null &&
+              event.persist == true)))).called(1);
     });
 
     test('does nothing for non-subscription verse', () async {
@@ -691,7 +718,7 @@ void main() {
 
       await service.onUserEdit(verse);
 
-      verifyNever(() => mockVerseRepo.update(any()));
+      verifyNever(() => mockVersesBloc.add(any()));
     });
   });
 }
