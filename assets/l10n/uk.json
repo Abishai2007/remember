@@ -233,6 +233,8 @@
   "Study.title": "Вчити",
   "Study.typing": "Типування",
   "Study.vibration": "Вібрація",
+  "Subscription.alreadySubscribed": "Вже підписані на цю колекцію",
+  "Subscription.notFound": "Підписку не знайдено",
   "Tag.add": "Додати мітку",
   "Tag.text": "Позначення",
   "Tags.addAndRemove": "Додати/видалити мітки",

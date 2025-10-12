@@ -231,6 +231,8 @@
   "Study.title": "Tanulás",
   "Study.typing": "Begépelés",
   "Study.vibration": "Rezgés",
+  "Subscription.alreadySubscribed": "Már feliratkozott erre a gyűjteményre",
+  "Subscription.notFound": "Az előfizetés nem található",
   "Tag.add": "Címke hozzáadása",
   "Tag.text": "Megnevezés",
   "Tags.addAndRemove": "Címkék hozzáadása vagy eltávolítása",

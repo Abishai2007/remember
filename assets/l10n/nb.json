@@ -233,6 +233,8 @@
   "Study.title": "Studie",
   "Study.typing": "Skriv",
   "Study.vibration": "Vibrasjon",
+  "Subscription.alreadySubscribed": "Allerede abonnert på denne samlingen",
+  "Subscription.notFound": "Abonnement ikke funnet",
   "Tag.add": "Legg til en etikett",
   "Tag.text": "Betegnelse",
   "Tags.addAndRemove": "Legg til/fjern etiketter",

@@ -233,6 +233,8 @@
   "Study.title": "Study",
   "Study.typing": "Typing",
   "Study.vibration": "Vibration",
+  "Subscription.alreadySubscribed": "Already subscribed to this collection",
+  "Subscription.notFound": "Subscription not found",
   "Tag.add": "Add a label",
   "Tag.text": "Designation",
   "Tags.addAndRemove": "Add/remove labels",

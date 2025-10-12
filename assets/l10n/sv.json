@@ -233,6 +233,8 @@
   "Study.title": "Praktik",
   "Study.typing": "Skriva",
   "Study.vibration": "Vibration",
+  "Subscription.alreadySubscribed": "Redan prenumererar på denna samling",
+  "Subscription.notFound": "Prenumeration hittades inte",
   "Tag.add": "Lägga till tagg",
   "Tag.text": "Tagg",
   "Tags.addAndRemove": "Lägg till/ta bort taggar",

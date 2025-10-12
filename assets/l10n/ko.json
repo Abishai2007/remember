@@ -233,6 +233,8 @@
   "Study.title": "학습",
   "Study.typing": "철자 입력",
   "Study.vibration": "진동",
+  "Subscription.alreadySubscribed": "이미 이 컬렉션을 구독하고 있습니다",
+  "Subscription.notFound": "구독을 찾을 수 없습니다",
   "Tag.add": "태그 추가",
   "Tag.text": "지정",
   "Tags.addAndRemove": "태그 추가 또는 제거",

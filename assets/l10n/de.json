@@ -233,6 +233,8 @@
   "Study.title": "Üben",
   "Study.typing": "Tippen",
   "Study.vibration": "Vibration",
+  "Subscription.alreadySubscribed": "Diese Sammlung ist bereits abonniert",
+  "Subscription.notFound": "Abonnement nicht gefunden",
   "Tag.add": "Schlagwort hinzufügen",
   "Tag.text": "Bezeichnung",
   "Tags.addAndRemove": "Schlagworte hinzufügen/entfernen",

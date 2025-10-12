@@ -65,13 +65,17 @@ class SubscriptionService {
   Future<SubscriptionResult> subscribe(int deckId) async {
     final account = _currentAccount.state;
     if (account == null) {
-      throw Exception('No account available for subscription');
+      throw MessageException({
+        'messages': [L10n.current.t8('Subscription.notFound')]
+      });
     }
 
     // Check if already subscribed
     final existingSubscription = await isSubscribed(deckId);
     if (existingSubscription) {
-      throw Exception('Already subscribed to collection $deckId');
+      throw MessageException({
+        'messages': [L10n.current.t8('Subscription.alreadySubscribed')]
+      });
     }
 
     // 1. Fetch collection from public API
@@ -131,10 +135,14 @@ class SubscriptionService {
   Future<SyncResult> smartSync(int tagId) async {
     final tag = await _tagRepo.read(tagId);
     if (tag == null) {
-      throw Exception('Tag $tagId not found');
+      throw MessageException({
+        'messages': [L10n.current.t8('Subscription.notFound')]
+      });
     }
     if (!tag.isFromSubscription) {
-      throw Exception('Tag $tagId is not a subscription');
+      throw MessageException({
+        'messages': [L10n.current.t8('Subscription.notFound')]
+      });
     }
 
     // Fetch latest collection
@@ -242,10 +250,14 @@ class SubscriptionService {
   Future<bool> hasUpdates(int tagId) async {
     final tag = await _tagRepo.read(tagId);
     if (tag == null) {
-      throw Exception('Tag $tagId not found');
+      throw MessageException({
+        'messages': [L10n.current.t8('Subscription.notFound')]
+      });
     }
     if (!tag.isFromSubscription) {
-      throw Exception('Tag $tagId is not a subscription');
+      throw MessageException({
+        'messages': [L10n.current.t8('Subscription.notFound')]
+      });
     }
 
     final metadata = await _collectionService.getMetadata([tag.originId!]);
@@ -266,7 +278,7 @@ class SubscriptionService {
 
   /// Batch check for updates on multiple subscriptions.
   ///
-  /// Makes a single API call to check all subscriptions efficiently.
+  /// Makes API calls in batches of 100 to check all subscriptions efficiently.
   /// Returns a map of tagId → hasUpdates.
   ///
   /// This is much more efficient than calling hasUpdates() for each subscription.
@@ -279,24 +291,32 @@ class SubscriptionService {
       return {};
     }
 
-    final deckIds = subscriptionTags.map((t) => t.originId!).toList();
-    final metadata = await _collectionService.getMetadata(deckIds);
+    final Map<int, bool> results = {};
 
-    return {
-      for (var tag in subscriptionTags)
-        tag.id!: () {
-          final deckMetadata = metadata[tag.originId.toString()];
-          if (deckMetadata == null) {
-            // Collection was deleted or unpublished
-            return false;
-          }
+    // Process in batches of 100 to respect API limit
+    for (int i = 0; i < subscriptionTags.length; i += 100) {
+      final batch = subscriptionTags.skip(i).take(100).toList();
+      final deckIds = batch.map((t) => t.originId!).toList();
+      final metadata = await _collectionService.getMetadata(deckIds);
+
+      // Process each tag in this batch
+      for (var tag in batch) {
+        final deckMetadata = metadata[tag.originId.toString()];
+        if (deckMetadata == null) {
+          // Collection was deleted or unpublished
+          results[tag.id!] = false;
+        } else {
           final remoteModified = deckMetadata['modified'] as int?;
           if (remoteModified == null) {
-            return false;
+            results[tag.id!] = false;
+          } else {
+            results[tag.id!] = remoteModified > (tag.originRefreshed ?? 0);
           }
-          return remoteModified > (tag.originRefreshed ?? 0);
-        }()
-    };
+        }
+      }
+    }
+
+    return results;
   }
 
   /// Unsubscribes from a collection.
@@ -308,10 +328,14 @@ class SubscriptionService {
   Future<void> unsubscribe(int tagId, {bool keepVerses = true}) async {
     final tag = await _tagRepo.read(tagId);
     if (tag == null) {
-      throw Exception('Tag $tagId not found');
+      throw MessageException({
+        'messages': [L10n.current.t8('Subscription.notFound')]
+      });
     }
     if (!tag.isFromSubscription) {
-      throw Exception('Tag $tagId is not a subscription');
+      throw MessageException({
+        'messages': [L10n.current.t8('Subscription.notFound')]
+      });
     }
 
     if (keepVerses) {

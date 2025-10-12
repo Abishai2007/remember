@@ -233,6 +233,8 @@
   "Study.title": "Studie",
   "Study.typing": "Psaní",
   "Study.vibration": "Vibrace",
+  "Subscription.alreadySubscribed": "Již jste přihlášeni k odběru této kolekce",
+  "Subscription.notFound": "Předplatné nenalezeno",
   "Tag.add": "Přidat štítek",
   "Tag.text": "Označení",
   "Tags.addAndRemove": "Přidat/odebrat štítky",

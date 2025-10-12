@@ -233,6 +233,8 @@
   "Study.title": "Pratiquer",
   "Study.typing": "Taper",
   "Study.vibration": "Vibration",
+  "Subscription.alreadySubscribed": "Déjà abonné à cette collection",
+  "Subscription.notFound": "Abonnement introuvable",
   "Tag.add": "Ajouter une étiquette",
   "Tag.text": "Étiquette",
   "Tags.addAndRemove": "Ajouter/supprimer des étiquettes",

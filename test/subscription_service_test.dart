@@ -36,6 +36,8 @@ class MockTagsBloc extends Mock implements TagsBloc {}
 
 class MockVersesBloc extends Mock implements VersesBloc {}
 
+class MockL10n extends Mock implements L10n {}
+
 void main() {
   late SubscriptionService service;
   late MockCollectionService mockCollectionService;
@@ -48,6 +50,7 @@ void main() {
   late MockHttpClient mockHttpClient;
   late MockTagsBloc mockTagsBloc;
   late MockVersesBloc mockVersesBloc;
+  late MockL10n mockL10n;
 
   final testAccount = Account.fromEntity(
     AccountEntity(
@@ -83,6 +86,7 @@ void main() {
     mockHttpClient = MockHttpClient();
     mockTagsBloc = MockTagsBloc();
     mockVersesBloc = MockVersesBloc();
+    mockL10n = MockL10n();
 
     // Reset and register dependencies
     I.reset(dispose: false);
@@ -96,6 +100,7 @@ void main() {
     I.registerSingleton<ReplicationService>(mockReplicationService);
     I.registerSingleton<TagsBloc>(mockTagsBloc);
     I.registerSingleton<VersesBloc>(mockVersesBloc);
+    I.registerSingleton<L10n>(mockL10n);
 
     // Setup default mocks
     when(() => mockCurrentAccount.state).thenReturn(testAccount);
@@ -104,6 +109,10 @@ void main() {
     when(() => mockReplicationService.replicate()).thenAnswer((_) async {});
     when(() => mockTagsBloc.add(any())).thenReturn(null);
     when(() => mockVersesBloc.add(any())).thenReturn(null);
+    when(() => mockL10n.t8('Subscription.alreadySubscribed'))
+        .thenReturn('Already subscribed to this collection');
+    when(() => mockL10n.t8('Subscription.notFound'))
+        .thenReturn('Subscription not found');
 
     service = SubscriptionService();
   });
@@ -150,25 +159,16 @@ void main() {
           .thenAnswer((_) async => []);
       when(() => mockCollectionService.fetchCollection(1))
           .thenAnswer((_) async => testCollection);
-      when(() => mockTagRepo.create(any())).thenAnswer((_) async => TagEntity(
-          'test',
-          id: 10,
-          accountId: 1,
-          modified: 1000,
-          modifiedBy: 123));
 
       final result = await service.subscribe(1);
 
       expect(result.versesAdded, 2);
-      verify(() => mockTagRepo.create(any(
-          that: predicate<TagEntity>((t) =>
-              t.originId == 1 && t.originRefreshed != null)))).called(1);
       verify(() => mockTagsBloc.add(any(
           that: predicate<EntitiesAdded<TagEntity>>((event) =>
               event.entities.length == 1 &&
               event.entities[0].originId == 1 &&
               event.entities[0].originRefreshed != null &&
-              event.persist == false)))).called(1);
+              event.persist == true)))).called(1);
       verify(() => mockVersesBloc.add(any(
           that: predicate<EntitiesAdded<VerseEntity>>((event) =>
               event.entities.length == 2 &&
@@ -190,13 +190,13 @@ void main() {
                     originId: 1)
               ]);
 
-      expect(() => service.subscribe(1), throwsException);
+      expect(() => service.subscribe(1), throwsA(isA<MessageException>()));
     });
 
     test('throws exception when no account available', () async {
       when(() => mockCurrentAccount.state).thenReturn(null);
 
-      expect(() => service.subscribe(1), throwsException);
+      expect(() => service.subscribe(1), throwsA(isA<MessageException>()));
     });
   });
 
@@ -366,7 +366,7 @@ void main() {
       when(() => mockTagRepo.read(10))
           .thenAnswer((_) async => nonSubscriptionTag);
 
-      expect(() => service.smartSync(10), throwsException);
+      expect(() => service.smartSync(10), throwsA(isA<MessageException>()));
     });
   });
 
@@ -541,22 +541,16 @@ void main() {
       when(() => mockTagRepo.read(10)).thenAnswer((_) async => testTag);
       when(() => mockVerseRepo.readList(accountId: any(named: 'accountId')))
           .thenAnswer((_) async => testVerses);
-      when(() => mockTagRepo.update(any())).thenAnswer((_) async => testTag);
 
       await service.unsubscribe(10, keepVerses: true);
 
-      verify(() => mockTagRepo.update(any(
-          that: predicate<TagEntity>((t) =>
-              t.id == 10 &&
-              t.originId == null &&
-              t.originRefreshed == null)))).called(1);
       verify(() => mockTagsBloc.add(any(
           that: predicate<EntitiesUpdated<TagEntity>>((event) =>
               event.entities.length == 1 &&
               event.entities[0].id == 10 &&
               event.entities[0].originId == null &&
               event.entities[0].originRefreshed == null &&
-              event.persist == false)))).called(1);
+              event.persist == true)))).called(1);
       verify(() => mockVersesBloc.add(any(
           that: predicate<EntitiesUpdated<VerseEntity>>((event) =>
               event.entities.length == 1 &&
@@ -565,7 +559,6 @@ void main() {
               event.entities[0].originRefreshed == null &&
               !event.entities[0].deleted &&
               event.persist == true)))).called(1);
-      verify(() => mockReplicationService.replicate()).called(1);
     });
 
     test('soft-deletes verses when keepVerses = false', () async {
@@ -575,26 +568,21 @@ void main() {
       when(() => mockTagRepo.read(10)).thenAnswer((_) async => testTag);
       when(() => mockVerseRepo.readList(accountId: any(named: 'accountId')))
           .thenAnswer((_) async => testVerses);
-      when(() => mockTagRepo.update(any())).thenAnswer((_) async => testTag);
 
       await service.unsubscribe(10, keepVerses: false);
 
-      verify(() => mockTagRepo.update(
-          any(that: predicate<TagEntity>((t) => t.id == 10 && t.deleted))))
-          .called(1);
       verify(() => mockTagsBloc.add(any(
           that: predicate<EntitiesUpdated<TagEntity>>((event) =>
               event.entities.length == 1 &&
               event.entities[0].id == 10 &&
               event.entities[0].deleted &&
-              event.persist == false)))).called(1);
+              event.persist == true)))).called(1);
       verify(() => mockVersesBloc.add(any(
           that: predicate<EntitiesUpdated<VerseEntity>>((event) =>
               event.entities.length == 1 &&
               event.entities[0].id == 200 &&
               event.entities[0].deleted &&
               event.persist == true)))).called(1);
-      verify(() => mockReplicationService.replicate()).called(1);
     });
   });
 

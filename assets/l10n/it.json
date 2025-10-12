@@ -233,6 +233,8 @@
   "Study.title": "Studio",
   "Study.typing": "Digitazione",
   "Study.vibration": "Vibrazione",
+  "Subscription.alreadySubscribed": "Già iscritto a questa raccolta",
+  "Subscription.notFound": "Abbonamento non trovato",
   "Tag.add": "Aggiungi un'etichetta",
   "Tag.text": "Denominazione",
   "Tags.addAndRemove": "Aggiungi/rimuovi etichette",
