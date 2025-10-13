@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
@@ -5,6 +7,7 @@ import 'package:remem_me/blocs/navigation/navigation_cubit.dart';
 import 'package:remem_me/blocs/tab/tab_bloc.dart';
 import 'package:remem_me/blocs/tab/tab_event.dart';
 import 'package:remem_me/models/box.dart';
+import 'package:remem_me/models/collections/fetch_exception.dart';
 import 'package:remem_me/services/subscription_service.dart';
 import 'package:remem_me/paths/paths.dart';
 
@@ -25,16 +28,9 @@ class SubscribeButton extends StatefulWidget {
 }
 
 class _SubscribeButtonState extends State<SubscribeButton> {
-  late SubscriptionService _subscriptionService;
   bool _isLoading = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _subscriptionService = I<SubscriptionService>();
-  }
-
-  bool get _isSubscribed => _subscriptionService.isSubscribed(widget.deckId);
+  bool get _isSubscribed => I<SubscriptionService>().isSubscribed(widget.deckId);
 
   bool get _canSubscribe {
     final account = I<CurrentAccount>().state;
@@ -52,12 +48,14 @@ class _SubscribeButtonState extends State<SubscribeButton> {
     return IconButton(
       tooltip: _getTooltip(context),
       icon: _isLoading
-          ? const SizedBox(
+          ? SizedBox(
               width: 20,
               height: 20,
               child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white)),
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    Theme.of(context).appBarTheme.foregroundColor ?? Colors.white,
+                  )),
             )
           : const Icon(Icons.bookmark_add_rounded),
       onPressed: _canSubscribe && !_isLoading ? _subscribe : null,
@@ -91,7 +89,7 @@ class _SubscribeButtonState extends State<SubscribeButton> {
     setState(() => _isLoading = true);
 
     try {
-      final result = await _subscriptionService.subscribe(widget.deckId);
+      final result = await I<SubscriptionService>().subscribe(widget.deckId);
 
       if (!mounted) return;
 
@@ -104,14 +102,30 @@ class _SubscribeButtonState extends State<SubscribeButton> {
         L10n.of(context)
             .t8('Subscription.subscribeSuccess', ['${result.versesAdded}']),
       );
-
-      setState(() => _isLoading = false);
     } on MessageException catch (e) {
       if (!mounted) return;
       MessageService().warn(
         e.messages.values.expand((list) => list).join('\n'),
       );
-      setState(() => _isLoading = false);
+    } on FetchException catch (e) {
+      if (!mounted) return;
+      MessageService().warn(
+        '${L10n.of(context).t8('Error.network')}: ${e.message}',
+      );
+    } on TimeoutException catch (_) {
+      if (!mounted) return;
+      MessageService().warn(
+        L10n.of(context).t8('Error.timeout'),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      MessageService().warn(
+        '${L10n.of(context).t8('Error.general')}: $e',
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 }

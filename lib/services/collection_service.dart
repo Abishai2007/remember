@@ -52,7 +52,7 @@ class CollectionService {
 
   Future<Collection> fetchCollection(int id) async {
     final uri = await replicationUri('/v1/collections/${id.toString()}/');
-    final response = await httpClient.get(uri);
+    final response = await httpClient.get(uri).timeout(TimeoutConstants.networkTimeout);
     if (response.statusCode == 200) {
       final body = json.decode(response.body);
       final collection = Collection.fromJson(body);
@@ -92,7 +92,7 @@ class CollectionService {
       uri,
       headers: {'Content-Type': 'application/json'},
       body: json.encode({'deck_ids': deckIds}),
-    );
+    ).timeout(TimeoutConstants.networkTimeout);
 
     if (response.statusCode == 200) {
       final Map<String, dynamic> body = json.decode(response.body);
