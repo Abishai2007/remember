@@ -233,6 +233,7 @@
   "Study.typing": "Въвеждане",
   "Study.vibration": "Вибрация",
   "Subscription.alreadySubscribed": "Вече сте абонирани за тази колекция",
+  "Subscription.emptyCollection": "Колекцията е празна",
   "Subscription.notFound": "Абонаментът не е намерен",
   "Tag.add": "Добавяне на таг",
   "Tag.text": "Наименование",

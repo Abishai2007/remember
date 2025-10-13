@@ -234,6 +234,7 @@
   "Study.typing": "Taper",
   "Study.vibration": "Vibration",
   "Subscription.alreadySubscribed": "Déjà abonné à cette collection",
+  "Subscription.emptyCollection": "La collection est vide",
   "Subscription.notFound": "Abonnement introuvable",
   "Tag.add": "Ajouter une étiquette",
   "Tag.text": "Étiquette",

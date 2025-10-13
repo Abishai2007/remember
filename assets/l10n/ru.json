@@ -234,6 +234,7 @@
   "Study.typing": "Написание",
   "Study.vibration": "Вибрация",
   "Subscription.alreadySubscribed": "Уже подписаны на эту коллекцию",
+  "Subscription.emptyCollection": "Коллекция пуста",
   "Subscription.notFound": "Подписка не найдена",
   "Tag.add": "Добавить метку",
   "Tag.text": "Обозначение",

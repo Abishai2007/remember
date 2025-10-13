@@ -234,6 +234,7 @@
   "Study.typing": "頭文字を入力",
   "Study.vibration": "不正解時の文字振動",
   "Subscription.alreadySubscribed": "このコレクションは既に購読しています",
+  "Subscription.emptyCollection": "コレクションは空です",
   "Subscription.notFound": "購読が見つかりません",
   "Tag.add": "ラベルを追加",
   "Tag.text": "ラベル名",
