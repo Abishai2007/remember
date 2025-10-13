@@ -23,6 +23,12 @@ class CollectionService {
     httpClient = I<http.Client>();
   }
 
+  /// Reset singleton instance (for testing only)
+  @visibleForTesting
+  static void resetInstance() {
+    _instance = null;
+  }
+
   Future<List<Collection>> fetchCollections(Query query,
       {offset = 0, Account? account}) async {
     final params = {
@@ -56,6 +62,47 @@ class CollectionService {
     }
     throw FetchException(
         response.statusCode, 'Error fetching collection with id: $id');
+  }
+
+  /// Batch check collection metadata timestamps.
+  ///
+  /// Returns Map<deckId, metadata> where metadata contains {"modified": timestamp}.
+  /// The nested structure allows the backend to add future properties without
+  /// breaking existing clients.
+  ///
+  /// Example response:
+  /// ```json
+  /// {
+  ///   "123": {"modified": 1234567890},
+  ///   "456": {"modified": 9876543210}
+  /// }
+  /// ```
+  ///
+  /// Throws [Exception] if more than 100 deck IDs are provided.
+  /// Throws [FetchException] if the HTTP request fails.
+  Future<Map<String, Map<String, dynamic>>> getMetadata(
+      List<int> deckIds) async {
+    if (deckIds.isEmpty) return {};
+    if (deckIds.length > 100) {
+      throw Exception('Max 100 deck IDs allowed');
+    }
+
+    final uri = await replicationUri('/v1/collections/metadata/');
+    final response = await httpClient.post(
+      uri,
+      headers: {'Content-Type': 'application/json'},
+      body: json.encode({'deck_ids': deckIds}),
+    );
+
+    if (response.statusCode == 200) {
+      final Map<String, dynamic> body = json.decode(response.body);
+      // Response format: {"123": {"modified": 1234567890}, "456": {"modified": 9876543210}}
+      return body.map(
+          (key, value) => MapEntry(key, value as Map<String, dynamic>));
+    }
+
+    throw FetchException(
+        response.statusCode, 'Error fetching collection metadata');
   }
 
   bool hasReachedMax(int collectionsCount) => collectionsCount < _fetchLimit;

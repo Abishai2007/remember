@@ -12,3 +12,4 @@ export 'scripture.dart';
 export 'flashcard_hint.dart';
 export 'audio/audio.dart';
 export 'tip.dart';
+export 'subscription/subscription_models.dart';

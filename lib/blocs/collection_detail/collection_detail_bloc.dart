@@ -32,8 +32,7 @@ class CollectionDetailBloc
     tagsBloc = I<TagsBloc>();
     versesBloc = I<VersesBloc>();
     accountsBloc = I<AccountsBloc>();
-    _navSubscription =
-        nav.stream.startWith(nav.state).distinct((prev, next) {
+    _navSubscription = nav.stream.startWith(nav.state).distinct((prev, next) {
       return prev is! CollectionDetailPath && next is! CollectionDetailPath ||
           prev == next;
     }).listen((path) {
@@ -72,7 +71,9 @@ class CollectionDetailBloc
       await currentAccount.setPublisher(collection.publisher);
 
       // Create a copy of collection with empty verses list to display immediately
-      final List<Verse> initialVerses = collection.verses.isEmpty ? <Verse>[] : collection.verses.sublist(0, 0);
+      final List<Verse> initialVerses = collection.verses.isEmpty
+          ? <Verse>[]
+          : collection.verses.sublist(0, 0);
       final totalVerses = collection.verses.length;
 
       // Yield initial state with empty verses list but show we're loading verses
@@ -99,7 +100,8 @@ class CollectionDetailBloc
             .toList();
 
         processedVerses.addAll(rankedChunkVerses);
-        processedVerses.sort(VerseUtil.compare(_detectedSortOrder(processedVerses)));
+        processedVerses
+            .sort(VerseUtil.compare(_detectedSortOrder(processedVerses)));
 
         // Yield updated state with processed verses so far
         yield CollectionDetailLoadSuccess(
@@ -119,7 +121,6 @@ class CollectionDetailBloc
           loadingVerses: false,
           versesLoaded: totalVerses,
           totalVerses: totalVerses);
-
     } on FetchException {
       I<NavigationCubit>().go(CollectionsPath());
       yield CollectionDetailLoadInProgress(event.id);
@@ -180,8 +181,12 @@ class CollectionDetailBloc
                     localVerse.source == remoteVerse.source &&
                     !localVerse.deleted);
           })
-          .map((verse) => verse.copyWith(
-                id: IdGenerator().next(),
+          .map((verse) => VerseEntity(
+                verse.reference,
+                verse.passage,
+                source: verse.source,
+                topic: verse.topic,
+                image: verse.image,
                 accountId: account.id,
                 tags: {tag!.id: tag.text},
               ))
