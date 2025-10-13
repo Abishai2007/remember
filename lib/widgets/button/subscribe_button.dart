@@ -2,6 +2,9 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/blocs/navigation/navigation_cubit.dart';
+import 'package:remem_me/blocs/tab/tab_bloc.dart';
+import 'package:remem_me/blocs/tab/tab_event.dart';
+import 'package:remem_me/models/box.dart';
 import 'package:remem_me/services/subscription_service.dart';
 import 'package:remem_me/paths/paths.dart';
 
@@ -36,7 +39,7 @@ class _SubscribeButtonState extends State<SubscribeButton> {
   bool get _canSubscribe {
     final account = I<CurrentAccount>().state;
     if (account == null) return false;
-    if (account.id == widget.publisherId) return false; // Can't subscribe to own
+    if (account.id == widget.publisherId) return false;
     return !_isSubscribed;
   }
 
@@ -52,7 +55,9 @@ class _SubscribeButtonState extends State<SubscribeButton> {
           ? const SizedBox(
               width: 20,
               height: 20,
-              child: CircularProgressIndicator(strokeWidth: 2),
+              child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white)),
             )
           : const Icon(Icons.bookmark_add_rounded),
       onPressed: _canSubscribe && !_isLoading ? _subscribe : null,
@@ -63,8 +68,7 @@ class _SubscribeButtonState extends State<SubscribeButton> {
     return IconButton(
       tooltip: L10n.of(context).t8('Subscription.subscribed'),
       icon: const Icon(Icons.bookmark_added_rounded),
-      color: Theme.of(context).colorScheme.primary,
-      onPressed: () => _navigateToTagsList(context),
+      onPressed: () => I<NavigationCubit>().go(const TagsPath()),
     );
   }
 
@@ -91,35 +95,23 @@ class _SubscribeButtonState extends State<SubscribeButton> {
 
       if (!mounted) return;
 
-      // Show success snackbar with navigation to tags list
-      MessageService().show(
-        SnackBar(
-          content: Text(L10n.of(context).t8('Subscription.subscribeSuccess',
-              ['${result.versesAdded}'])),
-          action: SnackBarAction(
-            label: L10n.of(context).t8('Subscription.viewInCollections'),
-            onPressed: () => _navigateToTagsList(context),
-          ),
-          duration: const Duration(seconds: 8),
-        ),
+      // Navigate to home screen, NEW tab to show imported verses
+      I<NavigationCubit>().go(const HomePath());
+      I<TabBloc>().add(const TabUpdated(VerseBox.NEW));
+
+      // Show simple info message
+      MessageService().info(
+        L10n.of(context)
+            .t8('Subscription.subscribeSuccess', ['${result.versesAdded}']),
       );
 
       setState(() => _isLoading = false);
     } on MessageException catch (e) {
       if (!mounted) return;
-
-      MessageService().show(
-        SnackBar(
-          content: Text(e.messages.values.expand((list) => list).join('\n')),
-          backgroundColor: Theme.of(context).colorScheme.error,
-        ),
+      MessageService().warn(
+        e.messages.values.expand((list) => list).join('\n'),
       );
-
       setState(() => _isLoading = false);
     }
-  }
-
-  void _navigateToTagsList(BuildContext context) {
-    I<NavigationCubit>().go(TagsPath());
   }
 }
