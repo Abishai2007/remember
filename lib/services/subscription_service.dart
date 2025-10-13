@@ -1,6 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:collection/collection.dart';
-import 'package:flutter/foundation.dart';
+import 'package:remem_me/blocs/accounts/accounts_bloc.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/blocs/entities/entities_event.dart';
 import 'package:remem_me/blocs/entities/entities_state.dart';
@@ -25,21 +25,14 @@ import 'package:rxdart/rxdart.dart';
 /// - Automatic smart sync with customization preservation
 /// - Batch metadata checking for efficient update detection
 class SubscriptionService {
-  late CollectionService _collectionService;
-  late EntitiesRepository<TagEntity> _tagRepo;
-  late CurrentAccount _currentAccount;
-  late TagsBloc _tagsBloc;
-  late VersesBloc _versesBloc;
-  late UndoBloc _undoBloc;
-
-  SubscriptionService() {
-    _collectionService = I<CollectionService>();
-    _tagRepo = I<EntitiesRepository<TagEntity>>();
-    _currentAccount = I<CurrentAccount>();
-    _tagsBloc = I<TagsBloc>();
-    _versesBloc = I<VersesBloc>();
-    _undoBloc = I<UndoBloc>();
-  }
+  // Lazy initialization to avoid accessing repos before they're registered
+  CollectionService get _collectionService => I<CollectionService>();
+  EntitiesRepository<TagEntity> get _tagRepo => I<EntitiesRepository<TagEntity>>();
+  CurrentAccount get _currentAccount => I<CurrentAccount>();
+  TagsBloc get _tagsBloc => I<TagsBloc>();
+  VersesBloc get _versesBloc => I<VersesBloc>();
+  AccountsBloc get _accountsBloc => I<AccountsBloc>();
+  UndoBloc get _undoBloc => I<UndoBloc>();
 
   /// Get a specific tag by ID from BLoC state (following TaggedVersesBloc pattern).
   TagEntity? _getTag(int tagId) {
@@ -152,10 +145,20 @@ class SubscriptionService {
       _versesBloc.add(EntitiesAdded<VerseEntity>(verses));
     }
 
+    // 4. Track in account.importedDecks (for download counting)
+    if (!account.importedDecks.contains(deckId)) {
+      final updatedAccount = account.copyWith(importedDecks: <int>[
+        ...account.importedDecks,
+        deckId,
+      ]);
+      _accountsBloc.add(EntitiesUpdated<AccountEntity>([updatedAccount]));
+    }
+
     // 5. Add undo action
     _undoBloc.add(UndoAdded([
       Undo(EntityAction.create, <TagEntity>[persistedTag]),
       if (verses.isNotEmpty) Undo(EntityAction.create, verses),
+      Undo(EntityAction.update, <AccountEntity>[account]),
     ]));
 
     return SubscriptionResult(

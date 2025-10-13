@@ -10,6 +10,7 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/collections/collections.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/screens/collection_detail_screen.dart';
+import 'package:remem_me/services/subscription_service.dart';
 import 'package:remem_me/services/tts_service.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:remem_me/widgets/zoom/zoom_cubit.dart';
@@ -29,6 +30,8 @@ class MockCurrentAccount extends Mock implements CurrentAccount {}
 class MockCollectionDetailBloc extends Mock implements CollectionDetailBloc {}
 
 class MockTtsService extends Mock implements TtsService {}
+
+class MockSubscriptionService extends Mock implements SubscriptionService {}
 
 void main() {
   late MockSettings settings;
@@ -75,6 +78,10 @@ void main() {
 
     final ttsService = MockTtsService();
     I.registerSingleton<TtsService>(ttsService);
+
+    final subscriptionService = MockSubscriptionService();
+    when(() => subscriptionService.isSubscribed(any())).thenReturn(false);
+    I.registerSingleton<SubscriptionService>(subscriptionService);
   });
 
   tearDown(() {
