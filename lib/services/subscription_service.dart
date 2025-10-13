@@ -1,7 +1,9 @@
 import 'package:app_core/app_core.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/blocs/entities/entities_event.dart';
+import 'package:remem_me/blocs/entities/entities_state.dart';
 import 'package:remem_me/blocs/tags/tags_bloc.dart';
 import 'package:remem_me/blocs/undo/undo_bloc.dart';
 import 'package:remem_me/blocs/undo/undo_event.dart';
@@ -24,8 +26,6 @@ import 'package:repository/repository.dart';
 class SubscriptionService {
   static SubscriptionService? _instance;
   late CollectionService _collectionService;
-  late EntitiesRepository<TagEntity> _tagRepo;
-  late EntitiesRepository<VerseEntity> _verseRepo;
   late CurrentAccount _currentAccount;
   late TagsBloc _tagsBloc;
   late VersesBloc _versesBloc;
@@ -44,12 +44,41 @@ class SubscriptionService {
 
   SubscriptionService._internal() {
     _collectionService = I<CollectionService>();
-    _tagRepo = I<EntitiesRepository<TagEntity>>();
-    _verseRepo = I<EntitiesRepository<VerseEntity>>();
     _currentAccount = I<CurrentAccount>();
     _tagsBloc = I<TagsBloc>();
     _versesBloc = I<VersesBloc>();
     _undoBloc = I<UndoBloc>();
+  }
+
+  /// Get a specific tag by ID from BLoC state (following TaggedVersesBloc pattern).
+  TagEntity? _getTag(int tagId) {
+    final state = _tagsBloc.state;
+    if (state is! EntitiesLoadSuccess<TagEntity>) return null;
+    return state.items.firstWhereOrNull((t) => t.id == tagId);
+  }
+
+  /// Get all verses for a specific tag from BLoC state.
+  /// Returns VerseEntity objects (Verse extends VerseEntity so cast is safe).
+  List<VerseEntity> _getVersesForTag(int tagId, int accountId) {
+    final state = _versesBloc.state;
+    if (state is! EntitiesLoadSuccess<Verse>) return [];
+    return state.items
+        .where((v) =>
+            v.tags.containsKey(tagId) &&
+            v.accountId == accountId &&
+            !v.deleted)
+        .cast<VerseEntity>()
+        .toList();
+  }
+
+  /// Get all subscribed tags (tags with originId) for an account from BLoC state.
+  List<TagEntity> _getSubscriptions(int accountId) {
+    final state = _tagsBloc.state;
+    if (state is! EntitiesLoadSuccess<TagEntity>) return [];
+    return state.items
+        .where((t) =>
+            t.accountId == accountId && t.isFromSubscription && !t.deleted)
+        .toList();
   }
 
   /// Creates a subscription to a published collection.
@@ -69,8 +98,7 @@ class SubscriptionService {
     }
 
     // Check if already subscribed
-    final existingSubscription = await isSubscribed(deckId);
-    if (existingSubscription) {
+    if (isSubscribed(deckId)) {
       throw MessageException({
         'messages': [L10n.current.t8('Subscription.alreadySubscribed')]
       });
@@ -134,7 +162,7 @@ class SubscriptionService {
   /// Throws [Exception] if the tag is not a subscription.
   /// Throws [FetchException] if the collection cannot be fetched.
   Future<SyncResult> smartSync(int tagId) async {
-    final tag = await _tagRepo.read(tagId);
+    final tag = _getTag(tagId);
     if (tag == null) {
       throw MessageException({
         'messages': [L10n.current.t8('Subscription.notFound')]
@@ -150,9 +178,7 @@ class SubscriptionService {
     final remote = await _collectionService.fetchCollection(tag.originId!);
 
     // Get local verses for this tag
-    final allLocal = await _verseRepo.readList(accountId: tag.accountId);
-    final local =
-        allLocal.where((v) => v.tags.containsKey(tagId) && !v.deleted).toList();
+    final local = _getVersesForTag(tagId, tag.accountId!);
 
     // Build origin map for quick lookup
     final localByOrigin = <int, VerseEntity>{
@@ -253,7 +279,7 @@ class SubscriptionService {
   /// Throws [Exception] if the tag is not a subscription.
   /// Throws [FetchException] if metadata cannot be fetched.
   Future<bool> hasUpdates(int tagId) async {
-    final tag = await _tagRepo.read(tagId);
+    final tag = _getTag(tagId);
     if (tag == null) {
       throw MessageException({
         'messages': [L10n.current.t8('Subscription.notFound')]
@@ -331,7 +357,7 @@ class SubscriptionService {
   ///
   /// Throws [Exception] if the tag is not a subscription.
   Future<void> unsubscribe(int tagId, {bool keepVerses = true}) async {
-    final tag = await _tagRepo.read(tagId);
+    final tag = _getTag(tagId);
     if (tag == null) {
       throw MessageException({
         'messages': [L10n.current.t8('Subscription.notFound')]
@@ -351,9 +377,9 @@ class SubscriptionService {
       _tagsBloc.add(EntitiesUpdated<TagEntity>([updatedTag]));
 
       // Update verses to remove origin FKs
-      final allVerses = await _verseRepo.readList(accountId: tag.accountId);
+      final allVerses = _getVersesForTag(tagId, tag.accountId!);
       final updatedVerses = allVerses
-          .where((v) => v.tags.containsKey(tagId) && v.originId != null)
+          .where((v) => v.originId != null)
           .map((v) => v.copyWith(nullValues: ['originId', 'originRefreshed']))
           .toList();
 
@@ -361,21 +387,21 @@ class SubscriptionService {
         _versesBloc.add(EntitiesUpdated<VerseEntity>(updatedVerses));
       }
 
-      // Add undo action
+      // Add undo action (store original verses with originId before update)
+      final originalVerses =
+          allVerses.where((v) => v.originId != null).toList();
       _undoBloc.add(UndoAdded([
         Undo(EntityAction.update, <TagEntity>[tag]),
-        if (updatedVerses.isNotEmpty)
-          Undo(EntityAction.update,
-              allVerses.where((v) => v.tags.containsKey(tagId) && v.originId != null).toList()),
+        if (originalVerses.isNotEmpty)
+          Undo(EntityAction.update, originalVerses),
       ]));
     } else {
       // Soft delete tag and all verses
       final deletedTag = tag.copyWith(deleted: true);
       _tagsBloc.add(EntitiesUpdated<TagEntity>([deletedTag]));
 
-      final allVerses = await _verseRepo.readList(accountId: tag.accountId);
+      final allVerses = _getVersesForTag(tagId, tag.accountId!);
       final deletedVerses = allVerses
-          .where((v) => v.tags.containsKey(tagId))
           .map((v) => v.copyWith(deleted: true))
           .toList();
 
@@ -383,11 +409,11 @@ class SubscriptionService {
         _versesBloc.add(EntitiesUpdated<VerseEntity>(deletedVerses));
       }
 
-      // Add undo action
+      // Add undo action (store original non-deleted verses)
       _undoBloc.add(UndoAdded([
         Undo(EntityAction.update, <TagEntity>[tag]),
-        if (deletedVerses.isNotEmpty)
-          Undo(EntityAction.update, allVerses.where((v) => v.tags.containsKey(tagId)).toList()),
+        if (allVerses.isNotEmpty)
+          Undo(EntityAction.update, allVerses),
       ]));
     }
   }
@@ -395,21 +421,20 @@ class SubscriptionService {
   /// Gets all subscriptions for the current account.
   ///
   /// Returns a list of TagEntity where originId is not null.
-  Future<List<TagEntity>> getSubscriptions() async {
+  List<TagEntity> getSubscriptions() {
     final account = _currentAccount.state;
     if (account == null) {
       return [];
     }
 
-    final tags = await _tagRepo.readList(accountId: account.id);
-    return tags.where((t) => t.isFromSubscription && !t.deleted).toList();
+    return _getSubscriptions(account.id);
   }
 
   /// Checks if the current account is subscribed to a specific deck.
   ///
   /// Returns true if any non-deleted tag has originId matching the deckId.
-  Future<bool> isSubscribed(int deckId) async {
-    final subscriptions = await getSubscriptions();
+  bool isSubscribed(int deckId) {
+    final subscriptions = getSubscriptions();
     return subscriptions.any((t) => t.originId == deckId);
   }
 

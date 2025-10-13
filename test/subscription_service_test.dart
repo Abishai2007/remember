@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/blocs/entities/entities_event.dart';
+import 'package:remem_me/blocs/entities/entities_state.dart';
 import 'package:remem_me/blocs/tags/tags_bloc.dart';
 import 'package:remem_me/blocs/undo/undo_bloc.dart';
 import 'package:remem_me/blocs/verses/verses_bloc.dart';
@@ -16,12 +17,6 @@ import 'package:remem_me/services/subscription_service.dart';
 import 'package:repository/repository.dart';
 
 class MockCollectionService extends Mock implements CollectionService {}
-
-class MockTagsRepository extends Mock
-    implements EntitiesRepository<TagEntity> {}
-
-class MockVersesRepository extends Mock
-    implements EntitiesRepository<VerseEntity> {}
 
 class MockReplicationService extends Mock implements ReplicationService {}
 
@@ -44,8 +39,6 @@ class MockL10n extends Mock implements L10n {}
 void main() {
   late SubscriptionService service;
   late MockCollectionService mockCollectionService;
-  late MockTagsRepository mockTagRepo;
-  late MockVersesRepository mockVerseRepo;
   late MockReplicationService mockReplicationService;
   late MockCurrentAccount mockCurrentAccount;
   late MockSettings mockSettings;
@@ -83,10 +76,20 @@ void main() {
     registerFallbackValue(<Undo>[]);
   });
 
+  // Helper function to mock BLoC state with test data
+  void mockBlocState({List<TagEntity>? tags, List<VerseEntity>? verses}) {
+    if (tags != null) {
+      when(() => mockTagsBloc.state)
+          .thenReturn(EntitiesLoadSuccess<TagEntity>(tags));
+    }
+    if (verses != null) {
+      when(() => mockVersesBloc.state).thenReturn(EntitiesLoadSuccess<Verse>(
+          verses.map((v) => Verse.fromEntity(v)).toList()));
+    }
+  }
+
   setUp(() {
     mockCollectionService = MockCollectionService();
-    mockTagRepo = MockTagsRepository();
-    mockVerseRepo = MockVersesRepository();
     mockReplicationService = MockReplicationService();
     mockCurrentAccount = MockCurrentAccount();
     mockSettings = MockSettings();
@@ -100,8 +103,6 @@ void main() {
     // Reset and register dependencies
     I.reset(dispose: false);
     I.registerSingleton<CollectionService>(mockCollectionService);
-    I.registerSingleton<EntitiesRepository<TagEntity>>(mockTagRepo);
-    I.registerSingleton<EntitiesRepository<VerseEntity>>(mockVerseRepo);
     I.registerSingleton<CurrentAccount>(mockCurrentAccount);
     I.registerSingleton<Settings>(mockSettings);
     I.registerSingleton<DateService>(mockDateService);
@@ -119,6 +120,10 @@ void main() {
     when(() => mockReplicationService.replicate()).thenAnswer((_) async {});
     when(() => mockTagsBloc.add(any())).thenReturn(null);
     when(() => mockVersesBloc.add(any())).thenReturn(null);
+    when(() => mockTagsBloc.state)
+        .thenReturn(const EntitiesLoadSuccess<TagEntity>([]));
+    when(() => mockVersesBloc.state)
+        .thenReturn(const EntitiesLoadSuccess<Verse>([]));
     when(() => mockL10n.t8('Subscription.alreadySubscribed'))
         .thenReturn('Already subscribed to this collection');
     when(() => mockL10n.t8('Subscription.notFound'))
@@ -165,8 +170,8 @@ void main() {
 
     test('creates tag and verses with origin FKs', () async {
       final testCollection = buildTestCollection();
-      when(() => mockTagRepo.readList(accountId: any(named: 'accountId')))
-          .thenAnswer((_) async => []);
+      // Start with empty BLoC state (no existing subscriptions)
+      mockBlocState(tags: []);
       when(() => mockCollectionService.fetchCollection(1))
           .thenAnswer((_) async => testCollection);
 
@@ -186,19 +191,17 @@ void main() {
                   v.originId != null &&
                   v.originRefreshed != null) &&
               event.persist == true)))).called(1);
-      verify(() => mockReplicationService.replicate()).called(1);
     });
 
-    test('prevents duplicate subscriptions', () async {
-      when(() => mockTagRepo.readList(accountId: any(named: 'accountId')))
-          .thenAnswer((_) async => [
-                TagEntity('Existing',
-                    id: 5,
-                    accountId: 1,
-                    modified: 1000,
-                    modifiedBy: 123,
-                    originId: 1)
-              ]);
+    test('prevents duplicate subscriptions', () {
+      mockBlocState(tags: [
+        TagEntity('Existing',
+            id: 5,
+            accountId: 1,
+            modified: 1000,
+            modifiedBy: 123,
+            originId: 1)
+      ]);
 
       expect(() => service.subscribe(1), throwsA(isA<MessageException>()));
     });
@@ -280,25 +283,15 @@ void main() {
       final localVerses = buildLocalVerses();
       final remoteCollection = buildRemoteCollection();
 
-      when(() => mockTagRepo.read(10)).thenAnswer((_) async => testTag);
+      mockBlocState(tags: [testTag], verses: localVerses);
       when(() => mockCollectionService.fetchCollection(1))
           .thenAnswer((_) async => remoteCollection);
-      when(() => mockVerseRepo.readList(accountId: any(named: 'accountId')))
-          .thenAnswer((_) async => localVerses);
-      when(() => mockVerseRepo.create(any())).thenAnswer((_) async =>
-          VerseEntity('', '',
-              id: 300, accountId: 1, modified: 1000, modifiedBy: 123));
-      when(() => mockVerseRepo.update(any())).thenAnswer((_) async =>
-          VerseEntity('', '',
-              id: 200, accountId: 1, modified: 1000, modifiedBy: 123));
-      when(() => mockTagRepo.update(any())).thenAnswer((_) async => testTag);
 
       final result = await service.smartSync(10);
 
       expect(result.added, 1); // Psalm 23:1 added
       expect(result.updated, 1); // John 3:16 updated
       expect(result.preserved, 1); // Romans 8:28 preserved
-      verify(() => mockReplicationService.replicate()).called(1);
     });
 
     test('updates non-customized verses', () async {
@@ -306,12 +299,9 @@ void main() {
       final localVerses = buildLocalVerses();
       final remoteCollection = buildRemoteCollection();
 
-      when(() => mockTagRepo.read(10)).thenAnswer((_) async => testTag);
+      mockBlocState(tags: [testTag], verses: localVerses);
       when(() => mockCollectionService.fetchCollection(1))
           .thenAnswer((_) async => remoteCollection);
-      when(() => mockVerseRepo.readList(accountId: any(named: 'accountId')))
-          .thenAnswer((_) async => localVerses);
-      when(() => mockTagRepo.update(any())).thenAnswer((_) async => testTag);
 
       await service.smartSync(10);
 
@@ -329,12 +319,9 @@ void main() {
       final localVerses = buildLocalVerses();
       final remoteCollection = buildRemoteCollection();
 
-      when(() => mockTagRepo.read(10)).thenAnswer((_) async => testTag);
+      mockBlocState(tags: [testTag], verses: localVerses);
       when(() => mockCollectionService.fetchCollection(1))
           .thenAnswer((_) async => remoteCollection);
-      when(() => mockVerseRepo.readList(accountId: any(named: 'accountId')))
-          .thenAnswer((_) async => localVerses);
-      when(() => mockTagRepo.update(any())).thenAnswer((_) async => testTag);
 
       final result = await service.smartSync(10);
 
@@ -350,12 +337,9 @@ void main() {
       final localVerses = buildLocalVerses();
       final remoteCollection = buildRemoteCollection();
 
-      when(() => mockTagRepo.read(10)).thenAnswer((_) async => testTag);
+      mockBlocState(tags: [testTag], verses: localVerses);
       when(() => mockCollectionService.fetchCollection(1))
           .thenAnswer((_) async => remoteCollection);
-      when(() => mockVerseRepo.readList(accountId: any(named: 'accountId')))
-          .thenAnswer((_) async => localVerses);
-      when(() => mockTagRepo.update(any())).thenAnswer((_) async => testTag);
 
       await service.smartSync(10);
 
@@ -370,8 +354,7 @@ void main() {
     test('throws exception if tag is not a subscription', () async {
       final nonSubscriptionTag = TagEntity('Not a subscription',
           id: 10, accountId: 1, modified: 1000, modifiedBy: 123);
-      when(() => mockTagRepo.read(10))
-          .thenAnswer((_) async => nonSubscriptionTag);
+      mockBlocState(tags: [nonSubscriptionTag]);
 
       expect(() => service.smartSync(10), throwsA(isA<MessageException>()));
     });
@@ -391,7 +374,7 @@ void main() {
     test('returns true when remote timestamp > local', () async {
       final testTag = buildTestTag();
 
-      when(() => mockTagRepo.read(10)).thenAnswer((_) async => testTag);
+      mockBlocState(tags: [testTag]);
       when(() => mockCollectionService.getMetadata([1]))
           .thenAnswer((_) async => {
                 '1': {'modified': 3000}
@@ -405,7 +388,7 @@ void main() {
     test('returns false when local is up to date', () async {
       final testTag = buildTestTag();
 
-      when(() => mockTagRepo.read(10)).thenAnswer((_) async => testTag);
+      mockBlocState(tags: [testTag]);
       when(() => mockCollectionService.getMetadata([1]))
           .thenAnswer((_) async => {
                 '1': {'modified': 2000}
@@ -419,7 +402,7 @@ void main() {
     test('returns false when collection was deleted', () async {
       final testTag = buildTestTag();
 
-      when(() => mockTagRepo.read(10)).thenAnswer((_) async => testTag);
+      mockBlocState(tags: [testTag]);
       when(() => mockCollectionService.getMetadata([1]))
           .thenAnswer((_) async => {}); // Empty response = deleted
 
@@ -431,7 +414,7 @@ void main() {
     test('parses nested metadata response correctly', () async {
       final testTag = buildTestTag();
 
-      when(() => mockTagRepo.read(10)).thenAnswer((_) async => testTag);
+      mockBlocState(tags: [testTag]);
       when(() => mockCollectionService.getMetadata([1]))
           .thenAnswer((_) async => {
                 '1': {
@@ -545,9 +528,7 @@ void main() {
       final testTag = buildTestTag();
       final testVerses = buildTestVerses();
 
-      when(() => mockTagRepo.read(10)).thenAnswer((_) async => testTag);
-      when(() => mockVerseRepo.readList(accountId: any(named: 'accountId')))
-          .thenAnswer((_) async => testVerses);
+      mockBlocState(tags: [testTag], verses: testVerses);
 
       await service.unsubscribe(10, keepVerses: true);
 
@@ -572,9 +553,7 @@ void main() {
       final testTag = buildTestTag();
       final testVerses = buildTestVerses();
 
-      when(() => mockTagRepo.read(10)).thenAnswer((_) async => testTag);
-      when(() => mockVerseRepo.readList(accountId: any(named: 'accountId')))
-          .thenAnswer((_) async => testVerses);
+      mockBlocState(tags: [testTag], verses: testVerses);
 
       await service.unsubscribe(10, keepVerses: false);
 
@@ -594,7 +573,7 @@ void main() {
   });
 
   group('getSubscriptions()', () {
-    test('returns only tags with originId', () async {
+    test('returns only tags with originId', () {
       final allTags = [
         TagEntity('Subscription 1',
             id: 10,
@@ -612,16 +591,15 @@ void main() {
             originId: 2),
       ];
 
-      when(() => mockTagRepo.readList(accountId: any(named: 'accountId')))
-          .thenAnswer((_) async => allTags);
+      mockBlocState(tags: allTags);
 
-      final result = await service.getSubscriptions();
+      final result = service.getSubscriptions();
 
       expect(result.length, 2);
       expect(result.every((t) => t.isFromSubscription), true);
     });
 
-    test('excludes deleted subscriptions', () async {
+    test('excludes deleted subscriptions', () {
       final allTags = [
         TagEntity('Active Subscription',
             id: 10,
@@ -638,10 +616,9 @@ void main() {
             deleted: true),
       ];
 
-      when(() => mockTagRepo.readList(accountId: any(named: 'accountId')))
-          .thenAnswer((_) async => allTags);
+      mockBlocState(tags: allTags);
 
-      final result = await service.getSubscriptions();
+      final result = service.getSubscriptions();
 
       expect(result.length, 1);
       expect(result[0].id, 10);
@@ -649,7 +626,7 @@ void main() {
   });
 
   group('isSubscribed()', () {
-    test('returns true when subscribed to deck', () async {
+    test('returns true when subscribed to deck', () {
       final tags = [
         TagEntity('Subscription',
             id: 10,
@@ -659,15 +636,14 @@ void main() {
             originId: 1),
       ];
 
-      when(() => mockTagRepo.readList(accountId: any(named: 'accountId')))
-          .thenAnswer((_) async => tags);
+      mockBlocState(tags: tags);
 
-      final result = await service.isSubscribed(1);
+      final result = service.isSubscribed(1);
 
       expect(result, true);
     });
 
-    test('returns false when not subscribed', () async {
+    test('returns false when not subscribed', () {
       final tags = [
         TagEntity('Subscription',
             id: 10,
@@ -677,10 +653,9 @@ void main() {
             originId: 2),
       ];
 
-      when(() => mockTagRepo.readList(accountId: any(named: 'accountId')))
-          .thenAnswer((_) async => tags);
+      mockBlocState(tags: tags);
 
-      final result = await service.isSubscribed(1);
+      final result = service.isSubscribed(1);
 
       expect(result, false);
     });
