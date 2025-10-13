@@ -11,6 +11,7 @@ import 'package:remem_me/blocs/verses/verses_bloc.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/collection_service.dart';
 import 'package:repository/repository.dart';
+import 'package:rxdart/rxdart.dart';
 
 /// Service for managing collection subscriptions client-side with automatic smart sync.
 ///
@@ -24,26 +25,16 @@ import 'package:repository/repository.dart';
 /// - Automatic smart sync with customization preservation
 /// - Batch metadata checking for efficient update detection
 class SubscriptionService {
-  static SubscriptionService? _instance;
   late CollectionService _collectionService;
+  late EntitiesRepository<TagEntity> _tagRepo;
   late CurrentAccount _currentAccount;
   late TagsBloc _tagsBloc;
   late VersesBloc _versesBloc;
   late UndoBloc _undoBloc;
 
-  factory SubscriptionService() {
-    _instance ??= SubscriptionService._internal();
-    return _instance!;
-  }
-
-  /// Reset singleton instance (for testing only)
-  @visibleForTesting
-  static void resetInstance() {
-    _instance = null;
-  }
-
-  SubscriptionService._internal() {
+  SubscriptionService() {
     _collectionService = I<CollectionService>();
+    _tagRepo = I<EntitiesRepository<TagEntity>>();
     _currentAccount = I<CurrentAccount>();
     _tagsBloc = I<TagsBloc>();
     _versesBloc = I<VersesBloc>();
@@ -81,6 +72,22 @@ class SubscriptionService {
         .toList();
   }
 
+  /// Waits for tags BLoC to reach loaded or failed state.
+  /// Throws MessageException if load fails.
+  Future<void> _waitForTagsLoad() async {
+    await _tagsBloc.stream
+        .startWith(_tagsBloc.state)
+        .firstWhere((state) =>
+            state is EntitiesLoadSuccess<TagEntity> ||
+            state is EntitiesLoadFailure<TagEntity>);
+
+    if (_tagsBloc.state is EntitiesLoadFailure<TagEntity>) {
+      throw MessageException({
+        'messages': [L10n.current.t8('Subscription.notFound')]
+      });
+    }
+  }
+
   /// Creates a subscription to a published collection.
   ///
   /// Fetches the collection from the backend, creates a local TagEntity and
@@ -107,7 +114,13 @@ class SubscriptionService {
     // 1. Fetch collection from public API
     final collection = await _collectionService.fetchCollection(deckId);
 
-    // 2. Create tag locally with origin FK (need tag.id for verses)
+    if (collection.verses.isEmpty) {
+      throw MessageException({
+        'messages': [L10n.current.t8('Subscription.emptyCollection')]
+      });
+    }
+
+    // 2. Create and persist tag to get assigned ID
     final now = DateTime.now().millisecondsSinceEpoch;
     final tag = TagEntity(
       collection.label,
@@ -115,9 +128,12 @@ class SubscriptionService {
       originId: collection.id,
       originRefreshed: now, // Publisher controls
     );
-    _tagsBloc.add(EntitiesAdded<TagEntity>([tag]));
+    final persistedTag = await _tagRepo.create(tag);
 
-    // 3. Create verses locally with origin FKs (BLoC handles persistence)
+    // Notify BLoC with persisted tag (persist: false since already persisted)
+    _tagsBloc.add(EntitiesAdded<TagEntity>([persistedTag], persist: false));
+
+    // 3. Create verses locally with origin FKs (now using persistedTag.id)
     final verses = collection.verses
         .map((verse) => VerseEntity(
               verse.reference,
@@ -128,7 +144,7 @@ class SubscriptionService {
               accountId: account.id,
               originId: verse.id,
               originRefreshed: now, // Publisher controls
-              tags: {tag.id: tag.text},
+              tags: {persistedTag.id: persistedTag.text},
             ))
         .toList();
 
@@ -138,12 +154,12 @@ class SubscriptionService {
 
     // 5. Add undo action
     _undoBloc.add(UndoAdded([
-      Undo(EntityAction.create, <TagEntity>[tag]),
+      Undo(EntityAction.create, <TagEntity>[persistedTag]),
       if (verses.isNotEmpty) Undo(EntityAction.create, verses),
     ]));
 
     return SubscriptionResult(
-      tagId: tag.id,
+      tagId: persistedTag.id,
       versesAdded: verses.length,
       message: 'Subscribed to ${collection.name}',
     );
@@ -162,6 +178,8 @@ class SubscriptionService {
   /// Throws [Exception] if the tag is not a subscription.
   /// Throws [FetchException] if the collection cannot be fetched.
   Future<SyncResult> smartSync(int tagId) async {
+    await _waitForTagsLoad();
+
     final tag = _getTag(tagId);
     if (tag == null) {
       throw MessageException({
@@ -253,12 +271,12 @@ class SubscriptionService {
     final updatedTag = tag.copyWith(originRefreshed: now);
     _tagsBloc.add(EntitiesUpdated<TagEntity>([updatedTag]));
 
-    // Add undo action
+    // Add undo action (reverse order: tag first, then verses)
     _undoBloc.add(UndoAdded([
-      if (newVerses.isNotEmpty) Undo(EntityAction.create, newVerses),
-      if (updatedVerses.isNotEmpty) Undo(EntityAction.update, updatedVerses),
-      if (deletedVerses.isNotEmpty) Undo(EntityAction.update, deletedVerses),
       Undo(EntityAction.update, <TagEntity>[tag]),
+      if (deletedVerses.isNotEmpty) Undo(EntityAction.update, deletedVerses),
+      if (updatedVerses.isNotEmpty) Undo(EntityAction.update, updatedVerses),
+      if (newVerses.isNotEmpty) Undo(EntityAction.create, newVerses),
     ]));
 
     return SyncResult(
@@ -279,6 +297,8 @@ class SubscriptionService {
   /// Throws [Exception] if the tag is not a subscription.
   /// Throws [FetchException] if metadata cannot be fetched.
   Future<bool> hasUpdates(int tagId) async {
+    await _waitForTagsLoad();
+
     final tag = _getTag(tagId);
     if (tag == null) {
       throw MessageException({
@@ -357,6 +377,8 @@ class SubscriptionService {
   ///
   /// Throws [Exception] if the tag is not a subscription.
   Future<void> unsubscribe(int tagId, {bool keepVerses = true}) async {
+    await _waitForTagsLoad();
+
     final tag = _getTag(tagId);
     if (tag == null) {
       throw MessageException({

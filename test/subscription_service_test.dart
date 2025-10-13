@@ -18,6 +18,9 @@ import 'package:repository/repository.dart';
 
 class MockCollectionService extends Mock implements CollectionService {}
 
+class MockTagsRepository extends Mock
+    implements EntitiesRepository<TagEntity> {}
+
 class MockReplicationService extends Mock implements ReplicationService {}
 
 class MockCurrentAccount extends Mock implements CurrentAccount {}
@@ -39,6 +42,7 @@ class MockL10n extends Mock implements L10n {}
 void main() {
   late SubscriptionService service;
   late MockCollectionService mockCollectionService;
+  late MockTagsRepository mockTagRepo;
   late MockReplicationService mockReplicationService;
   late MockCurrentAccount mockCurrentAccount;
   late MockSettings mockSettings;
@@ -90,6 +94,7 @@ void main() {
 
   setUp(() {
     mockCollectionService = MockCollectionService();
+    mockTagRepo = MockTagsRepository();
     mockReplicationService = MockReplicationService();
     mockCurrentAccount = MockCurrentAccount();
     mockSettings = MockSettings();
@@ -103,6 +108,7 @@ void main() {
     // Reset and register dependencies
     I.reset(dispose: false);
     I.registerSingleton<CollectionService>(mockCollectionService);
+    I.registerSingleton<EntitiesRepository<TagEntity>>(mockTagRepo);
     I.registerSingleton<CurrentAccount>(mockCurrentAccount);
     I.registerSingleton<Settings>(mockSettings);
     I.registerSingleton<DateService>(mockDateService);
@@ -124,16 +130,21 @@ void main() {
         .thenReturn(const EntitiesLoadSuccess<TagEntity>([]));
     when(() => mockVersesBloc.state)
         .thenReturn(const EntitiesLoadSuccess<Verse>([]));
+    when(() => mockTagsBloc.stream).thenAnswer((_) =>
+        Stream.value(const EntitiesLoadSuccess<TagEntity>([])));
+    when(() => mockVersesBloc.stream)
+        .thenAnswer((_) => Stream.value(const EntitiesLoadSuccess<Verse>([])));
     when(() => mockL10n.t8('Subscription.alreadySubscribed'))
         .thenReturn('Already subscribed to this collection');
     when(() => mockL10n.t8('Subscription.notFound'))
         .thenReturn('Subscription not found');
+    when(() => mockL10n.t8('Subscription.emptyCollection'))
+        .thenReturn('Collection is empty');
 
     service = SubscriptionService();
   });
 
   tearDown(() {
-    SubscriptionService.resetInstance();
     I.reset(dispose: false);
   });
 
@@ -174,6 +185,14 @@ void main() {
       mockBlocState(tags: []);
       when(() => mockCollectionService.fetchCollection(1))
           .thenAnswer((_) async => testCollection);
+      when(() => mockTagRepo.create(any())).thenAnswer((_) async =>
+          TagEntity('Test Collection',
+              id: 10,
+              accountId: 1,
+              originId: 1,
+              modified: 1000,
+              modifiedBy: 123,
+              originRefreshed: 2000));
 
       final result = await service.subscribe(1);
 
@@ -183,7 +202,7 @@ void main() {
               event.entities.length == 1 &&
               event.entities[0].originId == 1 &&
               event.entities[0].originRefreshed != null &&
-              event.persist == true)))).called(1);
+              event.persist == false)))).called(1);
       verify(() => mockVersesBloc.add(any(
           that: predicate<EntitiesAdded<VerseEntity>>((event) =>
               event.entities.length == 2 &&
