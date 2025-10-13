@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:mocktail/mocktail.dart';
+import 'package:remem_me/blocs/accounts/accounts_bloc.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/blocs/entities/entities_event.dart';
 import 'package:remem_me/blocs/entities/entities_state.dart';
@@ -21,6 +22,9 @@ class MockCollectionService extends Mock implements CollectionService {}
 class MockTagsRepository extends Mock
     implements EntitiesRepository<TagEntity> {}
 
+class MockAccountsRepository extends Mock
+    implements EntitiesRepository<AccountEntity> {}
+
 class MockReplicationService extends Mock implements ReplicationService {}
 
 class MockCurrentAccount extends Mock implements CurrentAccount {}
@@ -35,6 +39,8 @@ class MockTagsBloc extends Mock implements TagsBloc {}
 
 class MockVersesBloc extends Mock implements VersesBloc {}
 
+class MockAccountsBloc extends Mock implements AccountsBloc {}
+
 class MockUndoBloc extends Mock implements UndoBloc {}
 
 class MockL10n extends Mock implements L10n {}
@@ -43,6 +49,7 @@ void main() {
   late SubscriptionService service;
   late MockCollectionService mockCollectionService;
   late MockTagsRepository mockTagRepo;
+  late MockAccountsRepository mockAccountRepo;
   late MockReplicationService mockReplicationService;
   late MockCurrentAccount mockCurrentAccount;
   late MockSettings mockSettings;
@@ -50,6 +57,7 @@ void main() {
   late MockHttpClient mockHttpClient;
   late MockTagsBloc mockTagsBloc;
   late MockVersesBloc mockVersesBloc;
+  late MockAccountsBloc mockAccountsBloc;
   late MockUndoBloc mockUndoBloc;
   late MockL10n mockL10n;
 
@@ -68,12 +76,16 @@ void main() {
         TagEntity('', id: 0, accountId: 0, modified: 0, modifiedBy: 123));
     registerFallbackValue(VerseEntity('', '',
         id: 0, accountId: 0, modified: 0, modifiedBy: 123));
+    registerFallbackValue(
+        AccountEntity('', id: 0, modified: 0, modifiedBy: 123));
     registerFallbackValue(<TagEntity>[]);
     registerFallbackValue(<VerseEntity>[]);
+    registerFallbackValue(<AccountEntity>[]);
     registerFallbackValue(EntitiesAdded<TagEntity>([], persist: false));
     registerFallbackValue(EntitiesAdded<VerseEntity>([]));
     registerFallbackValue(EntitiesUpdated<TagEntity>([]));
     registerFallbackValue(EntitiesUpdated<VerseEntity>([]));
+    registerFallbackValue(EntitiesUpdated<AccountEntity>([]));
     registerFallbackValue(Undo(EntityAction.create, <TagEntity>[
       TagEntity('', id: 0, accountId: 0, modified: 0, modifiedBy: 123)
     ]));
@@ -95,6 +107,7 @@ void main() {
   setUp(() {
     mockCollectionService = MockCollectionService();
     mockTagRepo = MockTagsRepository();
+    mockAccountRepo = MockAccountsRepository();
     mockReplicationService = MockReplicationService();
     mockCurrentAccount = MockCurrentAccount();
     mockSettings = MockSettings();
@@ -102,6 +115,7 @@ void main() {
     mockHttpClient = MockHttpClient();
     mockTagsBloc = MockTagsBloc();
     mockVersesBloc = MockVersesBloc();
+    mockAccountsBloc = MockAccountsBloc();
     mockUndoBloc = MockUndoBloc();
     mockL10n = MockL10n();
 
@@ -109,6 +123,7 @@ void main() {
     I.reset(dispose: false);
     I.registerSingleton<CollectionService>(mockCollectionService);
     I.registerSingleton<EntitiesRepository<TagEntity>>(mockTagRepo);
+    I.registerSingleton<EntitiesRepository<AccountEntity>>(mockAccountRepo);
     I.registerSingleton<CurrentAccount>(mockCurrentAccount);
     I.registerSingleton<Settings>(mockSettings);
     I.registerSingleton<DateService>(mockDateService);
@@ -116,6 +131,7 @@ void main() {
     I.registerSingleton<ReplicationService>(mockReplicationService);
     I.registerSingleton<TagsBloc>(mockTagsBloc);
     I.registerSingleton<VersesBloc>(mockVersesBloc);
+    I.registerSingleton<AccountsBloc>(mockAccountsBloc);
     I.registerSingleton<UndoBloc>(mockUndoBloc);
     I.registerSingleton<L10n>(mockL10n);
 
@@ -126,6 +142,7 @@ void main() {
     when(() => mockReplicationService.replicate()).thenAnswer((_) async {});
     when(() => mockTagsBloc.add(any())).thenReturn(null);
     when(() => mockVersesBloc.add(any())).thenReturn(null);
+    when(() => mockAccountsBloc.add(any())).thenReturn(null);
     when(() => mockTagsBloc.state)
         .thenReturn(const EntitiesLoadSuccess<TagEntity>([]));
     when(() => mockVersesBloc.state)
@@ -209,6 +226,31 @@ void main() {
               event.entities.every((v) =>
                   v.originId != null &&
                   v.originRefreshed != null) &&
+              event.persist == true)))).called(1);
+    });
+
+    test('updates account.importedDecks on subscribe', () async {
+      final testCollection = buildTestCollection();
+      mockBlocState(tags: []);
+
+      when(() => mockCollectionService.fetchCollection(1))
+          .thenAnswer((_) async => testCollection);
+      when(() => mockTagRepo.create(any())).thenAnswer((_) async =>
+          TagEntity('Test Collection',
+              id: 10,
+              accountId: 1,
+              originId: 1,
+              modified: 1000,
+              modifiedBy: 123,
+              originRefreshed: 2000));
+
+      await service.subscribe(1);
+
+      // Verify AccountsBloc was notified with persist: true (default)
+      verify(() => mockAccountsBloc.add(any(
+          that: predicate<EntitiesUpdated<AccountEntity>>((event) =>
+              event.entities.length == 1 &&
+              event.entities[0].importedDecks.contains(1) &&
               event.persist == true)))).called(1);
     });
 

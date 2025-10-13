@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/widgets/collection/collection.dart';
 import 'package:remem_me/widgets/widgets.dart';
+import 'package:remem_me/widgets/button/subscribe_button.dart';
 import 'package:repository/repository.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -22,13 +23,9 @@ class CollectionDetailScreen extends StatelessWidget {
             appBar: AppBar(
               title: Text(state.collection.name),
               actions: [
-                ImportButton(
-                  isEnabled: state.collection.verses.isNotEmpty,
-                  publisher: state.collection.publisher,
-                  onImport: (ctx) {
-                    BlocProvider.of<CollectionDetailBloc>(ctx)
-                        .add(CollectionImported());
-                  },
+                SubscribeButton(
+                  deckId: state.collection.id,
+                  publisherId: state.collection.publisher.id,
                 ),
                 _btnShare(ctx, state),
               ],
