@@ -5,29 +5,22 @@ import 'package:repository/repository.dart';
 /// Shows a confirmation dialog for deleting a tag.
 ///
 /// The dialog message adapts based on tag state:
-/// - Regular tags: Shows verse count
-/// - Published tags: Warns about unpublishing
-/// - Subscribed tags: Notifies about unsubscription
+/// - Regular tags: Shows verse count and clarifies verses won't be deleted
+/// - Published tags: Warns about subscription loss
 ///
 /// Returns true if user confirms deletion, false or null otherwise.
 Future<bool?> showTagDeleteConfirmation({
   required BuildContext context,
   required TagEntity tag,
   required int verseCount,
-  String? publisherName,
-  int? subscriberCount,
 }) {
   final l10n = L10n.of(context);
 
   // Build dynamic message
   String message = l10n.t8('Tag.deleteMessage').replaceAll('{count}', verseCount.toString());
 
-  if (tag.published && subscriberCount != null && subscriberCount > 0) {
+  if (tag.published) {
     message += '\n\n${l10n.t8('Tag.deleteUnpublishWarning')}';
-  }
-
-  if (tag.isFromSubscription && publisherName != null) {
-    message += '\n\n${l10n.t8('Tag.deleteUnsubscribeNotice').replaceAll('{publisher}', publisherName)}';
   }
 
   return showDialog<bool>(

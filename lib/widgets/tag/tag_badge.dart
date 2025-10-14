@@ -58,7 +58,7 @@ class TagBadge extends StatelessWidget {
     } else if (tag.published) {
       return const Icon(Icons.public_rounded);
     } else {
-      return const Icon(Icons.edit_note_rounded);
+      return const Icon(Icons.label_outline);
     }
   }
 

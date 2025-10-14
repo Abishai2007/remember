@@ -23,7 +23,9 @@ class _TagEditDialogState extends EntityFormState<TagEntity, TagEditDialog> {
 
   @override
   Widget build(BuildContext ctx) {
-    final title = widget.entity?.text ?? L10n.of(ctx).t8('Tag.new');
+    final title = widget.entity != null
+        ? L10n.of(ctx).t8('Tag.edit')
+        : L10n.of(ctx).t8('Tag.new');
 
     return AlertDialog(
       title: Text(title),

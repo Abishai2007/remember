@@ -24,8 +24,8 @@ enum TagMenuAction {
   share,
   metrics,
   unpublish,
-  checkUpdates,
-  sync,
+  updateCollection,
+  editDescription,
   viewSource,
 }
 
@@ -46,10 +46,10 @@ extension TagMenuActionInfo on TagMenuAction {
         return Icons.analytics_rounded;
       case TagMenuAction.unpublish:
         return Icons.cloud_off_rounded;
-      case TagMenuAction.checkUpdates:
-        return Icons.refresh_rounded;
-      case TagMenuAction.sync:
+      case TagMenuAction.updateCollection:
         return Icons.sync_rounded;
+      case TagMenuAction.editDescription:
+        return Icons.description_rounded;
       case TagMenuAction.viewSource:
         return Icons.open_in_new_rounded;
     }
@@ -71,10 +71,10 @@ extension TagMenuActionInfo on TagMenuAction {
         return L10n.of(ctx).t8('Tag.viewMetrics');
       case TagMenuAction.unpublish:
         return L10n.of(ctx).t8('Tag.unpublishCollection');
-      case TagMenuAction.checkUpdates:
-        return L10n.of(ctx).t8('Tag.checkForUpdates');
-      case TagMenuAction.sync:
-        return L10n.of(ctx).t8('Tag.syncNow');
+      case TagMenuAction.updateCollection:
+        return L10n.of(ctx).t8('Tag.updateCollection');
+      case TagMenuAction.editDescription:
+        return L10n.of(ctx).t8('Tag.editDescription');
       case TagMenuAction.viewSource:
         return L10n.of(ctx).t8('Tag.viewSource');
     }
@@ -93,6 +93,7 @@ class TagsScreen extends StatefulWidget {
 
 class _TagsScreenState extends State<TagsScreen> {
   Map<int, bool> _updateFlags = {};
+  int? _selectedTagId;
 
   @override
   void initState() {
@@ -203,31 +204,59 @@ class _TagsScreenState extends State<TagsScreen> {
   Widget tagItem(BuildContext ctx, TagEntity tag) {
     return Column(
       children: [
-        ListTile(
-          contentPadding: const EdgeInsets.only(left: 8.0, right: 8.0),
-          tileColor: Theme.of(ctx).colorScheme.surfaceContainerLowest,
-          leading: TagBadge(
-            tag: tag,
-            hasUpdates: _updateFlags[tag.id] ?? false,
-            onTap: () => _showEditDialog(ctx, tag),
+        Builder(
+          builder: (context) => ListTile(
+            contentPadding: const EdgeInsets.only(left: 8.0, right: 8.0),
+            tileColor: _selectedTagId == tag.id
+                ? Theme.of(ctx).colorScheme.surfaceContainerHigh
+                : Theme.of(ctx).colorScheme.surfaceContainerLowest,
+            leading: TagBadge(
+              tag: tag,
+              hasUpdates: _updateFlags[tag.id] ?? false,
+              onTap: () => _showEditDialog(ctx, tag),
+            ),
+            title: Text(tag.text),
+            subtitle: _buildSubtitle(ctx, tag),
+            onTap: () => _showContextMenu(context, tag),
           ),
-          title: Text(tag.text),
-          subtitle: _buildSubtitle(ctx, tag),
-          trailing: _buildPopupMenu(ctx, tag),
-          onTap: () => _showEditDialog(ctx, tag),
         ),
         const VerseDivider(),
       ],
     );
   }
 
-  Widget _buildPopupMenu(BuildContext ctx, TagEntity tag) {
-    return PopupMenuButton<TagMenuAction>(
-      icon: const Icon(Icons.more_vert_rounded),
-      tooltip: L10n.of(ctx).t8('Button.options'),
-      onSelected: (action) => _handleMenuAction(ctx, tag, action),
-      itemBuilder: (context) => _buildMenuItems(context, tag),
+  Future<void> _showContextMenu(BuildContext ctx, TagEntity tag) async {
+    setState(() => _selectedTagId = tag.id);
+
+    final RenderBox? overlay = Overlay.of(ctx).context.findRenderObject() as RenderBox?;
+    final RenderBox? renderBox = ctx.findRenderObject() as RenderBox?;
+
+    if (overlay == null || renderBox == null) {
+      setState(() => _selectedTagId = null);
+      return;
+    }
+
+    final Offset position = renderBox.localToGlobal(Offset.zero, ancestor: overlay);
+    final Size size = renderBox.size;
+
+    final selected = await showMenu<TagMenuAction>(
+      context: ctx,
+      position: RelativeRect.fromLTRB(
+        position.dx,
+        position.dy + size.height / 2,
+        position.dx + size.width,
+        position.dy + size.height,
+      ),
+      constraints: const BoxConstraints(minWidth: 200),
+      items: _buildMenuItems(ctx, tag),
     );
+
+    if (mounted) {
+      setState(() => _selectedTagId = null);
+      if (selected != null) {
+        await _handleMenuAction(ctx, tag, selected);
+      }
+    }
   }
 
   List<PopupMenuEntry<TagMenuAction>> _buildMenuItems(
@@ -241,9 +270,8 @@ class _TagsScreenState extends State<TagsScreen> {
         _buildMenuItem(context, TagMenuAction.delete),
         const PopupMenuDivider(),
         if (_updateFlags[tag.id] ?? false)
-          _buildMenuItem(context, TagMenuAction.sync)
-        else
-          _buildMenuItem(context, TagMenuAction.checkUpdates),
+          _buildMenuItem(context, TagMenuAction.updateCollection),
+        _buildMenuItem(context, TagMenuAction.editDescription),
         _buildMenuItem(context, TagMenuAction.viewSource),
       ]);
     } else if (tag.published) {
@@ -309,11 +337,11 @@ class _TagsScreenState extends State<TagsScreen> {
       case TagMenuAction.unpublish:
         await _showUnpublishConfirmation(ctx, tag);
         break;
-      case TagMenuAction.checkUpdates:
-        await _checkTagForUpdates(ctx, tag);
-        break;
-      case TagMenuAction.sync:
+      case TagMenuAction.updateCollection:
         await _syncTag(ctx, tag);
+        break;
+      case TagMenuAction.editDescription:
+        await _showEditCollectionDialog(ctx, tag);
         break;
       case TagMenuAction.viewSource:
         _navigateToSource(ctx, tag);
@@ -365,8 +393,6 @@ class _TagsScreenState extends State<TagsScreen> {
       context: ctx,
       tag: tag,
       verseCount: verseCount,
-      publisherName: null, // TODO: Get from account/deck metadata
-      subscriberCount: null, // TODO: Get from deck metadata
     );
 
     if (confirmed == true) {
@@ -445,6 +471,43 @@ class _TagsScreenState extends State<TagsScreen> {
     );
   }
 
+  Future<void> _showEditCollectionDialog(BuildContext ctx, TagEntity tag) async {
+    if (!tag.isFromSubscription || tag.originId == null) return;
+
+    final repository = I<DecksRepository>();
+    try {
+      final deck = await repository.read(tag.originId!);
+      if (deck == null) {
+        if (mounted) {
+          ScaffoldMessenger.of(ctx).showSnackBar(
+            SnackBar(content: Text(L10n.of(ctx).t8('Error.notFound'))),
+          );
+        }
+        return;
+      }
+
+      await showDialog<DeckEntity>(
+        context: ctx,
+        builder: (context) => DeckPublishDialog(
+          tagText: tag.text,
+          deck: deck,
+          onSave: (dialogCtx, updatedDeck) async {
+            // For subscribed collections, we only view the deck info
+            // Saving is disabled in the dialog for read-only mode
+            Navigator.of(dialogCtx).pop();
+          },
+          onDelete: null, // No delete option for subscribed collections
+        ),
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(ctx).showSnackBar(
+          SnackBar(content: Text('${L10n.of(ctx).t8('Error.general')}: $e')),
+        );
+      }
+    }
+  }
+
   void _shareTag(BuildContext ctx, TagEntity tag) {
     final subject = '${L10n.of(ctx).t8('Collection.title')}: ${tag.text}';
     Share.share('$subject\n$WEB_URL/collections/${tag.id}');
@@ -459,7 +522,7 @@ class _TagsScreenState extends State<TagsScreen> {
       context: ctx,
       builder: (dialogCtx) => AlertDialog(
         title: Text(L10n.of(dialogCtx).t8('Deck.retract')),
-        content: Text(L10n.of(dialogCtx).t8('Deck.retractConfirmation')),
+        content: Text(L10n.of(dialogCtx).t8('Deck.retractWarning')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogCtx, false),
@@ -487,37 +550,6 @@ class _TagsScreenState extends State<TagsScreen> {
           [tag.copyWith(published: false)],
           persist: false,
         ));
-      }
-    }
-  }
-
-  Future<void> _checkTagForUpdates(BuildContext ctx, TagEntity tag) async {
-    if (!tag.isFromSubscription) return;
-
-    try {
-      final hasUpdates = await I<SubscriptionService>().hasUpdates(tag.originId!);
-
-      if (mounted) {
-        ScaffoldMessenger.of(ctx).showSnackBar(
-          SnackBar(
-            content: Text(hasUpdates
-                ? L10n.of(ctx).t8('Tag.updateAvailable')
-                : L10n.of(ctx).t8('Tag.upToDate')),
-          ),
-        );
-
-        // Update local flag if updates found
-        if (hasUpdates) {
-          setState(() {
-            _updateFlags[tag.id] = true;
-          });
-        }
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(ctx).showSnackBar(
-          SnackBar(content: Text('${L10n.of(ctx).t8('Error.general')}: $e')),
-        );
       }
     }
   }
