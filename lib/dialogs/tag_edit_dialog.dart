@@ -200,7 +200,7 @@ class _TagEditDialogState extends EntityFormState<TagEntity, TagEditDialog> {
     final tag = widget.entity;
     if (tag == null) return;
 
-    final repository = RepositoryProvider.of<DecksRepository>(ctx);
+    final repository = I<DecksRepository>();
     await showDialog<DeckEntity>(
       context: ctx,
       builder: (context) => DeckPublishDialog(
@@ -227,7 +227,7 @@ class _TagEditDialogState extends EntityFormState<TagEntity, TagEditDialog> {
     final tag = widget.entity;
     if (tag == null) return;
 
-    final repository = RepositoryProvider.of<DecksRepository>(ctx);
+    final repository = I<DecksRepository>();
     final deck = await repository.read(tag.id);
     await showDialog<DeckEntity>(
       useRootNavigator: false,
@@ -297,7 +297,7 @@ class _TagEditDialogState extends EntityFormState<TagEntity, TagEditDialog> {
     );
 
     if (confirmed == true && mounted) {
-      final repository = RepositoryProvider.of<DecksRepository>(ctx);
+      final repository = I<DecksRepository>();
       final deck = await repository.read(tag.id);
       if (deck != null) {
         await repository.delete(deck);
