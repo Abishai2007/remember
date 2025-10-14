@@ -6,8 +6,8 @@ import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/verses/verses_event.dart';
 import 'package:remem_me/dialogs/dialogs.dart';
+import 'package:remem_me/services/subscription_service.dart';
 import 'package:repository/repository.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../models/tip.dart';
 import '../paths/paths.dart';
@@ -17,28 +17,70 @@ import '../widgets/widgets.dart';
 /// Navigation endpoint for tag management
 /// Creates a TagScreen
 /// Screen for viewing and managing a list of tags
-class TagsScreen extends StatelessWidget {
+class TagsScreen extends StatefulWidget {
   const TagsScreen({super.key});
+
+  @override
+  State<TagsScreen> createState() => _TagsScreenState();
+}
+
+class _TagsScreenState extends State<TagsScreen> {
+  Map<int, bool> _updateFlags = {};
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkForUpdates();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        appBar: AppBar(
-            titleSpacing: screenSize(context) != ScreenSize.small ? 16.0 : 0.0,
-            title: Text(L10n.of(context).t8('Tags.title')),
-            actions: [
-              if (kIsWeb)
-                IconButton(
-                    tooltip: L10n.of(context).t8('Tags.restore'),
-                    icon: const Icon(Icons.restore_from_trash_rounded),
-                    onPressed: () => BlocProvider.of<NavigationCubit>(context)
-                        .go(TagBinPath())),
-              const HelpButton('labels/'),
-            ]),
-        body: content(context),
-        drawer: screenSize(context) == ScreenSize.small ? NavDrawer() : null,
-        floatingActionButton: _btnAddTag(context),
-        floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat);
+      appBar: AppBar(
+        titleSpacing: screenSize(context) != ScreenSize.small ? 16.0 : 0.0,
+        title: Text(L10n.of(context).t8('Tags.title')),
+        actions: [
+          if (kIsWeb)
+            IconButton(
+              tooltip: L10n.of(context).t8('Tags.restore'),
+              icon: const Icon(Icons.restore_from_trash_rounded),
+              onPressed: () =>
+                  BlocProvider.of<NavigationCubit>(context).go(TagBinPath()),
+            ),
+          const HelpButton('labels/'),
+        ],
+      ),
+      body: content(context),
+      drawer: screenSize(context) == ScreenSize.small ? NavDrawer() : null,
+      floatingActionButton: _btnAddTag(context),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+    );
+  }
+
+  Future<void> _checkForUpdates() async {
+    final authState = I<AuthBloc>().state;
+    if (authState is! AccessRemote) return;
+
+    final tagsState = context.read<TagsBloc>().state;
+    if (tagsState is! EntitiesLoadSuccess<TagEntity>) return;
+
+    final subscriptions =
+        tagsState.items.where((t) => t.isFromSubscription && !t.deleted).toList();
+
+    if (subscriptions.isEmpty) return;
+
+    try {
+      final flags = await I<SubscriptionService>().checkAllForUpdates(subscriptions);
+      if (mounted) {
+        setState(() {
+          _updateFlags = flags;
+        });
+      }
+    } catch (e) {
+      // Silent fail - updates are optional
+    }
   }
 
   Widget content(BuildContext ctx) {
@@ -99,14 +141,17 @@ class TagsScreen extends StatelessWidget {
           tileColor: Theme.of(ctx).colorScheme.surfaceContainerLowest,
           splashColor: Theme.of(ctx).colorScheme.surfaceContainerHigh,
           horizontalTitleGap: 8.0,
-          leading: _btnEditTag(ctx, tag),
+          leading: TagBadge(
+            tag: tag,
+            hasUpdates: _updateFlags[tag.id] ?? false,
+            onTap: () => _showEditDialog(ctx, tag),
+          ),
           title: _tagTitle(ctx, tag),
           onTap: () async => _showEditDialog(ctx, tag),
           trailing: I<AuthBloc>().state is AccessRemote
               ? IntrinsicWidth(
                   child: Row(
                     children: [
-                      _btnPublishTag(ctx, tag),
                       _btnViewCollection(ctx, tag),
                     ],
                   ),
@@ -137,60 +182,44 @@ class TagsScreen extends StatelessWidget {
             : null);
   }
 
-  IconButton _btnPublishTag(BuildContext ctx, TagEntity tag) {
-    return IconButton(
-      tooltip: L10n.of(ctx)
-          .t8(tag.published ? 'Deck.published' : 'Deck.unpublished'),
-      icon:
-          Icon(tag.published ? Icons.public_rounded : Icons.public_off_rounded),
-      onPressed: () =>
-          tag.published ? _updateDeck(ctx, tag) : _createDeck(ctx, tag),
-    );
-  }
-
-  IconButton _btnDeleteTag(BuildContext ctx, TagEntity tag) {
-    return IconButton(
-      tooltip: L10n.of(ctx).t8('Button.delete'),
-      icon: const Icon(Icons.delete_rounded),
-      onPressed: () {
-        BlocProvider.of<TagsBloc>(ctx)
-            .add(EntitiesUpdated<TagEntity>([tag.copyWith(deleted: true)]));
-        BlocProvider.of<VersesBloc>(ctx).add(TagDeleted(tag.id));
-      },
-    );
-  }
-
-  Widget _btnEditTag(BuildContext ctx, TagEntity tag) {
-    return SizedBox(
-      width: kMinInteractiveDimension,
-      child: IconButton(
-        tooltip:
-            '${L10n.of(ctx).t8('Button.edit')}/${L10n.of(ctx).t8('Button.delete')}',
-        icon: const Icon(Icons.edit_rounded),
-        onPressed: () async => _showEditDialog(ctx, tag),
-      ),
-    );
-  }
+  // Removed _btnPublishTag, _btnDeleteTag, _btnEditTag
+  // These are now handled by TagBadge and TagEditDialog
 
   Future<void> _showEditDialog(BuildContext ctx, TagEntity tag) async {
     await showDialog<TagEntity>(
-        context: ctx,
-        builder: (BuildContext context) {
-          final repository = RepositoryProvider.of<TagsRepository>(context);
-          final tagsBloc = BlocProvider.of<TagsBloc>(context);
-          final versesBloc = BlocProvider.of<VersesBloc>(ctx);
-          return TagEditDialog(
-              tag: tag,
-              onSave: (ctx, tag) async {
-                await repository.update(tag);
-                tagsBloc.add(EntitiesUpdated<TagEntity>([tag], persist: false));
-              },
-              onDelete: (ctx, tag) async {
-                tag = await repository.update(tag.copyWith(deleted: true));
-                tagsBloc.add(EntitiesUpdated<TagEntity>([tag], persist: false));
-                versesBloc.add(TagDeleted(tag.id));
-              });
-        });
+      context: ctx,
+      builder: (BuildContext context) {
+        final repository = RepositoryProvider.of<TagsRepository>(context);
+        final tagsBloc = BlocProvider.of<TagsBloc>(context);
+        final versesBloc = BlocProvider.of<VersesBloc>(ctx);
+
+        // Get verse count for this tag
+        final versesState = context.read<VersesBloc>().state;
+        int verseCount = 0;
+        if (versesState is EntitiesLoadSuccess<VerseEntity>) {
+          verseCount = versesState.items
+              .where((v) => v.tags.containsKey(tag.id) && !v.deleted)
+              .length;
+        }
+
+        return TagEditDialog(
+          tag: tag,
+          hasUpdates: _updateFlags[tag.id] ?? false,
+          verseCount: verseCount,
+          publisherName: null, // TODO: Get from account/deck metadata
+          subscriberCount: null, // TODO: Get from deck metadata
+          onSave: (ctx, tag) async {
+            await repository.update(tag);
+            tagsBloc.add(EntitiesUpdated<TagEntity>([tag], persist: false));
+          },
+          onDelete: (ctx, tag) async {
+            tag = await repository.update(tag.copyWith(deleted: true));
+            tagsBloc.add(EntitiesUpdated<TagEntity>([tag], persist: false));
+            versesBloc.add(TagDeleted(tag.id));
+          },
+        );
+      },
+    );
   }
 
   Widget _btnAddTag(BuildContext ctx) {
@@ -213,60 +242,5 @@ class TagsScreen extends StatelessWidget {
         Icons.add_rounded,
       ),
     );
-  }
-
-  Future<void> _createDeck(BuildContext ctx, TagEntity tag) async {
-    final repository = RepositoryProvider.of<DecksRepository>(ctx);
-    await showDialog<DeckEntity>(
-        //useRootNavigator: false,
-        context: ctx,
-        builder: (BuildContext context) => DeckPublishDialog(
-              tagText: tag.text,
-              deck: DeckEntity(id: tag.id, name: tag.text),
-              onSave: (context, deck) async {
-                final tagsBloc = BlocProvider.of<TagsBloc>(ctx);
-                final navigator = Navigator.of(context);
-                await repository.create(deck);
-                tagsBloc.add(EntitiesUpdated<TagEntity>(
-                    [tag.copyWith(published: true)],
-                    persist: false));
-                navigator.pop(); // get navigator from dialog's context
-              },
-              onDelete: (context, deck) async {
-                Navigator.pop(context); // navigator from dialog's context
-              },
-            ));
-  }
-
-  Future<void> _updateDeck(BuildContext ctx, TagEntity tag) async {
-    final repository = RepositoryProvider.of<DecksRepository>(ctx);
-    final deck = await repository.read(tag.id);
-    await showDialog<DeckEntity>(
-        useRootNavigator: false,
-        context: ctx,
-        builder: (BuildContext context) => DeckPublishDialog(
-              tagText: tag.text,
-              deck: deck,
-              onSave: (context, deck) async {
-                await repository.update(deck);
-                BlocProvider.of<TagsBloc>(ctx).add(EntitiesUpdated<TagEntity>(
-                    [tag.copyWith(published: true)],
-                    persist: false));
-                Navigator.of(context).pop(); // navigator from dialog's context
-              },
-              onDelete: (context, deck) async {
-                await repository.delete(deck);
-                BlocProvider.of<TagsBloc>(ctx).add(EntitiesUpdated<TagEntity>(
-                    [tag.copyWith(published: false)],
-                    persist: false));
-                Navigator.of(context).pop(); // navigator from dialog's context
-              },
-            ));
-  }
-
-  void _share(BuildContext ctx, TagEntity tag) {
-    final subject = '${L10n.of(ctx).t8('Collection.title')}: '
-        '${tag.text}';
-    Share.share('$subject\n$WEB_URL/collections/${tag.id}', subject: subject);
   }
 }
