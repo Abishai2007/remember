@@ -94,12 +94,26 @@ class AppTheme {
   static final dialogLight = DialogThemeData(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.0)),
       shadowColor: AppColorScheme.light.outline,
-      backgroundColor: AppColorScheme.light.surfaceContainerLow);
+      backgroundColor: AppColorScheme.light.surfaceContainerLow,
+      titleTextStyle: TextStyle(
+        fontSize: 20.0,
+        fontWeight: FontWeight.w500,
+        letterSpacing: 0.15,
+        fontFamily: FontType.Sans.name,
+        color: AppColorScheme.light.onSurface,
+      ));
 
   static final dialogDark = DialogThemeData(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.0)),
       shadowColor: AppColorScheme.dark.surface,
-      backgroundColor: AppColorScheme.dark.surfaceContainerLow);
+      backgroundColor: AppColorScheme.dark.surfaceContainerLow,
+      titleTextStyle: TextStyle(
+        fontSize: 20.0,
+        fontWeight: FontWeight.w500,
+        letterSpacing: 0.15,
+        fontFamily: FontType.Sans.name,
+        color: AppColorScheme.dark.onSurface,
+      ));
 
   static final inputDecorationLight = InputDecorationTheme(
     isDense: true,
@@ -127,8 +141,8 @@ class AppTheme {
   );
 
   static final textLight =
-      Typography.blackMountainView.apply(fontFamily: 'Sans');
+      Typography.blackMountainView.apply(fontFamily: FontType.Sans.name);
 
   static final textDark =
-      Typography.whiteMountainView.apply(fontFamily: 'Sans');
+      Typography.whiteMountainView.apply(fontFamily: FontType.Sans.name);
 }
