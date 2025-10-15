@@ -77,7 +77,7 @@ class _DeckPublishDialogState
             IconButton.filled(
               tooltip: L10n.of(ctx).t8('Deck.publish'),
               icon: Icon(
-                Icons.publish_rounded,
+                Icons.public_rounded,
               ),
               onPressed: saveForm,
             ),

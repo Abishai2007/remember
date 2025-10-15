@@ -134,13 +134,15 @@ class _TagsScreenState extends State<TagsScreen> {
     final tagsState = context.read<TagsBloc>().state;
     if (tagsState is! EntitiesLoadSuccess<TagEntity>) return;
 
-    final subscriptions =
-        tagsState.items.where((t) => t.isFromSubscription && !t.deleted).toList();
+    final subscriptions = tagsState.items
+        .where((t) => t.isFromSubscription && !t.deleted)
+        .toList();
 
     if (subscriptions.isEmpty) return;
 
     try {
-      final flags = await I<SubscriptionService>().checkAllForUpdates(subscriptions);
+      final flags =
+          await I<SubscriptionService>().checkAllForUpdates(subscriptions);
       if (mounted) {
         setState(() {
           _updateFlags = flags;
@@ -228,7 +230,8 @@ class _TagsScreenState extends State<TagsScreen> {
   Future<void> _showContextMenu(BuildContext ctx, TagEntity tag) async {
     setState(() => _selectedTagId = tag.id);
 
-    final RenderBox? overlay = Overlay.of(ctx).context.findRenderObject() as RenderBox?;
+    final RenderBox? overlay =
+        Overlay.of(ctx).context.findRenderObject() as RenderBox?;
     final RenderBox? renderBox = ctx.findRenderObject() as RenderBox?;
 
     if (overlay == null || renderBox == null) {
@@ -236,7 +239,8 @@ class _TagsScreenState extends State<TagsScreen> {
       return;
     }
 
-    final Offset position = renderBox.localToGlobal(Offset.zero, ancestor: overlay);
+    final Offset position =
+        renderBox.localToGlobal(Offset.zero, ancestor: overlay);
     final Size size = renderBox.size;
 
     final selected = await showMenu<TagMenuAction>(
@@ -403,7 +407,8 @@ class _TagsScreenState extends State<TagsScreen> {
         } catch (e) {
           if (mounted) {
             ScaffoldMessenger.of(ctx).showSnackBar(
-              SnackBar(content: Text('${L10n.of(ctx).t8('Error.general')}: $e')),
+              SnackBar(
+                  content: Text('${L10n.of(ctx).t8('Error.general')}: $e')),
             );
           }
         }
@@ -471,7 +476,8 @@ class _TagsScreenState extends State<TagsScreen> {
     );
   }
 
-  Future<void> _showEditCollectionDialog(BuildContext ctx, TagEntity tag) async {
+  Future<void> _showEditCollectionDialog(
+      BuildContext ctx, TagEntity tag) async {
     if (!tag.isFromSubscription || tag.originId == null) return;
 
     final repository = I<DecksRepository>();
@@ -517,7 +523,8 @@ class _TagsScreenState extends State<TagsScreen> {
     I<NavigationCubit>().go(CollectionDetailPath(id: tag.id));
   }
 
-  Future<void> _showUnpublishConfirmation(BuildContext ctx, TagEntity tag) async {
+  Future<void> _showUnpublishConfirmation(
+      BuildContext ctx, TagEntity tag) async {
     ConfirmDialog(
       titleL10nKey: 'Deck.retract',
       confirmL10nKey: 'Deck.retract',
@@ -571,7 +578,8 @@ class _TagsScreenState extends State<TagsScreen> {
 
   void _navigateToSource(BuildContext ctx, TagEntity tag) {
     if (!tag.isFromSubscription) return;
-    I<NavigationCubit>().go(CollectionDetailPath(id: tag.originId!));
+    I<NavigationCubit>()
+        .go(CollectionDetailPath(id: tag.originId!, parent: TagsPath()));
   }
 
   Widget _btnAddTag(BuildContext ctx) {
