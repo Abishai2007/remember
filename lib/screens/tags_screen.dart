@@ -45,7 +45,7 @@ extension TagMenuActionInfo on TagMenuAction {
       case TagMenuAction.metrics:
         return Icons.analytics_rounded;
       case TagMenuAction.unpublish:
-        return Icons.cloud_off_rounded;
+        return Icons.public_off_rounded;
       case TagMenuAction.updateCollection:
         return Icons.sync_rounded;
       case TagMenuAction.editDescription:
@@ -287,6 +287,7 @@ class _TagsScreenState extends State<TagsScreen> {
         _buildMenuItem(context, TagMenuAction.update),
         _buildMenuItem(context, TagMenuAction.share),
         _buildMenuItem(context, TagMenuAction.metrics),
+        _buildMenuItem(context, TagMenuAction.viewSource),
         const PopupMenuDivider(),
         _buildMenuItem(context, TagMenuAction.unpublish),
       ]);
@@ -577,9 +578,9 @@ class _TagsScreenState extends State<TagsScreen> {
   }
 
   void _navigateToSource(BuildContext ctx, TagEntity tag) {
-    if (!tag.isFromSubscription) return;
+    final collectionId = tag.isFromSubscription ? tag.originId! : tag.id;
     I<NavigationCubit>()
-        .go(CollectionDetailPath(id: tag.originId!, parent: TagsPath()));
+        .go(CollectionDetailPath(id: collectionId, parent: TagsPath()));
   }
 
   Widget _btnAddTag(BuildContext ctx) {

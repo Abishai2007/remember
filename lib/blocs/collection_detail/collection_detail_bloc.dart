@@ -122,6 +122,7 @@ class CollectionDetailBloc
           versesLoaded: totalVerses,
           totalVerses: totalVerses);
     } on FetchException {
+      MessageService().warn(L10n.current.t8('Collection.notAvailable'));
       I<NavigationCubit>().go(CollectionsPath());
       yield CollectionDetailLoadInProgress(event.id);
     }

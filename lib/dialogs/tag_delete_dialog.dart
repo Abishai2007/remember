@@ -21,6 +21,8 @@ Future<bool?> showTagDeleteConfirmation({
 
   if (tag.published) {
     message += '\n\n${l10n.t8('Tag.deleteUnpublishWarning')}';
+  } else if (tag.isFromSubscription) {
+    message += '\n\n${l10n.t8('Tag.deleteSubscriptionWarning')}';
   }
 
   return showDialog<bool>(
