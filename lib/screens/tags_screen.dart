@@ -280,7 +280,6 @@ class _TagsScreenState extends State<TagsScreen> {
         const PopupMenuDivider(),
         if (_updateFlags[tag.id] ?? false)
           _buildMenuItem(context, TagMenuAction.updateCollection),
-        _buildMenuItem(context, TagMenuAction.editDescription),
         _buildMenuItem(context, TagMenuAction.viewSource),
       ]);
     } else if (tag.published) {
