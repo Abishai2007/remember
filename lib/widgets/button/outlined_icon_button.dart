@@ -23,7 +23,7 @@ class OutlinedIconButton extends StatelessWidget {
             child: Ink(
                 decoration: BoxDecoration(
                     border: Border.all(
-                        color: color ?? Theme.of(context).iconTheme.color!,
+                        color: color ?? Theme.of(context).colorScheme.outline,
                         width: 1.5),
                     color: Colors.transparent,
                     borderRadius: BorderRadius.circular(50.0)), //<-- SEE HERE
@@ -36,6 +36,6 @@ class OutlinedIconButton extends StatelessWidget {
                         padding: const EdgeInsets.all(10.0),
                         child: Icon(icon,
                             color: color ??
-                                Theme.of(context).iconTheme.color!))))));
+                                Theme.of(context).colorScheme.outline))))));
   }
 }

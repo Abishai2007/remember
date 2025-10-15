@@ -49,9 +49,9 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
           if (isUpdating) const Positioned.fill(child: LoadingIndicator()),
         ]),
         actions: <Widget>[
-          IconButton(
+          IconButton.filledTonal(
               tooltip: L10n.of(ctx).t8('Tag.add'),
-              icon: const Icon(Icons.new_label_outlined),
+              icon: Icon(Icons.new_label_outlined),
               onPressed: () async {
                 await showDialog<TagEntity>(
                     context: ctx,
@@ -67,11 +67,11 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
                           });
                         }));
               }),
-          IconButton(
+          IconButton.filled(
               tooltip: L10n.of(ctx).t8('Button.save'),
               icon: Icon(
                 Icons.save_rounded,
-                color: Theme.of(ctx).colorScheme.primary,
+                //color: Theme.of(ctx).colorScheme.primary,
               ),
               onPressed: () async {
                 if (values != null) {

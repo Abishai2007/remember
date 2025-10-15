@@ -174,7 +174,7 @@ class FlipToolbar extends StatelessWidget {
                   icon: Icons.flip_rounded,
                   color: run.quizzing
                       ? Theme.of(ctx).colorScheme.primary
-                      : Theme.of(ctx).iconTheme.color,
+                      : Theme.of(ctx).colorScheme.onSurfaceVariant,
                   onPressed: run.flipping ? null : () => _flip(),
                 )
         ]),

@@ -10,7 +10,6 @@ class AppTheme {
       .copyWith(
     pageTransitionsTheme: pageTransitions,
     appBarTheme: appBar,
-    iconTheme: IconThemeData(color: AppColorScheme.light.outline),
     listTileTheme: listTileLight,
     drawerTheme: drawer,
     floatingActionButtonTheme: fab,
@@ -27,7 +26,6 @@ class AppTheme {
       .copyWith(
     pageTransitionsTheme: pageTransitions,
     appBarTheme: appBar,
-    iconTheme: IconThemeData(color: AppColorScheme.dark.outline),
     listTileTheme: listTileDark,
     drawerTheme: drawer,
     floatingActionButtonTheme: fab,
