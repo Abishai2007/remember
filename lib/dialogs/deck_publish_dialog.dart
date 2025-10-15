@@ -74,28 +74,10 @@ class _DeckPublishDialogState
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            if (widget.entity != null)
-              IconButton.filledTonal(
-                style: IconButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.tertiaryContainer,
-                  foregroundColor: Theme.of(context).colorScheme.tertiary,
-                ),
-                tooltip: L10n.of(ctx).t8('Deck.retract'),
-                icon: const Icon(Icons.public_off_rounded),
-                onPressed: () {
-                  ConfirmDialog(
-                    titleL10nKey: 'Deck.retract',
-                    confirmL10nKey: 'Deck.retract',
-                    summaryL10nKey: 'Deck.retractWarning',
-                    onConfirm: deleteEntity,
-                  ).show(ctx);
-                },
-              ),
-            Expanded(child: SizedBox.shrink()),
             IconButton.filled(
               tooltip: L10n.of(ctx).t8('Deck.publish'),
               icon: Icon(
-                Icons.public_rounded,
+                Icons.publish_rounded,
               ),
               onPressed: saveForm,
             ),

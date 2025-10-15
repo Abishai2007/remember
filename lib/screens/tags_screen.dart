@@ -39,7 +39,7 @@ extension TagMenuActionInfo on TagMenuAction {
       case TagMenuAction.publish:
         return Icons.public_rounded;
       case TagMenuAction.update:
-        return Icons.sync_rounded;
+        return Icons.edit_note_rounded;
       case TagMenuAction.share:
         return Icons.share_rounded;
       case TagMenuAction.metrics:
@@ -58,7 +58,7 @@ extension TagMenuActionInfo on TagMenuAction {
   String l10nKey(BuildContext ctx) {
     switch (this) {
       case TagMenuAction.edit:
-        return L10n.of(ctx).t8('Button.edit');
+        return L10n.of(ctx).t8('Tag.editLabel');
       case TagMenuAction.delete:
         return L10n.of(ctx).t8('Button.delete');
       case TagMenuAction.publish:
@@ -518,40 +518,24 @@ class _TagsScreenState extends State<TagsScreen> {
   }
 
   Future<void> _showUnpublishConfirmation(BuildContext ctx, TagEntity tag) async {
-    final confirmed = await showDialog<bool>(
-      context: ctx,
-      builder: (dialogCtx) => AlertDialog(
-        title: Text(L10n.of(dialogCtx).t8('Deck.retract')),
-        content: Text(L10n.of(dialogCtx).t8('Deck.retractWarning')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogCtx, false),
-            child: Text(L10n.of(dialogCtx).t8('Button.cancel')),
-          ),
-          TextButton(
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(dialogCtx).colorScheme.error,
-            ),
-            onPressed: () => Navigator.pop(dialogCtx, true),
-            child: Text(L10n.of(dialogCtx).t8('Deck.retract')),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed == true) {
-      final repository = I<DecksRepository>();
-      final deck = await repository.read(tag.id);
-      if (deck != null) {
-        await repository.delete(deck);
-      }
-      if (mounted) {
-        BlocProvider.of<TagsBloc>(ctx).add(EntitiesUpdated<TagEntity>(
-          [tag.copyWith(published: false)],
-          persist: false,
-        ));
-      }
-    }
+    ConfirmDialog(
+      titleL10nKey: 'Deck.retract',
+      confirmL10nKey: 'Deck.retract',
+      summaryL10nKey: 'Deck.retractWarning',
+      onConfirm: () async {
+        final repository = I<DecksRepository>();
+        final deck = await repository.read(tag.id);
+        if (deck != null) {
+          await repository.delete(deck);
+        }
+        if (mounted) {
+          BlocProvider.of<TagsBloc>(ctx).add(EntitiesUpdated<TagEntity>(
+            [tag.copyWith(published: false)],
+            persist: false,
+          ));
+        }
+      },
+    ).show(ctx);
   }
 
   Future<void> _syncTag(BuildContext ctx, TagEntity tag) async {
