@@ -182,6 +182,7 @@ void main() {
             fontType: FontType.Serif,
           ),
           created: LocalDate(2024, 1, 1),
+          modified: 1000,
           verses: [
             Verse.fromEntity(
               VerseEntity('John 3:16', 'For God so loved the world',
@@ -320,20 +321,21 @@ void main() {
             fontType: FontType.Serif,
           ),
           created: LocalDate(2024, 1, 1),
+          modified: 3000,
           verses: [
             Verse.fromEntity(
               VerseEntity('John 3:16', 'New passage from publisher',
-                  id: 100, accountId: 0, modified: 1000),
+                  id: 100, accountId: 0, modified: 3000),
               rank: 1,
             ),
             Verse.fromEntity(
               VerseEntity('Romans 8:28', 'Updated passage',
-                  id: 101, accountId: 0, modified: 1000),
+                  id: 101, accountId: 0, modified: 3000),
               rank: 2,
             ),
             Verse.fromEntity(
               VerseEntity('Psalm 23:1', 'New verse added',
-                  id: 102, accountId: 0, modified: 1000),
+                  id: 102, accountId: 0, modified: 3000),
               rank: 3,
             ),
           ],
