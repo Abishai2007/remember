@@ -51,7 +51,8 @@ class _DeckPublishDialogState
                   Row(
                     children: [
                       SizedBox(width: 12.0),
-                      Icon(Icons.label_rounded),
+                      Icon(Icons.label_rounded,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant),
                       SizedBox(width: 12.0),
                       Text(
                         widget.tagText,
@@ -74,7 +75,11 @@ class _DeckPublishDialogState
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
             if (widget.entity != null)
-              IconButton(
+              IconButton.filledTonal(
+                style: IconButton.styleFrom(
+                  backgroundColor: Theme.of(context).colorScheme.tertiaryContainer,
+                  foregroundColor: Theme.of(context).colorScheme.tertiary,
+                ),
                 tooltip: L10n.of(ctx).t8('Deck.retract'),
                 icon: const Icon(Icons.public_off_rounded),
                 onPressed: () {
@@ -87,11 +92,10 @@ class _DeckPublishDialogState
                 },
               ),
             Expanded(child: SizedBox.shrink()),
-            IconButton(
+            IconButton.filled(
               tooltip: L10n.of(ctx).t8('Deck.publish'),
               icon: Icon(
                 Icons.public_rounded,
-                color: Theme.of(ctx).colorScheme.primary,
               ),
               onPressed: saveForm,
             ),

@@ -48,7 +48,7 @@ class CollectionsScreen extends StatelessWidget {
         if (isAccountRemote)
           IconButton(
             tooltip: L10n.of(ctx).t8('Deck.publish'),
-            icon: const Icon(Icons.publish_rounded),
+            icon: const Icon(Icons.public_rounded),
             onPressed: () => I<NavigationCubit>().go(TagsPath()),
           ),
         IconButton(

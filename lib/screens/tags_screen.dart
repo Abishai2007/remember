@@ -37,7 +37,7 @@ extension TagMenuActionInfo on TagMenuAction {
       case TagMenuAction.delete:
         return Icons.delete_rounded;
       case TagMenuAction.publish:
-        return Icons.upload_rounded;
+        return Icons.public_rounded;
       case TagMenuAction.update:
         return Icons.sync_rounded;
       case TagMenuAction.share:
