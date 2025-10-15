@@ -32,8 +32,8 @@ class TagBadge extends StatelessWidget {
     }
 
     return SizedBox(
-      width: 56,
-      height: 56,
+      width: 48,
+      height: 48,
       child: Stack(
         children: [
           IconButton(
@@ -64,9 +64,9 @@ class TagBadge extends StatelessWidget {
 
   Color _getBackgroundColor(BuildContext context) {
     if (tag.isFromSubscription) {
-      return Theme.of(context).colorScheme.primaryContainer;
+      return Theme.of(context).colorScheme.tertiaryContainer;
     } else if (tag.published) {
-      return Theme.of(context).colorScheme.secondaryContainer;
+      return Theme.of(context).colorScheme.primaryContainer;
     } else {
       return Theme.of(context).colorScheme.surfaceContainerHighest;
     }
@@ -74,9 +74,9 @@ class TagBadge extends StatelessWidget {
 
   Color _getIconColor(BuildContext context) {
     if (tag.isFromSubscription) {
-      return Theme.of(context).colorScheme.primary;
+      return Theme.of(context).colorScheme.tertiary;
     } else if (tag.published) {
-      return Theme.of(context).colorScheme.secondary;
+      return Theme.of(context).colorScheme.primary;
     } else {
       return Theme.of(context)
           .colorScheme
@@ -105,7 +105,7 @@ class TagBadge extends StatelessWidget {
         width: 8,
         height: 8,
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.tertiary,
+          color: Theme.of(context).colorScheme.secondary,
           shape: BoxShape.circle,
           border: Border.all(
             color: Theme.of(context).colorScheme.surface,

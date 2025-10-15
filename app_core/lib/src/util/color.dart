@@ -78,6 +78,37 @@ class AppColor {
 }
 
 class AppColorScheme {
+  // Generate tonal palettes for container colors (light theme)
+  static final _lightPrimaryPalette = ColorScheme.fromSeed(
+    seedColor: AppColor.dark,
+    brightness: Brightness.light,
+  );
+
+  static final _lightSecondaryPalette = ColorScheme.fromSeed(
+    seedColor: FlatDark.amber,
+    brightness: Brightness.light,
+  );
+
+  static final _lightTertiaryPalette = ColorScheme.fromSeed(
+    seedColor: FlatDark.indigo,
+    brightness: Brightness.light,
+  );
+
+  // Generate tonal palettes for container colors (dark theme)
+  static final _darkPrimaryPalette = ColorScheme.fromSeed(
+    seedColor: AppColor.light,
+    brightness: Brightness.dark,
+  );
+
+  static final _darkSecondaryPalette = ColorScheme.fromSeed(
+    seedColor: Flat.amber,
+    brightness: Brightness.dark,
+  );
+
+  static final _darkTertiaryPalette = ColorScheme.fromSeed(
+    seedColor: Flat.blue,
+    brightness: Brightness.dark,
+  );
 
   static final light = ColorScheme.fromSeed(
     seedColor: FlatDark.grey,
@@ -85,10 +116,16 @@ class AppColorScheme {
     brightness: Brightness.light,
     primary: AppColor.dark,
     primaryFixed: AppColor.dark,
+    primaryContainer: _lightPrimaryPalette.primaryContainer,
+    onPrimaryContainer: _lightPrimaryPalette.onPrimaryContainer,
     secondary: FlatDark.amber,
     secondaryFixed: Flat.amber,
+    secondaryContainer: _lightSecondaryPalette.primaryContainer,
+    onSecondaryContainer: _lightSecondaryPalette.onPrimaryContainer,
     tertiary: FlatDark.indigo,
     tertiaryFixed: Flat.indigo,
+    tertiaryContainer: _lightTertiaryPalette.primaryContainer,
+    onTertiaryContainer: _lightTertiaryPalette.onPrimaryContainer,
     error: FlatDark.indigo,
   );
 
@@ -98,10 +135,16 @@ class AppColorScheme {
     brightness: Brightness.dark,
     primary: AppColor.light,
     primaryFixed: AppColor.dark,
+    primaryContainer: _darkPrimaryPalette.primaryContainer,
+    onPrimaryContainer: _darkPrimaryPalette.onPrimaryContainer,
     secondary: Flat.amber,
     secondaryFixed: FlatDark.amber,
+    secondaryContainer: _darkSecondaryPalette.primaryContainer,
+    onSecondaryContainer: _darkSecondaryPalette.onPrimaryContainer,
     tertiary: Flat.blue,
     tertiaryFixed: FlatDark.blue,
+    tertiaryContainer: _darkTertiaryPalette.primaryContainer,
+    onTertiaryContainer: _darkTertiaryPalette.onPrimaryContainer,
     error: Flat.blue,
   );
 }
