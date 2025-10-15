@@ -315,7 +315,11 @@ class _TagsScreenState extends State<TagsScreen> {
       value: action,
       child: Row(
         children: [
-          Icon(action.icon, size: 20),
+          Icon(
+            action.icon,
+            size: 20,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
           const SizedBox(width: 12),
           Text(action.l10nKey(context)),
         ],
