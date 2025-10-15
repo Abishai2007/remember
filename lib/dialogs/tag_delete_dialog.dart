@@ -28,17 +28,21 @@ Future<bool?> showTagDeleteConfirmation({
     builder: (ctx) => AlertDialog(
       title: Text(l10n.t8('Tag.deleteConfirmation').replaceAll('{name}', tag.text)),
       content: Text(message),
+      actionsAlignment: MainAxisAlignment.spaceBetween,
       actions: [
         TextButton(
+          style: TextButton.styleFrom(
+            foregroundColor: Theme.of(ctx).textTheme.bodySmall!.color,
+          ),
           onPressed: () => Navigator.pop(ctx, false),
-          child: Text(l10n.t8('Button.cancel')),
+          child: Text(l10n.t8('Button.cancel').toUpperCase()),
         ),
         TextButton(
           style: TextButton.styleFrom(
             foregroundColor: Theme.of(ctx).colorScheme.error,
           ),
           onPressed: () => Navigator.pop(ctx, true),
-          child: Text(l10n.t8('Button.delete')),
+          child: Text(l10n.t8('Button.delete').toUpperCase()),
         ),
       ],
     ),

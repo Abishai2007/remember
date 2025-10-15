@@ -44,13 +44,10 @@ class _TagEditDialogState extends EntityFormState<TagEntity, TagEditDialog> {
         ),
       ),
       actions: <Widget>[
-        TextButton(
-          onPressed: () => Navigator.of(ctx).pop(),
-          child: Text(L10n.of(ctx).t8('Button.cancel')),
-        ),
-        FilledButton(
+        IconButton.filled(
+          tooltip: L10n.of(ctx).t8('Button.save'),
+          icon: Icon(Icons.save_rounded),
           onPressed: saveForm,
-          child: Text(L10n.of(ctx).t8('Button.save')),
         ),
       ],
     );

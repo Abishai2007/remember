@@ -29,10 +29,12 @@ class _DeleteOldScoresDialogState extends BaseFormState<DeleteOldScoresDialog> {
             ])),
         actions: <Widget>[
           TextButton(
-              style: TextButton.styleFrom(padding: const EdgeInsets.all(16.0)),
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.all(16.0),
+                foregroundColor: Theme.of(ctx).colorScheme.error,
+              ),
               onPressed: _saveAndPop,
-              child:
-                  Text(L10n.of(ctx).t8('Button.delete').toUpperCase())),
+              child: Text(L10n.of(ctx).t8('Button.delete').toUpperCase())),
         ]);
   }
 
@@ -64,7 +66,8 @@ class _DeleteOldScoresDialogState extends BaseFormState<DeleteOldScoresDialog> {
           l10nKey: 'Scores.deleteOld.field',
           l10nKeySummary: 'Scores.deleteOld.summary',
           iconData: Icons.delete_sweep_rounded,
-          initialValue: LocalDate.today() - 49, // Default to 49 days ago
+          initialValue: LocalDate.today() - 49,
+          // Default to 49 days ago
           onSaved: (value) => _cutoffDate = value,
           onFieldSubmitted: (_) => _saveAndPop(),
           validator: Validators.required(ctx),

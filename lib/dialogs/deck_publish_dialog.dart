@@ -6,6 +6,7 @@ import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository/repository.dart';
 
 import '../util/build_context.dart';
+import 'confirm_dialog.dart';
 
 class DeckPublishDialog extends EntityForm<DeckEntity> {
   final String tagText;
@@ -76,7 +77,14 @@ class _DeckPublishDialogState
               IconButton(
                 tooltip: L10n.of(ctx).t8('Deck.retract'),
                 icon: const Icon(Icons.public_off_rounded),
-                onPressed: deleteEntity,
+                onPressed: () {
+                  ConfirmDialog(
+                    titleL10nKey: 'Deck.retract',
+                    confirmL10nKey: 'Deck.retract',
+                    summaryL10nKey: 'Deck.retractWarning',
+                    onConfirm: deleteEntity,
+                  ).show(ctx);
+                },
               ),
             Expanded(child: SizedBox.shrink()),
             IconButton(
