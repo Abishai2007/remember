@@ -13,6 +13,7 @@ import 'package:share_plus/share_plus.dart';
 import '../models/tip.dart';
 import '../paths/paths.dart';
 import '../util/build_context.dart';
+import '../util/platform_channel_guard.dart';
 import '../widgets/widgets.dart';
 
 // Menu actions for tag management
@@ -141,9 +142,13 @@ class _TagsScreenState extends State<TagsScreen> {
     if (subscriptions.isEmpty) return;
 
     try {
-      final flags =
-          await I<SubscriptionService>().checkAllForUpdates(subscriptions);
-      if (mounted) {
+      final flags = await PlatformChannelGuard.execute<Map<int, bool>>(
+        'subscription.checkAllForUpdates',
+        () async => await I<SubscriptionService>().checkAllForUpdates(subscriptions),
+        timeout: const Duration(seconds: 10),
+        fallbackValue: {},
+      );
+      if (mounted && flags != null) {
         setState(() {
           _updateFlags = flags;
         });
@@ -405,12 +410,13 @@ class _TagsScreenState extends State<TagsScreen> {
         // Implicit unsubscribe (keeps verses by default)
         try {
           await I<SubscriptionService>().unsubscribe(tag.id, keepVerses: true);
+        } on MessageException catch (e) {
+          if (mounted) {
+            MessageService().warn(e.messages['messages']!.join('\n'));
+          }
         } catch (e) {
           if (mounted) {
-            ScaffoldMessenger.of(ctx).showSnackBar(
-              SnackBar(
-                  content: Text('${L10n.of(ctx).t8('Error.general')}: $e')),
-            );
+            MessageService().warn(L10n.of(ctx).t8('Error.general'));
           }
         }
       } else {
@@ -486,9 +492,7 @@ class _TagsScreenState extends State<TagsScreen> {
       final deck = await repository.read(tag.originId!);
       if (deck == null) {
         if (mounted) {
-          ScaffoldMessenger.of(ctx).showSnackBar(
-            SnackBar(content: Text(L10n.of(ctx).t8('Error.notFound'))),
-          );
+          MessageService().warn(L10n.of(ctx).t8('Error.notFound'));
         }
         return;
       }
@@ -506,11 +510,13 @@ class _TagsScreenState extends State<TagsScreen> {
           onDelete: null, // No delete option for subscribed collections
         ),
       );
+    } on MessageException catch (e) {
+      if (mounted) {
+        MessageService().warn(e.messages['messages']!.join('\n'));
+      }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(ctx).showSnackBar(
-          SnackBar(content: Text('${L10n.of(ctx).t8('Error.general')}: $e')),
-        );
+        MessageService().warn(L10n.of(ctx).t8('Error.general'));
       }
     }
   }
@@ -553,14 +559,10 @@ class _TagsScreenState extends State<TagsScreen> {
       final result = await I<SubscriptionService>().smartSync(tag.id);
 
       if (mounted) {
-        ScaffoldMessenger.of(ctx).showSnackBar(
-          SnackBar(
-            content: Text(
-              '${result.added} ${L10n.of(ctx).t8('Subscription.new')}, '
-              '${result.updated} ${L10n.of(ctx).t8('Subscription.updated')}, '
-              '${result.preserved} ${L10n.of(ctx).t8('Subscription.preserved')}',
-            ),
-          ),
+        MessageService().info(
+          '${result.added} ${L10n.of(ctx).t8('Subscription.new')}, '
+          '${result.updated} ${L10n.of(ctx).t8('Subscription.updated')}, '
+          '${result.preserved} ${L10n.of(ctx).t8('Subscription.preserved')}',
         );
 
         // Clear update flag after successful sync
@@ -568,11 +570,13 @@ class _TagsScreenState extends State<TagsScreen> {
           _updateFlags[tag.id] = false;
         });
       }
+    } on MessageException catch (e) {
+      if (mounted) {
+        MessageService().warn(e.messages['messages']!.join('\n'));
+      }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(ctx).showSnackBar(
-          SnackBar(content: Text('${L10n.of(ctx).t8('Error.general')}: $e')),
-        );
+        MessageService().warn(L10n.of(ctx).t8('Error.general'));
       }
     }
   }
