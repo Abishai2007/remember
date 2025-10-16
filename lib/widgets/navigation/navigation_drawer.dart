@@ -93,7 +93,7 @@ class _NavDrawerState extends State<NavDrawer> {
                   Tooltip(
                     message: L10n.of(ctx).t8('Tip.user.local'),
                     child: Icon(Icons.cloud_off_rounded,
-                        color: AppTheme.appBar.iconTheme!.color),
+                        color: Colors.white),
                   )
               ]),
               accountEmail: null,

@@ -67,6 +67,7 @@ void main() {
         fontType: FontType.Serif,
       ),
       created: LocalDate.today(),
+      modified: 1000,
     );
 
     bloc = CollectionFlashcardBloc(collectionBloc: mockCollectionBloc);

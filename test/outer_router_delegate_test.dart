@@ -419,7 +419,8 @@ void main() {
                   topicPreferred: false,
                   canon: Canon.protestant,
                   fontType: FontType.Serif),
-              created: LocalDate.today())));
+              created: LocalDate.today(),
+              modified: 1000)));
     });
 
     setUp(() {

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
+import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/blocs/navigation/navigation_cubit.dart';
 import 'package:remem_me/blocs/tab/tab_bloc.dart';
@@ -10,6 +11,8 @@ import 'package:remem_me/models/box.dart';
 import 'package:remem_me/models/collections/fetch_exception.dart';
 import 'package:remem_me/services/subscription_service.dart';
 import 'package:remem_me/paths/paths.dart';
+import 'package:remem_me/theme.dart';
+import 'package:repository/repository.dart';
 
 /// Button for subscribing to collections.
 /// Shows three states: Subscribe / Subscribed / Loading
@@ -33,6 +36,9 @@ class _SubscribeButtonState extends State<SubscribeButton> {
   bool get _isSubscribed => I<SubscriptionService>().isSubscribed(widget.deckId);
 
   bool get _canSubscribe {
+    final auth = I<AuthBloc>().state;
+    if (auth is! Access) return false;
+
     final account = I<CurrentAccount>().state;
     if (account == null) return false;
     if (account.id == widget.publisherId) return false;
@@ -46,6 +52,7 @@ class _SubscribeButtonState extends State<SubscribeButton> {
     }
 
     return IconButton(
+      disabledColor: AppTheme.dark.disabledColor,
       tooltip: _getTooltip(context),
       icon: _isLoading
           ? SizedBox(
@@ -71,7 +78,13 @@ class _SubscribeButtonState extends State<SubscribeButton> {
   }
 
   String _getTooltip(BuildContext context) {
+    final auth = I<AuthBloc>().state;
     final account = I<CurrentAccount>().state;
+
+    if (auth is! Access) {
+      return '${L10n.of(context).t8('Subscription.subscribe')} '
+          '(${L10n.of(context).t8('User.login.required')})';
+    }
 
     if (account == null) {
       return '${L10n.of(context).t8('Subscription.subscribe')} '

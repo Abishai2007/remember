@@ -234,14 +234,20 @@ class SubscriptionService {
         ));
       } else if (localVerse.isSubscriptionControlled) {
         // UPDATABLE - publisher still controls (originRefreshed != null)
-        updatedVerses.add(localVerse.copyWith(
-          reference: remoteVerse.reference,
-          passage: remoteVerse.passage,
-          source: remoteVerse.source,
-          topic: remoteVerse.topic,
-          image: remoteVerse.image,
-          originRefreshed: now, // Update timestamp
-        ));
+        // Only update if publisher modified the verse after our last sync
+        if (remoteVerse.modified > localVerse.originRefreshed!) {
+          updatedVerses.add(localVerse.copyWith(
+            reference: remoteVerse.reference,
+            passage: remoteVerse.passage,
+            source: remoteVerse.source,
+            topic: remoteVerse.topic,
+            image: remoteVerse.image,
+            originRefreshed: now, // Update timestamp
+          ));
+        } else {
+          // No changes from publisher since last sync
+          preserved++;
+        }
       } else {
         // USER CUSTOMIZED (originRefreshed == null) - skip update, preserve user's work
         preserved++;
@@ -270,8 +276,12 @@ class SubscriptionService {
       _versesBloc.add(EntitiesUpdated<VerseEntity>(deletedVerses));
     }
 
-    // Update tag's refresh timestamp
-    final updatedTag = tag.copyWith(originRefreshed: now);
+    // Update tag's refresh timestamp and text if collection metadata changed
+    final updatedTag = tag.isSubscriptionControlled &&
+                       remote.modified > tag.originRefreshed! &&
+                       tag.text != remote.label
+        ? tag.copyWith(text: remote.label, originRefreshed: now)
+        : tag.copyWith(originRefreshed: now);
     _tagsBloc.add(EntitiesUpdated<TagEntity>([updatedTag]));
 
     // Add undo action (reverse order: tag first, then verses)

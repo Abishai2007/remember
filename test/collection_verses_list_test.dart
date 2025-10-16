@@ -100,6 +100,7 @@ void main() {
                 fontType: FontType.Serif
             ),
         created: LocalDate.today(),
+        modified: 1000,
       );
     });
 
@@ -232,7 +233,8 @@ void main() {
               topicPreferred: false,
               canon: Canon.protestant,
               fontType: FontType.Serif),
-          created: LocalDate.today());
+          created: LocalDate.today(),
+          modified: 1000);
       when(() => settings.getBool(Settings.TIP_COLLECTION_VERSE))
           .thenReturn(true);
       when(() => settings.listenable(keys: any(named: 'keys')))

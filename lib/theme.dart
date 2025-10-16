@@ -10,7 +10,6 @@ class AppTheme {
       .copyWith(
     pageTransitionsTheme: pageTransitions,
     appBarTheme: appBar,
-    iconTheme: IconThemeData(color: AppColorScheme.light.outline),
     listTileTheme: listTileLight,
     drawerTheme: drawer,
     floatingActionButtonTheme: fab,
@@ -27,7 +26,6 @@ class AppTheme {
       .copyWith(
     pageTransitionsTheme: pageTransitions,
     appBarTheme: appBar,
-    iconTheme: IconThemeData(color: AppColorScheme.dark.outline),
     listTileTheme: listTileDark,
     drawerTheme: drawer,
     floatingActionButtonTheme: fab,
@@ -60,9 +58,6 @@ class AppTheme {
       dividerHeight: 0.0,
       indicatorColor: Flat.amber,
       unselectedLabelColor: Colors.white70);
-
-  static final iconButton = IconButtonThemeData(
-      style: ButtonStyle(iconColor: WidgetStateProperty.all(Colors.yellow)));
 
   static final listTileLight = ListTileThemeData(
     iconColor: AppColorScheme.light.outline,
@@ -99,12 +94,26 @@ class AppTheme {
   static final dialogLight = DialogThemeData(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.0)),
       shadowColor: AppColorScheme.light.outline,
-      backgroundColor: AppColorScheme.light.surfaceContainerLow);
+      backgroundColor: AppColorScheme.light.surfaceContainerLow,
+      titleTextStyle: TextStyle(
+        fontSize: 20.0,
+        fontWeight: FontWeight.w500,
+        letterSpacing: 0.15,
+        fontFamily: FontType.Sans.name,
+        color: AppColorScheme.light.onSurface,
+      ));
 
   static final dialogDark = DialogThemeData(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.0)),
       shadowColor: AppColorScheme.dark.surface,
-      backgroundColor: AppColorScheme.dark.surfaceContainerLow);
+      backgroundColor: AppColorScheme.dark.surfaceContainerLow,
+      titleTextStyle: TextStyle(
+        fontSize: 20.0,
+        fontWeight: FontWeight.w500,
+        letterSpacing: 0.15,
+        fontFamily: FontType.Sans.name,
+        color: AppColorScheme.dark.onSurface,
+      ));
 
   static final inputDecorationLight = InputDecorationTheme(
     isDense: true,
@@ -132,8 +141,8 @@ class AppTheme {
   );
 
   static final textLight =
-      Typography.blackMountainView.apply(fontFamily: 'Sans');
+      Typography.blackMountainView.apply(fontFamily: FontType.Sans.name);
 
   static final textDark =
-      Typography.whiteMountainView.apply(fontFamily: 'Sans');
+      Typography.whiteMountainView.apply(fontFamily: FontType.Sans.name);
 }

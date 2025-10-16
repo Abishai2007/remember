@@ -106,6 +106,8 @@ Future<void> registerServices() async {
   I.registerSingleton(BoxManagerService());
   I.registerSingleton<UndoBloc>(UndoBloc());
   registerRepositoriesHttp();
+  I.registerSingleton<DecksRepository>(
+      DecksRepositoryHttp(I<AuthService>(), HttpService()));
   await Queues().init();
   I.registerSingleton<Queues>(Queues());
   registerRepositoriesHive();

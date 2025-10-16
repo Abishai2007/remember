@@ -119,6 +119,7 @@ void main() {
         fontType: FontType.Serif,
       ),
       created: LocalDate(2010, 3, 24),
+      modified: 1000,
       verses: [
         Verse('r1', 'p1', id: 1, modified: 0, accountId: 1),
       ],
