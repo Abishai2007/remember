@@ -135,6 +135,11 @@ class _AppState extends State<App> with WidgetsBindingObserver {
           }
         }
       }
+      // Trigger subscription updates check (web + AccessLocal only)
+      // Mobile + AccessRemote handled by ReplicationBloc listener
+      if (kIsWeb || I<AuthBloc>().state is AccessLocal) {
+        I<SubscriptionUpdatesBloc>().add(const SubscriptionUpdatesCheck());
+      }
     }
   }
 

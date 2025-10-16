@@ -38,6 +38,11 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
               _log.fine('RplStarted from ConnectivityChange');
               I<ReplicationBloc>().add(const RplStarted());
             }
+            // Trigger subscription check (web + AccessLocal only)
+            // Mobile + AccessRemote handled by ReplicationBloc listener
+            if (kIsWeb || _auth.state is AccessLocal) {
+              I<SubscriptionUpdatesBloc>().add(const SubscriptionUpdatesCheck());
+            }
           } else if (state is! EntitiesLoadInProgress<AccountEntity>) {
             add(const EntitiesLoaded<AccountEntity>());
           }

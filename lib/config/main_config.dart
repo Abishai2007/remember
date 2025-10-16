@@ -112,6 +112,7 @@ Future<void> registerServices() async {
   I.registerSingleton<Queues>(Queues());
   registerRepositoriesHive();
   registerEntitiesBlocs();
+  I.registerSingleton<SubscriptionUpdatesBloc>(SubscriptionUpdatesBloc());
   if (!kIsWeb) registerReplicators();
   registerVersesBlocs();
   I.registerSingleton<HomeFlashcardBloc>(HomeFlashcardBloc());

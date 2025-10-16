@@ -24,6 +24,7 @@ class MockReplicationBloc extends Mock implements ReplicationBloc {}
 class MockConnectivityCubit extends Mock implements ConnectivityCubit {}
 
 class MockAccountsRepository extends Mock implements AccountsRepository {}
+class MockSubscriptionUpdatesBloc extends Mock implements SubscriptionUpdatesBloc {}
 //class MockTts extends Mock implements AccountsRepository {}
 
 void main() {
@@ -65,6 +66,11 @@ void main() {
       when(() => currentAccount.dailyGoal).thenReturn(0);
       when(() => currentAccount.id).thenReturn(0);
       I.registerSingleton<CurrentAccount>(currentAccount);
+
+      final subscriptionUpdatesBloc = MockSubscriptionUpdatesBloc();
+      when(() => subscriptionUpdatesBloc.stream).thenAnswer((_) => NeverStream());
+      when(() => subscriptionUpdatesBloc.state).thenReturn(const SubscriptionUpdatesInitial());
+      I.registerSingleton<SubscriptionUpdatesBloc>(subscriptionUpdatesBloc);
 
       //di.registerSingleton<CurrentAccount>(CurrentAccount());
       I.registerSingleton<EntitiesRepository<AccountEntity>>(
