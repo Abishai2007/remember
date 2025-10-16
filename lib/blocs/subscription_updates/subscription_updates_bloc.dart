@@ -3,13 +3,14 @@ import 'dart:async';
 import 'package:app_core/app_core.dart';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/services/subscription_service.dart';
-import 'package:remem_me/util/platform_channel_guard.dart';
 import 'package:repository/repository.dart';
 
 part 'subscription_updates_event.dart';
+
 part 'subscription_updates_state.dart';
 
 /// Manages subscription update checking independent of ReplicationBloc.
@@ -20,28 +21,48 @@ part 'subscription_updates_state.dart';
 ///
 /// Features:
 /// - Debouncing (1 minute cooldown between checks)
-/// - ANR prevention via PlatformChannelGuard
+/// - Timeout protection via CollectionService HTTP client
 /// - Works on all platforms (web + mobile)
-/// - Independent of ReplicationBloc
-/// - Auto-triggers when TagsBloc loads (solves startup race condition)
+/// - Auto-triggers once on initial TagsBloc load
+/// - Auto-triggers on ReplicationSuccess (mobile only, for AccessRemote users)
+/// - Targeted flag clearing for efficient post-sync updates
 class SubscriptionUpdatesBloc
     extends Bloc<SubscriptionUpdatesEvent, SubscriptionUpdatesState> {
   static final _log = Logger('SubscriptionUpdatesBloc');
   DateTime? _lastCheckTime;
   static const _checkCooldown = Duration(minutes: 1);
   late final StreamSubscription<EntitiesState<TagEntity>> _tagsSubscription;
+  StreamSubscription<ReplicationState>? _replicationSubscription;
 
   SubscriptionUpdatesBloc() : super(const SubscriptionUpdatesInitial()) {
     on<SubscriptionUpdatesCheck>(_onCheck);
     on<SubscriptionUpdatesCleared>(_onCleared);
+    on<SubscriptionUpdatesClearedForTag>(_onClearedForTag);
 
-    // Listen to TagsBloc and auto-trigger check when tags become available
-    _tagsSubscription = I<TagsBloc>().stream.listen((state) {
-      if (state is EntitiesLoadSuccess<TagEntity>) {
-        _log.fine('TagsBloc loaded, triggering auto-check');
-        add(const SubscriptionUpdatesCheck());
-      }
+    // Listen to TagsBloc and auto-trigger check when tags become available (ONCE only)
+    // Use .where().take(1) to only trigger on the first EntitiesLoadSuccess
+    _tagsSubscription = I<TagsBloc>()
+        .stream
+        .where((state) => state is EntitiesLoadSuccess<TagEntity>)
+        .take(1)
+        .listen((state) {
+      _log.fine('TagsBloc loaded, triggering one-time auto-check');
+      add(const SubscriptionUpdatesCheck());
     });
+
+    // Listen to ReplicationBloc success (mobile only)
+    // ReplicationSuccess only fires for AccessRemote (all triggers are already guarded)
+    // Covers: app resume, connectivity restored, manual button press
+    // Allows skipping direct triggers for mobile + AccessRemote users
+    if (!kIsWeb) {
+      _replicationSubscription = I<ReplicationBloc>().stream.listen((state) {
+        if (state is ReplicationSuccess) {
+          _log.fine(
+              'ReplicationSuccess detected, triggering subscription check');
+          add(const SubscriptionUpdatesCheck());
+        }
+      });
+    }
   }
 
   Future<void> _onCheck(
@@ -75,19 +96,15 @@ class SubscriptionUpdatesBloc
     _lastCheckTime = DateTime.now();
 
     try {
-      // Use PlatformChannelGuard for ANR prevention
+      // HTTP request with timeout already handled by CollectionService
       // Works for BOTH AccessLocal and AccessRemote (public API)
       // Works on ALL platforms (web + mobile)
-      final flags = await PlatformChannelGuard.execute<Map<int, bool>>(
-        'subscription.checkAllForUpdates',
-        () async =>
-            await I<SubscriptionService>().checkAllForUpdates(subscriptions),
-        timeout: const Duration(seconds: 10),
-        fallbackValue: {},
-      );
+      final flags =
+          await I<SubscriptionService>().checkAllForUpdates(subscriptions);
 
-      if (flags != null && flags.isNotEmpty) {
-        final totalUpdates = flags.values.where((hasUpdate) => hasUpdate).length;
+      if (flags.isNotEmpty) {
+        final totalUpdates =
+            flags.values.where((hasUpdate) => hasUpdate).length;
         emit(SubscriptionUpdatesAvailable(flags, totalUpdates));
       } else {
         emit(const SubscriptionUpdatesNone());
@@ -106,9 +123,30 @@ class SubscriptionUpdatesBloc
     emit(const SubscriptionUpdatesInitial());
   }
 
+  Future<void> _onClearedForTag(
+    SubscriptionUpdatesClearedForTag event,
+    Emitter<SubscriptionUpdatesState> emit,
+  ) async {
+    // Only clear the flag for the specific tag, leave others untouched
+    if (state is SubscriptionUpdatesAvailable) {
+      final currentState = state as SubscriptionUpdatesAvailable;
+      final updatedFlags = Map<int, bool>.from(currentState.updateFlags);
+      updatedFlags[event.tagId] = false;
+
+      final totalUpdates =
+          updatedFlags.values.where((hasUpdate) => hasUpdate).length;
+      if (totalUpdates > 0) {
+        emit(SubscriptionUpdatesAvailable(updatedFlags, totalUpdates));
+      } else {
+        emit(const SubscriptionUpdatesNone());
+      }
+    }
+  }
+
   @override
   Future<void> close() {
     _tagsSubscription.cancel();
+    _replicationSubscription?.cancel();
     return super.close();
   }
 }

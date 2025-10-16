@@ -172,18 +172,16 @@ class NavigationMenu extends StatelessWidget {
             width: 2.0,
           ),
         ),
-        child: count > 1
-            ? Center(
-                child: Text(
-                  count.toString(),
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSecondary,
-                    fontSize: 9,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              )
-            : null,
+        child: Center(
+          child: Text(
+            count.toString(),
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSecondary,
+              fontSize: 9,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
       ),
     );
   }

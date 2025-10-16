@@ -13,7 +13,6 @@ import 'package:share_plus/share_plus.dart';
 import '../models/tip.dart';
 import '../paths/paths.dart';
 import '../util/build_context.dart';
-import '../util/platform_channel_guard.dart';
 import '../widgets/widgets.dart';
 
 // Menu actions for tag management
@@ -537,8 +536,8 @@ class _TagsScreenState extends State<TagsScreen> {
           '${result.preserved} ${L10n.of(ctx).t8('Subscription.preserved')}',
         );
 
-        // Re-check updates after successful sync
-        I<SubscriptionUpdatesBloc>().add(const SubscriptionUpdatesCheck());
+        // Clear update flag for this specific tag (no API call needed)
+        I<SubscriptionUpdatesBloc>().add(SubscriptionUpdatesClearedForTag(tag.id));
       }
     } on MessageException catch (e) {
       if (mounted) {

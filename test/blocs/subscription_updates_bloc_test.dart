@@ -11,30 +11,39 @@ import 'package:repository/repository.dart';
 class MockSubscriptionService extends Mock implements SubscriptionService {}
 class MockTagsBloc extends Mock implements TagsBloc {}
 class MockSettings extends Mock implements Settings {}
+class MockReplicationBloc extends Mock implements ReplicationBloc {}
 
 void main() {
   late MockSubscriptionService mockSubscriptionService;
   late MockTagsBloc mockTagsBloc;
   late MockSettings mockSettings;
+  late MockReplicationBloc mockReplicationBloc;
   late StreamController<EntitiesState<TagEntity>> tagsStreamController;
+  late StreamController<ReplicationState> replicationStreamController;
 
   setUp(() {
     mockSubscriptionService = MockSubscriptionService();
     mockTagsBloc = MockTagsBloc();
     mockSettings = MockSettings();
+    mockReplicationBloc = MockReplicationBloc();
     tagsStreamController = StreamController<EntitiesState<TagEntity>>.broadcast();
+    replicationStreamController = StreamController<ReplicationState>.broadcast();
 
     when(() => mockSettings.deviceId).thenReturn(1);
     // Mock TagsBloc stream to prevent subscription errors in BLoC constructor
     when(() => mockTagsBloc.stream).thenAnswer((_) => tagsStreamController.stream);
+    // Mock ReplicationBloc stream for mobile tests
+    when(() => mockReplicationBloc.stream).thenAnswer((_) => replicationStreamController.stream);
 
     I.registerSingleton<Settings>(mockSettings);
     I.registerSingleton<SubscriptionService>(mockSubscriptionService);
     I.registerSingleton<TagsBloc>(mockTagsBloc);
+    I.registerSingleton<ReplicationBloc>(mockReplicationBloc);
   });
 
   tearDown(() {
     tagsStreamController.close();
+    replicationStreamController.close();
     I.reset();
   });
 
@@ -118,7 +127,7 @@ void main() {
     );
 
     blocTest<SubscriptionUpdatesBloc, SubscriptionUpdatesState>(
-      'gracefully handles service exception via PlatformChannelGuard',
+      'emits Error state when service throws exception',
       build: () {
         final subscriptionTag = TagEntity(
           'Subscribed Collection',
@@ -139,9 +148,8 @@ void main() {
       act: (bloc) => bloc.add(const SubscriptionUpdatesCheck()),
       expect: () => [
         const SubscriptionUpdatesChecking(),
-        // PlatformChannelGuard catches exception and returns fallbackValue ({}),
-        // so we get None instead of Error (graceful degradation)
-        const SubscriptionUpdatesNone(),
+        isA<SubscriptionUpdatesError>()
+            .having((s) => s.message, 'message', contains('Network error')),
       ],
     );
 
@@ -441,6 +449,264 @@ void main() {
         const SubscriptionUpdatesAvailable({1: true}, 1),
         const SubscriptionUpdatesInitial(),
       ],
+    );
+
+    blocTest<SubscriptionUpdatesBloc, SubscriptionUpdatesState>(
+      'SubscriptionUpdatesClearedForTag clears flag for specific tag only',
+      build: () {
+        final subscriptionTags = [
+          TagEntity('Subscription 1', id: 1, modified: 1000, accountId: 1, originId: 100),
+          TagEntity('Subscription 2', id: 2, modified: 1000, accountId: 1, originId: 101),
+          TagEntity('Subscription 3', id: 3, modified: 1000, accountId: 1, originId: 102),
+        ];
+
+        when(() => mockTagsBloc.state).thenReturn(
+          EntitiesLoadSuccess<TagEntity>(subscriptionTags),
+        );
+        when(() => mockSubscriptionService.checkAllForUpdates(any()))
+            .thenAnswer((_) async => {1: true, 2: true, 3: true});
+
+        return SubscriptionUpdatesBloc();
+      },
+      act: (bloc) async {
+        bloc.add(const SubscriptionUpdatesCheck());
+        await Future.delayed(const Duration(milliseconds: 100));
+        bloc.add(const SubscriptionUpdatesClearedForTag(2)); // Clear only tag 2
+      },
+      expect: () => [
+        const SubscriptionUpdatesChecking(),
+        const SubscriptionUpdatesAvailable({1: true, 2: true, 3: true}, 3),
+        const SubscriptionUpdatesAvailable({1: true, 2: false, 3: true}, 2),
+      ],
+    );
+
+    blocTest<SubscriptionUpdatesBloc, SubscriptionUpdatesState>(
+      'SubscriptionUpdatesClearedForTag transitions to None when clearing last update',
+      build: () {
+        final subscriptionTag = TagEntity(
+          'Subscribed Collection',
+          id: 1,
+          modified: 1000,
+          accountId: 1,
+          originId: 100,
+        );
+
+        when(() => mockTagsBloc.state).thenReturn(
+          EntitiesLoadSuccess<TagEntity>([subscriptionTag]),
+        );
+        when(() => mockSubscriptionService.checkAllForUpdates(any()))
+            .thenAnswer((_) async => {1: true});
+
+        return SubscriptionUpdatesBloc();
+      },
+      act: (bloc) async {
+        bloc.add(const SubscriptionUpdatesCheck());
+        await Future.delayed(const Duration(milliseconds: 100));
+        bloc.add(const SubscriptionUpdatesClearedForTag(1)); // Clear the only tag
+      },
+      expect: () => [
+        const SubscriptionUpdatesChecking(),
+        const SubscriptionUpdatesAvailable({1: true}, 1),
+        const SubscriptionUpdatesNone(),
+      ],
+    );
+  });
+
+  group('SubscriptionUpdatesBloc - Auto-Trigger Distinct Behavior', () {
+    blocTest<SubscriptionUpdatesBloc, SubscriptionUpdatesState>(
+      'does not trigger multiple checks when TagsBloc emits multiple EntitiesLoadSuccess',
+      build: () {
+        final subscriptionTag = TagEntity(
+          'Subscribed Collection',
+          id: 1,
+          modified: 1000,
+          accountId: 1,
+          originId: 100,
+        );
+
+        // Setup mock to return success state
+        when(() => mockTagsBloc.state).thenReturn(
+          EntitiesLoadSuccess<TagEntity>([subscriptionTag]),
+        );
+        when(() => mockSubscriptionService.checkAllForUpdates(any()))
+            .thenAnswer((_) async => {1: true});
+
+        return SubscriptionUpdatesBloc();
+      },
+      act: (bloc) async {
+        // Simulate multiple tag updates that emit EntitiesLoadSuccess
+        tagsStreamController.add(EntitiesLoadSuccess<TagEntity>([
+          TagEntity('Subscription', id: 1, modified: 1000, accountId: 1, originId: 100),
+        ]));
+        await Future.delayed(const Duration(milliseconds: 50));
+        tagsStreamController.add(EntitiesLoadSuccess<TagEntity>([
+          TagEntity('Subscription', id: 1, modified: 2000, accountId: 1, originId: 100),
+        ]));
+        await Future.delayed(const Duration(milliseconds: 50));
+        tagsStreamController.add(EntitiesLoadSuccess<TagEntity>([
+          TagEntity('Subscription', id: 1, modified: 3000, accountId: 1, originId: 100),
+        ]));
+        await Future.delayed(const Duration(milliseconds: 100));
+      },
+      expect: () => [
+        const SubscriptionUpdatesChecking(),
+        const SubscriptionUpdatesAvailable({1: true}, 1),
+        // No additional states even though TagsBloc emitted multiple times
+      ],
+      verify: (_) {
+        // Service should only be called once despite multiple EntitiesLoadSuccess emissions
+        verify(() => mockSubscriptionService.checkAllForUpdates(any())).called(1);
+      },
+    );
+
+    blocTest<SubscriptionUpdatesBloc, SubscriptionUpdatesState>(
+      'triggers check only once even after LoadInProgress -> LoadSuccess cycle',
+      build: () {
+        final subscriptionTag = TagEntity(
+          'Subscribed Collection',
+          id: 1,
+          modified: 1000,
+          accountId: 1,
+          originId: 100,
+        );
+
+        // Start with loading state
+        when(() => mockTagsBloc.state).thenReturn(
+          EntitiesLoadInProgress<TagEntity>(),
+        );
+        when(() => mockSubscriptionService.checkAllForUpdates(any()))
+            .thenAnswer((_) async => {1: true});
+
+        return SubscriptionUpdatesBloc();
+      },
+      act: (bloc) async {
+        // First success - should trigger
+        when(() => mockTagsBloc.state).thenReturn(
+          EntitiesLoadSuccess<TagEntity>([
+            TagEntity('Subscription', id: 1, modified: 1000, accountId: 1, originId: 100),
+          ]),
+        );
+        tagsStreamController.add(EntitiesLoadSuccess<TagEntity>([
+          TagEntity('Subscription', id: 1, modified: 1000, accountId: 1, originId: 100),
+        ]));
+        await Future.delayed(const Duration(milliseconds: 100));
+
+        // Cycle back to LoadInProgress (e.g., refresh)
+        tagsStreamController.add(EntitiesLoadInProgress<TagEntity>());
+        await Future.delayed(const Duration(milliseconds: 50));
+
+        // Second success - should NOT trigger (already took 1)
+        tagsStreamController.add(EntitiesLoadSuccess<TagEntity>([
+          TagEntity('Subscription', id: 1, modified: 2000, accountId: 1, originId: 100),
+        ]));
+        await Future.delayed(const Duration(milliseconds: 100));
+      },
+      expect: () => [
+        const SubscriptionUpdatesChecking(),
+        const SubscriptionUpdatesAvailable({1: true}, 1),
+        // No second check even after LoadInProgress -> LoadSuccess cycle
+      ],
+      verify: (_) {
+        // Service should only be called once, not twice
+        verify(() => mockSubscriptionService.checkAllForUpdates(any())).called(1);
+      },
+    );
+  });
+
+  group('SubscriptionUpdatesBloc - ReplicationBloc Listener', () {
+    blocTest<SubscriptionUpdatesBloc, SubscriptionUpdatesState>(
+      'triggers check when ReplicationSuccess is emitted',
+      build: () {
+        final subscriptionTag = TagEntity(
+          'Subscribed Collection',
+          id: 1,
+          modified: 1000,
+          accountId: 1,
+          originId: 100,
+        );
+
+        when(() => mockTagsBloc.state).thenReturn(
+          EntitiesLoadSuccess<TagEntity>([subscriptionTag]),
+        );
+        when(() => mockSubscriptionService.checkAllForUpdates(any()))
+            .thenAnswer((_) async => {1: true});
+
+        return SubscriptionUpdatesBloc();
+      },
+      act: (bloc) async {
+        // Simulate ReplicationSuccess event
+        replicationStreamController.add(ReplicationSuccess());
+        await Future.delayed(const Duration(milliseconds: 100));
+      },
+      expect: () => [
+        const SubscriptionUpdatesChecking(),
+        const SubscriptionUpdatesAvailable({1: true}, 1),
+      ],
+      verify: (_) {
+        verify(() => mockSubscriptionService.checkAllForUpdates(any())).called(1);
+      },
+    );
+
+    blocTest<SubscriptionUpdatesBloc, SubscriptionUpdatesState>(
+      'does not trigger check on ReplicationFailure',
+      build: () {
+        final subscriptionTag = TagEntity(
+          'Subscribed Collection',
+          id: 1,
+          modified: 1000,
+          accountId: 1,
+          originId: 100,
+        );
+
+        when(() => mockTagsBloc.state).thenReturn(
+          EntitiesLoadSuccess<TagEntity>([subscriptionTag]),
+        );
+        when(() => mockSubscriptionService.checkAllForUpdates(any()))
+            .thenAnswer((_) async => {1: true});
+
+        return SubscriptionUpdatesBloc();
+      },
+      act: (bloc) async {
+        // Simulate ReplicationFailure event
+        replicationStreamController.add(ReplicationFailure({'error': ['Failed']}));
+        await Future.delayed(const Duration(milliseconds: 100));
+      },
+      expect: () => [],
+      verify: (_) {
+        // Service should not be called on failure
+        verifyNever(() => mockSubscriptionService.checkAllForUpdates(any()));
+      },
+    );
+
+    blocTest<SubscriptionUpdatesBloc, SubscriptionUpdatesState>(
+      'does not trigger check on ReplicationInProgress',
+      build: () {
+        final subscriptionTag = TagEntity(
+          'Subscribed Collection',
+          id: 1,
+          modified: 1000,
+          accountId: 1,
+          originId: 100,
+        );
+
+        when(() => mockTagsBloc.state).thenReturn(
+          EntitiesLoadSuccess<TagEntity>([subscriptionTag]),
+        );
+        when(() => mockSubscriptionService.checkAllForUpdates(any()))
+            .thenAnswer((_) async => {1: true});
+
+        return SubscriptionUpdatesBloc();
+      },
+      act: (bloc) async {
+        // Simulate ReplicationInProgress event
+        replicationStreamController.add(ReplicationInProgress());
+        await Future.delayed(const Duration(milliseconds: 100));
+      },
+      expect: () => [],
+      verify: (_) {
+        // Service should not be called while replication is in progress
+        verifyNever(() => mockSubscriptionService.checkAllForUpdates(any()));
+      },
     );
   });
 }

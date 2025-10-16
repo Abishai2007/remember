@@ -17,3 +17,13 @@ class SubscriptionUpdatesCheck extends SubscriptionUpdatesEvent {
 class SubscriptionUpdatesCleared extends SubscriptionUpdatesEvent {
   const SubscriptionUpdatesCleared();
 }
+
+/// Clear the update flag for a specific tag (after successful sync)
+class SubscriptionUpdatesClearedForTag extends SubscriptionUpdatesEvent {
+  final int tagId;
+
+  const SubscriptionUpdatesClearedForTag(this.tagId);
+
+  @override
+  List<Object?> get props => [tagId];
+}
