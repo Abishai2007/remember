@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
@@ -21,15 +23,25 @@ part 'subscription_updates_state.dart';
 /// - ANR prevention via PlatformChannelGuard
 /// - Works on all platforms (web + mobile)
 /// - Independent of ReplicationBloc
+/// - Auto-triggers when TagsBloc loads (solves startup race condition)
 class SubscriptionUpdatesBloc
     extends Bloc<SubscriptionUpdatesEvent, SubscriptionUpdatesState> {
   static final _log = Logger('SubscriptionUpdatesBloc');
   DateTime? _lastCheckTime;
   static const _checkCooldown = Duration(minutes: 1);
+  late final StreamSubscription<EntitiesState<TagEntity>> _tagsSubscription;
 
   SubscriptionUpdatesBloc() : super(const SubscriptionUpdatesInitial()) {
     on<SubscriptionUpdatesCheck>(_onCheck);
     on<SubscriptionUpdatesCleared>(_onCleared);
+
+    // Listen to TagsBloc and auto-trigger check when tags become available
+    _tagsSubscription = I<TagsBloc>().stream.listen((state) {
+      if (state is EntitiesLoadSuccess<TagEntity>) {
+        _log.fine('TagsBloc loaded, triggering auto-check');
+        add(const SubscriptionUpdatesCheck());
+      }
+    });
   }
 
   Future<void> _onCheck(
@@ -92,5 +104,11 @@ class SubscriptionUpdatesBloc
   ) async {
     _lastCheckTime = null;
     emit(const SubscriptionUpdatesInitial());
+  }
+
+  @override
+  Future<void> close() {
+    _tagsSubscription.cancel();
+    return super.close();
   }
 }

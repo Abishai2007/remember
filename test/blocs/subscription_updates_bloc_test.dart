@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,13 +16,17 @@ void main() {
   late MockSubscriptionService mockSubscriptionService;
   late MockTagsBloc mockTagsBloc;
   late MockSettings mockSettings;
+  late StreamController<EntitiesState<TagEntity>> tagsStreamController;
 
   setUp(() {
     mockSubscriptionService = MockSubscriptionService();
     mockTagsBloc = MockTagsBloc();
     mockSettings = MockSettings();
+    tagsStreamController = StreamController<EntitiesState<TagEntity>>.broadcast();
 
     when(() => mockSettings.deviceId).thenReturn(1);
+    // Mock TagsBloc stream to prevent subscription errors in BLoC constructor
+    when(() => mockTagsBloc.stream).thenAnswer((_) => tagsStreamController.stream);
 
     I.registerSingleton<Settings>(mockSettings);
     I.registerSingleton<SubscriptionService>(mockSubscriptionService);
@@ -28,6 +34,7 @@ void main() {
   });
 
   tearDown(() {
+    tagsStreamController.close();
     I.reset();
   });
 

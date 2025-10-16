@@ -96,14 +96,6 @@ class _TagsScreenState extends State<TagsScreen> {
   int? _selectedTagId;
 
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      I<SubscriptionUpdatesBloc>().add(const SubscriptionUpdatesCheck());
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(

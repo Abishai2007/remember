@@ -160,9 +160,9 @@ void main() {
       final positioned = tester.widgetList<Positioned>(find.byType(Positioned));
 
       // The notification dot should be one of the Positioned widgets
-      // Filter to find the one at top-right (right: 8, top: 8)
+      // Filter to find the one at top-right (right: 6, top: 6)
       final dotPositioned = positioned.firstWhere(
-        (p) => p.right == 8 && p.top == 8,
+        (p) => p.right == 6 && p.top == 6,
         orElse: () => throw Exception('Notification dot Positioned not found'),
       );
 
