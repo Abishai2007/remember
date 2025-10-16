@@ -144,7 +144,7 @@ void main() {
       expect(stacks, findsOneWidget);
     });
 
-    testWidgets('Notification dot has correct dimensions (10x10) and border (2.0)', (tester) async {
+    testWidgets('Notification dot has correct dimensions (14x14) and border (2.0)', (tester) async {
       when(() => mockAuthBloc.state).thenReturn(const AccessRemote(
         accessToken: 'token',
         refreshToken: 'refresh',
@@ -169,9 +169,9 @@ void main() {
       // Get the Container inside the Positioned
       final container = dotPositioned.child as Container;
 
-      // Verify dimensions are 10x10 (we increased from 8x8 for accessibility)
-      expect(container.constraints?.maxWidth, 10);
-      expect(container.constraints?.maxHeight, 10);
+      // Verify dimensions are 14x14 (increased for better visibility)
+      expect(container.constraints?.maxWidth, 14);
+      expect(container.constraints?.maxHeight, 14);
 
       // Verify border width is 2.0 (we increased from 1.5)
       final decoration = container.decoration as BoxDecoration;

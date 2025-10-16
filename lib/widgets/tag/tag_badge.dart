@@ -102,8 +102,8 @@ class TagBadge extends StatelessWidget {
       right: 8,
       top: 8,
       child: Container(
-        width: 10,
-        height: 10,
+        width: 14,
+        height: 14,
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.secondary,
           shape: BoxShape.circle,

@@ -93,14 +93,13 @@ class TagsScreen extends StatefulWidget {
 }
 
 class _TagsScreenState extends State<TagsScreen> {
-  Map<int, bool> _updateFlags = {};
   int? _selectedTagId;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _checkForUpdates();
+      I<SubscriptionUpdatesBloc>().add(const SubscriptionUpdatesCheck());
     });
   }
 
@@ -128,52 +127,30 @@ class _TagsScreenState extends State<TagsScreen> {
     );
   }
 
-  Future<void> _checkForUpdates() async {
-    final authState = I<AuthBloc>().state;
-    if (authState is! AccessRemote) return;
-
-    final tagsState = context.read<TagsBloc>().state;
-    if (tagsState is! EntitiesLoadSuccess<TagEntity>) return;
-
-    final subscriptions = tagsState.items
-        .where((t) => t.isFromSubscription && !t.deleted)
-        .toList();
-
-    if (subscriptions.isEmpty) return;
-
-    try {
-      final flags = await PlatformChannelGuard.execute<Map<int, bool>>(
-        'subscription.checkAllForUpdates',
-        () async => await I<SubscriptionService>().checkAllForUpdates(subscriptions),
-        timeout: const Duration(seconds: 10),
-        fallbackValue: {},
-      );
-      if (mounted && flags != null) {
-        setState(() {
-          _updateFlags = flags;
-        });
-      }
-    } catch (e) {
-      // Silent fail - updates are optional
-    }
-  }
-
   Widget content(BuildContext ctx) {
-    return BlocBuilder<TagsBloc, EntitiesState>(
-      builder: (BuildContext ctx, EntitiesState state) {
-        if (state is EntitiesLoadSuccess) {
-          return Stack(children: [
-            if (state.items.isEmpty) empty(ctx),
-            listWidget(ctx, state.items as List<TagEntity>),
-            if (state.isUpdating) const LoadingIndicator(),
-          ]);
-        }
-        return const LoadingIndicator();
+    return BlocBuilder<SubscriptionUpdatesBloc, SubscriptionUpdatesState>(
+      builder: (context, updateState) {
+        final updateFlags = updateState is SubscriptionUpdatesAvailable
+            ? updateState.updateFlags
+            : <int, bool>{};
+
+        return BlocBuilder<TagsBloc, EntitiesState>(
+          builder: (BuildContext ctx, EntitiesState state) {
+            if (state is EntitiesLoadSuccess) {
+              return Stack(children: [
+                if (state.items.isEmpty) empty(ctx),
+                listWidget(ctx, state.items as List<TagEntity>, updateFlags),
+                if (state.isUpdating) const LoadingIndicator(),
+              ]);
+            }
+            return const LoadingIndicator();
+          },
+        );
       },
     );
   }
 
-  Widget listWidget(BuildContext ctx, List<TagEntity> tags) {
+  Widget listWidget(BuildContext ctx, List<TagEntity> tags, Map<int, bool> updateFlags) {
     return ValueListenableBuilder<Box>(
         valueListenable:
             I<Settings>().listenable(keys: [Settings.TIP_TAG_PUBLISH]),
@@ -185,7 +162,7 @@ class _TagsScreenState extends State<TagsScreen> {
             itemBuilder: (ctx, i) {
               return i < tips.length
                   ? TipTile(tips[i])
-                  : tagItem(ctx, tags[i - tips.length]);
+                  : tagItem(ctx, tags[i - tips.length], updateFlags);
             },
           );
         });
@@ -208,7 +185,7 @@ class _TagsScreenState extends State<TagsScreen> {
     ];
   }
 
-  Widget tagItem(BuildContext ctx, TagEntity tag) {
+  Widget tagItem(BuildContext ctx, TagEntity tag, Map<int, bool> updateFlags) {
     return Column(
       children: [
         Builder(
@@ -219,12 +196,12 @@ class _TagsScreenState extends State<TagsScreen> {
                 : Theme.of(ctx).colorScheme.surfaceContainerLowest,
             leading: TagBadge(
               tag: tag,
-              hasUpdates: _updateFlags[tag.id] ?? false,
+              hasUpdates: updateFlags[tag.id] ?? false,
               onTap: () => _showEditDialog(ctx, tag),
             ),
             title: Text(tag.text),
             subtitle: _buildSubtitle(ctx, tag),
-            onTap: () => _showContextMenu(context, tag),
+            onTap: () => _showContextMenu(context, tag, updateFlags),
           ),
         ),
         const VerseDivider(),
@@ -232,7 +209,7 @@ class _TagsScreenState extends State<TagsScreen> {
     );
   }
 
-  Future<void> _showContextMenu(BuildContext ctx, TagEntity tag) async {
+  Future<void> _showContextMenu(BuildContext ctx, TagEntity tag, Map<int, bool> updateFlags) async {
     setState(() => _selectedTagId = tag.id);
 
     final RenderBox? overlay =
@@ -257,7 +234,7 @@ class _TagsScreenState extends State<TagsScreen> {
         position.dy + size.height,
       ),
       constraints: const BoxConstraints(minWidth: 200),
-      items: _buildMenuItems(ctx, tag),
+      items: _buildMenuItems(ctx, tag, updateFlags),
     );
 
     if (mounted) {
@@ -269,7 +246,7 @@ class _TagsScreenState extends State<TagsScreen> {
   }
 
   List<PopupMenuEntry<TagMenuAction>> _buildMenuItems(
-      BuildContext context, TagEntity tag) {
+      BuildContext context, TagEntity tag, Map<int, bool> updateFlags) {
     final items = <PopupMenuEntry<TagMenuAction>>[];
 
     if (tag.isFromSubscription) {
@@ -278,7 +255,7 @@ class _TagsScreenState extends State<TagsScreen> {
         _buildMenuItem(context, TagMenuAction.edit),
         _buildMenuItem(context, TagMenuAction.delete),
         const PopupMenuDivider(),
-        if (_updateFlags[tag.id] ?? false)
+        if (updateFlags[tag.id] ?? false)
           _buildMenuItem(context, TagMenuAction.updateCollection),
         _buildMenuItem(context, TagMenuAction.viewSource),
       ]);
@@ -568,10 +545,8 @@ class _TagsScreenState extends State<TagsScreen> {
           '${result.preserved} ${L10n.of(ctx).t8('Subscription.preserved')}',
         );
 
-        // Clear update flag after successful sync
-        setState(() {
-          _updateFlags[tag.id] = false;
-        });
+        // Re-check updates after successful sync
+        I<SubscriptionUpdatesBloc>().add(const SubscriptionUpdatesCheck());
       }
     } on MessageException catch (e) {
       if (mounted) {

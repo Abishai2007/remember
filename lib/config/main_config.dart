@@ -145,6 +145,7 @@ void registerConnectionBlocs() {
   I.registerSingleton<ConnectivityCubit>(ConnectivityCubit());
   I.registerSingleton<AuthBloc>(AuthBloc());
   I.registerSingleton<ReplicationBloc>(ReplicationBloc());
+  I.registerSingleton<SubscriptionUpdatesBloc>(SubscriptionUpdatesBloc());
   I.registerSingleton<NavigationCubit>(NavigationCubit());
   I.registerSingleton<StartBloc>(StartBloc());
   I.registerSingleton<TabBloc>(TabBloc());

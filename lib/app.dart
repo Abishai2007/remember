@@ -135,6 +135,8 @@ class _AppState extends State<App> with WidgetsBindingObserver {
           }
         }
       }
+      // Trigger subscription updates check (all platforms, both auth modes)
+      I<SubscriptionUpdatesBloc>().add(const SubscriptionUpdatesCheck());
     }
   }
 

@@ -40,13 +40,26 @@ class NavigationMenu extends StatelessWidget {
           },
         ),
         if (auth is Access && hasCurrentAccount)
-          ListTile(
-            leading: const Icon(Icons.new_label_rounded),
-            title: Text(L10n.of(ctx).t8('Tags.edit')),
-            selected: state is TagsPath,
-            onTap: () async {
-              nav.go(TagsPath());
-              if (poppable) Navigator.pop(ctx);
+          BlocBuilder<SubscriptionUpdatesBloc, SubscriptionUpdatesState>(
+            builder: (context, updateState) {
+              final hasUpdates = updateState is SubscriptionUpdatesAvailable &&
+                  updateState.totalUpdates > 0;
+              return ListTile(
+                leading: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    const Icon(Icons.new_label_rounded),
+                    if (hasUpdates)
+                      _buildUpdateBadge(context, updateState.totalUpdates),
+                  ],
+                ),
+                title: Text(L10n.of(ctx).t8('Tags.edit')),
+                selected: state is TagsPath,
+                onTap: () async {
+                  nav.go(TagsPath());
+                  if (poppable) Navigator.pop(ctx);
+                },
+              );
             },
           ),
         ListTile(
@@ -142,5 +155,36 @@ class NavigationMenu extends StatelessWidget {
     return kIsWeb &&
         [TargetPlatform.iOS, TargetPlatform.android]
             .contains(defaultTargetPlatform);
+  }
+
+  Widget _buildUpdateBadge(BuildContext context, int count) {
+    return Positioned(
+      right: -8,
+      top: -8,
+      child: Container(
+        padding: const EdgeInsets.all(2),
+        constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.secondary,
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: Theme.of(context).colorScheme.surface,
+            width: 2.0,
+          ),
+        ),
+        child: count > 1
+            ? Center(
+                child: Text(
+                  count.toString(),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSecondary,
+                    fontSize: 9,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              )
+            : null,
+      ),
+    );
   }
 }

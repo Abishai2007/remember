@@ -38,6 +38,8 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
               _log.fine('RplStarted from ConnectivityChange');
               I<ReplicationBloc>().add(const RplStarted());
             }
+            // Trigger subscription check (all platforms)
+            I<SubscriptionUpdatesBloc>().add(const SubscriptionUpdatesCheck());
           } else if (state is! EntitiesLoadInProgress<AccountEntity>) {
             add(const EntitiesLoaded<AccountEntity>());
           }
@@ -55,6 +57,8 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
         _log.fine('RplStarted from Account selected');
         I<ReplicationBloc>().add(const RplStarted());
       }
+      // Trigger subscription check (all platforms)
+      I<SubscriptionUpdatesBloc>().add(const SubscriptionUpdatesCheck());
       final tabBloc = I.get<TabBloc>();
       // Only initialize tab if not already initialized
       if (!tabBloc.state.isInitialized) {
@@ -112,6 +116,8 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
       _log.fine('RplStarted from AccountEntitiesLoaded');
       I<ReplicationBloc>().add(const RplStarted());
     }
+    // Trigger subscription check (all platforms)
+    I<SubscriptionUpdatesBloc>().add(const SubscriptionUpdatesCheck());
   }
 
   @override
