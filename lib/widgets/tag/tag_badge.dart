@@ -99,8 +99,8 @@ class TagBadge extends StatelessWidget {
 
   Widget _buildNotificationDot(BuildContext context) {
     return Positioned(
-      right: 8,
-      top: 8,
+      right: 6,
+      top: 6,
       child: Container(
         width: 14,
         height: 14,

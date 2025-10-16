@@ -264,7 +264,7 @@
   "Tag.viewMetrics": "View metrics",
   "Tag.unpublishCollection": "Unpublish collection",
   "Tag.viewSource": "View collection",
-  "Tag.updateAvailable": "Update Available",
+  "Tag.updateAvailable": "Update available",
   "Tag.deleteConfirmation": "Delete \"{name}\"?",
   "Tag.deleteMessage": "This will remove the label from {count} verses. The verses themselves will not be deleted.",
   "Tag.deleteUnpublishWarning": "⚠️ Warning: All subscriptions and metrics for this collection will be permanently lost.",

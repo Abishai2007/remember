@@ -163,7 +163,7 @@ class NavigationMenu extends StatelessWidget {
       top: -8,
       child: Container(
         padding: const EdgeInsets.all(2),
-        constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
+        constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.secondary,
           shape: BoxShape.circle,
