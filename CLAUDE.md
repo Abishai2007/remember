@@ -6,8 +6,8 @@
 flutter run lib/config/main_prod.dart                      # Prod
 flutter run lib/config/main_beta.dart --flavor beta        # Beta (Android)
 flutter run lib/config/main_beta.dart                      # Beta (iOS/Web - no flavor)
-flutter run lib/config/main_test.dart --flavor test        # Test (Android)
-flutter run lib/config/main_test.dart                      # Test (iOS/Web - no flavor)
+flutter run lib/config/main_alpha.dart --flavor alpha      # Alpha (Android)
+flutter run lib/config/main_alpha.dart                     # Alpha (iOS/Web - no flavor)
 flutter analyze && flutter test test/ app_core/test repository/test/
 flutter packages pub run build_runner build               # Hive adapters
 ```
@@ -15,15 +15,15 @@ flutter packages pub run build_runner build               # Hive adapters
 ## 🚀 Deployment Pipelines
 
 ### GitLab CI (`.gitlab-ci-alwaysdata.yml`)
-- `web_test`: Builds with `--target lib/config/main_test.dart` → deploys to test.remem.me
+- `web_test`: Builds with `--target lib/config/main_alpha.dart` → deploys to test.remem.me
 - `web_prod`: Builds with `--target lib/config/main_prod.dart` → deploys to web.remem.me
 
 ### Bitrise CI (`bitrise-cd.sh`)
 Requires environment variables per workflow:
-- **web-test**: `MAIN=main_test.dart`, `TARGET=web-test`, `SITE_ID=708906`
+- **web-test**: `MAIN=main_alpha.dart`, `TARGET=web-test`, `SITE_ID=708906`
 - **web-prod**: `MAIN=main_prod.dart`, `TARGET=web-prod`, `SITE_ID=71178`
 
-**⚠️ Critical**: Ensure Bitrise web-test workflow uses `MAIN=main_test.dart` (not `main_beta.dart`)
+**⚠️ Critical**: Ensure Bitrise web-test workflow uses `MAIN=main_alpha.dart` (not `main_beta.dart`)
 
 ## 🏗️ Architecture
 **Triple-layer**: `lib/` (UI+BLoCs) + `repository/` (Data) + `app_core/` (Utils)

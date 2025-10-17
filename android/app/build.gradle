@@ -63,7 +63,7 @@ android {
             dimension "app"
             applicationId "org.bible.remember_me"
         }
-        test {
+        alpha {
             dimension "app"
             applicationId "me.remem.app.test"
         }

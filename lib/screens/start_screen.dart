@@ -63,7 +63,7 @@ class _StartScreenState extends State<StartScreen> {
                       onPressed: launchDocumentation(ctx, path: 'accounts/'),
                       icon: const Icon(Icons.help_outline_rounded),
                     ),
-                    if (kDebugMode || AppConfig.appFlavor == Flavor.test)
+                    if (kDebugMode || AppConfig.appFlavor == Flavor.alpha)
                       const Setting(
                         l10nKey: 'Settings.title',
                         form: ServerSettingForm(),

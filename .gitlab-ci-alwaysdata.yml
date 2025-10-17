@@ -29,7 +29,7 @@ web_test:
     ACCOUNT: 'remem-me'
     SITE_ID: 708906
     TARGET: 'web-test'
-    BUILD_TARGET: '--target lib/config/main_test.dart'
+    BUILD_TARGET: '--target lib/config/main_alpha.dart'
   <<: *before_script
   <<: *deploy_script
   only:

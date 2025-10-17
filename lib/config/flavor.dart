@@ -1,5 +1,5 @@
 enum Flavor {
   beta,
   prod,
-  test,
+  alpha,
 }

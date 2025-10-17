@@ -9,7 +9,7 @@ Bible memorization application [Remember Me][docs]
 3. Run the app:
    - Prod: `flutter run lib/config/main_prod.dart`
    - Beta: `flutter run lib/config/main_beta.dart` (Android: add `--flavor beta`)
-   - Test: `flutter run lib/config/main_test.dart` (Android: add `--flavor test`)
+   - Alpha: `flutter run lib/config/main_alpha.dart` (Android: add `--flavor alpha`)
 
 ## Need help?
 
