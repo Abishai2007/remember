@@ -6,7 +6,10 @@ Bible memorization application [Remember Me][docs]
 
 1. Set up the [Flutter development environment][flutter]
 2. Check out the develop branch
-3. Run the app (main_beta.dart). For Android add --flavor beta
+3. Run the app:
+   - Prod: `flutter run lib/config/main_prod.dart`
+   - Beta: `flutter run lib/config/main_beta.dart` (Android: add `--flavor beta`)
+   - Test: `flutter run lib/config/main_test.dart` (Android: add `--flavor test`)
 
 ## Need help?
 

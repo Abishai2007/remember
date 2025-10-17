@@ -1,4 +1,18 @@
 #!/usr/bin/env bash
+#
+# Bitrise CI deployment script for web builds
+#
+# Required environment variables:
+#   MAIN - Main entry point file (main_test.dart | main_prod.dart)
+#   TARGET - Deployment target (web-test | web-prod)
+#   SITE_ID - AlwaysData site ID for deployment
+#   DEPLOY_API_KEY - AlwaysData API key for restart
+#   BITRISE_APK_PATH - Path to built APK for download hosting
+#
+# Example configurations:
+#   web-test: MAIN=main_test.dart, TARGET=web-test, SITE_ID=708906
+#   web-prod: MAIN=main_prod.dart, TARGET=web-prod, SITE_ID=71178
+#
 # fail if any commands fails
 set -e
 # make pipelines' return status equal the last command to exit with a non-zero status, or zero if all commands exit successfully
