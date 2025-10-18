@@ -270,7 +270,7 @@
   "Tag.deleteUnpublishWarning": "⚠️ Warning: All subscriptions and metrics for this collection will be permanently lost.",
   "Tag.deleteSubscriptionWarning": "⚠️ Warning: Your subscription to this collection will be permanently lost. You will no longer receive updates from the publisher.",
   "Tags.addAndRemove": "Add/remove labels",
-  "Tags.edit": "Manage labels",
+  "Tags.edit": "Labels",
   "Tags.navigation": "Show/hide labels",
   "Tags.restore": "Restore labels",
   "Tags.title": "Labels",
@@ -359,6 +359,6 @@
   "Verses.remembered": "Remembered",
   "Verses.restore": "Restore verses",
   "Verses.selected": "#1 selected",
-  "Verses.title": "My verses",
+  "Verses.title": "Verses",
   "Verses.untagged": "Unlabelled verses"
 }

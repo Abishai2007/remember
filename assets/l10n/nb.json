@@ -270,7 +270,7 @@
   "Tag.deleteUnpublishWarning": "⚠️ Advarsel: Alle abonnementer og statistikk for denne samlingen vil bli permanent tapt.",
   "Tag.deleteSubscriptionWarning": "⚠️ Advarsel: Ditt abonnement på denne samlingen vil bli permanent tapt. Du vil ikke lenger motta oppdateringer fra utgiveren.",
   "Tags.addAndRemove": "Legg til/fjern etiketter",
-  "Tags.edit": "Rediger etiketter",
+  "Tags.edit": "Etiketter",
   "Tags.navigation": "Vis/skjul etiketter",
   "Tags.restore": "Gjenopprett etiketter",
   "Tags.title": "Etiketter",
@@ -359,6 +359,6 @@
   "Verses.remembered": "Husk",
   "Verses.restore": "Gjenopprett vers",
   "Verses.selected": "#1 valgt",
-  "Verses.title": "Mine vers",
+  "Verses.title": "Vers",
   "Verses.untagged": "Uten etiketter"
 }

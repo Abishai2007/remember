@@ -270,7 +270,7 @@
   "Tag.deleteUnpublishWarning": "⚠️ Varování: Všechna předplatná a metriky této sbírky budou trvale ztraceny.",
   "Tag.deleteSubscriptionWarning": "⚠️ Varování: Vaše předplatné této sbírky bude trvale ztraceno. Již nebudete dostávat aktualizace od vydavatele.",
   "Tags.addAndRemove": "Přidat/odebrat štítky",
-  "Tags.edit": "Upravit štítky",
+  "Tags.edit": "Štítky",
   "Tags.navigation": "Zobrazit/skrýt štítky",
   "Tags.restore": "Obnovit štítky",
   "Tags.title": "Štítky",
@@ -359,6 +359,6 @@
   "Verses.remembered": "Pamatováno",
   "Verses.restore": "Obnovit verše",
   "Verses.selected": "Vybráno číslo 1",
-  "Verses.title": "Moje verše",
+  "Verses.title": "Verše",
   "Verses.untagged": "Neoznačené verše"
 }

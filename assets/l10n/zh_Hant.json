@@ -270,7 +270,7 @@
   "Tag.deleteUnpublishWarning": "⚠️ 警告：此集合的所有訂閱和指標將永久丟失。",
   "Tag.deleteSubscriptionWarning": "⚠️ 警告：您對此集合的訂閱將永久丟失。您將不再收到發布者的更新。",
   "Tags.addAndRemove": "添加/刪除標籤",
-  "Tags.edit": "管理標籤",
+  "Tags.edit": "標籤",
   "Tags.navigation": "顯示/隱藏標籤",
   "Tags.restore": "恢復標籤",
   "Tags.title": "標籤",
@@ -359,6 +359,6 @@
   "Verses.remembered": "記住了",
   "Verses.restore": "恢復詩句",
   "Verses.selected": "#1選中",
-  "Verses.title": "我的詩句",
+  "Verses.title": "詩句",
   "Verses.untagged": "未標記的詩句"
 }

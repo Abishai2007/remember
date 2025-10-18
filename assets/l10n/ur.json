@@ -270,7 +270,7 @@
   "Tag.deleteUnpublishWarning": "⚠️ انتباہ: اس مجموعہ کے لیے تمام سبسکرپشنز اور میٹرکس مستقل طور پر ضائع ہو جائیں گے۔",
   "Tag.deleteSubscriptionWarning": "⚠️ انتباہ: اس مجموعہ کی آپ کی سبسکرپشن مستقل طور پر ضائع ہو جائے گی۔ آپ کو اشاعت کنندہ سے مزید اپ ڈیٹس نہیں ملیں گی۔",
   "Tags.addAndRemove": "ٹیگز شامل کریں یا ہٹائیں",
-  "Tags.edit": "لیبل کا انتظام کریں",
+  "Tags.edit": "لیبل",
   "Tags.navigation": "ٹیگز دکھائیں / چھپائیں",
   "Tags.restore": "ٹیگز بحال کریں",
   "Tags.title": "ٹیگز",
@@ -359,6 +359,6 @@
   "Verses.remembered": "یاد رکھا گیا",
   "Verses.restore": "آیات بحال کریں",
   "Verses.selected": "منتخب شدہ #1",
-  "Verses.title": "میری آیات",
+  "Verses.title": "آیات",
   "Verses.untagged": "ٹیگ نہ کی گئی آیات"
 }

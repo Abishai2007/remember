@@ -270,7 +270,7 @@
   "Tag.deleteUnpublishWarning": "⚠️ Avertissement : Tous les abonnements et métriques de cette collection seront définitivement perdus.",
   "Tag.deleteSubscriptionWarning": "⚠️ Avertissement : Votre abonnement à cette collection sera définitivement perdu. Vous ne recevrez plus de mises à jour de l'éditeur.",
   "Tags.addAndRemove": "Ajouter/supprimer des étiquettes",
-  "Tags.edit": "Modifier les étiquettes",
+  "Tags.edit": "Étiquettes",
   "Tags.navigation": "Afficher/masquer les étiquettes",
   "Tags.restore": "Restaurer les étiquettes",
   "Tags.title": "Étiquettes",
@@ -359,6 +359,6 @@
   "Verses.remembered": "Rappelé",
   "Verses.restore": "Restaurer les versets",
   "Verses.selected": "#1 sélectionné",
-  "Verses.title": "Mes versets",
+  "Verses.title": "Versets",
   "Verses.untagged": "Versets non étiquetés"
 }

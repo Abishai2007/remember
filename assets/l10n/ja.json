@@ -270,7 +270,7 @@
   "Tag.deleteUnpublishWarning": "⚠️ 警告: このコレクションのすべての購読とメトリクスは完全に失われます。",
   "Tag.deleteSubscriptionWarning": "⚠️ 警告: このコレクションへの購読は完全に失われます。発行者からの更新を受け取れなくなります。",
   "Tags.addAndRemove": "ラベルの追加/削除",
-  "Tags.edit": "ラベルを管理",
+  "Tags.edit": "ラベル",
   "Tags.navigation": "フィルタリング",
   "Tags.restore": "ラベルを復元",
   "Tags.title": "ラベルを追加",
@@ -359,6 +359,6 @@
   "Verses.remembered": "「記憶済み」に移動",
   "Verses.restore": "聖句を復元",
   "Verses.selected": "#1 の聖句が選択されました",
-  "Verses.title": "マイ聖句カード",
+  "Verses.title": "聖句カード",
   "Verses.untagged": "ラベルのない聖句を表示"
 }

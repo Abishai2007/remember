@@ -270,7 +270,7 @@
   "Tag.deleteUnpublishWarning": "⚠️ Avertisment: Toate abonamentele și metricile pentru această colecție vor fi pierdute permanent.",
   "Tag.deleteSubscriptionWarning": "⚠️ Avertisment: Abonamentul dvs. la această colecție va fi pierdut permanent. Nu veți mai primi actualizări de la editor.",
   "Tags.addAndRemove": "Adaugă/Elimină etichete",
-  "Tags.edit": "Gestionează etichetele",
+  "Tags.edit": "Etichete",
   "Tags.navigation": "Afișează/Ascunde etichete",
   "Tags.restore": "Restaurează etichete",
   "Tags.title": "Etichete",
@@ -359,6 +359,6 @@
   "Verses.remembered": "Amintit",
   "Verses.restore": "Restaurează versetele",
   "Verses.selected": "#1 selectate",
-  "Verses.title": "Versetele mele",
+  "Verses.title": "Versete",
   "Verses.untagged": "Versete fără etichetă"
 }

@@ -270,7 +270,7 @@
   "Tag.deleteUnpublishWarning": "⚠️ Varning: Alla prenumerationer och statistik för denna samling går förlorade permanent.",
   "Tag.deleteSubscriptionWarning": "⚠️ Varning: Din prenumeration på denna samling går förlorad permanent. Du kommer inte längre att ta emot uppdateringar från utgivaren.",
   "Tags.addAndRemove": "Lägg till/ta bort taggar",
-  "Tags.edit": "Redigera taggar",
+  "Tags.edit": "Taggar",
   "Tags.navigation": "Visa/dölj taggar",
   "Tags.restore": "Återställ taggar",
   "Tags.title": "Taggar",
@@ -359,6 +359,6 @@
   "Verses.remembered": "Erinrat",
   "Verses.restore": "Återställ verser",
   "Verses.selected": "#1 vald",
-  "Verses.title": "Mina verser",
+  "Verses.title": "Verser",
   "Verses.untagged": "Verser utan taggar"
 }
