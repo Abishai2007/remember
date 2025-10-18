@@ -270,7 +270,7 @@
   "Tag.deleteUnpublishWarning": "⚠️ Attenzione: Tutti gli abbonamenti e le metriche per questa collezione verranno persi definitivamente.",
   "Tag.deleteSubscriptionWarning": "⚠️ Attenzione: Il tuo abbonamento a questa collezione verrà perso definitivamente. Non riceverai più aggiornamenti dall'editore.",
   "Tags.addAndRemove": "Aggiungi/rimuovi etichette",
-  "Tags.edit": "Modifica etichette",
+  "Tags.edit": "Etichette",
   "Tags.navigation": "Mostra/nascondi etichette",
   "Tags.restore": "Ripristina etichette",
   "Tags.title": "Etichette",
@@ -359,6 +359,6 @@
   "Verses.remembered": "Ricordato",
   "Verses.restore": "Ripristina versetti",
   "Verses.selected": "#1 selezionato",
-  "Verses.title": "I miei versetti",
+  "Verses.title": "Versetti",
   "Verses.untagged": "Versetti senza etichetta"
 }

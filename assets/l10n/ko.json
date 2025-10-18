@@ -270,7 +270,7 @@
   "Tag.deleteUnpublishWarning": "⚠️ 경고: 이 컬렉션에 대한 모든 구독 및 메트릭이 영구적으로 손실됩니다.",
   "Tag.deleteSubscriptionWarning": "⚠️ 경고: 이 컬렉션에 대한 구독이 영구적으로 손실됩니다. 더 이상 게시자로부터 업데이트를 받을 수 없습니다.",
   "Tags.addAndRemove": "태그 추가 또는 제거",
-  "Tags.edit": "라벨 관리",
+  "Tags.edit": "라벨",
   "Tags.navigation": "태그 표시/숨기기",
   "Tags.restore": "태그 복원",
   "Tags.title": "태그",
@@ -359,6 +359,6 @@
   "Verses.remembered": "기억됨",
   "Verses.restore": "구절 복원",
   "Verses.selected": "#1 선택됨",
-  "Verses.title": "내 구절",
+  "Verses.title": "구절",
   "Verses.untagged": "태그되지 않은 구절"
 }

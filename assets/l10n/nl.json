@@ -270,7 +270,7 @@
   "Tag.deleteUnpublishWarning": "⚠️ Waarschuwing: Alle abonnementen en statistieken voor deze verzameling gaan permanent verloren.",
   "Tag.deleteSubscriptionWarning": "⚠️ Waarschuwing: Uw abonnement op deze verzameling gaat permanent verloren. U ontvangt geen updates meer van de uitgever.",
   "Tags.addAndRemove": "Labels toevoegen/verwijderen",
-  "Tags.edit": "Labels bewerken",
+  "Tags.edit": "Labels",
   "Tags.navigation": "Labels tonen/verbergen",
   "Tags.restore": "Labels herstellen",
   "Tags.title": "Labels",
@@ -359,6 +359,6 @@
   "Verses.remembered": "Herinnerde",
   "Verses.restore": "Verzen herstellen",
   "Verses.selected": "#1 geselecteerd",
-  "Verses.title": "Mijn verzen",
+  "Verses.title": "Verzen",
   "Verses.untagged": "Ongelabelde verzen"
 }

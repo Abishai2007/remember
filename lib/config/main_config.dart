@@ -64,6 +64,10 @@ Future<void> mainConfig() async {
     }
   }
   I.registerSingleton(DateService());
+  // Configure server defaults based on flavor
+  if (AppConfig.appFlavor == Flavor.alpha) {
+    Settings.DEFAULTS[Settings.RPL_SERVER] = 'https://rpl-test.remem.me';
+  }
   I.registerSingleton<Settings>(await Settings().init());
   I.registerSingleton(PlaybackService());
   final ttsService = TtsService();

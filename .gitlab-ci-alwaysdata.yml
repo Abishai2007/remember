@@ -18,7 +18,7 @@ stages:
 
 .deploy_script: &deploy_script
   script:
-    - flutter build web --web-renderer canvaskit
+    - flutter build web --web-renderer canvaskit ${BUILD_TARGET}
       # gitlab.com is blocking ssh-remem-me.alwaysdata.net, so this won't work anymore
     - rsync -rtz --del --progress build/web/ remem-me@ssh-remem-me.alwaysdata.net:/home/remem-me/${TARGET}/
     - curl --basic --user "$API_KEY account=$ACCOUNT:" --data '' --request POST --silent --output /dev/null --write-out '%{http_code}' "https://api.alwaysdata.com/v1/site/${SITE_ID}/restart/"
@@ -29,6 +29,7 @@ web_test:
     ACCOUNT: 'remem-me'
     SITE_ID: 708906
     TARGET: 'web-test'
+    BUILD_TARGET: '--target lib/config/main_alpha.dart'
   <<: *before_script
   <<: *deploy_script
   only:
@@ -40,6 +41,7 @@ web_prod:
     ACCOUNT: 'remem-me'
     SITE_ID: 71178
     TARGET: 'web-prod'
+    BUILD_TARGET: '--target lib/config/main_prod.dart'
   <<: *before_script
   <<: *deploy_script
   only:

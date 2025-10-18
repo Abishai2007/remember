@@ -114,10 +114,16 @@ class _NavDrawerState extends State<NavDrawer> {
       future: PackageInfo.fromPlatform(),
       builder: (BuildContext context, AsyncSnapshot<PackageInfo> snapshot) {
         final info = snapshot.data;
+        final flavorTag = switch (AppConfig.googleId) {
+          'org.bible.remember_me' => '',
+          'me.remem.app' => 'β',
+          'me.remem.app.test' => 'α',
+          _ => '',
+        };
         return info != null
             ? Text(
                 style: Theme.of(ctx).textTheme.bodySmall,
-                '${L10n.of(ctx).t8('App.name')} ${info.version} (${info.buildNumber}) ${AppConfig.googleId == 'org.bible.remember_me' ? '' : 'β'}')
+                '${L10n.of(ctx).t8('App.name')} ${info.version} (${info.buildNumber}) $flavorTag')
             : const SizedBox.shrink();
       },
     );

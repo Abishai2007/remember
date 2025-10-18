@@ -11,6 +11,7 @@ import 'package:remem_me/widgets/widgets.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 
+import '../config/config.dart';
 import '../paths/paths.dart';
 import '../util/build_context.dart';
 
@@ -62,7 +63,7 @@ class _StartScreenState extends State<StartScreen> {
                       onPressed: launchDocumentation(ctx, path: 'accounts/'),
                       icon: const Icon(Icons.help_outline_rounded),
                     ),
-                    if (kDebugMode)
+                    if (kDebugMode || AppConfig.appFlavor == Flavor.alpha)
                       const Setting(
                         l10nKey: 'Settings.title',
                         form: ServerSettingForm(),

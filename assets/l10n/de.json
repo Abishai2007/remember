@@ -270,7 +270,7 @@
   "Tag.deleteUnpublishWarning": "⚠️ Warnung: Alle Abonnements und Metriken für diese Sammlung gehen dauerhaft verloren.",
   "Tag.deleteSubscriptionWarning": "⚠️ Warnung: Ihr Abonnement dieser Sammlung geht dauerhaft verloren. Sie erhalten keine Aktualisierungen mehr vom Herausgeber.",
   "Tags.addAndRemove": "Schlagworte hinzufügen/entfernen",
-  "Tags.edit": "Schlagworte bearbeiten",
+  "Tags.edit": "Schlagworte",
   "Tags.navigation": "Schlagworte ein-/ausblenden",
   "Tags.restore": "Schlagworte wiederherstellen",
   "Tags.title": "Schlagworte",
@@ -359,6 +359,6 @@
   "Verses.remembered": "Erinnert",
   "Verses.restore": "Verse wiederherstellen",
   "Verses.selected": "#1 ausgewählt",
-  "Verses.title": "Meine Verse",
+  "Verses.title": "Verse",
   "Verses.untagged": "Verse ohne Schlagwort"
 }

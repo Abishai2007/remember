@@ -270,7 +270,7 @@
   "Tag.deleteUnpublishWarning": "⚠️ Figyelmeztetés: Az összes feliratkozás és metrika ehhez a gyűjteményhez véglegesen elvész.",
   "Tag.deleteSubscriptionWarning": "⚠️ Figyelmeztetés: Az ehhez a gyűjteményhez tartozó feliratkozás véglegesen elvész. Már nem kap frissítéseket a kiadótól.",
   "Tags.addAndRemove": "Címkék hozzáadása vagy eltávolítása",
-  "Tags.edit": "Címkék kezelése",
+  "Tags.edit": "Címkék",
   "Tags.navigation": "Címkék megjelenítése/elrejtése",
   "Tags.restore": "Címkék visszaállítása",
   "Tags.title": "Címkék",
@@ -359,6 +359,6 @@
   "Verses.remembered": "Memorizált",
   "Verses.restore": "Versek visszaállítása",
   "Verses.selected": "#1 kiválasztott",
-  "Verses.title": "Saját versek",
+  "Verses.title": "Versek",
   "Verses.untagged": "Címke nélküli versek"
 }

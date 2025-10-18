@@ -270,7 +270,7 @@
   "Tag.deleteUnpublishWarning": "⚠️ Advertencia: Todas las suscripciones y métricas de esta colección se perderán permanentemente.",
   "Tag.deleteSubscriptionWarning": "⚠️ Advertencia: Su suscripción a esta colección se perderá permanentemente. Ya no recibirá actualizaciones del editor.",
   "Tags.addAndRemove": "Agregar o quitar etiquetas",
-  "Tags.edit": "Editar etiquetas",
+  "Tags.edit": "Etiquetas",
   "Tags.navigation": "Mostrar/ocultar etiquetas",
   "Tags.restore": "Restaurar etiquetas",
   "Tags.title": "Etiquetas",
@@ -359,6 +359,6 @@
   "Verses.remembered": "Recordado",
   "Verses.restore": "Restaurar versículos",
   "Verses.selected": "#1 elegido(s)",
-  "Verses.title": "Mis versículos",
+  "Verses.title": "Versículos",
   "Verses.untagged": "Versículos sin etiqueta"
 }

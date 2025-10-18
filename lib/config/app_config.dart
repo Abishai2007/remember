@@ -9,6 +9,8 @@ class AppConfig {
         return 'me.remem.app';
       case Flavor.prod:
         return 'org.bible.remember_me';
+      case Flavor.alpha:
+        return 'me.remem.app.test';
     }
   }
 }
