@@ -136,7 +136,7 @@ class _VerseBadgeState extends State<VerseBadge>
   Container _back() {
     return Container(
       decoration: BoxDecoration(
-          color: Theme.of(context).brightness == Brightness.light
+          color: MediaQuery.of(context).platformBrightness == Brightness.light
               ? FlatDark.grey
               : Flat.grey,
           borderRadius: BorderRadius.circular(4)),

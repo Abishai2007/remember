@@ -249,7 +249,7 @@ class SelectionBar extends StatelessWidget {
         context: ctx,
         builder: (BuildContext context) {
           return Theme(
-            data: Theme.of(context).brightness == Brightness.light
+            data: MediaQuery.of(context).platformBrightness == Brightness.light
                 ? AppTheme.light
                 : AppTheme.dark,
             child: TagSelectionDialog(
@@ -324,8 +324,13 @@ class SelectionBar extends StatelessWidget {
     final updatedVerses = await showDialog<List<Verse>>(
         context: ctx,
         builder: (BuildContext context) {
-          return PostponeDialog(
-            selection: selection,
+          return Theme(
+            data: MediaQuery.of(context).platformBrightness == Brightness.light
+                ? AppTheme.light
+                : AppTheme.dark,
+            child: PostponeDialog(
+              selection: selection,
+            ),
           );
         });
     if (updatedVerses != null) {
