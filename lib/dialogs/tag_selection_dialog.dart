@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/theme.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository/repository.dart';
 
@@ -68,6 +69,7 @@ class _TagSelectionDialogState extends State<TagSelectionDialog> {
                         }));
               }),
           IconButton.filled(
+              style: AppTheme.filledIconButtonStyle,
               tooltip: L10n.of(ctx).t8('Button.save'),
               icon: Icon(
                 Icons.save_rounded,

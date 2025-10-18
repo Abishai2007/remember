@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:app_core/app_core.dart';
 import 'package:flutter/services.dart';
+import 'package:remem_me/theme.dart';
 import 'package:remem_me/widgets/form/form.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository/repository.dart';
@@ -75,6 +76,7 @@ class _DeckPublishDialogState
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
             IconButton.filled(
+              style: AppTheme.filledIconButtonStyle,
               tooltip: L10n.of(ctx).t8('Deck.publish'),
               icon: Icon(
                 Icons.public_rounded,

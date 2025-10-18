@@ -79,6 +79,11 @@ class AppTheme {
           backgroundColor: AppColorScheme.dark.outlineVariant,
           shape: const CircleBorder());
 
+  static final filledIconButtonStyle = IconButton.styleFrom(
+    backgroundColor: AppColor.dark,
+    foregroundColor: Colors.white,
+  );
+
   static const PageTransitionsTheme pageTransitions =
       PageTransitionsTheme(builders: {
     TargetPlatform.iOS: ZoomPageTransitionsBuilder(),

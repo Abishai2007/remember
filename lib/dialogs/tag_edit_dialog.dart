@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
+import 'package:remem_me/theme.dart';
 import 'package:remem_me/widgets/form/form.dart';
 import 'package:repository/repository.dart';
 
@@ -45,6 +46,7 @@ class _TagEditDialogState extends EntityFormState<TagEntity, TagEditDialog> {
       ),
       actions: <Widget>[
         IconButton.filled(
+          style: AppTheme.filledIconButtonStyle,
           tooltip: L10n.of(ctx).t8('Button.save'),
           icon: Icon(Icons.save_rounded),
           onPressed: saveForm,
