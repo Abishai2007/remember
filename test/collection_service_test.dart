@@ -269,7 +269,7 @@ void main() {
   });
 
   group('fetchMetrics()', () {
-    test('returns null for HTTP 204 (no subscribers)', () async {
+    test('returns empty MetricsResponse for HTTP 204 (no subscribers)', () async {
       final testResponse = MockResponse();
 
       when(() => testResponse.statusCode).thenReturn(204);
@@ -277,7 +277,10 @@ void main() {
 
       final result = await service.fetchMetrics(123);
 
-      expect(result, isNull);
+      expect(result, isNotNull);
+      expect(result!.subscriberCount, 0);
+      expect(result.metrics, isNull);
+      expect(result.hasUnknownMetrics, false);
     });
 
     test('returns MetricsResponse for HTTP 200 with metrics', () async {

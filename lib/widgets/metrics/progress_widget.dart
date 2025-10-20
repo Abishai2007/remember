@@ -44,6 +44,7 @@ class ProgressWidget extends StatelessWidget {
               valueColor: AlwaysStoppedAnimation<Color>(
                 Theme.of(context).colorScheme.primary,
               ),
+              borderRadius: BorderRadius.circular(4),
             ),
             const SizedBox(height: 12),
             Row(

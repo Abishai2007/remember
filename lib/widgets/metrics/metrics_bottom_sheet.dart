@@ -46,7 +46,8 @@ class MetricsBottomSheet extends StatelessWidget {
               ),
             ),
             // Header
-            Padding(
+            Container(
+              width: double.infinity,
               padding: const EdgeInsets.all(16.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

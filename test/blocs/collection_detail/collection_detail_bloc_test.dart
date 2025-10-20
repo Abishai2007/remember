@@ -132,10 +132,10 @@ void main() {
     );
 
     blocTest<CollectionDetailBloc, CollectionDetailState>(
-      'emits loading then null metrics when HTTP 204 (no subscribers)',
+      'emits loading then empty metrics when HTTP 204 (no subscribers)',
       build: () {
         when(() => mockCollectionService.fetchMetrics(123))
-            .thenAnswer((_) async => null);
+            .thenAnswer((_) async => const MetricsResponse(subscriberCount: 0));
         return CollectionDetailBloc();
       },
       seed: () => successState,
@@ -143,7 +143,7 @@ void main() {
       expect: () => [
         successState.copyWith(isLoadingMetrics: () => true),
         successState.copyWith(
-          metricsResponse: () => null,
+          metricsResponse: () => const MetricsResponse(subscriberCount: 0),
           isLoadingMetrics: () => false,
         ),
         CollectionDetailInitialState(), // Navigation dismissal fires after bloc is created

@@ -72,7 +72,7 @@ class CollectionDetailScreen extends StatelessWidget {
   IconButton _btnMetrics(BuildContext ctx, CollectionDetailLoadSuccess state) {
     return IconButton(
       tooltip: L10n.of(ctx).t8('Collection.metrics'),
-      icon: const Icon(Icons.info_outline),
+      icon: const Icon(Icons.analytics_outlined),
       onPressed: () => _showMetrics(ctx, state),
     );
   }
