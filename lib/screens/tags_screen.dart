@@ -383,11 +383,11 @@ class _TagsScreenState extends State<TagsScreen> {
           await I<SubscriptionService>().unsubscribe(tag.id, keepVerses: true);
         } on MessageException catch (e) {
           if (mounted) {
-            MessageService().warn(e.messages['messages']!.join('\n'));
+            I<MessageService>().warn(e.messages['messages']!.join('\n'));
           }
         } catch (e) {
           if (mounted) {
-            MessageService().warn(L10n.of(ctx).t8('Error.general'));
+            I<MessageService>().warn(L10n.of(ctx).t8('Error.general'));
           }
         }
       } else {
@@ -463,7 +463,7 @@ class _TagsScreenState extends State<TagsScreen> {
       final deck = await repository.read(tag.originId!);
       if (deck == null) {
         if (mounted) {
-          MessageService().warn(L10n.of(ctx).t8('Error.notFound'));
+          I<MessageService>().warn(L10n.of(ctx).t8('Error.notFound'));
         }
         return;
       }
@@ -483,11 +483,11 @@ class _TagsScreenState extends State<TagsScreen> {
       );
     } on MessageException catch (e) {
       if (mounted) {
-        MessageService().warn(e.messages['messages']!.join('\n'));
+        I<MessageService>().warn(e.messages['messages']!.join('\n'));
       }
     } catch (e) {
       if (mounted) {
-        MessageService().warn(L10n.of(ctx).t8('Error.general'));
+        I<MessageService>().warn(L10n.of(ctx).t8('Error.general'));
       }
     }
   }
@@ -530,7 +530,7 @@ class _TagsScreenState extends State<TagsScreen> {
       final result = await I<SubscriptionService>().smartSync(tag.id);
 
       if (mounted) {
-        MessageService().info(
+        I<MessageService>().info(
           '${result.added} ${L10n.of(ctx).t8('Subscription.new')}, '
           '${result.updated} ${L10n.of(ctx).t8('Subscription.updated')}, '
           '${result.preserved} ${L10n.of(ctx).t8('Subscription.preserved')}',
@@ -541,11 +541,11 @@ class _TagsScreenState extends State<TagsScreen> {
       }
     } on MessageException catch (e) {
       if (mounted) {
-        MessageService().warn(e.messages['messages']!.join('\n'));
+        I<MessageService>().warn(e.messages['messages']!.join('\n'));
       }
     } catch (e) {
       if (mounted) {
-        MessageService().warn(L10n.of(ctx).t8('Error.general'));
+        I<MessageService>().warn(L10n.of(ctx).t8('Error.general'));
       }
     }
   }

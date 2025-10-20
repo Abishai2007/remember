@@ -27,6 +27,7 @@ class CollectionDetailLoadSuccess extends CollectionDetailState {
   final int versesLoaded;
   final int totalVerses;
   final MetricsResponse? metricsResponse;
+  final bool isLoadingMetrics;
 
   const CollectionDetailLoadSuccess(
     this.collection, {
@@ -35,13 +36,14 @@ class CollectionDetailLoadSuccess extends CollectionDetailState {
     this.versesLoaded = 0,
     this.totalVerses = 0,
     this.metricsResponse,
+    this.isLoadingMetrics = false,
   });
 
   /// Computed property - metrics loaded when response is not null
   bool get metricsLoaded => metricsResponse != null;
 
   @override
-  List<Object?> get props => [collection, isUpdating, loadingVerses, versesLoaded, totalVerses, metricsResponse];
+  List<Object?> get props => [collection, isUpdating, loadingVerses, versesLoaded, totalVerses, metricsResponse, isLoadingMetrics];
 
   CollectionDetailLoadSuccess copyWith({
     Collection? collection,
@@ -49,7 +51,8 @@ class CollectionDetailLoadSuccess extends CollectionDetailState {
     bool? loadingVerses,
     int? versesLoaded,
     int? totalVerses,
-    MetricsResponse? metricsResponse,
+    MetricsResponse? Function()? metricsResponse,
+    bool Function()? isLoadingMetrics,
   }) =>
       CollectionDetailLoadSuccess(
         collection ?? this.collection,
@@ -57,7 +60,8 @@ class CollectionDetailLoadSuccess extends CollectionDetailState {
         loadingVerses: loadingVerses ?? this.loadingVerses,
         versesLoaded: versesLoaded ?? this.versesLoaded,
         totalVerses: totalVerses ?? this.totalVerses,
-        metricsResponse: metricsResponse ?? this.metricsResponse,
+        metricsResponse: metricsResponse != null ? metricsResponse() : this.metricsResponse,
+        isLoadingMetrics: isLoadingMetrics != null ? isLoadingMetrics() : this.isLoadingMetrics,
       );
 }
 

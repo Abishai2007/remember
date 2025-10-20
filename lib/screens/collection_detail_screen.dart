@@ -100,26 +100,29 @@ class CollectionDetailScreen extends StatelessWidget {
 
   void _showMetrics(BuildContext ctx, CollectionDetailLoadSuccess state) {
     // Fetch metrics if not already loaded
-    if (!state.metricsLoaded) {
+    if (!state.metricsLoaded && !state.isLoadingMetrics) {
       ctx.read<CollectionDetailBloc>().add(
             CollectionMetricsFetched(state.collection.id),
           );
     }
 
-    // Show bottom sheet with current or loading state
+    // Show bottom sheet with current state
     if (state.metricsResponse != null) {
       MetricsBottomSheet.show(ctx, state.metricsResponse!);
-    } else {
-      // Show loading indicator while fetching
+    } else if (!state.isLoadingMetrics) {
+      // Show loading indicator while fetching (only if not already loading)
       showDialog(
         context: ctx,
         barrierDismissible: false,
         builder: (context) => BlocListener<CollectionDetailBloc, CollectionDetailState>(
           listener: (context, newState) {
-            if (newState is CollectionDetailLoadSuccess && newState.metricsLoaded) {
-              Navigator.of(context).pop(); // Close loading dialog
-              if (newState.metricsResponse != null) {
-                MetricsBottomSheet.show(context, newState.metricsResponse!);
+            if (newState is CollectionDetailLoadSuccess) {
+              // Dismiss dialog when loading completes (success or error)
+              if (!newState.isLoadingMetrics) {
+                Navigator.of(context).pop(); // Close loading dialog
+                if (newState.metricsResponse != null) {
+                  MetricsBottomSheet.show(context, newState.metricsResponse!);
+                }
               }
             }
           },

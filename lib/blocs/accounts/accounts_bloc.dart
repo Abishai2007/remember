@@ -107,10 +107,10 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
       }
       yield EntitiesLoadSuccess<AccountEntity>(entities);
     } on MessageException catch (e) {
-      MessageService().warn(e.messages['messages']!.join('\n'));
+      I<MessageService>().warn(e.messages['messages']!.join('\n'));
       yield const EntitiesLoadFailure<AccountEntity>('AccountsLoadedException');
     } on Exception catch (e) {
-      MessageService().warn(e.toString());
+      I<MessageService>().warn(e.toString());
       yield const EntitiesLoadFailure<AccountEntity>('AccountsLoadedException');
     }
     if (!kIsWeb && I<AuthBloc>().state is AccessRemote) {

@@ -72,11 +72,36 @@ void main() {
         ),
       );
 
-      final state2 = state1.copyWith(metricsResponse: metrics);
+      final state2 = state1.copyWith(metricsResponse: () => metrics);
 
       expect(state1.metricsLoaded, false);
       expect(state2.metricsLoaded, true);
       expect(state2.metricsResponse, metrics);
+    });
+
+    test('copyWith can explicitly set metricsResponse to null', () {
+      const metrics = MetricsResponse(
+        subscriberCount: 125,
+        metrics: CollectionMetrics(
+          progressV1: ProgressMetricV1(
+            percentage: 72.5,
+            wordsMemorized: 1450,
+            totalWords: 2000,
+          ),
+        ),
+      );
+
+      final stateWithMetrics = CollectionDetailLoadSuccess(
+        testCollection,
+        metricsResponse: metrics,
+      );
+
+      // Can explicitly clear metrics by passing null
+      final stateCleared = stateWithMetrics.copyWith(metricsResponse: () => null);
+
+      expect(stateWithMetrics.metricsLoaded, true);
+      expect(stateCleared.metricsLoaded, false);
+      expect(stateCleared.metricsResponse, isNull);
     });
 
     test('equality includes metricsResponse', () {
@@ -102,6 +127,51 @@ void main() {
       );
 
       final state3 = CollectionDetailLoadSuccess(testCollection);
+
+      expect(state1, equals(state2));
+      expect(state1, isNot(equals(state3)));
+    });
+
+    test('isLoadingMetrics defaults to false', () {
+      final state = CollectionDetailLoadSuccess(testCollection);
+
+      expect(state.isLoadingMetrics, false);
+    });
+
+    test('can be set to true', () {
+      final state = CollectionDetailLoadSuccess(
+        testCollection,
+        isLoadingMetrics: true,
+      );
+
+      expect(state.isLoadingMetrics, true);
+    });
+
+    test('copyWith can toggle isLoadingMetrics', () {
+      final state1 = CollectionDetailLoadSuccess(testCollection);
+      final state2 = state1.copyWith(isLoadingMetrics: () => true);
+      final state3 = state2.copyWith(isLoadingMetrics: () => false);
+
+      expect(state1.isLoadingMetrics, false);
+      expect(state2.isLoadingMetrics, true);
+      expect(state3.isLoadingMetrics, false);
+    });
+
+    test('equality includes isLoadingMetrics', () {
+      final state1 = CollectionDetailLoadSuccess(
+        testCollection,
+        isLoadingMetrics: false,
+      );
+
+      final state2 = CollectionDetailLoadSuccess(
+        testCollection,
+        isLoadingMetrics: false,
+      );
+
+      final state3 = CollectionDetailLoadSuccess(
+        testCollection,
+        isLoadingMetrics: true,
+      );
 
       expect(state1, equals(state2));
       expect(state1, isNot(equals(state3)));

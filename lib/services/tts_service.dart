@@ -156,7 +156,7 @@ class TtsService {
         // Treat it like a cancel to match mobile behavior
         _notify(cancelHandlers);
       } else {
-        MessageService().warn(L10n.current.t8('Speech.ttsEngineError', [e.toString()]));
+        I<MessageService>().warn(L10n.current.t8('Speech.ttsEngineError', [e.toString()]));
         _notify(errorHandlers);
       }
     });
@@ -246,7 +246,7 @@ class TtsService {
     
     if (!_basicInitComplete) {
       _log.warning('TTS not initialized, skipping speech request');
-      MessageService().warn(L10n.current.t8('Speech.notInitialized'));
+      I<MessageService>().warn(L10n.current.t8('Speech.notInitialized'));
       _notify(errorHandlers);
       return;
     }
@@ -261,7 +261,7 @@ class TtsService {
       await _speakNextChunk();
     } catch (e) {
       _log.warning('TtsService.speakText failed: $e');
-      MessageService().warn(L10n.current.t8('Speech.setupFailed', [e.toString()]));
+      I<MessageService>().warn(L10n.current.t8('Speech.setupFailed', [e.toString()]));
       _notify(errorHandlers);
     }
   }
@@ -356,7 +356,7 @@ class TtsService {
       _log.fine('TtsService._speakNextChunk result: $result');
     } catch (e) {
       _log.warning('Failed to speak chunk: $e');
-      MessageService().warn(L10n.current.t8('Speech.playbackFailed', [e.toString()]));
+      I<MessageService>().warn(L10n.current.t8('Speech.playbackFailed', [e.toString()]));
       _notify(errorHandlers);
     }
   }
@@ -417,7 +417,7 @@ class TtsService {
   void _messageLanguageNotAvailable(String locale) {
     final ctx = outerNavigatorKey.currentContext; // basic BuildContext
     if (ctx != null && LocaleNames.of(ctx) != null) {
-      MessageService().warn(L10n.current.t8('Speech.languageNotAvailable',
+      I<MessageService>().warn(L10n.current.t8('Speech.languageNotAvailable',
           [localeNameOf(ctx, locale.toString())]));
     }
   }

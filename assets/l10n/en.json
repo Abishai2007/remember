@@ -78,6 +78,7 @@
   "Collection.metricsUnknown": "New metric available",
   "Collection.metricsUnknownSubtitle": "Update app to view",
   "Collection.metricsParticipants": "#1 Participants",
+  "Collection.metrics.error": "Failed to load metrics",
   "CollectionOrder.created": "Created",
   "CollectionOrder.downloads": "Downloads",
   "CollectionOrder.featured": "Relevance",

@@ -124,7 +124,7 @@ class CollectionDetailBloc
           versesLoaded: totalVerses,
           totalVerses: totalVerses);
     } on FetchException {
-      MessageService().warn(L10n.current.t8('Collection.notAvailable'));
+      I<MessageService>().warn(L10n.current.t8('Collection.notAvailable'));
       I<NavigationCubit>().go(CollectionsPath());
       yield CollectionDetailLoadInProgress(event.id);
     }
@@ -148,15 +148,23 @@ class CollectionDetailBloc
     final state = this.state;
     if (state is! CollectionDetailLoadSuccess) return;
 
+    // Set loading flag
+    yield state.copyWith(isLoadingMetrics: () => true);
+
     try {
       final metricsResponse = await service.fetchMetrics(event.collectionId);
-      yield state.copyWith(metricsResponse: metricsResponse);
+      yield state.copyWith(
+        metricsResponse: () => metricsResponse,
+        isLoadingMetrics: () => false,
+      );
     } on FetchException catch (e) {
       debugPrint('Error fetching metrics: ${e.message}');
-      MessageService().warn('Failed to load metrics');
+      I<MessageService>().warn(L10n.current.t8('Collection.metrics.error'));
+      yield state.copyWith(isLoadingMetrics: () => false);
     } catch (e) {
       debugPrint('Unexpected error fetching metrics: $e');
-      MessageService().warn('Failed to load metrics');
+      I<MessageService>().warn(L10n.current.t8('Collection.metrics.error'));
+      yield state.copyWith(isLoadingMetrics: () => false);
     }
   }
 

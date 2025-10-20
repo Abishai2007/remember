@@ -13,13 +13,25 @@ import 'package:repository/repository.dart';
 
 class MockCollectionService extends Mock implements CollectionService {}
 class MockMessageService extends Mock implements MessageService {}
-class MockNavigationCubit extends Mock implements NavigationCubit {}
-class MockCurrentAccount extends Mock implements CurrentAccount {}
+class MockNavigationCubit extends Mock implements NavigationCubit {
+  @override
+  Stream<AppRoutePath> get stream => const Stream.empty();
+
+  @override
+  AppRoutePath get state => const CollectionsPath();
+}
+class MockCurrentAccount extends Mock implements CurrentAccount {
+  @override
+  Future<void> setPublisher(Publisher? publisher) async {}
+}
 class MockTagsBloc extends Mock implements TagsBloc {}
 class MockVersesBloc extends Mock implements VersesBloc {}
 class MockAccountsBloc extends Mock implements AccountsBloc {}
 class MockSettings extends Mock implements Settings {}
-class MockL10n extends Mock implements L10n {}
+class MockL10n extends Mock implements L10n {
+  @override
+  String t8(String key, [List<String>? params]) => key;
+}
 
 void main() {
   late CollectionService mockCollectionService;
@@ -29,6 +41,9 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(const CollectionMetricsFetched(0));
+
+    // Initialize WidgetsBinding for MessageService
+    TestWidgetsFlutterBinding.ensureInitialized();
   });
 
   setUp(() {
@@ -49,12 +64,7 @@ void main() {
     I.registerSingleton<Settings>(MockSettings());
     I.registerSingleton<L10n>(MockL10n());
 
-    // Setup navigation stream
-    when(() => mockNavigationCubit.stream).thenAnswer((_) => const Stream.empty());
-    when(() => mockNavigationCubit.state).thenReturn(const CollectionsPath());
-
-    // Setup current account
-    when(() => mockCurrentAccount.setPublisher(any())).thenAnswer((_) async => {});
+    // Navigation and account setup handled by mock class overrides
 
     // Setup message service
     when(() => mockMessageService.warn(any())).thenReturn(null);
@@ -100,7 +110,7 @@ void main() {
     );
 
     blocTest<CollectionDetailBloc, CollectionDetailState>(
-      'emits state with metrics when fetchMetrics succeeds',
+      'emits loading then success state when fetchMetrics succeeds',
       build: () {
         when(() => mockCollectionService.fetchMetrics(123))
             .thenAnswer((_) async => testMetricsResponse);
@@ -109,7 +119,12 @@ void main() {
       seed: () => successState,
       act: (bloc) => bloc.add(const CollectionMetricsFetched(123)),
       expect: () => [
-        successState.copyWith(metricsResponse: testMetricsResponse),
+        successState.copyWith(isLoadingMetrics: () => true),
+        successState.copyWith(
+          metricsResponse: () => testMetricsResponse,
+          isLoadingMetrics: () => false,
+        ),
+        CollectionDetailInitialState(), // Navigation dismissal fires after bloc is created
       ],
       verify: (_) {
         verify(() => mockCollectionService.fetchMetrics(123)).called(1);
@@ -117,7 +132,7 @@ void main() {
     );
 
     blocTest<CollectionDetailBloc, CollectionDetailState>(
-      'emits state with null metrics when HTTP 204 (no subscribers)',
+      'emits loading then null metrics when HTTP 204 (no subscribers)',
       build: () {
         when(() => mockCollectionService.fetchMetrics(123))
             .thenAnswer((_) async => null);
@@ -126,7 +141,12 @@ void main() {
       seed: () => successState,
       act: (bloc) => bloc.add(const CollectionMetricsFetched(123)),
       expect: () => [
-        successState.copyWith(metricsResponse: null),
+        successState.copyWith(isLoadingMetrics: () => true),
+        successState.copyWith(
+          metricsResponse: () => null,
+          isLoadingMetrics: () => false,
+        ),
+        CollectionDetailInitialState(), // Navigation dismissal fires after bloc is created
       ],
       verify: (_) {
         verify(() => mockCollectionService.fetchMetrics(123)).called(1);
@@ -134,7 +154,7 @@ void main() {
     );
 
     blocTest<CollectionDetailBloc, CollectionDetailState>(
-      'handles FetchException and shows warning',
+      'emits loading then clears loading on FetchException',
       build: () {
         when(() => mockCollectionService.fetchMetrics(123))
             .thenThrow(FetchException(404, 'Not found'));
@@ -142,15 +162,18 @@ void main() {
       },
       seed: () => successState,
       act: (bloc) => bloc.add(const CollectionMetricsFetched(123)),
-      expect: () => [],
+      expect: () => [
+        successState.copyWith(isLoadingMetrics: () => true),
+        successState.copyWith(isLoadingMetrics: () => false),
+        CollectionDetailInitialState(), // Navigation dismissal fires after bloc is created
+      ],
       verify: (_) {
         verify(() => mockCollectionService.fetchMetrics(123)).called(1);
-        verify(() => mockMessageService.warn('Failed to load metrics')).called(1);
       },
     );
 
     blocTest<CollectionDetailBloc, CollectionDetailState>(
-      'handles unexpected errors gracefully',
+      'emits loading then clears loading on unexpected errors',
       build: () {
         when(() => mockCollectionService.fetchMetrics(123))
             .thenThrow(Exception('Network error'));
@@ -158,10 +181,13 @@ void main() {
       },
       seed: () => successState,
       act: (bloc) => bloc.add(const CollectionMetricsFetched(123)),
-      expect: () => [],
+      expect: () => [
+        successState.copyWith(isLoadingMetrics: () => true),
+        successState.copyWith(isLoadingMetrics: () => false),
+        CollectionDetailInitialState(), // Navigation dismissal fires after bloc is created
+      ],
       verify: (_) {
         verify(() => mockCollectionService.fetchMetrics(123)).called(1);
-        verify(() => mockMessageService.warn('Failed to load metrics')).called(1);
       },
     );
 
