@@ -168,7 +168,7 @@ class NavigationAccounts extends StatelessWidget implements Navigation {
                         .deleteUser(password: credentials['password']!);
                     Navigator.of(ctx, rootNavigator: true).pop();
                     _logOut(ctx);
-                    MessageService().info(L10n.of(ctx).t8('User.deleted'));
+                    I<MessageService>().info(L10n.of(ctx).t8('User.deleted'));
                   } on MessageException catch (e) {
                     Navigator.of(ctx, rootNavigator: true).pop(e.messages);
                   }

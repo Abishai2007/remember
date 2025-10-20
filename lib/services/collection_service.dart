@@ -5,6 +5,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:remem_me/models/collections/collections.dart';
+import 'package:remem_me/models/metrics/metrics.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
 
@@ -62,6 +63,30 @@ class CollectionService {
     }
     throw FetchException(
         response.statusCode, 'Error fetching collection with id: $id');
+  }
+
+  /// Fetch campaign metrics for a collection.
+  ///
+  /// Returns [MetricsResponse] with subscriber count and metrics data.
+  /// Returns empty response with subscriberCount: 0 if collection has no subscribers (HTTP 204).
+  ///
+  /// Throws [FetchException] if the HTTP request fails.
+  Future<MetricsResponse?> fetchMetrics(int id) async {
+    final uri = await replicationUri('/v1/collections/${id.toString()}/metrics/');
+    final response = await httpClient.get(uri).timeout(TimeoutConstants.networkTimeout);
+
+    if (response.statusCode == 204) {
+      // No subscribers - return empty response to allow UI to show feedback
+      return const MetricsResponse(subscriberCount: 0);
+    }
+
+    if (response.statusCode == 200) {
+      final body = json.decode(response.body);
+      return MetricsResponse.fromJson(body);
+    }
+
+    throw FetchException(
+        response.statusCode, 'Error fetching metrics for collection with id: $id');
   }
 
   /// Batch check collection metadata timestamps.

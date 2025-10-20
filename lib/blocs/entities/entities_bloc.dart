@@ -52,10 +52,10 @@ abstract class EntitiesBloc<E extends Entity, T extends E>
         yield EntitiesLoadSuccess<T>(await toSorted(items));
       }
     } on MessageException catch (e) {
-      MessageService().warn(e.messages['messages']!.join('\n'));
+      I<MessageService>().warn(e.messages['messages']!.join('\n'));
       yield EntitiesLoadFailure<E>('EntitiesLoadedException');
     } on Exception catch (e) {
-      MessageService().warn(e.toString());
+      I<MessageService>().warn(e.toString());
       yield EntitiesLoadFailure<E>('EntitiesLoadedException');
     }
   }
@@ -74,7 +74,7 @@ abstract class EntitiesBloc<E extends Entity, T extends E>
         final List<T> allItems = [...state.items, ...addedItems];
         yield state.copyWith(items: await toSorted(allItems), isUpdating: false);
       } on MessageException catch (e) {
-        MessageService().warn(e.messages['messages']!.join('\n'));
+        I<MessageService>().warn(e.messages['messages']!.join('\n'));
         yield state.copyWith(isUpdating: false);
       }
     } else if (state is! EntitiesLoadInProgress<E>) {
@@ -97,7 +97,7 @@ abstract class EntitiesBloc<E extends Entity, T extends E>
           } else {
             repository.updateList(event.entities).then((_) {},
                 onError: (e) =>
-                    MessageService().warn(e.messages['messages']!.join('\n')));
+                    I<MessageService>().warn(e.messages['messages']!.join('\n')));
           }
         }
         final updatedItems = await toModels(event.entities);
@@ -109,7 +109,7 @@ abstract class EntitiesBloc<E extends Entity, T extends E>
         _log.fine('$runtimeType.mapEntitiesUpdatedToState ended');
         yield resultState;
       } on MessageException catch (e) {
-        MessageService().warn(e.messages['messages']!.join('\n'));
+        I<MessageService>().warn(e.messages['messages']!.join('\n'));
         yield state.copyWith(isUpdating: false);
       }
     }

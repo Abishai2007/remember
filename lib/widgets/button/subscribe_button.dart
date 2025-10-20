@@ -111,28 +111,28 @@ class _SubscribeButtonState extends State<SubscribeButton> {
       I<TabBloc>().add(const TabUpdated(VerseBox.NEW));
 
       // Show simple info message
-      MessageService().info(
+      I<MessageService>().info(
         L10n.of(context)
             .t8('Subscription.subscribeSuccess', ['${result.versesAdded}']),
       );
     } on MessageException catch (e) {
       if (!mounted) return;
-      MessageService().warn(
+      I<MessageService>().warn(
         e.messages.values.expand((list) => list).join('\n'),
       );
     } on FetchException catch (e) {
       if (!mounted) return;
-      MessageService().warn(
+      I<MessageService>().warn(
         '${L10n.of(context).t8('Error.network')}: ${e.message}',
       );
     } on TimeoutException catch (_) {
       if (!mounted) return;
-      MessageService().warn(
+      I<MessageService>().warn(
         L10n.of(context).t8('Error.timeout'),
       );
     } catch (e) {
       if (!mounted) return;
-      MessageService().warn(
+      I<MessageService>().warn(
         '${L10n.of(context).t8('Error.general')}: $e',
       );
     } finally {

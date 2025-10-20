@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/widgets/collection/collection.dart';
+import 'package:remem_me/widgets/metrics/metrics.dart';
 import 'package:remem_me/widgets/widgets.dart';
 import 'package:remem_me/widgets/button/subscribe_button.dart';
 import 'package:repository/repository.dart';
@@ -27,6 +28,7 @@ class CollectionDetailScreen extends StatelessWidget {
                   deckId: state.collection.id,
                   publisherId: state.collection.publisher.id,
                 ),
+                _btnMetrics(ctx, state),
                 _btnShare(ctx, state),
               ],
             ),
@@ -67,6 +69,14 @@ class CollectionDetailScreen extends StatelessWidget {
     });
   }
 
+  IconButton _btnMetrics(BuildContext ctx, CollectionDetailLoadSuccess state) {
+    return IconButton(
+      tooltip: L10n.of(ctx).t8('Collection.metrics'),
+      icon: const Icon(Icons.analytics_outlined),
+      onPressed: () => _showMetrics(ctx, state),
+    );
+  }
+
   IconButton _btnShare(BuildContext ctx, CollectionDetailLoadSuccess state) {
     return IconButton(
         tooltip: L10n.of(ctx).t8('Collection.share'),
@@ -86,6 +96,42 @@ class CollectionDetailScreen extends StatelessWidget {
               state.collection,
               hasFixedHeight: false,
             )));
+  }
+
+  void _showMetrics(BuildContext ctx, CollectionDetailLoadSuccess state) {
+    // Fetch metrics if not already loaded
+    if (!state.metricsLoaded && !state.isLoadingMetrics) {
+      ctx.read<CollectionDetailBloc>().add(
+            CollectionMetricsFetched(state.collection.id),
+          );
+    }
+
+    // Show bottom sheet with current state
+    if (state.metricsResponse != null) {
+      MetricsBottomSheet.show(ctx, state.metricsResponse!);
+    } else if (!state.isLoadingMetrics) {
+      // Show loading indicator while fetching (only if not already loading)
+      showDialog(
+        context: ctx,
+        barrierDismissible: false,
+        builder: (context) => BlocListener<CollectionDetailBloc, CollectionDetailState>(
+          listener: (context, newState) {
+            if (newState is CollectionDetailLoadSuccess) {
+              // Dismiss dialog when loading completes (success or error)
+              if (!newState.isLoadingMetrics) {
+                Navigator.of(context).pop(); // Close loading dialog
+                if (newState.metricsResponse != null) {
+                  MetricsBottomSheet.show(context, newState.metricsResponse!);
+                }
+              }
+            }
+          },
+          child: const Center(
+            child: CircularProgressIndicator(),
+          ),
+        ),
+      );
+    }
   }
 
   void _share(BuildContext ctx, CollectionDetailLoadSuccess collectionState) {
