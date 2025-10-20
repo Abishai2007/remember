@@ -30,7 +30,6 @@ void main() {
 
     test('metricsLoaded returns true when metricsResponse is not null', () {
       const metrics = MetricsResponse(
-        subscriberCount: 125,
         metrics: CollectionMetrics(
           progressV1: ProgressMetricV1(
             percentage: 72.5,
@@ -47,7 +46,6 @@ void main() {
 
       expect(state.metricsLoaded, true);
       expect(state.metricsResponse, metrics);
-      expect(state.metricsResponse!.subscriberCount, 125);
       expect(state.metricsResponse!.metrics!.progressV1!.percentage, 72.5);
     });
 
@@ -62,7 +60,6 @@ void main() {
       final state1 = CollectionDetailLoadSuccess(testCollection);
 
       const metrics = MetricsResponse(
-        subscriberCount: 125,
         metrics: CollectionMetrics(
           progressV1: ProgressMetricV1(
             percentage: 72.5,
@@ -81,7 +78,6 @@ void main() {
 
     test('copyWith can explicitly set metricsResponse to null', () {
       const metrics = MetricsResponse(
-        subscriberCount: 125,
         metrics: CollectionMetrics(
           progressV1: ProgressMetricV1(
             percentage: 72.5,
@@ -106,7 +102,6 @@ void main() {
 
     test('equality includes metricsResponse', () {
       const metrics = MetricsResponse(
-        subscriberCount: 125,
         metrics: CollectionMetrics(
           progressV1: ProgressMetricV1(
             percentage: 72.5,
