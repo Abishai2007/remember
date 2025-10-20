@@ -17,6 +17,7 @@ class Collection extends Equatable {
   final int modified;
   final int? size;
   final int? downloads;
+  final int subscriberCount;
   final Publisher publisher;
   final List<Verse> verses;
 
@@ -29,6 +30,7 @@ class Collection extends Equatable {
       this.image,
       this.size,
       this.downloads,
+      this.subscriberCount = 0,
       this.verses = const []});
 
   Collection copyWith({
@@ -42,6 +44,7 @@ class Collection extends Equatable {
     int? modified,
     int? size,
     int? downloads,
+    int? subscriberCount,
     int? publisher,
     List<Verse>? verses,
   }) {
@@ -56,6 +59,7 @@ class Collection extends Equatable {
       modified: modified ?? this.modified,
       size: size ?? this.size,
       downloads: downloads ?? this.downloads,
+      subscriberCount: subscriberCount ?? this.subscriberCount,
       publisher: publisher as Publisher? ?? this.publisher,
       verses: verses ?? this.verses,
     );
@@ -73,6 +77,7 @@ class Collection extends Equatable {
         modified,
         size,
         downloads,
+        subscriberCount,
         publisher,
         verses,
       ];
@@ -98,6 +103,7 @@ class Collection extends Equatable {
       modified: json['modified'] as int,
       size: json['size'] as int?,
       downloads: json['downloads'] as int?,
+      subscriberCount: json['subscriber_count'] as int? ?? 0,
       publisher: Publisher.fromJson(json['publisher'] as Map<String, dynamic>),
       verses: versesFromJson(json['verses']),
     );

@@ -67,8 +67,8 @@ class CollectionService {
 
   /// Fetch campaign metrics for a collection.
   ///
-  /// Returns [MetricsResponse] with subscriber count and metrics data.
-  /// Returns empty response with subscriberCount: 0 if collection has no subscribers (HTTP 204).
+  /// Returns [MetricsResponse] with metrics data (flat structure).
+  /// Returns null if collection has no subscribers (HTTP 204).
   ///
   /// Throws [FetchException] if the HTTP request fails.
   Future<MetricsResponse?> fetchMetrics(int id) async {
@@ -76,12 +76,13 @@ class CollectionService {
     final response = await httpClient.get(uri).timeout(TimeoutConstants.networkTimeout);
 
     if (response.statusCode == 204) {
-      // No subscribers - return empty response to allow UI to show feedback
-      return const MetricsResponse(subscriberCount: 0);
+      // No subscribers - return null
+      return null;
     }
 
     if (response.statusCode == 200) {
       final body = json.decode(response.body);
+      // Parse flat structure - metrics are at top level
       return MetricsResponse.fromJson(body);
     }
 

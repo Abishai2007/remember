@@ -28,7 +28,8 @@ class CollectionDetailScreen extends StatelessWidget {
                   deckId: state.collection.id,
                   publisherId: state.collection.publisher.id,
                 ),
-                _btnMetrics(ctx, state),
+                if (state.collection.subscriberCount > 0)
+                  _btnMetrics(ctx, state),
                 _btnShare(ctx, state),
               ],
             ),
@@ -108,7 +109,11 @@ class CollectionDetailScreen extends StatelessWidget {
 
     // Show bottom sheet with current state
     if (state.metricsResponse != null) {
-      MetricsBottomSheet.show(ctx, state.metricsResponse!);
+      MetricsBottomSheet.show(
+        ctx,
+        state.metricsResponse!,
+        subscriberCount: state.collection.subscriberCount,
+      );
     } else if (!state.isLoadingMetrics) {
       // Show loading indicator while fetching (only if not already loading)
       showDialog(
@@ -121,7 +126,11 @@ class CollectionDetailScreen extends StatelessWidget {
               if (!newState.isLoadingMetrics) {
                 Navigator.of(context).pop(); // Close loading dialog
                 if (newState.metricsResponse != null) {
-                  MetricsBottomSheet.show(context, newState.metricsResponse!);
+                  MetricsBottomSheet.show(
+                    context,
+                    newState.metricsResponse!,
+                    subscriberCount: newState.collection.subscriberCount,
+                  );
                 }
               }
             }
