@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/models/collections/collections.dart';
+import 'package:remem_me/models/metrics/metrics.dart';
 import 'package:remem_me/services/collection_service.dart';
 import 'package:repository/repository.dart';
 
@@ -264,6 +265,101 @@ void main() {
 
       expect(capturedHeaders, isNotNull);
       expect(capturedHeaders!['Content-Type'], 'application/json');
+    });
+  });
+
+  group('fetchMetrics()', () {
+    test('returns null for HTTP 204 (no subscribers)', () async {
+      final testResponse = MockResponse();
+
+      when(() => testResponse.statusCode).thenReturn(204);
+      when(() => mockHttpClient.get(any())).thenAnswer((_) async => testResponse);
+
+      final result = await service.fetchMetrics(123);
+
+      expect(result, isNull);
+    });
+
+    test('returns MetricsResponse for HTTP 200 with metrics', () async {
+      final metricsJson = {
+        'subscriber_count': 125,
+        'metrics': {
+          'progress_v1': {
+            'percentage': 72.5,
+            'words_memorized': 1450,
+            'total_words': 2000,
+          },
+        },
+      };
+      final testResponse = MockResponse();
+
+      when(() => testResponse.statusCode).thenReturn(200);
+      when(() => testResponse.body).thenReturn(json.encode(metricsJson));
+      when(() => mockHttpClient.get(any())).thenAnswer((_) async => testResponse);
+
+      final result = await service.fetchMetrics(123);
+
+      expect(result, isNotNull);
+      expect(result!.subscriberCount, 125);
+      expect(result.metrics, isNotNull);
+      expect(result.metrics!.progressV1, isNotNull);
+      expect(result.metrics!.progressV1!.percentage, 72.5);
+      expect(result.metrics!.progressV1!.wordsMemorized, 1450);
+      expect(result.metrics!.progressV1!.totalWords, 2000);
+      expect(result.hasUnknownMetrics, false);
+    });
+
+    test('detects unknown metrics correctly', () async {
+      final metricsJson = {
+        'subscriber_count': 125,
+        'metrics': {
+          'progress_v1': {
+            'percentage': 72.5,
+            'words_memorized': 1450,
+            'total_words': 2000,
+          },
+          'future_metric_v2': {
+            'data': 'value',
+          },
+        },
+      };
+      final testResponse = MockResponse();
+
+      when(() => testResponse.statusCode).thenReturn(200);
+      when(() => testResponse.body).thenReturn(json.encode(metricsJson));
+      when(() => mockHttpClient.get(any())).thenAnswer((_) async => testResponse);
+
+      final result = await service.fetchMetrics(123);
+
+      expect(result, isNotNull);
+      expect(result!.hasUnknownMetrics, true);
+    });
+
+    test('throws FetchException on non-200/204 status code', () async {
+      final testResponse = MockResponse();
+      when(() => testResponse.statusCode).thenReturn(404);
+      when(() => mockHttpClient.get(any())).thenAnswer((_) async => testResponse);
+
+      expect(
+        () => service.fetchMetrics(123),
+        throwsA(isA<FetchException>()),
+      );
+    });
+
+    test('uses correct endpoint URL', () async {
+      Uri? capturedUri;
+      final testResponse = MockResponse();
+
+      when(() => testResponse.statusCode).thenReturn(204);
+      when(() => mockHttpClient.get(any())).thenAnswer((invocation) async {
+        capturedUri = invocation.positionalArguments.first as Uri;
+        return testResponse;
+      });
+
+      await service.fetchMetrics(123);
+
+      expect(capturedUri, isNotNull);
+      expect(capturedUri!.path, contains('/v1/collections/123/metrics/'));
     });
   });
 }

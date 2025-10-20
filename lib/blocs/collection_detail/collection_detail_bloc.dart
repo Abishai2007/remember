@@ -58,6 +58,8 @@ class CollectionDetailBloc
       yield* mapCollectionDetailDismissedToState();
     } else if (event is CollectionImported) {
       yield* mapCollectionImportedToState(event);
+    } else if (event is CollectionMetricsFetched) {
+      yield* mapCollectionMetricsFetchedToState(event);
     }
   }
 
@@ -139,6 +141,23 @@ class CollectionDetailBloc
   Stream<CollectionDetailState> mapCollectionDetailDismissedToState() async* {
     await currentAccount.setPublisher(null);
     yield CollectionDetailInitialState();
+  }
+
+  Stream<CollectionDetailState> mapCollectionMetricsFetchedToState(
+      CollectionMetricsFetched event) async* {
+    final state = this.state;
+    if (state is! CollectionDetailLoadSuccess) return;
+
+    try {
+      final metricsResponse = await service.fetchMetrics(event.collectionId);
+      yield state.copyWith(metricsResponse: metricsResponse);
+    } on FetchException catch (e) {
+      debugPrint('Error fetching metrics: ${e.message}');
+      MessageService().warn('Failed to load metrics');
+    } catch (e) {
+      debugPrint('Unexpected error fetching metrics: $e');
+      MessageService().warn('Failed to load metrics');
+    }
   }
 
   Stream<CollectionDetailState> mapCollectionImportedToState(

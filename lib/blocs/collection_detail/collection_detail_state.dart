@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:remem_me/models/collections/collections.dart';
+import 'package:remem_me/models/metrics/metrics.dart';
 
 abstract class CollectionDetailState extends Equatable {
   const CollectionDetailState();
@@ -25,6 +26,7 @@ class CollectionDetailLoadSuccess extends CollectionDetailState {
   final bool loadingVerses;
   final int versesLoaded;
   final int totalVerses;
+  final MetricsResponse? metricsResponse;
 
   const CollectionDetailLoadSuccess(
     this.collection, {
@@ -32,10 +34,14 @@ class CollectionDetailLoadSuccess extends CollectionDetailState {
     this.loadingVerses = false,
     this.versesLoaded = 0,
     this.totalVerses = 0,
+    this.metricsResponse,
   });
 
+  /// Computed property - metrics loaded when response is not null
+  bool get metricsLoaded => metricsResponse != null;
+
   @override
-  List<Object?> get props => [collection, isUpdating, loadingVerses, versesLoaded, totalVerses];
+  List<Object?> get props => [collection, isUpdating, loadingVerses, versesLoaded, totalVerses, metricsResponse];
 
   CollectionDetailLoadSuccess copyWith({
     Collection? collection,
@@ -43,6 +49,7 @@ class CollectionDetailLoadSuccess extends CollectionDetailState {
     bool? loadingVerses,
     int? versesLoaded,
     int? totalVerses,
+    MetricsResponse? metricsResponse,
   }) =>
       CollectionDetailLoadSuccess(
         collection ?? this.collection,
@@ -50,6 +57,7 @@ class CollectionDetailLoadSuccess extends CollectionDetailState {
         loadingVerses: loadingVerses ?? this.loadingVerses,
         versesLoaded: versesLoaded ?? this.versesLoaded,
         totalVerses: totalVerses ?? this.totalVerses,
+        metricsResponse: metricsResponse ?? this.metricsResponse,
       );
 }
 
