@@ -41,16 +41,6 @@ class MetricsResponse extends Equatable {
     return metricsJson.keys.any((key) => !_knownMetricsV1.contains(key));
   }
 
-  Map<String, dynamic> toJson() {
-    final json = <String, dynamic>{
-      'subscriber_count': subscriberCount,
-    };
-    if (metrics != null) {
-      json['metrics'] = metrics!.toJson();
-    }
-    return json;
-  }
-
   @override
   List<Object?> get props => [subscriberCount, metrics, hasUnknownMetrics];
 

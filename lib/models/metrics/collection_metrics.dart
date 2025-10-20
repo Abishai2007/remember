@@ -18,7 +18,6 @@ class CollectionMetrics extends Equatable {
 
   /// Helper getters for cleaner widget code
   bool get hasProgress => progressV1 != null;
-  bool get hasAnyMetrics => hasProgress;
 
   factory CollectionMetrics.fromJson(Map<String, dynamic> json) {
     return CollectionMetrics(
@@ -26,14 +25,6 @@ class CollectionMetrics extends Equatable {
           ? ProgressMetricV1.fromJson(json['progress_v1'] as Map<String, dynamic>)
           : null,
     );
-  }
-
-  Map<String, dynamic> toJson() {
-    final json = <String, dynamic>{};
-    if (progressV1 != null) {
-      json['progress_v1'] = progressV1!.toJson();
-    }
-    return json;
   }
 
   @override

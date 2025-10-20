@@ -31,20 +31,6 @@ void main() {
       expect(metric.totalWords, 2000);
     });
 
-    test('toJson serializes correctly', () {
-      const metric = ProgressMetricV1(
-        percentage: 72.5,
-        wordsMemorized: 1450,
-        totalWords: 2000,
-      );
-
-      final json = metric.toJson();
-
-      expect(json['percentage'], 72.5);
-      expect(json['words_memorized'], 1450);
-      expect(json['total_words'], 2000);
-    });
-
     test('equality works correctly', () {
       const metric1 = ProgressMetricV1(
         percentage: 72.5,

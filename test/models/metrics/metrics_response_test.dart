@@ -91,37 +91,6 @@ void main() {
       expect(response.hasUnknownMetrics, false);
     });
 
-    test('toJson serializes correctly', () {
-      const response = MetricsResponse(
-        subscriberCount: 125,
-        metrics: CollectionMetrics(
-          progressV1: ProgressMetricV1(
-            percentage: 72.5,
-            wordsMemorized: 1450,
-            totalWords: 2000,
-          ),
-        ),
-        hasUnknownMetrics: false,
-      );
-
-      final json = response.toJson();
-
-      expect(json['subscriber_count'], 125);
-      expect(json['metrics'], isNotNull);
-      expect(json['metrics']['progress_v1'], isNotNull);
-    });
-
-    test('toJson serializes without metrics', () {
-      const response = MetricsResponse(
-        subscriberCount: 0,
-      );
-
-      final json = response.toJson();
-
-      expect(json['subscriber_count'], 0);
-      expect(json.containsKey('metrics'), false);
-    });
-
     test('equality works correctly', () {
       const response1 = MetricsResponse(
         subscriberCount: 125,

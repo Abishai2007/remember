@@ -20,14 +20,6 @@ class ProgressMetricV1 extends Equatable {
     );
   }
 
-  Map<String, dynamic> toJson() {
-    return {
-      'percentage': percentage,
-      'words_memorized': wordsMemorized,
-      'total_words': totalWords,
-    };
-  }
-
   @override
   List<Object?> get props => [percentage, wordsMemorized, totalWords];
 
