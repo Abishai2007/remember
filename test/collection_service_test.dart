@@ -269,7 +269,7 @@ void main() {
   });
 
   group('fetchMetrics()', () {
-    test('returns empty MetricsResponse for HTTP 204 (no subscribers)', () async {
+    test('returns null for HTTP 204 (no subscribers)', () async {
       final testResponse = MockResponse();
 
       when(() => testResponse.statusCode).thenReturn(204);
@@ -277,21 +277,15 @@ void main() {
 
       final result = await service.fetchMetrics(123);
 
-      expect(result, isNotNull);
-      expect(result!.subscriberCount, 0);
-      expect(result.metrics, isNull);
-      expect(result.hasUnknownMetrics, false);
+      expect(result, isNull);
     });
 
-    test('returns MetricsResponse for HTTP 200 with metrics', () async {
+    test('returns MetricsResponse for HTTP 200 with metrics (flat structure)', () async {
       final metricsJson = {
-        'subscriber_count': 125,
-        'metrics': {
-          'progress_v1': {
-            'percentage': 72.5,
-            'words_memorized': 1450,
-            'total_words': 2000,
-          },
+        'progress_v1': {
+          'percentage': 72.5,
+          'words_memorized': 1450,
+          'total_words': 2000,
         },
       };
       final testResponse = MockResponse();
@@ -303,8 +297,7 @@ void main() {
       final result = await service.fetchMetrics(123);
 
       expect(result, isNotNull);
-      expect(result!.subscriberCount, 125);
-      expect(result.metrics, isNotNull);
+      expect(result!.metrics, isNotNull);
       expect(result.metrics!.progressV1, isNotNull);
       expect(result.metrics!.progressV1!.percentage, 72.5);
       expect(result.metrics!.progressV1!.wordsMemorized, 1450);
@@ -314,16 +307,13 @@ void main() {
 
     test('detects unknown metrics correctly', () async {
       final metricsJson = {
-        'subscriber_count': 125,
-        'metrics': {
-          'progress_v1': {
-            'percentage': 72.5,
-            'words_memorized': 1450,
-            'total_words': 2000,
-          },
-          'future_metric_v2': {
-            'data': 'value',
-          },
+        'progress_v1': {
+          'percentage': 72.5,
+          'words_memorized': 1450,
+          'total_words': 2000,
+        },
+        'future_metric_v2': {
+          'data': 'value',
         },
       };
       final testResponse = MockResponse();

@@ -98,7 +98,6 @@ void main() {
     final successState = CollectionDetailLoadSuccess(testCollection);
 
     final testMetricsResponse = const MetricsResponse(
-      subscriberCount: 125,
       metrics: CollectionMetrics(
         progressV1: ProgressMetricV1(
           percentage: 72.5,
@@ -132,20 +131,17 @@ void main() {
     );
 
     blocTest<CollectionDetailBloc, CollectionDetailState>(
-      'emits loading then empty metrics when HTTP 204 (no subscribers)',
+      'emits loading then clears loading when HTTP 204 (no subscribers)',
       build: () {
         when(() => mockCollectionService.fetchMetrics(123))
-            .thenAnswer((_) async => const MetricsResponse(subscriberCount: 0));
+            .thenAnswer((_) async => null);
         return CollectionDetailBloc();
       },
       seed: () => successState,
       act: (bloc) => bloc.add(const CollectionMetricsFetched(123)),
       expect: () => [
         successState.copyWith(isLoadingMetrics: () => true),
-        successState.copyWith(
-          metricsResponse: () => const MetricsResponse(subscriberCount: 0),
-          isLoadingMetrics: () => false,
-        ),
+        successState.copyWith(isLoadingMetrics: () => false),
         CollectionDetailInitialState(), // Navigation dismissal fires after bloc is created
       ],
       verify: (_) {

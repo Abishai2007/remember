@@ -7,21 +7,30 @@ import 'package:remem_me/widgets/metrics/unknown_metric_widget.dart';
 /// Bottom sheet displaying collection metrics
 class MetricsBottomSheet extends StatelessWidget {
   final MetricsResponse metricsResponse;
+  final int subscriberCount;
 
   const MetricsBottomSheet({
     required this.metricsResponse,
+    required this.subscriberCount,
     super.key,
   });
 
   /// Show the metrics bottom sheet
-  static void show(BuildContext context, MetricsResponse metricsResponse) {
+  static void show(
+    BuildContext context,
+    MetricsResponse metricsResponse, {
+    required int subscriberCount,
+  }) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
-      builder: (context) => MetricsBottomSheet(metricsResponse: metricsResponse),
+      builder: (context) => MetricsBottomSheet(
+        metricsResponse: metricsResponse,
+        subscriberCount: subscriberCount,
+      ),
     );
   }
 
@@ -61,7 +70,7 @@ class MetricsBottomSheet extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     L10n.of(context).t8('Collection.metricsParticipants',
-                        ['${metricsResponse.subscriberCount}']),
+                        ['$subscriberCount']),
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.7),
                         ),
