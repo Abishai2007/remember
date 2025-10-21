@@ -258,7 +258,6 @@ class _TagsScreenState extends State<TagsScreen> {
         const PopupMenuDivider(),
         _buildMenuItem(context, TagMenuAction.update),
         _buildMenuItem(context, TagMenuAction.share),
-        _buildMenuItem(context, TagMenuAction.metrics),
         _buildMenuItem(context, TagMenuAction.viewSource),
         const PopupMenuDivider(),
         _buildMenuItem(context, TagMenuAction.unpublish),
@@ -498,7 +497,7 @@ class _TagsScreenState extends State<TagsScreen> {
   }
 
   void _navigateToMetrics(BuildContext ctx, TagEntity tag) {
-    I<NavigationCubit>().go(CollectionDetailPath(id: tag.id));
+    I<NavigationCubit>().go(CollectionMetricsPath(id: tag.id));
   }
 
   Future<void> _showUnpublishConfirmation(
