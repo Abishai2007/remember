@@ -1,7 +1,11 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/models/metrics/metrics.dart';
+import 'package:remem_me/util/build_context.dart';
+import 'package:remem_me/widgets/metrics/activity_widget.dart';
+import 'package:remem_me/widgets/metrics/difficult_verses_widget.dart';
 import 'package:remem_me/widgets/metrics/progress_widget.dart';
+import 'package:remem_me/widgets/metrics/stability_widget.dart';
 import 'package:remem_me/widgets/metrics/unknown_metric_widget.dart';
 
 /// Bottom sheet displaying collection metrics
@@ -16,12 +20,12 @@ class MetricsBottomSheet extends StatelessWidget {
   });
 
   /// Show the metrics bottom sheet
-  static void show(
+  static Future<void> show(
     BuildContext context,
     MetricsResponse metricsResponse, {
     required int subscriberCount,
   }) {
-    showModalBottomSheet(
+    return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
@@ -34,10 +38,23 @@ class MetricsBottomSheet extends StatelessWidget {
     );
   }
 
+  /// Calculate initial sheet size based on screen size
+  static double _getInitialSize(BuildContext context) {
+    final size = screenSize(context);
+    switch (size) {
+      case ScreenSize.small:
+        return 0.7;  // 70% for mobile
+      case ScreenSize.medium:
+        return 0.85; // 85% for tablets
+      case ScreenSize.large:
+        return 0.9;  // 90% for desktops
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return DraggableScrollableSheet(
-      initialChildSize: 0.6,
+      initialChildSize: _getInitialSize(context),
       minChildSize: 0.4,
       maxChildSize: 0.9,
       expand: false,
@@ -115,10 +132,26 @@ class MetricsBottomSheet extends StatelessWidget {
           : null,
     );
 
-    // Future metrics will be added here:
-    // addMetric(metrics?.hasStability == true ? StabilityWidget(...) : null);
-    // addMetric(metrics?.hasDifficultVerses == true ? DifficultVersesWidget(...) : null);
-    // addMetric(metrics?.hasActivity == true ? ActivityWidget(...) : null);
+    // Add stability metric if available
+    addMetric(
+      metrics?.hasStability == true
+          ? StabilityWidget(metric: metrics!.stabilityV1!)
+          : null,
+    );
+
+    // Add difficult verses metric if available
+    addMetric(
+      metrics?.hasDifficultVerses == true
+          ? DifficultVersesWidget(verses: metrics!.difficultVersesV1!)
+          : null,
+    );
+
+    // Add activity metric if available
+    addMetric(
+      metrics?.hasActivity == true
+          ? ActivityWidget(metric: metrics!.activityV1!)
+          : null,
+    );
 
     // Add unknown metrics banner if present
     if (metricsResponse.hasUnknownMetrics) {
