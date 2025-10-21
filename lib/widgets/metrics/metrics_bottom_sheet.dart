@@ -19,12 +19,12 @@ class MetricsBottomSheet extends StatelessWidget {
   });
 
   /// Show the metrics bottom sheet
-  static void show(
+  static Future<void> show(
     BuildContext context,
     MetricsResponse metricsResponse, {
     required int subscriberCount,
   }) {
-    showModalBottomSheet(
+    return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(

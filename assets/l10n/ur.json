@@ -79,6 +79,7 @@
   "Collection.metricsUnknownSubtitle": "دیکھنے کے لیے ایپ اپ ڈیٹ کریں",
   "Collection.metricsParticipants": "#1 شرکاء",
   "Collection.metricsNotAvailable": "کوئی میٹرکس دستیاب نہیں",
+  "Collection.metricsNoSubscribers": "اس مجموعہ میں ابھی تک کوئی سبسکرائبر نہیں ہے",
   "Collection.metrics.error": "میٹرکس لوڈ کرنے میں ناکام",
   "Collection.metricsStability": "آیات کی استحکام",
   "Collection.metricsStabilityMastered": "مکمل کیا گیا",

@@ -79,6 +79,7 @@
   "Collection.metricsUnknownSubtitle": "表示するにはアプリを更新してください",
   "Collection.metricsParticipants": "#1人の参加者",
   "Collection.metricsNotAvailable": "利用可能な指標がありません",
+  "Collection.metricsNoSubscribers": "このコレクションにはまだ購読者がいません",
   "Collection.metrics.error": "指標の読み込みに失敗しました",
   "Collection.metricsStability": "節の安定性",
   "Collection.metricsStabilityMastered": "習得済み",

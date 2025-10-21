@@ -79,6 +79,7 @@
   "Collection.metricsUnknownSubtitle": "보려면 앱 업데이트",
   "Collection.metricsParticipants": "#1명의 참가자",
   "Collection.metricsNotAvailable": "사용 가능한 지표 없음",
+  "Collection.metricsNoSubscribers": "이 컬렉션에는 아직 구독자가 없습니다",
   "Collection.metrics.error": "지표 로드 실패",
   "Collection.metricsStability": "구절 안정성",
   "Collection.metricsStabilityMastered": "숙달됨",

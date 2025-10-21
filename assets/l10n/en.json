@@ -79,6 +79,7 @@
   "Collection.metricsUnknownSubtitle": "Update app to view",
   "Collection.metricsParticipants": "#1 participants",
   "Collection.metricsNotAvailable": "No metrics available",
+  "Collection.metricsNoSubscribers": "This collection has no subscribers yet",
   "Collection.metrics.error": "Failed to load metrics",
   "Collection.metricsStability": "Verse stability",
   "Collection.metricsStabilityMastered": "Mastered",

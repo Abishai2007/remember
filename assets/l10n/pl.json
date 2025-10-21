@@ -79,6 +79,7 @@
   "Collection.metricsUnknownSubtitle": "Zaktualizuj aplikację, aby zobaczyć",
   "Collection.metricsParticipants": "#1 uczestników",
   "Collection.metricsNotAvailable": "Brak dostępnych metryk",
+  "Collection.metricsNoSubscribers": "Ta kolekcja nie ma jeszcze subskrybentów",
   "Collection.metrics.error": "Nie udało się załadować metryk",
   "Collection.metricsStability": "Stabilność wersetów",
   "Collection.metricsStabilityMastered": "Opanowane",

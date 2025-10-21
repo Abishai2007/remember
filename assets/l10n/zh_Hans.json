@@ -79,6 +79,7 @@
   "Collection.metricsUnknownSubtitle": "更新应用以查看",
   "Collection.metricsParticipants": "#1位参与者",
   "Collection.metricsNotAvailable": "没有可用的指标",
+  "Collection.metricsNoSubscribers": "此收藏集尚无订阅者",
   "Collection.metrics.error": "加载指标失败",
   "Collection.metricsStability": "经文稳定性",
   "Collection.metricsStabilityMastered": "已掌握",

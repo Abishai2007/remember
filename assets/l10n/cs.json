@@ -79,6 +79,7 @@
   "Collection.metricsUnknownSubtitle": "Aktualizujte aplikaci pro zobrazení",
   "Collection.metricsParticipants": "#1 účastníků",
   "Collection.metricsNotAvailable": "Nejsou k dispozici žádné metriky",
+  "Collection.metricsNoSubscribers": "Tato sbírka zatím nemá žádné předplatitele",
   "Collection.metrics.error": "Nepodařilo se načíst metriky",
   "Collection.metricsStability": "Stabilita veršů",
   "Collection.metricsStabilityMastered": "Zvládnuté",

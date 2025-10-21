@@ -79,6 +79,7 @@
   "Collection.metricsUnknownSubtitle": "Обновите приложение для просмотра",
   "Collection.metricsParticipants": "#1 участников",
   "Collection.metricsNotAvailable": "Нет доступных метрик",
+  "Collection.metricsNoSubscribers": "У этой коллекции пока нет подписчиков",
   "Collection.metrics.error": "Не удалось загрузить метрики",
   "Collection.metricsStability": "Стабильность стихов",
   "Collection.metricsStabilityMastered": "Освоенные",

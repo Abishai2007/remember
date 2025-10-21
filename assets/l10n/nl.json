@@ -79,6 +79,7 @@
   "Collection.metricsUnknownSubtitle": "Update app om te bekijken",
   "Collection.metricsParticipants": "#1 deelnemers",
   "Collection.metricsNotAvailable": "Geen statistieken beschikbaar",
+  "Collection.metricsNoSubscribers": "Deze verzameling heeft nog geen abonnees",
   "Collection.metrics.error": "Kan statistieken niet laden",
   "Collection.metricsStability": "Versstabiliteit",
   "Collection.metricsStabilityMastered": "Beheerst",

@@ -79,6 +79,7 @@
   "Collection.metricsUnknownSubtitle": "Frissítse az alkalmazást a megtekintéshez",
   "Collection.metricsParticipants": "#1 résztvevő",
   "Collection.metricsNotAvailable": "Nincsenek elérhető mérőszámok",
+  "Collection.metricsNoSubscribers": "Ennek a gyűjteménynek még nincsenek előfizetői",
   "Collection.metrics.error": "Nem sikerült betölteni a mérőszámokat",
   "Collection.metricsStability": "Vers stabilitás",
   "Collection.metricsStabilityMastered": "Elsajátítva",

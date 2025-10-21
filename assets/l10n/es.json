@@ -79,6 +79,7 @@
   "Collection.metricsUnknownSubtitle": "Actualiza la aplicación para ver",
   "Collection.metricsParticipants": "#1 participantes",
   "Collection.metricsNotAvailable": "No hay métricas disponibles",
+  "Collection.metricsNoSubscribers": "Esta colección aún no tiene suscriptores",
   "Collection.metrics.error": "Error al cargar métricas",
   "Collection.metricsStability": "Estabilidad de versículos",
   "Collection.metricsStabilityMastered": "Dominados",

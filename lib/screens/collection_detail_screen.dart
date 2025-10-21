@@ -3,6 +3,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/models/metrics/metrics_response.dart';
+import 'package:remem_me/paths/paths.dart';
 import 'package:remem_me/widgets/collection/collection.dart';
 import 'package:remem_me/widgets/metrics/metrics.dart';
 import 'package:remem_me/widgets/widgets.dart';
@@ -12,12 +14,34 @@ import 'package:share_plus/share_plus.dart';
 
 typedef OnImportCallback = Function(List<VerseEntity> verses);
 
-class CollectionDetailScreen extends StatelessWidget {
-  const CollectionDetailScreen({super.key});
+class CollectionDetailScreen extends StatefulWidget {
+  final bool showMetricsOnLoad;
+
+  const CollectionDetailScreen({
+    super.key,
+    this.showMetricsOnLoad = false,
+  });
+
+  @override
+  State<CollectionDetailScreen> createState() => _CollectionDetailScreenState();
+}
+
+class _CollectionDetailScreenState extends State<CollectionDetailScreen> {
+  bool _hasTriggeredMetrics = false;
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<CollectionDetailBloc, CollectionDetailState>(
+    return BlocListener<CollectionDetailBloc, CollectionDetailState>(
+      listener: (context, state) {
+        if (widget.showMetricsOnLoad &&
+            !_hasTriggeredMetrics &&
+            state is CollectionDetailLoadSuccess &&
+            !state.loadingVerses) {
+          _hasTriggeredMetrics = true;
+          _autoShowMetrics(context, state);
+        }
+      },
+      child: BlocBuilder<CollectionDetailBloc, CollectionDetailState>(
         builder: (BuildContext ctx, CollectionDetailState state) {
       if (state is CollectionDetailLoadSuccess) {
         return Scaffold(
@@ -67,7 +91,40 @@ class CollectionDetailScreen extends StatelessWidget {
       } else {
         return Scaffold(appBar: AppBar(), body: const LoadingIndicator());
       }
+        },
+      ),
+    );
+  }
+
+  void _autoShowMetrics(BuildContext ctx, CollectionDetailLoadSuccess state) {
+    if (state.collection.subscriberCount == 0) {
+      // Show toast message for no subscribers
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        I<MessageService>().warn(L10n.of(ctx).t8('Collection.metricsNoSubscribers'));
+      });
+      return;
+    }
+
+    // Auto-show metrics bottom sheet
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _showMetrics(ctx, state);
     });
+  }
+
+  Future<void> _showMetricsSheet(
+    BuildContext context,
+    MetricsResponse response,
+    int subscriberCount,
+    int collectionId,
+  ) async {
+    await MetricsBottomSheet.show(
+      context,
+      response,
+      subscriberCount: subscriberCount,
+    );
+    if (mounted) _onMetricsClosed(collectionId);
   }
 
   IconButton _btnMetrics(BuildContext ctx, CollectionDetailLoadSuccess state) {
@@ -109,10 +166,11 @@ class CollectionDetailScreen extends StatelessWidget {
 
     // Show bottom sheet with current state
     if (state.metricsResponse != null) {
-      MetricsBottomSheet.show(
+      _showMetricsSheet(
         ctx,
         state.metricsResponse!,
-        subscriberCount: state.collection.subscriberCount,
+        state.collection.subscriberCount,
+        state.collection.id,
       );
     } else if (!state.isLoadingMetrics) {
       // Show loading indicator while fetching (only if not already loading)
@@ -126,10 +184,11 @@ class CollectionDetailScreen extends StatelessWidget {
               if (!newState.isLoadingMetrics) {
                 Navigator.of(context).pop(); // Close loading dialog
                 if (newState.metricsResponse != null) {
-                  MetricsBottomSheet.show(
+                  _showMetricsSheet(
                     context,
                     newState.metricsResponse!,
-                    subscriberCount: newState.collection.subscriberCount,
+                    newState.collection.subscriberCount,
+                    newState.collection.id,
                   );
                 }
               }
@@ -140,6 +199,21 @@ class CollectionDetailScreen extends StatelessWidget {
           ),
         ),
       );
+    }
+  }
+
+  void _onMetricsClosed(int collectionId) {
+    final nav = I<NavigationCubit>();
+    final currentPath = nav.state;
+
+    // Only update URL if still on metrics path
+    // This check also protects against calling on disposed widgets:
+    // If user navigates away, currentPath won't be CollectionMetricsPath
+    if (currentPath is CollectionMetricsPath && currentPath.id == collectionId) {
+      nav.go(CollectionDetailPath(id: collectionId));
+      // propagates: false (default) → updates URL only, doesn't reload data
+      // The CollectionDetailBloc's .distinct() check filters this navigation
+      // since both paths are CollectionDetailPath with same id
     }
   }
 

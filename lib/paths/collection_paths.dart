@@ -8,6 +8,8 @@ class CollectionsPath extends AppRoutePath {
   factory CollectionsPath.fromUri(Uri uri) {
     if (CollectionStudyPath.matches(uri)) {
       return CollectionStudyPath.fromUri(uri);
+    } else if (CollectionMetricsPath.matches(uri)) {
+      return CollectionMetricsPath.fromUri(uri);
     } else if (CollectionFlashcardPath.matches(uri)) {
       return CollectionFlashcardPath.fromUri(uri);
     } else if (CollectionDetailPath.matches(uri)) {
@@ -54,6 +56,31 @@ class CollectionDetailPath extends CollectionsPath implements ChildPath {
 
   @override
   String toString() => '${parent.toString()}/$segment';
+}
+
+class CollectionMetricsPath extends CollectionDetailPath {
+  const CollectionMetricsPath({
+    required super.id,
+    super.parent,
+  });
+
+  CollectionMetricsPath.fromUri(Uri uri, {super.parent})
+      : super.fromUri(uri);
+
+  static bool matches(Uri uri) {
+    return CollectionDetailPath.matches(uri) &&
+        uri.pathSegments.length > 2 &&
+        uri.pathSegments[2] == 'metrics';
+  }
+
+  @override
+  String get segment => '$id/metrics';
+
+  @override
+  List<Object?> get props => [id, parent];
+
+  @override
+  String toString() => '/collections/$id/metrics';
 }
 
 class CollectionFlashcardPath extends CollectionDetailPath {

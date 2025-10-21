@@ -79,6 +79,7 @@
   "Collection.metricsUnknownSubtitle": "Oppdater appen for å se",
   "Collection.metricsParticipants": "#1 deltakere",
   "Collection.metricsNotAvailable": "Ingen beregninger tilgjengelig",
+  "Collection.metricsNoSubscribers": "Denne samlingen har ingen abonnenter ennå",
   "Collection.metrics.error": "Kunne ikke laste inn beregninger",
   "Collection.metricsStability": "Versstabilitet",
   "Collection.metricsStabilityMastered": "Mestret",

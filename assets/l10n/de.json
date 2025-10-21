@@ -79,6 +79,7 @@
   "Collection.metricsUnknownSubtitle": "App aktualisieren zum Anzeigen",
   "Collection.metricsParticipants": "#1 Teilnehmer",
   "Collection.metricsNotAvailable": "Keine Metriken verfügbar",
+  "Collection.metricsNoSubscribers": "Diese Sammlung hat noch keine Abonnenten",
   "Collection.metrics.error": "Fehler beim Laden der Metriken",
   "Collection.metricsStability": "Vers-Stabilität",
   "Collection.metricsStabilityMastered": "Beherrscht",

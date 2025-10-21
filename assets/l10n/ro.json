@@ -79,6 +79,7 @@
   "Collection.metricsUnknownSubtitle": "Actualizați aplicația pentru a vizualiza",
   "Collection.metricsParticipants": "#1 participanți",
   "Collection.metricsNotAvailable": "Nicio metrică disponibilă",
+  "Collection.metricsNoSubscribers": "Această colecție nu are încă abonați",
   "Collection.metrics.error": "Eșec la încărcarea metricilor",
   "Collection.metricsStability": "Stabilitatea versetelor",
   "Collection.metricsStabilityMastered": "Stăpânite",

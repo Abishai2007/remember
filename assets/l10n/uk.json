@@ -79,6 +79,7 @@
   "Collection.metricsUnknownSubtitle": "Оновіть додаток для перегляду",
   "Collection.metricsParticipants": "#1 учасників",
   "Collection.metricsNotAvailable": "Немає доступних метрик",
+  "Collection.metricsNoSubscribers": "У цієї колекції ще немає підписників",
   "Collection.metrics.error": "Не вдалося завантажити метрики",
   "Collection.metricsStability": "Стабільність віршів",
   "Collection.metricsStabilityMastered": "Засвоєні",

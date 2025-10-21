@@ -79,6 +79,7 @@
   "Collection.metricsUnknownSubtitle": "Uppdatera appen för att se",
   "Collection.metricsParticipants": "#1 deltagare",
   "Collection.metricsNotAvailable": "Inga mått tillgängliga",
+  "Collection.metricsNoSubscribers": "Denna samling har inga prenumeranter ännu",
   "Collection.metrics.error": "Kunde inte ladda mått",
   "Collection.metricsStability": "Versstabilitet",
   "Collection.metricsStabilityMastered": "Bemästrade",
