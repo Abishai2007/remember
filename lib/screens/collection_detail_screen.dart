@@ -30,6 +30,27 @@ class _CollectionDetailScreenState extends State<CollectionDetailScreen> {
   bool _hasTriggeredMetrics = false;
 
   @override
+  void didUpdateWidget(CollectionDetailScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    // Detect when showMetricsOnLoad changes from false to true (e.g., metrics button clicked)
+    if (!oldWidget.showMetricsOnLoad && widget.showMetricsOnLoad && !_hasTriggeredMetrics) {
+      // Trigger auto-show on next frame (after build completes)
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final state = context.read<CollectionDetailBloc>().state;
+        if (state is CollectionDetailLoadSuccess && !state.loadingVerses) {
+          _hasTriggeredMetrics = true;
+          _autoShowMetrics(context, state);
+        }
+      });
+    } else if (oldWidget.showMetricsOnLoad && !widget.showMetricsOnLoad) {
+      // Reset flag when navigating away from metrics path (e.g., sheet closed)
+      _hasTriggeredMetrics = false;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return BlocListener<CollectionDetailBloc, CollectionDetailState>(
       listener: (context, state) {
@@ -131,7 +152,7 @@ class _CollectionDetailScreenState extends State<CollectionDetailScreen> {
     return IconButton(
       tooltip: L10n.of(ctx).t8('Collection.metrics'),
       icon: const Icon(Icons.analytics_outlined),
-      onPressed: () => _showMetrics(ctx, state),
+      onPressed: () => I<NavigationCubit>().go(CollectionMetricsPath(id: state.collection.id)),
     );
   }
 

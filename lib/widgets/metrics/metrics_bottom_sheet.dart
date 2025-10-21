@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/models/metrics/metrics.dart';
+import 'package:remem_me/util/build_context.dart';
 import 'package:remem_me/widgets/metrics/activity_widget.dart';
 import 'package:remem_me/widgets/metrics/difficult_verses_widget.dart';
 import 'package:remem_me/widgets/metrics/progress_widget.dart';
@@ -37,10 +38,23 @@ class MetricsBottomSheet extends StatelessWidget {
     );
   }
 
+  /// Calculate initial sheet size based on screen size
+  static double _getInitialSize(BuildContext context) {
+    final size = screenSize(context);
+    switch (size) {
+      case ScreenSize.small:
+        return 0.7;  // 70% for mobile
+      case ScreenSize.medium:
+        return 0.85; // 85% for tablets
+      case ScreenSize.large:
+        return 0.9;  // 90% for desktops
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return DraggableScrollableSheet(
-      initialChildSize: 0.6,
+      initialChildSize: _getInitialSize(context),
       minChildSize: 0.4,
       maxChildSize: 0.9,
       expand: false,

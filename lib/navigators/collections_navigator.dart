@@ -31,7 +31,7 @@ class CollectionsNavigator extends InnerNavigator {
               if (path is CollectionMetricsPath)
                 MaterialPage(
                     child: _detailScreen(ctx, path, showMetrics: true),
-                    key: ValueKey('CollectionMetricsPage-${path.id}'))
+                    key: ValueKey('CollectionDetailPage-${path.id}'))
               else if (path is CollectionDetailPath)
                 MaterialPage(
                     child: _detailScreen(ctx, path),
