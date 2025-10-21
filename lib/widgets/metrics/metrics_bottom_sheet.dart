@@ -1,7 +1,10 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/models/metrics/metrics.dart';
+import 'package:remem_me/widgets/metrics/activity_widget.dart';
+import 'package:remem_me/widgets/metrics/difficult_verses_widget.dart';
 import 'package:remem_me/widgets/metrics/progress_widget.dart';
+import 'package:remem_me/widgets/metrics/stability_widget.dart';
 import 'package:remem_me/widgets/metrics/unknown_metric_widget.dart';
 
 /// Bottom sheet displaying collection metrics
@@ -115,10 +118,26 @@ class MetricsBottomSheet extends StatelessWidget {
           : null,
     );
 
-    // Future metrics will be added here:
-    // addMetric(metrics?.hasStability == true ? StabilityWidget(...) : null);
-    // addMetric(metrics?.hasDifficultVerses == true ? DifficultVersesWidget(...) : null);
-    // addMetric(metrics?.hasActivity == true ? ActivityWidget(...) : null);
+    // Add stability metric if available
+    addMetric(
+      metrics?.hasStability == true
+          ? StabilityWidget(metric: metrics!.stabilityV1!)
+          : null,
+    );
+
+    // Add difficult verses metric if available
+    addMetric(
+      metrics?.hasDifficultVerses == true
+          ? DifficultVersesWidget(verses: metrics!.difficultVersesV1!)
+          : null,
+    );
+
+    // Add activity metric if available
+    addMetric(
+      metrics?.hasActivity == true
+          ? ActivityWidget(metric: metrics!.activityV1!)
+          : null,
+    );
 
     // Add unknown metrics banner if present
     if (metricsResponse.hasUnknownMetrics) {
