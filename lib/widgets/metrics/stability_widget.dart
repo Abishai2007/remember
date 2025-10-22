@@ -11,8 +11,19 @@ class StabilityWidget extends StatelessWidget {
     super.key,
   });
 
+  /// Returns theme-aware colors for stability states
+  ({Color mastered, Color inProgress, Color unstarted}) _getStabilityColors(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return (
+      mastered: isDark ? Flat.green : FlatDark.green,
+      inProgress: isDark ? Flat.amber : FlatDark.amber,
+      unstarted: isDark ? Flat.blue : FlatDark.blue,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final colors = _getStabilityColors(context);
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 8.0),
       child: Padding(
@@ -38,21 +49,21 @@ class StabilityWidget extends StatelessWidget {
                       Flexible(
                         flex: metric.mastered,
                         child: Container(
-                          color: Theme.of(context).colorScheme.secondary,
+                          color: colors.mastered,
                         ),
                       ),
                     if (metric.inProgress > 0)
                       Flexible(
                         flex: metric.inProgress,
                         child: Container(
-                          color: Theme.of(context).colorScheme.primary,
+                          color: colors.inProgress,
                         ),
                       ),
                     if (metric.new_ > 0)
                       Flexible(
                         flex: metric.new_,
                         child: Container(
-                          color: Theme.of(context).colorScheme.tertiary,
+                          color: colors.unstarted,
                         ),
                       ),
                   ],
@@ -66,21 +77,21 @@ class StabilityWidget extends StatelessWidget {
               children: [
                 _buildLegendItem(
                   context,
-                  color: Theme.of(context).colorScheme.secondary,
+                  color: colors.mastered,
                   label: L10n.of(context).t8('Collection.metricsStabilityMastered'),
                   count: metric.mastered,
                   percentage: metric.masteredPercentage,
                 ),
                 _buildLegendItem(
                   context,
-                  color: Theme.of(context).colorScheme.primary,
+                  color: colors.inProgress,
                   label: L10n.of(context).t8('Collection.metricsStabilityInProgress'),
                   count: metric.inProgress,
                   percentage: metric.inProgressPercentage,
                 ),
                 _buildLegendItem(
                   context,
-                  color: Theme.of(context).colorScheme.tertiary,
+                  color: colors.unstarted,
                   label: L10n.of(context).t8('Collection.metricsStabilityNew'),
                   count: metric.new_,
                   percentage: metric.newPercentage,
