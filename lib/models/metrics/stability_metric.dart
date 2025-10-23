@@ -4,24 +4,24 @@ import 'package:equatable/equatable.dart';
 class StabilityMetricV1 extends Equatable {
   final int mastered;
   final int inProgress;
-  final int new_;
+  final int pending;
 
   const StabilityMetricV1({
     required this.mastered,
     required this.inProgress,
-    required this.new_,
+    required this.pending,
   });
 
   factory StabilityMetricV1.fromJson(Map<String, dynamic> json) {
     return StabilityMetricV1(
       mastered: json['mastered'] as int,
       inProgress: json['in_progress'] as int,
-      new_: json['new'] as int,
+      pending: json['pending'] as int,
     );
   }
 
   /// Total number of verses
-  int get total => mastered + inProgress + new_;
+  int get total => mastered + inProgress + pending;
 
   /// Percentage of verses that are mastered
   double get masteredPercentage => total > 0 ? (mastered / total) * 100 : 0.0;
@@ -30,14 +30,14 @@ class StabilityMetricV1 extends Equatable {
   double get inProgressPercentage => total > 0 ? (inProgress / total) * 100 : 0.0;
 
   /// Percentage of verses that are new
-  double get newPercentage => total > 0 ? (new_ / total) * 100 : 0.0;
+  double get newPercentage => total > 0 ? (pending / total) * 100 : 0.0;
 
   @override
-  List<Object?> get props => [mastered, inProgress, new_];
+  List<Object?> get props => [mastered, inProgress, pending];
 
   @override
   String toString() {
     return 'StabilityMetricV1(mastered: $mastered, '
-        'inProgress: $inProgress, new: $new_)';
+        'inProgress: $inProgress, pending: $pending)';
   }
 }

@@ -12,12 +12,12 @@ class StabilityWidget extends StatelessWidget {
   });
 
   /// Returns theme-aware colors for stability states
-  ({Color mastered, Color inProgress, Color unstarted}) _getStabilityColors(BuildContext context) {
+  ({Color mastered, Color inProgress, Color pending}) _getStabilityColors(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return (
       mastered: isDark ? Flat.green : FlatDark.green,
       inProgress: isDark ? Flat.amber : FlatDark.amber,
-      unstarted: isDark ? Flat.blue : FlatDark.blue,
+      pending: isDark ? Flat.blue : FlatDark.blue,
     );
   }
 
@@ -59,11 +59,11 @@ class StabilityWidget extends StatelessWidget {
                           color: colors.inProgress,
                         ),
                       ),
-                    if (metric.new_ > 0)
+                    if (metric.pending > 0)
                       Flexible(
-                        flex: metric.new_,
+                        flex: metric.pending,
                         child: Container(
-                          color: colors.unstarted,
+                          color: colors.pending,
                         ),
                       ),
                   ],
@@ -91,9 +91,9 @@ class StabilityWidget extends StatelessWidget {
                 ),
                 _buildLegendItem(
                   context,
-                  color: colors.unstarted,
+                  color: colors.pending,
                   label: L10n.of(context).t8('Collection.metricsStabilityNew'),
-                  count: metric.new_,
+                  count: metric.pending,
                   percentage: metric.newPercentage,
                 ),
               ],
