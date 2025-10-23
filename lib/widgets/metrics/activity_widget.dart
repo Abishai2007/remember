@@ -6,7 +6,7 @@ import 'package:remem_me/models/metrics/metrics.dart';
 /// Displays activity metric with stats showing group engagement
 class ActivityWidget extends StatelessWidget {
   final ActivityMetricV1 metric;
-  final int? avgPassageWords;
+  final double? avgPassageWords;
 
   const ActivityWidget({
     required this.metric,

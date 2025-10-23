@@ -6,7 +6,7 @@ import 'package:remem_me/models/metrics/metrics.dart';
 /// Displays progress metric with percentage bar and word counts
 class ProgressWidget extends StatelessWidget {
   final ProgressMetricV1 metric;
-  final int? avgPassageWords;
+  final double? avgPassageWords;
 
   const ProgressWidget({
     required this.metric,

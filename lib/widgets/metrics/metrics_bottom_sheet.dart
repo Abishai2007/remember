@@ -82,7 +82,7 @@ class MetricsBottomSheet extends StatelessWidget {
         parts.add(Text('•', style: textStyle));
         parts.add(Text(
           L10n.of(context).t8('Collection.metricsAvgWordsPerPassage',
-              ['${numberFormat.format(avgPassageWords)}']),
+              ['${avgPassageWords.toStringAsFixed(1)}']),
           style: textStyle,
         ));
       }
@@ -149,7 +149,7 @@ class MetricsBottomSheet extends StatelessWidget {
   }
 
   /// Calculate average passage length in words
-  int? _calculateAvgPassageWords(CollectionMetrics? metrics) {
+  double? _calculateAvgPassageWords(CollectionMetrics? metrics) {
     if (metrics?.hasProgress != true || metrics?.hasStability != true) {
       return null;
     }
@@ -159,7 +159,7 @@ class MetricsBottomSheet extends StatelessWidget {
 
     if (totalPassages == 0) return null;
 
-    return (totalWords / totalPassages).round();
+    return totalWords / totalPassages;
   }
 
   /// Build metrics widgets with DRY pattern
