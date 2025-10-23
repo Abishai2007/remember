@@ -27,54 +27,73 @@ class StabilityWidget extends StatelessWidget {
                   ),
             ),
             const SizedBox(height: 16),
-            // Progress bar showing mastery progress
-            ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: Container(
-                height: 8,
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                ),
-                child: Row(
-                  children: [
-                    if (metric.mastered > 0)
-                      Flexible(
-                        flex: metric.mastered,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.secondary,
-                            borderRadius: metric.inProgress == 0
-                                ? const BorderRadius.only(
-                                    topRight: Radius.circular(4),
-                                    bottomRight: Radius.circular(4),
-                                  )
-                                : null,
-                          ),
+            // Animated progress bar showing mastery progress
+            LayoutBuilder(
+              builder: (context, constraints) {
+                const animationDuration = Duration(milliseconds: 800);
+                const animationCurve = Curves.easeOutCubic;
+                final totalWidth = constraints.maxWidth;
+
+                return TweenAnimationBuilder<double>(
+                  tween: Tween<double>(begin: 0.0, end: 1.0),
+                  duration: animationDuration,
+                  curve: animationCurve,
+                  builder: (context, progress, child) {
+                    // Calculate animated widths
+                    final masteredWidth = totalWidth * (metric.masteredPercentage / 100) * progress;
+                    final inProgressWidth = totalWidth * (metric.inProgressPercentage / 100) * progress;
+                    // Pending shrinks from 100% to its actual percentage
+                    final pendingPercentage = 100.0 - (100.0 - metric.pendingPercentage) * progress;
+                    final pendingWidth = totalWidth * (pendingPercentage / 100);
+
+                    return ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: Container(
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                        ),
+                        child: Stack(
+                          children: [
+                            // InProgress - positioned with overlap
+                            if (metric.inProgress > 0)
+                              Positioned(
+                                left: masteredWidth > 4 ? masteredWidth - 4 : 0,
+                                child: Container(
+                                  width: inProgressWidth + (masteredWidth > 0 ? 4 : 0),
+                                  height: 8,
+                                  decoration: BoxDecoration(
+                                    color: Theme.of(context).colorScheme.tertiary,
+                                    borderRadius: const BorderRadius.only(
+                                      topRight: Radius.circular(4),
+                                      bottomRight: Radius.circular(4),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            // Mastered - on top with rounded corners
+                            if (metric.mastered > 0)
+                              Positioned(
+                                left: 0,
+                                child: Container(
+                                  width: masteredWidth,
+                                  height: 8,
+                                  decoration: BoxDecoration(
+                                    color: Theme.of(context).colorScheme.secondary,
+                                    borderRadius: const BorderRadius.only(
+                                      topRight: Radius.circular(4),
+                                      bottomRight: Radius.circular(4),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
                       ),
-                    if (metric.inProgress > 0)
-                      Flexible(
-                        flex: metric.inProgress,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.tertiary,
-                            borderRadius: const BorderRadius.only(
-                              topRight: Radius.circular(4),
-                              bottomRight: Radius.circular(4),
-                            ),
-                          ),
-                        ),
-                      ),
-                    if (metric.pending > 0)
-                      Flexible(
-                        flex: metric.pending,
-                        child: Container(
-                          color: Colors.transparent,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
+                    );
+                  },
+                );
+              },
             ),
             const SizedBox(height: 12),
             // Legend with counts and percentages
@@ -87,6 +106,8 @@ class StabilityWidget extends StatelessWidget {
                   label: L10n.of(context).t8('Collection.metricsStabilityMastered'),
                   count: metric.mastered,
                   percentage: metric.masteredPercentage,
+                  beginCount: 0,
+                  beginPercentage: 0.0,
                 ),
                 _buildLegendItem(
                   context,
@@ -94,6 +115,8 @@ class StabilityWidget extends StatelessWidget {
                   label: L10n.of(context).t8('Collection.metricsStabilityInProgress'),
                   count: metric.inProgress,
                   percentage: metric.inProgressPercentage,
+                  beginCount: 0,
+                  beginPercentage: 0.0,
                 ),
                 _buildLegendItem(
                   context,
@@ -101,6 +124,8 @@ class StabilityWidget extends StatelessWidget {
                   label: L10n.of(context).t8('Collection.metricsStabilityNew'),
                   count: metric.pending,
                   percentage: metric.pendingPercentage,
+                  beginCount: metric.total,
+                  beginPercentage: 100.0,
                 ),
               ],
             ),
@@ -116,7 +141,12 @@ class StabilityWidget extends StatelessWidget {
     required String label,
     required int count,
     required double percentage,
+    required int beginCount,
+    required double beginPercentage,
   }) {
+    const animationDuration = Duration(milliseconds: 800);
+    const animationCurve = Curves.easeOutCubic;
+
     return Expanded(
       child: Column(
         children: [
@@ -142,11 +172,22 @@ class StabilityWidget extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
-          Text(
-            '$count (${percentage.toStringAsFixed(0)}%)',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+          // Animate both count and percentage
+          TweenAnimationBuilder<double>(
+            tween: Tween<double>(begin: 0.0, end: 1.0),
+            duration: animationDuration,
+            curve: animationCurve,
+            builder: (context, progress, child) {
+              final animatedCount = (beginCount + (count - beginCount) * progress).round();
+              final animatedPercentage = beginPercentage + (percentage - beginPercentage) * progress;
+
+              return Text(
+                '$animatedCount (${animatedPercentage.toStringAsFixed(0)}%)',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+              );
+            },
           ),
         ],
       ),
