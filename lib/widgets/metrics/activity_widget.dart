@@ -6,9 +6,11 @@ import 'package:remem_me/models/metrics/metrics.dart';
 /// Displays activity metric with stats showing group engagement
 class ActivityWidget extends StatelessWidget {
   final ActivityMetricV1 metric;
+  final double? avgPassageWords;
 
   const ActivityWidget({
     required this.metric,
+    this.avgPassageWords,
     super.key,
   });
 
@@ -33,31 +35,39 @@ class ActivityWidget extends StatelessWidget {
             Text(
               L10n.of(context).t8('Collection.metricsActivitySubtitle').replaceAll('#1', '${metric.periodDays}'),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).textTheme.bodySmall?.color?.withOpacity(0.7),
+                    color: Theme.of(context).textTheme.bodySmall?.color?.withValues(alpha: 0.7),
                   ),
             ),
             const SizedBox(height: 16),
-            // 2-column grid layout
-            Row(
-              children: [
-                Expanded(
-                  child: _buildStatItem(
-                    context,
-                    label: L10n.of(context).t8('Collection.metricsActivityAvgWords'),
-                    value: '${numberFormat.format(metric.avgDailyWords)}',
-                    icon: Icons.trending_up,
+            // 2-column grid layout with equal heights
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: _buildStatItem(
+                      context,
+                      label: L10n.of(context).t8('Collection.metricsActivityAvgWords'),
+                      value: '${numberFormat.format(metric.avgDailyWords)}',
+                      subtitle: avgPassageWords != null && avgPassageWords! > 0
+                          ? L10n.of(context).t8('Collection.metricsPassages', [
+                              '~ ${(metric.avgDailyWords / avgPassageWords!).toStringAsFixed(1)}'
+                            ])
+                          : null,
+                      icon: Icons.trending_up,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: _buildStatItem(
-                    context,
-                    label: L10n.of(context).t8('Collection.metricsActivityParticipation'),
-                    value: '${metric.participationRatePercentage.toStringAsFixed(1)}%',
-                    icon: Icons.people,
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: _buildStatItem(
+                      context,
+                      label: L10n.of(context).t8('Collection.metricsActivityParticipation'),
+                      value: '${metric.participationRatePercentage.toStringAsFixed(1)}%',
+                      icon: Icons.people,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
         ),
@@ -69,6 +79,7 @@ class ActivityWidget extends StatelessWidget {
     BuildContext context, {
     required String label,
     required String value,
+    String? subtitle,
     required IconData icon,
   }) {
     return Container(
@@ -92,7 +103,7 @@ class ActivityWidget extends StatelessWidget {
                 child: Text(
                   label,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).textTheme.bodySmall?.color?.withOpacity(0.7),
+                        color: Theme.of(context).textTheme.bodySmall?.color?.withValues(alpha: 0.7),
                       ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -108,6 +119,15 @@ class ActivityWidget extends StatelessWidget {
                   color: Theme.of(context).colorScheme.primary,
                 ),
           ),
+          if (subtitle != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              subtitle,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).textTheme.bodySmall?.color?.withValues(alpha: 0.6),
+                  ),
+            ),
+          ],
         ],
       ),
     );

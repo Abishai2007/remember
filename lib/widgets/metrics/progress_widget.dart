@@ -6,9 +6,11 @@ import 'package:remem_me/models/metrics/metrics.dart';
 /// Displays progress metric with percentage bar and word counts
 class ProgressWidget extends StatelessWidget {
   final ProgressMetricV1 metric;
+  final double? avgPassageWords;
 
   const ProgressWidget({
     required this.metric,
+    this.avgPassageWords,
     super.key,
   });
 
@@ -33,7 +35,7 @@ class ProgressWidget extends StatelessWidget {
             Text(
               L10n.of(context).t8('Collection.metricsProgressSubtitle'),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).textTheme.bodySmall?.color?.withOpacity(0.7),
+                    color: Theme.of(context).textTheme.bodySmall?.color?.withValues(alpha: 0.7),
                   ),
             ),
             const SizedBox(height: 16),
@@ -57,9 +59,25 @@ class ProgressWidget extends StatelessWidget {
                         color: Theme.of(context).colorScheme.primary,
                       ),
                 ),
-                Text(
-                  '${numberFormat.format(metric.wordsMemorized)} / ${numberFormat.format(metric.totalWords)} ${L10n.of(context).t8('Collection.metricsWords')}',
-                  style: Theme.of(context).textTheme.bodyMedium,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      '${numberFormat.format(metric.wordsMemorized)} / ${numberFormat.format(metric.totalWords)} ${L10n.of(context).t8('Collection.metricsWords')}',
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                    if (avgPassageWords != null && avgPassageWords! > 0) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        L10n.of(context).t8('Collection.metricsPassages', [
+                          '~ ${(metric.wordsMemorized / avgPassageWords!).toStringAsFixed(1)} / ${(metric.totalWords / avgPassageWords!).round()}'
+                        ]),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: Theme.of(context).textTheme.bodySmall?.color?.withValues(alpha: 0.6),
+                            ),
+                      ),
+                    ],
+                  ],
                 ),
               ],
             ),

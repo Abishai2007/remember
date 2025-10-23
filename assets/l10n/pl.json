@@ -72,6 +72,8 @@
   "Collection.title": "Remember Me Collection",
   "Collection.notAvailable": "Ta kolekcja jest niedostępna lub nie zawiera wersetów.",
   "Collection.metrics": "Metryki kolekcji",
+  "Collection.metricsPassages": "#1 fragmentów",
+  "Collection.metricsAvgWordsPerPassage": "#1 słów/fragment",
   "Collection.metricsProgress": "Postęp kolekcji",
   "Collection.metricsProgressSubtitle": "Procent zapamiętany przez subskrybentów",
   "Collection.metricsWords": "słowa",

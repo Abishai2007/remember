@@ -72,6 +72,8 @@
   "Collection.title": "Sbírka Remember Me",
   "Collection.notAvailable": "Tato sbírka není k dispozici nebo neobsahuje žádné verše.",
   "Collection.metrics": "Metriky sbírky",
+  "Collection.metricsPassages": "#1 úryvků",
+  "Collection.metricsAvgWordsPerPassage": "#1 slov/úryvek",
   "Collection.metricsProgress": "Pokrok sbírky",
   "Collection.metricsProgressSubtitle": "Procento zapamatované předplatiteli",
   "Collection.metricsWords": "slova",

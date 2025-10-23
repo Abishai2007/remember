@@ -28,7 +28,7 @@ void main() {
       const metric = StabilityMetricV1(
         mastered: 23,
         inProgress: 19,
-        new_: 8,
+        pending: 8,
       );
 
       await tester.pumpWidget(
@@ -53,7 +53,7 @@ void main() {
       const metric = StabilityMetricV1(
         mastered: 50,
         inProgress: 30,
-        new_: 20,
+        pending: 20,
       );
 
       await tester.pumpWidget(
@@ -74,7 +74,7 @@ void main() {
       const metric = StabilityMetricV1(
         mastered: 10,
         inProgress: 10,
-        new_: 10,
+        pending: 10,
       );
 
       await tester.pumpWidget(

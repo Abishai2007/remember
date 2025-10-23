@@ -72,6 +72,8 @@
   "Collection.title": "ریمیمبر می کلیکشن",
   "Collection.notAvailable": "یہ مجموعہ دستیاب نہیں ہے یا اس میں کوئی آیات نہیں ہیں۔",
   "Collection.metrics": "کلیکشن میٹرکس",
+  "Collection.metricsPassages": "#1 اقتباسات",
+  "Collection.metricsAvgWordsPerPassage": "#1 الفاظ/اقتباس",
   "Collection.metricsProgress": "کلیکشن کی پیش رفت",
   "Collection.metricsProgressSubtitle": "سبسکرائبرز کے ذریعہ یاد کیا گیا فیصد",
   "Collection.metricsWords": "الفاظ",

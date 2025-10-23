@@ -72,6 +72,8 @@
   "Collection.title": "Colecția Remember Me",
   "Collection.notAvailable": "Această colecție nu este disponibilă sau nu conține versete.",
   "Collection.metrics": "Metrici colecție",
+  "Collection.metricsPassages": "#1 pasaje",
+  "Collection.metricsAvgWordsPerPassage": "#1 cuvinte/pasaj",
   "Collection.metricsProgress": "Progres colecție",
   "Collection.metricsProgressSubtitle": "Procent memorizat de abonați",
   "Collection.metricsWords": "cuvinte",

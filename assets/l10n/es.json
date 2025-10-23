@@ -72,6 +72,8 @@
   "Collection.title": "Colección de Remember Me",
   "Collection.notAvailable": "Esta colección no está disponible o no tiene versículos.",
   "Collection.metrics": "Métricas de la colección",
+  "Collection.metricsPassages": "#1 pasajes",
+  "Collection.metricsAvgWordsPerPassage": "#1 palabras/pasaje",
   "Collection.metricsProgress": "Progreso de la colección",
   "Collection.metricsProgressSubtitle": "Porcentaje memorizado por suscriptores",
   "Collection.metricsWords": "palabras",

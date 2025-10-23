@@ -72,6 +72,8 @@
   "Collection.title": "Remember Me samling",
   "Collection.notAvailable": "Denna samling är inte tillgänglig eller innehåller inga verser.",
   "Collection.metrics": "Samlingens mått",
+  "Collection.metricsPassages": "#1 texter",
+  "Collection.metricsAvgWordsPerPassage": "#1 ord/text",
   "Collection.metricsProgress": "Samlingens framsteg",
   "Collection.metricsProgressSubtitle": "Procent memorerad av prenumeranter",
   "Collection.metricsWords": "ord",

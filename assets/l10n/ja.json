@@ -72,6 +72,8 @@
   "Collection.title": "Remember Meコレクション",
   "Collection.notAvailable": "このコレクションは利用できないか、聖句がありません。",
   "Collection.metrics": "コレクション指標",
+  "Collection.metricsPassages": "#1 節",
+  "Collection.metricsAvgWordsPerPassage": "#1 語/節",
   "Collection.metricsProgress": "コレクションの進捗",
   "Collection.metricsProgressSubtitle": "購読者が暗記した割合",
   "Collection.metricsWords": "単語",

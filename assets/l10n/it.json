@@ -72,6 +72,8 @@
   "Collection.title": "Collezione Remember Me",
   "Collection.notAvailable": "Questa collezione non è disponibile o non contiene versetti.",
   "Collection.metrics": "Metriche della collezione",
+  "Collection.metricsPassages": "#1 brani",
+  "Collection.metricsAvgWordsPerPassage": "#1 parole/brano",
   "Collection.metricsProgress": "Progresso della collezione",
   "Collection.metricsProgressSubtitle": "Percentuale memorizzata dagli abbonati",
   "Collection.metricsWords": "parole",

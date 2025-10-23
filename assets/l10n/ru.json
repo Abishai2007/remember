@@ -72,6 +72,8 @@
   "Collection.title": "Коллекция Помни Mеня",
   "Collection.notAvailable": "Эта коллекция недоступна или не содержит стихов.",
   "Collection.metrics": "Метрики коллекции",
+  "Collection.metricsPassages": "#1 отрывков",
+  "Collection.metricsAvgWordsPerPassage": "#1 слов/отрывок",
   "Collection.metricsProgress": "Прогресс коллекции",
   "Collection.metricsProgressSubtitle": "Процент запомненный подписчиками",
   "Collection.metricsWords": "слова",

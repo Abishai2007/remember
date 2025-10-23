@@ -72,6 +72,8 @@
   "Collection.title": "Колекція Пам'ятай Меня",
   "Collection.notAvailable": "Ця колекція недоступна або не містить віршів.",
   "Collection.metrics": "Метрики колекції",
+  "Collection.metricsPassages": "#1 уривків",
+  "Collection.metricsAvgWordsPerPassage": "#1 слів/уривок",
   "Collection.metricsProgress": "Прогрес колекції",
   "Collection.metricsProgressSubtitle": "Відсоток запам'ятований підписниками",
   "Collection.metricsWords": "слова",
