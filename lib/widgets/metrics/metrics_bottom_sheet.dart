@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:remem_me/models/metrics/metrics.dart';
 import 'package:remem_me/util/build_context.dart';
 import 'package:remem_me/widgets/metrics/activity_widget.dart';
@@ -51,6 +52,45 @@ class MetricsBottomSheet extends StatelessWidget {
     }
   }
 
+  /// Build subtitle parts for header (participants, passages, avg words)
+  List<Widget> _buildSubtitleParts(BuildContext context) {
+    final parts = <Widget>[];
+    final numberFormat = NumberFormat('#,###');
+    final textStyle = Theme.of(context).textTheme.bodyMedium?.copyWith(
+          color: Theme.of(context).textTheme.bodyMedium?.color?.withValues(alpha: 0.7),
+        );
+
+    // Always show participants
+    parts.add(Text(
+      L10n.of(context).t8('Collection.metricsParticipants', ['$subscriberCount']),
+      style: textStyle,
+    ));
+
+    final metrics = metricsResponse.metrics;
+    final avgPassageWords = _calculateAvgPassageWords(metrics);
+
+    // Add passages and avg words if available
+    if (metrics?.hasStability == true) {
+      parts.add(Text('•', style: textStyle));
+      parts.add(Text(
+        L10n.of(context).t8('Collection.metricsPassages',
+            ['${numberFormat.format(metrics!.stabilityV1!.total)}']),
+        style: textStyle,
+      ));
+
+      if (avgPassageWords != null) {
+        parts.add(Text('•', style: textStyle));
+        parts.add(Text(
+          L10n.of(context).t8('Collection.metricsAvgWordsPerPassage',
+              ['${numberFormat.format(avgPassageWords)}']),
+          style: textStyle,
+        ));
+      }
+    }
+
+    return parts;
+  }
+
   @override
   Widget build(BuildContext context) {
     return DraggableScrollableSheet(
@@ -67,7 +107,7 @@ class MetricsBottomSheet extends StatelessWidget {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.onSurfaceVariant.withOpacity(0.4),
+                color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -85,12 +125,10 @@ class MetricsBottomSheet extends StatelessWidget {
                         ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    L10n.of(context).t8('Collection.metricsParticipants',
-                        ['$subscriberCount']),
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.7),
-                        ),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: _buildSubtitleParts(context),
                   ),
                 ],
               ),
@@ -110,6 +148,20 @@ class MetricsBottomSheet extends StatelessWidget {
     );
   }
 
+  /// Calculate average passage length in words
+  int? _calculateAvgPassageWords(CollectionMetrics? metrics) {
+    if (metrics?.hasProgress != true || metrics?.hasStability != true) {
+      return null;
+    }
+
+    final totalWords = metrics!.progressV1!.totalWords;
+    final totalPassages = metrics.stabilityV1!.total;
+
+    if (totalPassages == 0) return null;
+
+    return (totalWords / totalPassages).round();
+  }
+
   /// Build metrics widgets with DRY pattern
   Widget _buildMetrics(BuildContext context) {
     final widgets = <Widget>[];
@@ -125,10 +177,16 @@ class MetricsBottomSheet extends StatelessWidget {
 
     final metrics = metricsResponse.metrics;
 
+    // Calculate average passage length for context
+    final avgPassageWords = _calculateAvgPassageWords(metrics);
+
     // Add progress metric if available
     addMetric(
       metrics?.hasProgress == true
-          ? ProgressWidget(metric: metrics!.progressV1!)
+          ? ProgressWidget(
+              metric: metrics!.progressV1!,
+              avgPassageWords: avgPassageWords,
+            )
           : null,
     );
 
@@ -149,7 +207,10 @@ class MetricsBottomSheet extends StatelessWidget {
     // Add activity metric if available
     addMetric(
       metrics?.hasActivity == true
-          ? ActivityWidget(metric: metrics!.activityV1!)
+          ? ActivityWidget(
+              metric: metrics!.activityV1!,
+              avgPassageWords: avgPassageWords,
+            )
           : null,
     );
 
