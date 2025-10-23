@@ -96,7 +96,7 @@ class ActivityWidget extends StatelessWidget {
               Icon(
                 icon,
                 size: 16,
-                color: Theme.of(context).colorScheme.primary,
+                color: Theme.of(context).colorScheme.secondary,
               ),
               const SizedBox(width: 4),
               Expanded(
@@ -116,7 +116,7 @@ class ActivityWidget extends StatelessWidget {
             value,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: Theme.of(context).colorScheme.primary,
+                  color: Theme.of(context).colorScheme.secondary,
                 ),
           ),
           if (subtitle != null) ...[

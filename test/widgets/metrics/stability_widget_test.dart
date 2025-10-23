@@ -39,6 +39,9 @@ void main() {
         ),
       );
 
+      // Wait for animations to complete (800ms)
+      await tester.pumpAndSettle();
+
       // Verify widget renders without error
       expect(find.byType(StabilityWidget), findsOneWidget);
       expect(find.byType(Card), findsOneWidget);
@@ -64,6 +67,9 @@ void main() {
         ),
       );
 
+      // Wait for animations to complete
+      await tester.pumpAndSettle();
+
       // Total = 100, so percentages should be exact
       expect(find.text('50 (50%)'), findsOneWidget);
       expect(find.text('30 (30%)'), findsOneWidget);
@@ -85,9 +91,12 @@ void main() {
         ),
       );
 
-      // Verify the stacked bar container exists with multiple flexible widgets
-      expect(find.byType(Row), findsWidgets);
-      expect(find.byType(Flexible), findsWidgets); // Multiple Flexible widgets (bar segments + legend items)
+      // Wait for animations to complete
+      await tester.pumpAndSettle();
+
+      // Verify the stacked bar container uses Stack with Positioned widgets
+      expect(find.byType(Stack), findsWidgets);
+      expect(find.byType(Positioned), findsWidgets); // Positioned widgets for bar segments
     });
   });
 }
