@@ -35,7 +35,7 @@ class ProgressWidget extends StatelessWidget {
             Text(
               L10n.of(context).t8('Collection.metricsProgressSubtitle'),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).textTheme.bodySmall?.color?.withOpacity(0.7),
+                    color: Theme.of(context).textTheme.bodySmall?.color?.withValues(alpha: 0.7),
                   ),
             ),
             const SizedBox(height: 16),

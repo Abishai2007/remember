@@ -29,8 +29,8 @@ class StabilityMetricV1 extends Equatable {
   /// Percentage of verses that are in progress
   double get inProgressPercentage => total > 0 ? (inProgress / total) * 100 : 0.0;
 
-  /// Percentage of verses that are new
-  double get newPercentage => total > 0 ? (pending / total) * 100 : 0.0;
+  /// Percentage of verses that are pending
+  double get pendingPercentage => total > 0 ? (pending / total) * 100 : 0.0;
 
   @override
   List<Object?> get props => [mastered, inProgress, pending];

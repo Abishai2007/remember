@@ -100,7 +100,7 @@ class StabilityWidget extends StatelessWidget {
                   color: Theme.of(context).colorScheme.surfaceContainerHighest,
                   label: L10n.of(context).t8('Collection.metricsStabilityNew'),
                   count: metric.pending,
-                  percentage: metric.newPercentage,
+                  percentage: metric.pendingPercentage,
                 ),
               ],
             ),

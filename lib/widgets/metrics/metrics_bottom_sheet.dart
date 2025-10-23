@@ -227,7 +227,7 @@ class MetricsBottomSheet extends StatelessWidget {
           child: Text(
             L10n.of(context).t8('Collection.metricsNotAvailable'),
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: Theme.of(context).textTheme.bodyLarge?.color?.withOpacity(0.5),
+                  color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.5),
                 ),
           ),
         ),

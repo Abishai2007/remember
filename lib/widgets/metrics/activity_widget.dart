@@ -35,7 +35,7 @@ class ActivityWidget extends StatelessWidget {
             Text(
               L10n.of(context).t8('Collection.metricsActivitySubtitle').replaceAll('#1', '${metric.periodDays}'),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).textTheme.bodySmall?.color?.withOpacity(0.7),
+                    color: Theme.of(context).textTheme.bodySmall?.color?.withValues(alpha: 0.7),
                   ),
             ),
             const SizedBox(height: 16),
@@ -50,7 +50,9 @@ class ActivityWidget extends StatelessWidget {
                       label: L10n.of(context).t8('Collection.metricsActivityAvgWords'),
                       value: '${numberFormat.format(metric.avgDailyWords)}',
                       subtitle: avgPassageWords != null && avgPassageWords! > 0
-                          ? '~ ${(metric.avgDailyWords / avgPassageWords!).toStringAsFixed(1)} passages'
+                          ? L10n.of(context).t8('Collection.metricsPassages', [
+                              '~ ${(metric.avgDailyWords / avgPassageWords!).toStringAsFixed(1)}'
+                            ])
                           : null,
                       icon: Icons.trending_up,
                     ),
@@ -101,7 +103,7 @@ class ActivityWidget extends StatelessWidget {
                 child: Text(
                   label,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).textTheme.bodySmall?.color?.withOpacity(0.7),
+                        color: Theme.of(context).textTheme.bodySmall?.color?.withValues(alpha: 0.7),
                       ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
