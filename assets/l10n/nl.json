@@ -72,6 +72,8 @@
   "Collection.title": "Remember Me Collectie",
   "Collection.notAvailable": "Deze verzameling is niet beschikbaar of bevat geen verzen.",
   "Collection.metrics": "Collectie statistieken",
+  "Collection.metricsPassages": "#1 passages",
+  "Collection.metricsAvgWordsPerPassage": "#1 woorden/passage",
   "Collection.metricsProgress": "Collectie voortgang",
   "Collection.metricsProgressSubtitle": "Percentage door abonnees onthouden",
   "Collection.metricsWords": "woorden",

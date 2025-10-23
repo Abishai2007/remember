@@ -72,6 +72,8 @@
   "Collection.title": "Remember Me Sammlung",
   "Collection.notAvailable": "Diese Sammlung ist nicht verfügbar oder enthält keine Verse.",
   "Collection.metrics": "Sammlungsmetriken",
+  "Collection.metricsPassages": "#1 Abschnitte",
+  "Collection.metricsAvgWordsPerPassage": "#1 Wörter/Abschnitt",
   "Collection.metricsProgress": "Sammlungsfortschritt",
   "Collection.metricsProgressSubtitle": "Von Abonnenten auswendig gelernter Prozentsatz",
   "Collection.metricsWords": "Wörter",

@@ -72,6 +72,8 @@
   "Collection.title": "Запомни ме Колекция",
   "Collection.notAvailable": "Тази колекция не е налична или няма стихове.",
   "Collection.metrics": "Метрики на колекцията",
+  "Collection.metricsPassages": "#1 пасажа",
+  "Collection.metricsAvgWordsPerPassage": "#1 думи/пасаж",
   "Collection.metricsProgress": "Прогрес на колекцията",
   "Collection.metricsProgressSubtitle": "Процент запаметен от абонатите",
   "Collection.metricsWords": "думи",

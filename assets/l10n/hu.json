@@ -72,6 +72,8 @@
   "Collection.title": "Remember Me gyűjtemény",
   "Collection.notAvailable": "Ez a gyűjtemény nem elérhető vagy nincs benne vers.",
   "Collection.metrics": "Gyűjtemény mérőszámai",
+  "Collection.metricsPassages": "#1 szakasz",
+  "Collection.metricsAvgWordsPerPassage": "#1 szó/szakasz",
   "Collection.metricsProgress": "Gyűjtemény haladása",
   "Collection.metricsProgressSubtitle": "Az előfizetők által megjegyzett százalék",
   "Collection.metricsWords": "szavak",
