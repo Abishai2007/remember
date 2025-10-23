@@ -4,6 +4,10 @@ import 'package:remem_me/models/metrics/metrics.dart';
 
 /// Displays stability metric with progress bar showing passage mastery progress
 class StabilityWidget extends StatelessWidget {
+  static const _animationDuration = Duration(milliseconds: 800);
+  static const _animationCurve = Curves.easeOutCubic;
+  static const _barOverlapPx = 4.0;
+
   final StabilityMetricV1 metric;
 
   const StabilityWidget({
@@ -30,14 +34,12 @@ class StabilityWidget extends StatelessWidget {
             // Animated progress bar showing mastery progress
             LayoutBuilder(
               builder: (context, constraints) {
-                const animationDuration = Duration(milliseconds: 800);
-                const animationCurve = Curves.easeOutCubic;
                 final totalWidth = constraints.maxWidth;
 
                 return TweenAnimationBuilder<double>(
                   tween: Tween<double>(begin: 0.0, end: 1.0),
-                  duration: animationDuration,
-                  curve: animationCurve,
+                  duration: _animationDuration,
+                  curve: _animationCurve,
                   builder: (context, progress, child) {
                     // Calculate animated widths
                     final masteredWidth = totalWidth * (metric.masteredPercentage / 100) * progress;
@@ -58,9 +60,9 @@ class StabilityWidget extends StatelessWidget {
                             // InProgress - positioned with overlap
                             if (metric.inProgress > 0)
                               Positioned(
-                                left: masteredWidth > 4 ? masteredWidth - 4 : masteredWidth,
+                                left: masteredWidth > _barOverlapPx ? masteredWidth - _barOverlapPx : masteredWidth,
                                 child: Container(
-                                  width: inProgressWidth + (masteredWidth > 4 ? 4 : 0),
+                                  width: inProgressWidth + (masteredWidth > _barOverlapPx ? _barOverlapPx : 0),
                                   height: 8,
                                   decoration: BoxDecoration(
                                     color: Theme.of(context).colorScheme.secondary,
@@ -148,9 +150,6 @@ class StabilityWidget extends StatelessWidget {
     required int beginCount,
     required double beginPercentage,
   }) {
-    const animationDuration = Duration(milliseconds: 800);
-    const animationCurve = Curves.easeOutCubic;
-
     return Expanded(
       child: Column(
         children: [
@@ -179,8 +178,8 @@ class StabilityWidget extends StatelessWidget {
           // Animate both count and percentage
           TweenAnimationBuilder<double>(
             tween: Tween<double>(begin: 0.0, end: 1.0),
-            duration: animationDuration,
-            curve: animationCurve,
+            duration: _animationDuration,
+            curve: _animationCurve,
             builder: (context, progress, child) {
               final animatedCount = (beginCount + (count - beginCount) * progress).round();
               final animatedPercentage = beginPercentage + (percentage - beginPercentage) * progress;
