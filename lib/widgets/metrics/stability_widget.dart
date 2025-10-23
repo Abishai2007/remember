@@ -57,7 +57,7 @@ class StabilityWidget extends StatelessWidget {
                         flex: metric.inProgress,
                         child: Container(
                           decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.primary,
+                            color: Theme.of(context).colorScheme.tertiary,
                             borderRadius: const BorderRadius.only(
                               topRight: Radius.circular(4),
                               bottomRight: Radius.circular(4),
@@ -90,7 +90,7 @@ class StabilityWidget extends StatelessWidget {
                 ),
                 _buildLegendItem(
                   context,
-                  color: Theme.of(context).colorScheme.primary,
+                  color: Theme.of(context).colorScheme.tertiary,
                   label: L10n.of(context).t8('Collection.metricsStabilityInProgress'),
                   count: metric.inProgress,
                   percentage: metric.inProgressPercentage,

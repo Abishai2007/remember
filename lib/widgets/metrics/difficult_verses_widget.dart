@@ -60,14 +60,14 @@ class DifficultVersesWidget extends StatelessWidget {
             height: 24,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.secondaryContainer,
+              color: Theme.of(context).colorScheme.tertiaryContainer,
               shape: BoxShape.circle,
             ),
             child: Text(
               '$rank',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: Theme.of(context).colorScheme.onSecondaryContainer,
+                    color: Theme.of(context).colorScheme.onTertiaryContainer,
                   ),
             ),
           ),
@@ -101,7 +101,7 @@ class DifficultVersesWidget extends StatelessWidget {
             '${verse.difficultyPercentage.toStringAsFixed(0)}%',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: Theme.of(context).colorScheme.error,
+                  color: Theme.of(context).colorScheme.tertiary,
                 ),
           ),
         ],

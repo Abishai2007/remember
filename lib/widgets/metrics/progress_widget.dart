@@ -44,7 +44,7 @@ class ProgressWidget extends StatelessWidget {
               minHeight: 8,
               backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
               valueColor: AlwaysStoppedAnimation<Color>(
-                Theme.of(context).colorScheme.primary,
+                Theme.of(context).colorScheme.secondary,
               ),
               borderRadius: BorderRadius.circular(4),
             ),
@@ -56,7 +56,7 @@ class ProgressWidget extends StatelessWidget {
                   '${metric.percentage.toStringAsFixed(1)}%',
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.primary,
+                        color: Theme.of(context).colorScheme.secondary,
                       ),
                 ),
                 Column(
