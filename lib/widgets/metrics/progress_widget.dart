@@ -17,6 +17,8 @@ class ProgressWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final numberFormat = NumberFormat('#,###');
+    const animationDuration = Duration(milliseconds: 800);
+    const animationCurve = Curves.easeOutCubic;
 
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 8.0),
@@ -39,42 +41,74 @@ class ProgressWidget extends StatelessWidget {
                   ),
             ),
             const SizedBox(height: 16),
-            LinearProgressIndicator(
-              value: metric.percentage / 100,
-              minHeight: 8,
-              backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-              valueColor: AlwaysStoppedAnimation<Color>(
-                Theme.of(context).colorScheme.secondary,
-              ),
-              borderRadius: BorderRadius.circular(4),
+            // Animated progress bar
+            TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: 0.0, end: metric.percentage / 100),
+              duration: animationDuration,
+              curve: animationCurve,
+              builder: (context, value, child) {
+                return LinearProgressIndicator(
+                  value: value,
+                  minHeight: 8,
+                  backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    Theme.of(context).colorScheme.secondary,
+                  ),
+                  borderRadius: BorderRadius.circular(4),
+                );
+              },
             ),
             const SizedBox(height: 12),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  '${metric.percentage.toStringAsFixed(1)}%',
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.secondary,
-                      ),
+                // Animated percentage
+                TweenAnimationBuilder<double>(
+                  tween: Tween<double>(begin: 0.0, end: metric.percentage),
+                  duration: animationDuration,
+                  curve: animationCurve,
+                  builder: (context, value, child) {
+                    return Text(
+                      '${value.toStringAsFixed(1)}%',
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: Theme.of(context).colorScheme.secondary,
+                          ),
+                    );
+                  },
                 ),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(
-                      '${numberFormat.format(metric.wordsMemorized)} / ${numberFormat.format(metric.totalWords)} ${L10n.of(context).t8('Collection.metricsWords')}',
-                      style: Theme.of(context).textTheme.bodyMedium,
+                    // Animated word counts
+                    TweenAnimationBuilder<int>(
+                      tween: IntTween(begin: 0, end: metric.wordsMemorized),
+                      duration: animationDuration,
+                      curve: animationCurve,
+                      builder: (context, value, child) {
+                        return Text(
+                          '${numberFormat.format(value)} / ${numberFormat.format(metric.totalWords)} ${L10n.of(context).t8('Collection.metricsWords')}',
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        );
+                      },
                     ),
                     if (avgPassageWords != null && avgPassageWords! > 0) ...[
                       const SizedBox(height: 4),
-                      Text(
-                        L10n.of(context).t8('Collection.metricsPassages', [
-                          '~ ${(metric.wordsMemorized / avgPassageWords!).toStringAsFixed(1)} / ${(metric.totalWords / avgPassageWords!).round()}'
-                        ]),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Theme.of(context).textTheme.bodySmall?.color?.withValues(alpha: 0.6),
-                            ),
+                      // Animated passage count
+                      TweenAnimationBuilder<double>(
+                        tween: Tween<double>(begin: 0.0, end: metric.wordsMemorized / avgPassageWords!),
+                        duration: animationDuration,
+                        curve: animationCurve,
+                        builder: (context, value, child) {
+                          return Text(
+                            L10n.of(context).t8('Collection.metricsPassages', [
+                              '~ ${value.toStringAsFixed(1)} / ${(metric.totalWords / avgPassageWords!).round()}'
+                            ]),
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                  color: Theme.of(context).textTheme.bodySmall?.color?.withValues(alpha: 0.6),
+                                ),
+                          );
+                        },
                       ),
                     ],
                   ],
