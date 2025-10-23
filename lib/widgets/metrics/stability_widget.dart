@@ -2,7 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/models/metrics/metrics.dart';
 
-/// Displays stability metric with stacked horizontal bar showing verse mastery distribution
+/// Displays stability metric with progress bar showing passage mastery progress
 class StabilityWidget extends StatelessWidget {
   final StabilityMetricV1 metric;
 
@@ -11,19 +11,8 @@ class StabilityWidget extends StatelessWidget {
     super.key,
   });
 
-  /// Returns theme-aware colors for stability states
-  ({Color mastered, Color inProgress, Color pending}) _getStabilityColors(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return (
-      mastered: isDark ? Flat.green : FlatDark.green,
-      inProgress: isDark ? Flat.amber : FlatDark.amber,
-      pending: isDark ? Flat.blue : FlatDark.blue,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final colors = _getStabilityColors(context);
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 8.0),
       child: Padding(
@@ -38,32 +27,49 @@ class StabilityWidget extends StatelessWidget {
                   ),
             ),
             const SizedBox(height: 16),
-            // Stacked horizontal bar
+            // Progress bar showing mastery progress
             ClipRRect(
               borderRadius: BorderRadius.circular(4),
-              child: SizedBox(
+              child: Container(
                 height: 8,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                ),
                 child: Row(
                   children: [
                     if (metric.mastered > 0)
                       Flexible(
                         flex: metric.mastered,
                         child: Container(
-                          color: colors.mastered,
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).colorScheme.secondary,
+                            borderRadius: metric.inProgress == 0
+                                ? const BorderRadius.only(
+                                    topRight: Radius.circular(4),
+                                    bottomRight: Radius.circular(4),
+                                  )
+                                : null,
+                          ),
                         ),
                       ),
                     if (metric.inProgress > 0)
                       Flexible(
                         flex: metric.inProgress,
                         child: Container(
-                          color: colors.inProgress,
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).colorScheme.primary,
+                            borderRadius: const BorderRadius.only(
+                              topRight: Radius.circular(4),
+                              bottomRight: Radius.circular(4),
+                            ),
+                          ),
                         ),
                       ),
                     if (metric.pending > 0)
                       Flexible(
                         flex: metric.pending,
                         child: Container(
-                          color: colors.pending,
+                          color: Colors.transparent,
                         ),
                       ),
                   ],
@@ -77,21 +83,21 @@ class StabilityWidget extends StatelessWidget {
               children: [
                 _buildLegendItem(
                   context,
-                  color: colors.mastered,
+                  color: Theme.of(context).colorScheme.secondary,
                   label: L10n.of(context).t8('Collection.metricsStabilityMastered'),
                   count: metric.mastered,
                   percentage: metric.masteredPercentage,
                 ),
                 _buildLegendItem(
                   context,
-                  color: colors.inProgress,
+                  color: Theme.of(context).colorScheme.primary,
                   label: L10n.of(context).t8('Collection.metricsStabilityInProgress'),
                   count: metric.inProgress,
                   percentage: metric.inProgressPercentage,
                 ),
                 _buildLegendItem(
                   context,
-                  color: colors.pending,
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
                   label: L10n.of(context).t8('Collection.metricsStabilityNew'),
                   count: metric.pending,
                   percentage: metric.newPercentage,
