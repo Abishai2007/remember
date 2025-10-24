@@ -84,17 +84,21 @@ class FlashcardScreen extends StatelessWidget {
           if (previous.runtimeType != current.runtimeType) return true;
           if (previous is! FlashcardRun || current is! FlashcardRun) return true;
 
-          // Don't rebuild for hint-only changes - BlocSelector in FlashcardReference handles that
+          // Rebuild when AppBar or ProgressBar dependencies change
           return previous.verse.id != current.verse.id ||
                  previous.index != current.index ||
                  previous.reverse != current.reverse ||
-                 previous.flipping != current.flipping ||
                  previous.visible != current.visible ||
                  previous.revealLines != current.revealLines ||
                  previous.countRemembered != current.countRemembered ||
                  previous.countForgotten != current.countForgotten ||
-                 previous.previous != current.previous;
-          // Note: explicitly NOT checking hinting field
+                 previous.previous != current.previous ||
+                 previous.box != current.box ||
+                 previous.inverse != current.inverse ||
+                 previous.quizzing != current.quizzing ||
+                 previous.verses.length != current.verses.length ||
+                 previous.discrete != current.discrete;
+          // Note: explicitly NOT checking hinting or flipping fields
         },
         builder: (BuildContext ctx, FlashcardState state) => Scaffold(
               appBar: StackedBar(

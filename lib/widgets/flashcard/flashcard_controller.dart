@@ -27,11 +27,15 @@ class _FlashcardControllerState extends State<FlashcardController> {
     return BlocConsumer<FlashcardBloc, FlashcardState>(
       bloc: widget.bloc,
       buildWhen: (previous, current) {
-        // Only rebuild if it's a different state type or important fields changed
+        // Note: This is NOT redundant with FlashcardScreen.buildWhen
+        // Both widgets subscribe to the bloc independently via separate BlocBuilder/BlocConsumer:
+        // - FlashcardScreen.buildWhen prevents Scaffold/AppBar rebuilds
+        // - This buildWhen prevents flashcard content rebuilds (avoids flicker)
+
         if (previous.runtimeType != current.runtimeType) return true;
         if (previous is! FlashcardRun || current is! FlashcardRun) return true;
 
-        // Don't rebuild for hint-only changes - BlocSelector will handle that
+        // Don't rebuild for hint-only changes - BlocSelector in FlashcardReference handles that
         return previous.verse.id != current.verse.id ||
                previous.index != current.index ||
                previous.reverse != current.reverse ||
