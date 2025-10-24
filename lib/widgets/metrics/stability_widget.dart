@@ -82,8 +82,8 @@ class StabilityWidget extends StatelessWidget {
                                   height: 8,
                                   decoration: BoxDecoration(
                                     color: Theme.of(context).brightness == Brightness.light
-                                        ? FlatDark.cyan
-                                        : Flat.cyan,
+                                        ? FlatDark.spring
+                                        : Flat.spring,
                                     borderRadius: const BorderRadius.only(
                                       topRight: Radius.circular(4),
                                       bottomRight: Radius.circular(4),
@@ -107,8 +107,8 @@ class StabilityWidget extends StatelessWidget {
                 _buildLegendItem(
                   context,
                   color: Theme.of(context).brightness == Brightness.light
-                      ? FlatDark.cyan
-                      : Flat.cyan,
+                      ? FlatDark.spring
+                      : Flat.spring,
                   label: L10n.of(context).t8('Collection.metricsStabilityMastered'),
                   count: metric.mastered,
                   percentage: metric.masteredPercentage,
