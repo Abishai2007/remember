@@ -87,7 +87,24 @@ class _PassageScrollerState extends State<PassageScroller> {
     );
 
     final totalLines = lines.length;
-    final hasNextLine = revealLines > 0 && revealLines < totalLines;
+
+    // Determine text to show
+    final String textToShow;
+    final double? lastLineOpacity;
+
+    if (revealLines == 0) {
+      // Show all lines (no quiz mode)
+      textToShow = lines.join();
+      lastLineOpacity = null;
+    } else if (revealLines > totalLines) {
+      // All lines revealed
+      textToShow = lines.join();
+      lastLineOpacity = null;
+    } else {
+      // Show revealed lines with last one animated
+      textToShow = lines.getRange(0, revealLines).join();
+      lastLineOpacity = 1.0;  // Last revealed line at full opacity
+    }
 
     return Directionality(
       textDirection: account.languageDirection,
@@ -101,59 +118,23 @@ class _PassageScrollerState extends State<PassageScroller> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              // All lines when revealLines = 0 (initial state)
-              if (revealLines == 0)
-                Typogram(
-                  text: lines.join(),
-                  style: p,
-                  quoteColor: p?.color?.withValues(alpha: 0.8),
-                  textAlign: TextAlign.start,
-                  overflow: TextOverflow.clip,
-                ),
-
-              // Stable revealed lines (0 to revealLines-2) - joined to maintain spacing
-              if (revealLines > 1)
-                Typogram(
-                  text: lines.getRange(0, revealLines - 1).join(),
-                  style: p,
-                  quoteColor: p?.color?.withValues(alpha: 0.8),
-                  textAlign: TextAlign.start,
-                  overflow: TextOverflow.clip,
-                ),
-
-              // Most recently revealed line (animates in)
-              if (revealLines > 0 && revealLines <= totalLines)
-                AnimatedOpacity(
-                  key: ValueKey('line-${revealLines - 1}'),
-                  opacity: 1.0,
-                  duration: const Duration(milliseconds: 400),
-                  child: Typogram(
-                    text: lines[revealLines - 1],
+              TweenAnimationBuilder<double>(
+                key: ValueKey('passage-fade-$revealLines'),
+                duration: const Duration(milliseconds: 400),
+                tween: Tween<double>(begin: 0.0, end: lastLineOpacity ?? 1.0),
+                builder: (context, opacity, child) {
+                  return Typogram(
+                    text: textToShow,
                     style: p,
                     quoteColor: p?.color?.withValues(alpha: 0.8),
                     textAlign: TextAlign.start,
                     overflow: TextOverflow.clip,
-                  ),
-                ),
-
-              // Ellipsis (flows naturally after revealed content)
-              if (hasNextLine)
-                Text('...', style: p),
-
-              // Next line (invisible, pre-positioned for smooth reveal)
-              if (hasNextLine)
-                AnimatedOpacity(
-                  key: ValueKey('line-$revealLines'),
-                  opacity: 0.0,
-                  duration: const Duration(milliseconds: 400),
-                  child: Typogram(
-                    text: lines[revealLines],
-                    style: p,
-                    quoteColor: p?.color?.withValues(alpha: 0.8),
-                    textAlign: TextAlign.start,
-                    overflow: TextOverflow.clip,
-                  ),
-                ),
+                    lastLineOpacity: lastLineOpacity != null ? opacity : null,
+                  );
+                },
+              ),
+              if (revealLines > 0 && revealLines < totalLines)
+                Text('...', style: p?.copyWith(height: 0.8)),
             ],
           ),
         ),

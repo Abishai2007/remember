@@ -24,6 +24,7 @@ class Typogram extends StatelessWidget {
   final TextAlign textAlign;
   final int? maxLines;
   final TextOverflow overflow;
+  final double? lastLineOpacity;
 
   Typogram({
     super.key,
@@ -33,6 +34,7 @@ class Typogram extends StatelessWidget {
     this.textAlign = TextAlign.start,
     this.maxLines,
     this.overflow = TextOverflow.clip,
+    this.lastLineOpacity,
   });
 
   // Constants for prefix lengths and spacing
@@ -58,7 +60,12 @@ class Typogram extends StatelessWidget {
 
     // Split text by lines to handle bullets and quotes
     final lines = text.split('\n');
-    
+
+    // Find the last non-empty line index for opacity animation
+    final lastLineIndex = lastLineOpacity != null
+        ? lines.lastIndexWhere((line) => line.trim().isNotEmpty)
+        : -1;
+
     int i = 0;
     while (i < lines.length) {
       final line = lines[i];
@@ -103,7 +110,13 @@ class Typogram extends StatelessWidget {
 
         // Create bullet items for each point
         for (final bulletPoint in bulletPoints) {
-          content.add(_buildBulletItem(bulletPoint.join('\n'), baseStyle, context));
+          final bulletWidget = _buildBulletItem(bulletPoint.join('\n'), baseStyle, context);
+          // Wrap with opacity if this block contains the last line
+          if (i <= lastLineIndex && lastLineIndex < j) {
+            content.add(Opacity(opacity: lastLineOpacity!, child: bulletWidget));
+          } else {
+            content.add(bulletWidget);
+          }
         }
 
         i = j; // Skip the lines we've processed
@@ -134,7 +147,13 @@ class Typogram extends StatelessWidget {
           content.add(SizedBox(height: _quoteBreakSpace)); // Add paragraph break
         }
 
-        content.add(_buildQuote(quoteContent.join('\n'), baseStyle, context));
+        final quoteWidget = _buildQuote(quoteContent.join('\n'), baseStyle, context);
+        // Wrap with opacity if this block contains the last line
+        if (i <= lastLineIndex && lastLineIndex < j) {
+          content.add(Opacity(opacity: lastLineOpacity!, child: quoteWidget));
+        } else {
+          content.add(quoteWidget);
+        }
         i = j; // Skip the lines we've processed
       }
       // Regular text parsing
@@ -150,7 +169,13 @@ class Typogram extends StatelessWidget {
         }
         // Regular line
         else {
-          content.add(_parseText(line, baseStyle, context));
+          final textWidget = _parseText(line, baseStyle, context);
+          // Wrap with opacity if this is the last line
+          if (i == lastLineIndex) {
+            content.add(Opacity(opacity: lastLineOpacity!, child: textWidget));
+          } else {
+            content.add(textWidget);
+          }
           i++;
         }
       }
