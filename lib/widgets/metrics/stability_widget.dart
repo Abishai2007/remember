@@ -65,7 +65,9 @@ class StabilityWidget extends StatelessWidget {
                                   width: inProgressWidth + (masteredWidth > _barOverlapPx ? _barOverlapPx : 0),
                                   height: 8,
                                   decoration: BoxDecoration(
-                                    color: Theme.of(context).colorScheme.secondary,
+                                    color: Theme.of(context).brightness == Brightness.light
+                                        ? FlatDark.blue
+                                        : Flat.blue,
                                     borderRadius: const BorderRadius.only(
                                       topRight: Radius.circular(4),
                                       bottomRight: Radius.circular(4),
@@ -81,9 +83,7 @@ class StabilityWidget extends StatelessWidget {
                                   width: masteredWidth,
                                   height: 8,
                                   decoration: BoxDecoration(
-                                    color: Theme.of(context).brightness == Brightness.light
-                                        ? FlatDark.spring
-                                        : Flat.spring,
+                                    color: Theme.of(context).colorScheme.secondary,
                                     borderRadius: const BorderRadius.only(
                                       topRight: Radius.circular(4),
                                       bottomRight: Radius.circular(4),
@@ -106,9 +106,7 @@ class StabilityWidget extends StatelessWidget {
               children: [
                 _buildLegendItem(
                   context,
-                  color: Theme.of(context).brightness == Brightness.light
-                      ? FlatDark.spring
-                      : Flat.spring,
+                  color: Theme.of(context).colorScheme.secondary,
                   label: L10n.of(context).t8('Collection.metricsStabilityMastered'),
                   count: metric.mastered,
                   percentage: metric.masteredPercentage,
@@ -117,7 +115,9 @@ class StabilityWidget extends StatelessWidget {
                 ),
                 _buildLegendItem(
                   context,
-                  color: Theme.of(context).colorScheme.secondary,
+                  color: Theme.of(context).brightness == Brightness.light
+                      ? FlatDark.blue
+                      : Flat.blue,
                   label: L10n.of(context).t8('Collection.metricsStabilityInProgress'),
                   count: metric.inProgress,
                   percentage: metric.inProgressPercentage,
