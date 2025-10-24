@@ -22,11 +22,11 @@ class FlashcardReference extends FlashcardLayout {
     super.key,
     this.voiceRecorderKey,
     required this.bloc,
-    required run,
-    onTap,
-    onLongPress,
+    required super.run,
+    super.onTap,
+    super.onLongPress,
     this.onHint,
-  }) : super(run: run, onTap: onTap, onLongPress: onLongPress);
+  });
 
   @override
   final gradientBegin = Alignment.topRight;

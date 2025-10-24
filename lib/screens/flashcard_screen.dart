@@ -78,64 +78,36 @@ class FlashcardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<FlashcardBloc, FlashcardState>(
+    return BlocConsumer<FlashcardBloc, FlashcardState>(
       listener: (ctx, state) {
-        // Handle navigation side effects
+        // Handle navigation side effects only
         if (state is FlashcardEnd) {
           Navigator.pop(ctx);
         }
       },
-      child: BlocBuilder<FlashcardBloc, FlashcardState>(
-        buildWhen: (previous, current) {
-          // Rebuild for state type changes
-          if (previous.runtimeType != current.runtimeType) return true;
-          if (previous is! FlashcardRun || current is! FlashcardRun) return true;
+      buildWhen: (prev, curr) {
+        // Rebuild Scaffold when drawer visibility changes
+        if (prev is! FlashcardRun || curr is! FlashcardRun) return true;
+        return prev.verse.runtimeType != curr.verse.runtimeType;
+      },
+      builder: (ctx, state) {
+        // Determine drawer widget (null = no drawer button shown)
+        Widget? drawer;
+        if (state is FlashcardRun &&
+            state.verse is ShareVerse &&
+            screenSize(ctx) == ScreenSize.small) {
+          drawer = NavDrawer();
+        }
 
-          // Rebuild when AppBar or ProgressBar dependencies change
-          return previous.verse.id != current.verse.id ||
-                 previous.index != current.index ||
-                 previous.reverse != current.reverse ||
-                 previous.visible != current.visible ||
-                 previous.revealLines != current.revealLines ||
-                 previous.countRemembered != current.countRemembered ||
-                 previous.countForgotten != current.countForgotten ||
-                 previous.previous != current.previous ||
-                 previous.box != current.box ||
-                 previous.inverse != current.inverse ||
-                 previous.quizzing != current.quizzing ||
-                 previous.verses.length != current.verses.length ||
-                 previous.discrete != current.discrete;
-          // Note: explicitly NOT checking hinting or flipping fields
-        },
-        builder: (BuildContext ctx, FlashcardState state) => Scaffold(
-          appBar: StackedBar(
-            base: AppBar(
-              titleSpacing: state is FlashcardRun &&
-                      state.verse is ShareVerse &&
-                      screenSize(ctx) != ScreenSize.small
-                  ? 16.0
-                  : 0.0,
-              title: Text(_titleText(ctx, state)),
-              actions: state is FlashcardRun ? _menu(ctx, state) : null,
-            ),
-            overlay: state is FlashcardRun
-                ? ProgressBar(
-                    countWrong: state.countForgotten,
-                    countToGo: state.verses.length,
-                    countRight: state.countRemembered)
-                : const SizedBox.shrink(),
+        return Scaffold(
+          appBar: _FlashcardAppBar(
+            getTitleText: _titleText,
+            getMenu: _menu,
           ),
-          drawer: state is FlashcardRun &&
-                  state.verse is ShareVerse &&
-                  screenSize(ctx) == ScreenSize.small
-              ? NavDrawer()
-              : null,
-          body: FlashcardController(
-            bloc: BlocProvider.of<FlashcardBloc>(ctx),
-            state: state,
-          ),
-        ),
-      ),
+          drawer: drawer,
+          body: const _FlashcardBody(),
+        );
+      },
     );
   }
 
@@ -353,5 +325,124 @@ class FlashcardScreen extends StatelessWidget {
 
   void _help(BuildContext ctx) {
     launchDocumentation(ctx, path: 'study/')();
+  }
+}
+
+/// Body data - excludes fields that only affect AppBar or Toolbar
+/// CRITICALLY: Does NOT check 'reverse' or 'flipping' fields - these only affect Toolbar, not card content
+class _BodyData {
+  final FlashcardState state;
+
+  _BodyData(this.state);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! _BodyData) return false;
+
+    final a = state;
+    final b = other.state;
+
+    if (a.runtimeType != b.runtimeType) return false;
+    if (a is! FlashcardRun || b is! FlashcardRun) return a == b;
+
+    // Compare fields that affect body rendering
+    // EXPLICITLY NOT CHECKING: reverse, flipping (Toolbar only - FlashcardAnimator handles flip via GlobalKey)
+    // EXPLICITLY NOT CHECKING: countRemembered, countForgotten (AppBar only)
+    // EXPLICITLY NOT CHECKING: previous (AppBar menu only)
+    // Using verse Equatable comparison (includes reference, passage, source, topic, image, level, tags, etc.)
+    return a.verse == b.verse &&
+           a.index == b.index &&
+           a.visible == b.visible &&
+           a.revealLines == b.revealLines &&
+           a.box == b.box &&
+           a.inverse == b.inverse &&
+           a.quizzing == b.quizzing &&
+           a.discrete == b.discrete &&
+           a.verses.length == b.verses.length;
+  }
+
+  @override
+  int get hashCode {
+    if (state is FlashcardRun) {
+      final run = state as FlashcardRun;
+      return Object.hash(
+        run.verse,
+        run.index,
+        run.visible,
+        run.revealLines,
+        run.box,
+        run.inverse,
+        run.quizzing,
+        run.discrete,
+        run.verses.length,
+      );
+    }
+    return state.hashCode;
+  }
+}
+
+/// AppBar builder with independent BlocSelector subscription
+/// This widget is never recreated, so BlocSelector subscription persists
+class _FlashcardAppBar extends StatelessWidget implements PreferredSizeWidget {
+  final String Function(BuildContext, FlashcardState) getTitleText;
+  final List<Widget>? Function(BuildContext, FlashcardRun) getMenu;
+
+  const _FlashcardAppBar({
+    required this.getTitleText,
+    required this.getMenu,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocSelector<FlashcardBloc, FlashcardState, FlashcardState>(
+      selector: (state) => state,
+      builder: (ctx, state) {
+        if (state is! FlashcardRun) {
+          return AppBar(title: const Text(''));
+        }
+
+        return StackedBar(
+          base: AppBar(
+            titleSpacing: state.verse is ShareVerse &&
+                    screenSize(ctx) != ScreenSize.small
+                ? 16.0
+                : 0.0,
+            title: Text(getTitleText(ctx, state)),
+            actions: getMenu(ctx, state),
+          ),
+          overlay: ProgressBar(
+            countWrong: state.countForgotten,
+            countToGo: state.verses.length,
+            countRight: state.countRemembered,
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight + 4.0);
+}
+
+/// Body builder with independent BlocSelector subscription
+/// Uses _BodyData to filter out toolbar-only changes (reverse, flipping)
+class _FlashcardBody extends StatelessWidget {
+  const _FlashcardBody();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocSelector<FlashcardBloc, FlashcardState, _BodyData>(
+      selector: (state) => _BodyData(state),
+      builder: (ctx, data) {
+        if (data.state is! FlashcardRun) {
+          return const LoadingIndicator();
+        }
+        return FlashcardController(
+          bloc: BlocProvider.of<FlashcardBloc>(ctx),
+          state: data.state as FlashcardRun,
+        );
+      },
+    );
   }
 }
