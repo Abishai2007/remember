@@ -9,8 +9,13 @@ import 'flashcard.dart';
 
 class FlashcardController extends StatefulWidget {
   final FlashcardBloc bloc;
+  final FlashcardState state;
 
-  const FlashcardController({super.key, required this.bloc});
+  const FlashcardController({
+    super.key,
+    required this.bloc,
+    required this.state,
+  });
 
   @override
   State<StatefulWidget> createState() {
@@ -24,67 +29,50 @@ class _FlashcardControllerState extends State<FlashcardController> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<FlashcardBloc, FlashcardState>(
-      bloc: widget.bloc,
-      buildWhen: (previous, current) {
-        // Note: This is NOT redundant with FlashcardScreen.buildWhen
-        // Both widgets subscribe to the bloc independently via separate BlocBuilder/BlocConsumer:
-        // - FlashcardScreen.buildWhen prevents Scaffold/AppBar rebuilds
-        // - This buildWhen prevents flashcard content rebuilds (avoids flicker)
+    final state = widget.state;
 
-        if (previous.runtimeType != current.runtimeType) return true;
-        if (previous is! FlashcardRun || current is! FlashcardRun) return true;
-
-        // Don't rebuild for hint-only changes - BlocSelector in FlashcardReference handles that
-        return previous.verse.id != current.verse.id ||
-               previous.index != current.index ||
-               previous.reverse != current.reverse ||
-               previous.flipping != current.flipping ||
-               previous.visible != current.visible ||
-               previous.revealLines != current.revealLines;
-        // Note: explicitly NOT checking hinting field
-      },
-      listener: (ctx, state) {
-        if (state is FlashcardEnd) {
-          Navigator.pop(ctx);
-        }
-      },
-      builder: (ctx, state) {
-        if (state is FlashcardRun) {
-          if (!state.visible) {
-            _animatorKey.currentState?.reset();
-            widget.bloc.add(FlipReset());
-            return const SizedBox.shrink();
-          }
-          return BlocProvider<VoiceBloc>(
-              create: (_) => VoiceBloc(widget.bloc),
-              child: ClipRect(
-                  child: Padding(
-                      padding: const EdgeInsets.all(4.0),
-                      child: Center(
-                          child: SafeArea(
-                              child: Column(
-                                  verticalDirection: VerticalDirection.up,
-                                  children: <Widget>[
-                            Container(
-                                margin: const EdgeInsets.fromLTRB(
-                                    17.0, 0.0, 17.0, 0.0),
-                                height: 56.0,
-                                child: _buildToolbar(state)),
-                            Expanded(
-                                child: Container(
-                                    margin: const EdgeInsets.fromLTRB(
-                                        0.0, 4.0, 0.0, 0.0),
-                                    constraints:
-                                        const BoxConstraints(maxWidth: 800),
-                                    child: FlashcardAnimator(
-                                        key: _animatorKey, bloc: widget.bloc))),
-                          ]))))));
-        } else {
-          return const LoadingIndicator();
-        }
-      },
-    );
+    if (state is FlashcardRun) {
+      if (!state.visible) {
+        _animatorKey.currentState?.reset();
+        widget.bloc.add(FlipReset());
+        return const SizedBox.shrink();
+      }
+      return BlocProvider<VoiceBloc>(
+        create: (_) => VoiceBloc(widget.bloc),
+        child: ClipRect(
+          child: Padding(
+            padding: const EdgeInsets.all(4.0),
+            child: Center(
+              child: SafeArea(
+                child: Column(
+                  verticalDirection: VerticalDirection.up,
+                  children: <Widget>[
+                    Container(
+                      margin: const EdgeInsets.fromLTRB(17.0, 0.0, 17.0, 0.0),
+                      height: 56.0,
+                      child: _buildToolbar(state),
+                    ),
+                    Expanded(
+                      child: Container(
+                        margin: const EdgeInsets.fromLTRB(0.0, 4.0, 0.0, 0.0),
+                        constraints: const BoxConstraints(maxWidth: 800),
+                        child: FlashcardAnimator(
+                          key: _animatorKey,
+                          bloc: widget.bloc,
+                          state: state,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    } else {
+      return const LoadingIndicator();
+    }
   }
 
   Widget _buildToolbar(FlashcardRun state) {

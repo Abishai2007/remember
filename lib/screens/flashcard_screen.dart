@@ -78,7 +78,14 @@ class FlashcardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<FlashcardBloc, FlashcardState>(
+    return BlocListener<FlashcardBloc, FlashcardState>(
+      listener: (ctx, state) {
+        // Handle navigation side effects
+        if (state is FlashcardEnd) {
+          Navigator.pop(ctx);
+        }
+      },
+      child: BlocBuilder<FlashcardBloc, FlashcardState>(
         buildWhen: (previous, current) {
           // Rebuild for state type changes
           if (previous.runtimeType != current.runtimeType) return true;
@@ -101,30 +108,35 @@ class FlashcardScreen extends StatelessWidget {
           // Note: explicitly NOT checking hinting or flipping fields
         },
         builder: (BuildContext ctx, FlashcardState state) => Scaffold(
-              appBar: StackedBar(
-                  base: AppBar(
-                    titleSpacing: state is FlashcardRun &&
-                            state.verse is ShareVerse &&
-                            screenSize(ctx) != ScreenSize.small
-                        ? 16.0
-                        : 0.0,
-                    title: Text(_titleText(ctx, state)),
-                    actions: state is FlashcardRun ? _menu(ctx, state) : null,
-                  ),
-                  overlay: state is FlashcardRun
-                      ? ProgressBar(
-                          countWrong: state.countForgotten,
-                          countToGo: state.verses.length,
-                          countRight: state.countRemembered)
-                      : const SizedBox.shrink()),
-              drawer: state is FlashcardRun &&
+          appBar: StackedBar(
+            base: AppBar(
+              titleSpacing: state is FlashcardRun &&
                       state.verse is ShareVerse &&
-                      screenSize(ctx) == ScreenSize.small
-                  ? NavDrawer()
-                  : null,
-              body: FlashcardController(
-                  bloc: BlocProvider.of<FlashcardBloc>(ctx)),
-            ));
+                      screenSize(ctx) != ScreenSize.small
+                  ? 16.0
+                  : 0.0,
+              title: Text(_titleText(ctx, state)),
+              actions: state is FlashcardRun ? _menu(ctx, state) : null,
+            ),
+            overlay: state is FlashcardRun
+                ? ProgressBar(
+                    countWrong: state.countForgotten,
+                    countToGo: state.verses.length,
+                    countRight: state.countRemembered)
+                : const SizedBox.shrink(),
+          ),
+          drawer: state is FlashcardRun &&
+                  state.verse is ShareVerse &&
+                  screenSize(ctx) == ScreenSize.small
+              ? NavDrawer()
+              : null,
+          body: FlashcardController(
+            bloc: BlocProvider.of<FlashcardBloc>(ctx),
+            state: state,
+          ),
+        ),
+      ),
+    );
   }
 
   String _titleText(BuildContext ctx, FlashcardState state) {

@@ -15,8 +15,13 @@ enum Slip { upIn, downIn, upOut, downOut, leftOut, rightOut }
 
 class FlashcardAnimator extends StatefulWidget {
   final FlashcardBloc bloc;
+  final FlashcardRun state;
 
-  const FlashcardAnimator({super.key, required this.bloc});
+  const FlashcardAnimator({
+    super.key,
+    required this.bloc,
+    required this.state,
+  });
 
   @override
   State<StatefulWidget> createState() {
@@ -49,14 +54,12 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
         vsync: this, duration: const Duration(milliseconds: 400));
     _slipController = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 400));
-    final state = widget.bloc.state;
-    if (state is FlashcardRun) {
-      if (state.reverse) _flipController.value = 1.0;
-      if (state.previous != null) {
-        _slipController
-          ..value = 1.0
-          ..reverse();
-      }
+    final state = widget.state;
+    if (state.reverse) _flipController.value = 1.0;
+    if (state.previous != null) {
+      _slipController
+        ..value = 1.0
+        ..reverse();
     }
   }
 
@@ -80,39 +83,24 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
   }
 
   Widget _buildCard() {
-    return BlocBuilder<FlashcardBloc, FlashcardState>(
-        bloc: widget.bloc,
-        buildWhen: (previous, current) {
-          // Only rebuild if it's a different state type or important fields changed
-          if (previous.runtimeType != current.runtimeType) return true;
-          if (previous is! FlashcardRun || current is! FlashcardRun) return true;
+    final state = widget.state;
+    _log.fine('$runtimeType.build for $state');
 
-          // Don't rebuild for hint-only changes - BlocSelector will handle that
-          return previous.verse.id != current.verse.id ||
-                 previous.index != current.index ||
-                 previous.reverse != current.reverse ||
-                 previous.flipping != current.flipping ||
-                 previous.visible != current.visible ||
-                 previous.revealLines != current.revealLines;
-          // Note: explicitly NOT checking hinting field
-        },
-        builder: (ctx, state) {
-          _log.fine('$runtimeType.build for $state');
-          final run = state as FlashcardRun;
-          return Flipper(
-              animationController: _flipController,
-              front: SkippedDismisser(
-                  child: _buildFront(ctx, run, onTap: () => flip())),
-              back: !run.quizzing
-                  ? SkippedDismisser(
-                      child: _buildBack(ctx, run, onTap: () => flip()))
-                  : run.box == VerseBox.NEW
-                      ? CommittedDismisser(
-                          child: _buildBack(ctx, run, onTap: () => flip()))
-                      : ReviewedDismisser(
-                          child: _buildBack(ctx, run, onTap: () => flip())),
-              onTap: () => flip());
-        });
+    return Flipper(
+      animationController: _flipController,
+      front: SkippedDismisser(
+        child: _buildFront(context, state, onTap: () => flip()),
+      ),
+      back: !state.quizzing
+          ? SkippedDismisser(
+              child: _buildBack(context, state, onTap: () => flip()))
+          : state.box == VerseBox.NEW
+              ? CommittedDismisser(
+                  child: _buildBack(context, state, onTap: () => flip()))
+              : ReviewedDismisser(
+                  child: _buildBack(context, state, onTap: () => flip())),
+      onTap: () => flip(),
+    );
   }
 
   Widget _buildFront(BuildContext ctx, FlashcardRun state,
