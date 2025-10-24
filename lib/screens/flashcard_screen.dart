@@ -348,13 +348,13 @@ class _BodyData {
 
     // Compare fields that affect body rendering
     // EXPLICITLY NOT CHECKING: reverse, flipping (Toolbar only - FlashcardAnimator handles flip via GlobalKey)
+    // EXPLICITLY NOT CHECKING: revealLines (PassageScroller subscribes independently for animation)
     // EXPLICITLY NOT CHECKING: countRemembered, countForgotten (AppBar only)
     // EXPLICITLY NOT CHECKING: previous (AppBar menu only)
     // Using verse Equatable comparison (includes reference, passage, source, topic, image, level, tags, etc.)
     return a.verse == b.verse &&
            a.index == b.index &&
            a.visible == b.visible &&
-           a.revealLines == b.revealLines &&
            a.box == b.box &&
            a.inverse == b.inverse &&
            a.quizzing == b.quizzing &&
@@ -370,7 +370,6 @@ class _BodyData {
         run.verse,
         run.index,
         run.visible,
-        run.revealLines,
         run.box,
         run.inverse,
         run.quizzing,

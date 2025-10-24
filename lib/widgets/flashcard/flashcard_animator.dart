@@ -108,6 +108,7 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
     return state.inverse
         ? FlashcardPassage(
             key: ValueKey('passage-${state.verse.id}'),
+            bloc: widget.bloc,
             run: state,
             onTap: onTap)
         : FlashcardReference(
@@ -131,6 +132,7 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
             onTap: onTap)
         : FlashcardPassage(
             key: ValueKey('passage-${state.verse.id}'),
+            bloc: widget.bloc,
             run: state,
             onTap: onTap);
   }
