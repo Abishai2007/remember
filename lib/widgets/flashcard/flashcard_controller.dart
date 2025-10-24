@@ -26,13 +26,26 @@ class _FlashcardControllerState extends State<FlashcardController> {
   Widget build(BuildContext context) {
     return BlocConsumer<FlashcardBloc, FlashcardState>(
       bloc: widget.bloc,
+      buildWhen: (previous, current) {
+        // Only rebuild if it's a different state type or important fields changed
+        if (previous.runtimeType != current.runtimeType) return true;
+        if (previous is! FlashcardRun || current is! FlashcardRun) return true;
+
+        // Don't rebuild for hint-only changes - BlocSelector will handle that
+        return previous.verse.id != current.verse.id ||
+               previous.index != current.index ||
+               previous.reverse != current.reverse ||
+               previous.flipping != current.flipping ||
+               previous.visible != current.visible ||
+               previous.revealLines != current.revealLines;
+        // Note: explicitly NOT checking hinting field
+      },
       listener: (ctx, state) {
         if (state is FlashcardEnd) {
           Navigator.pop(ctx);
         }
       },
       builder: (ctx, state) {
-        _log.fine('FlashcardController.blocBuilder $state');
         if (state is FlashcardRun) {
           if (!state.visible) {
             _animatorKey.currentState?.reset();

@@ -82,6 +82,20 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
   Widget _buildCard() {
     return BlocBuilder<FlashcardBloc, FlashcardState>(
         bloc: widget.bloc,
+        buildWhen: (previous, current) {
+          // Only rebuild if it's a different state type or important fields changed
+          if (previous.runtimeType != current.runtimeType) return true;
+          if (previous is! FlashcardRun || current is! FlashcardRun) return true;
+
+          // Don't rebuild for hint-only changes - BlocSelector will handle that
+          return previous.verse.id != current.verse.id ||
+                 previous.index != current.index ||
+                 previous.reverse != current.reverse ||
+                 previous.flipping != current.flipping ||
+                 previous.visible != current.visible ||
+                 previous.revealLines != current.revealLines;
+          // Note: explicitly NOT checking hinting field
+        },
         builder: (ctx, state) {
           _log.fine('$runtimeType.build for $state');
           final run = state as FlashcardRun;
@@ -104,9 +118,14 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
   Widget _buildFront(BuildContext ctx, FlashcardRun state,
       {void Function()? onTap}) {
     return state.inverse
-        ? FlashcardPassage(run: state, onTap: onTap)
-        : FlashcardReference(
+        ? FlashcardPassage(
+            key: ValueKey('passage-${state.verse.id}'),
             run: state,
+            onTap: onTap)
+        : FlashcardReference(
+            key: ValueKey('reference-${state.verse.id}'),
+            run: state,
+            bloc: widget.bloc,
             onTap: onTap,
             onLongPress: hint,
             onHint: hint,
@@ -117,8 +136,15 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
   Widget _buildBack(BuildContext ctx, FlashcardRun state,
       {void Function()? onTap}) {
     return state.inverse
-        ? FlashcardReference(run: state, onTap: onTap)
-        : FlashcardPassage(run: state, onTap: onTap);
+        ? FlashcardReference(
+            key: ValueKey('reference-${state.verse.id}'),
+            run: state,
+            bloc: widget.bloc,
+            onTap: onTap)
+        : FlashcardPassage(
+            key: ValueKey('passage-${state.verse.id}'),
+            run: state,
+            onTap: onTap);
   }
 
   void flip() {
