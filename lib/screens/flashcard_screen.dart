@@ -11,6 +11,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../dialogs/dialogs.dart';
 import '../models/collections/collections.dart';
+import '../models/flashcard/flashcard_state_selector.dart';
 import '../services/bible_service.dart';
 import '../util/util.dart';
 
@@ -328,56 +329,31 @@ class FlashcardScreen extends StatelessWidget {
   }
 }
 
-/// Body data - excludes fields that only affect AppBar or Toolbar
-/// CRITICALLY: Does NOT check 'reverse' or 'flipping' fields - these only affect Toolbar, not card content
-class _BodyData {
-  final FlashcardState state;
-
-  _BodyData(this.state);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) return true;
-    if (other is! _BodyData) return false;
-
-    final a = state;
-    final b = other.state;
-
-    if (a.runtimeType != b.runtimeType) return false;
-    if (a is! FlashcardRun || b is! FlashcardRun) return a == b;
-
-    // Compare fields that affect body rendering
-    // EXPLICITLY NOT CHECKING: reverse, flipping (Toolbar only - FlashcardAnimator handles flip via GlobalKey)
-    // EXPLICITLY NOT CHECKING: revealLines (PassageScroller subscribes independently for animation)
-    // EXPLICITLY NOT CHECKING: countRemembered, countForgotten (AppBar only)
-    // EXPLICITLY NOT CHECKING: previous (AppBar menu only)
-    // Using verse Equatable comparison (includes reference, passage, source, topic, image, level, tags, etc.)
-    return a.verse == b.verse &&
-           a.index == b.index &&
-           a.visible == b.visible &&
-           a.box == b.box &&
-           a.inverse == b.inverse &&
-           a.quizzing == b.quizzing &&
-           a.discrete == b.discrete &&
-           a.verses.length == b.verses.length;
-  }
+/// Body data - excludes fields that only affect AppBar or Toolbar.
+///
+/// EXPLICITLY NOT CHECKING:
+/// - reverse, flipping (Toolbar only - FlashcardAnimator handles flip via GlobalKey)
+/// - revealLines (PassageScroller subscribes independently for animation)
+/// - countRemembered, countForgotten (AppBar only)
+/// - previous (AppBar menu only)
+///
+/// Using verse Equatable comparison (includes reference, passage, source, topic, image, level, tags, etc.)
+class _BodyData extends FlashcardStateSelector<_BodyData> {
+  _BodyData(super.state);
 
   @override
-  int get hashCode {
-    if (state is FlashcardRun) {
-      final run = state as FlashcardRun;
-      return Object.hash(
-        run.verse,
-        run.index,
-        run.visible,
-        run.box,
-        run.inverse,
-        run.quizzing,
-        run.discrete,
-        run.verses.length,
-      );
-    }
-    return state.hashCode;
+  List<Object?> get comparisonFields {
+    final run = state as FlashcardRun;
+    return [
+      run.verse,
+      run.index,
+      run.visible,
+      run.box,
+      run.inverse,
+      run.quizzing,
+      run.discrete,
+      run.verses.length,
+    ];
   }
 }
 

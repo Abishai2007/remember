@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 
+import '../../models/flashcard/flashcard_state_selector.dart';
 import 'flashcard.dart';
 
 class FlashcardController extends StatefulWidget {
@@ -73,57 +74,30 @@ class _FlashcardControllerState extends State<FlashcardController> {
   }
 }
 
-/// Toolbar data - includes ALL fields that affect toolbar rendering
-/// Includes reverse, flipping, box, quizzing which determine which toolbar to show
-class _ToolbarData {
-  final FlashcardState state;
-
-  _ToolbarData(this.state);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) return true;
-    if (other is! _ToolbarData) return false;
-
-    final a = state;
-    final b = other.state;
-
-    if (a.runtimeType != b.runtimeType) return false;
-    if (a is! FlashcardRun || b is! FlashcardRun) return a == b;
-
-    // Compare ALL fields that affect toolbar
-    // MUST include: reverse, flipping (enable/disable buttons)
-    // MUST include: box, quizzing (determine which toolbar to show)
-    // MUST include: revealLines (affects ReviewToolbar button state)
-    // MUST include: verse.id (affects ReviewToolbar isAllRevealed calculation)
-    return a.verse.id == b.verse.id &&
-           a.index == b.index &&
-           a.reverse == b.reverse &&
-           a.flipping == b.flipping &&
-           a.box == b.box &&
-           a.quizzing == b.quizzing &&
-           a.inverse == b.inverse &&
-           a.revealLines == b.revealLines &&
-           a.verses.length == b.verses.length;
-  }
+/// Toolbar data - includes ALL fields that affect toolbar rendering.
+///
+/// Includes reverse, flipping, box, quizzing which determine which toolbar to show.
+/// MUST include: reverse, flipping (enable/disable buttons)
+/// MUST include: box, quizzing (determine which toolbar to show)
+/// MUST include: revealLines (affects ReviewToolbar button state)
+/// MUST include: verse.id (affects ReviewToolbar isAllRevealed calculation)
+class _ToolbarData extends FlashcardStateSelector<_ToolbarData> {
+  _ToolbarData(super.state);
 
   @override
-  int get hashCode {
-    if (state is FlashcardRun) {
-      final run = state as FlashcardRun;
-      return Object.hash(
-        run.verse.id,
-        run.index,
-        run.reverse,
-        run.flipping,
-        run.box,
-        run.quizzing,
-        run.inverse,
-        run.revealLines,
-        run.verses.length,
-      );
-    }
-    return state.hashCode;
+  List<Object?> get comparisonFields {
+    final run = state as FlashcardRun;
+    return [
+      run.verse.id,
+      run.index,
+      run.reverse,
+      run.flipping,
+      run.box,
+      run.quizzing,
+      run.inverse,
+      run.revealLines,
+      run.verses.length,
+    ];
   }
 }
 

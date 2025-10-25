@@ -12,6 +12,7 @@ import '../../services/verse_service.dart';
 import '../../theme.dart';
 import '../audio/audio.dart';
 import 'flashcard.dart';
+import 'hint_animation_controller.dart';
 
 class FlashcardReference extends FlashcardLayout {
   final GlobalKey<VoiceRecorderState>? voiceRecorderKey;
@@ -160,92 +161,48 @@ class _AnimatedHintsContent extends StatefulWidget {
 
 class _AnimatedHintsContentState extends State<_AnimatedHintsContent>
     with TickerProviderStateMixin {
-  late AnimationController _subtitleController;
-  late AnimationController _tagsController;
-  late AnimationController _beginningController;
-
-  // Track previous hint states to avoid re-animating already-visible hints
-  bool _wasSubtitleShown = false;
-  bool _wasTagsShown = false;
-  bool _wasBeginningShown = false;
+  late final HintAnimationController _subtitleAnim;
+  late final HintAnimationController _tagsAnim;
+  late final HintAnimationController _beginningAnim;
 
   @override
   void initState() {
     super.initState();
 
     // Create animation controllers
-    _subtitleController = AnimationController(
-      duration: const Duration(milliseconds: 400),
-      vsync: this,
-    );
-    _tagsController = AnimationController(
-      duration: const Duration(milliseconds: 400),
-      vsync: this,
-    );
-    _beginningController = AnimationController(
-      duration: const Duration(milliseconds: 400),
-      vsync: this,
-    );
+    _subtitleAnim = HintAnimationController(this);
+    _tagsAnim = HintAnimationController(this);
+    _beginningAnim = HintAnimationController(this);
 
-    // Calculate initial visibility state
+    // Calculate and set initial visibility state
     final hasSubtitle = VerseService().subtitle(widget.run.verse).isNotEmpty;
     final hasTags = widget.run.verse.tags.isNotEmpty;
     final hints = widget.hinting;
 
-    final showSubtitle = hasSubtitle &&
-        (hints == null || hints.contains(FlashcardHint.subtitle));
-    final showTags = hasTags &&
-        (hints == null || hints.contains(FlashcardHint.tags));
-    final showBeginning = hints != null && hints.contains(FlashcardHint.beginning);
-
-    // Initialize controller values to match initial state (prevents unwanted animation on first render)
-    _subtitleController.value = showSubtitle ? 1.0 : 0.0;
-    _tagsController.value = showTags ? 1.0 : 0.0;
-    _beginningController.value = showBeginning ? 1.0 : 0.0;
-
-    // Update tracking booleans to match initial state
-    _wasSubtitleShown = showSubtitle;
-    _wasTagsShown = showTags;
-    _wasBeginningShown = showBeginning;
+    _subtitleAnim.initialize(
+      hasSubtitle && (hints == null || hints.contains(FlashcardHint.subtitle)),
+    );
+    _tagsAnim.initialize(
+      hasTags && (hints == null || hints.contains(FlashcardHint.tags)),
+    );
+    _beginningAnim.initialize(
+      hints != null && hints.contains(FlashcardHint.beginning),
+    );
   }
 
   void _updateControllersFromHints(Set<FlashcardHint>? hints) {
     final hasSubtitle = VerseService().subtitle(widget.run.verse).isNotEmpty;
     final hasTags = widget.run.verse.tags.isNotEmpty;
 
-    final showSubtitle = hasSubtitle &&
-        (hints == null || hints.contains(FlashcardHint.subtitle));
-    final showTags = hasTags &&
-        (hints == null || hints.contains(FlashcardHint.tags));
-    final showBeginning = hints != null && hints.contains(FlashcardHint.beginning);
-
-    // Only animate hints that changed state
-    if (showSubtitle != _wasSubtitleShown) {
-      if (showSubtitle) {
-        _subtitleController.forward();
-      } else {
-        _subtitleController.reverse();
-      }
-      _wasSubtitleShown = showSubtitle;
-    }
-
-    if (showTags != _wasTagsShown) {
-      if (showTags) {
-        _tagsController.forward();
-      } else {
-        _tagsController.reverse();
-      }
-      _wasTagsShown = showTags;
-    }
-
-    if (showBeginning != _wasBeginningShown) {
-      if (showBeginning) {
-        _beginningController.forward();
-      } else {
-        _beginningController.reverse();
-      }
-      _wasBeginningShown = showBeginning;
-    }
+    _subtitleAnim.updateVisibility(
+      hasSubtitle && (hints == null || hints.contains(FlashcardHint.subtitle)),
+    );
+    _tagsAnim.updateVisibility(
+      hasTags && (hints == null || hints.contains(FlashcardHint.tags)),
+    );
+    _beginningAnim.updateVisibility(
+      hints != null && hints.contains(FlashcardHint.beginning),
+    );
   }
 
   @override
@@ -259,9 +216,9 @@ class _AnimatedHintsContentState extends State<_AnimatedHintsContent>
 
   @override
   void dispose() {
-    _subtitleController.dispose();
-    _tagsController.dispose();
-    _beginningController.dispose();
+    _subtitleAnim.dispose();
+    _tagsAnim.dispose();
+    _beginningAnim.dispose();
     super.dispose();
   }
 
@@ -270,17 +227,17 @@ class _AnimatedHintsContentState extends State<_AnimatedHintsContent>
     return Column(
       children: [
         FadeTransition(
-          opacity: _subtitleController,
+          opacity: _subtitleAnim.controller,
           child: _subtitle(context),
         ),
         const SizedBox(height: 6.0, width: double.infinity),
         FadeTransition(
-          opacity: _tagsController,
+          opacity: _tagsAnim.controller,
           child: _tags(context),
         ),
         const SizedBox(height: 2.0, width: double.infinity),
         FadeTransition(
-          opacity: _beginningController,
+          opacity: _beginningAnim.controller,
           child: _beginning(),
         ),
       ],
