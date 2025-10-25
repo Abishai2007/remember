@@ -109,14 +109,39 @@ class Typogram extends StatelessWidget {
         }
 
         // Create bullet items for each point
-        for (final bulletPoint in bulletPoints) {
-          final bulletWidget = _buildBulletItem(bulletPoint.join('\n'), baseStyle, context);
-          // Wrap with opacity if this block contains the last line
-          if (i <= lastLineIndex && lastLineIndex < j) {
+        int currentLineIndex = i;  // Track absolute line position for opacity
+
+        for (int bulletIndex = 0; bulletIndex < bulletPoints.length; bulletIndex++) {
+          final bulletPoint = bulletPoints[bulletIndex];
+          final bulletLineCount = bulletPoint.length;
+
+          // Check if revealing the last line of this multi-line bullet
+          if (bulletLineCount > 1 &&
+              currentLineIndex + bulletLineCount - 1 == lastLineIndex &&
+              lastLineOpacity != null) {
+
+            // Render lines 1..(N-1) as unified bullet
+            final visibleLines = bulletPoint.sublist(0, bulletLineCount - 1);
+            content.add(_buildBulletItem(visibleLines.join('\n'), baseStyle, context));
+
+            // Render last line separately with opacity animation
+            final lastLine = bulletPoint.last;
+            Widget lastWidget = _buildBulletContinuation(lastLine, baseStyle, context);
+            content.add(Opacity(opacity: lastLineOpacity!, child: lastWidget));
+
+          } else if (bulletLineCount == 1 &&
+                     currentLineIndex == lastLineIndex &&
+                     lastLineOpacity != null) {
+            // Single line bullet being revealed
+            Widget bulletWidget = _buildBulletItem(bulletPoint.join('\n'), baseStyle, context);
             content.add(Opacity(opacity: lastLineOpacity!, child: bulletWidget));
+
           } else {
-            content.add(bulletWidget);
+            // Normal unified rendering (all visible or not being revealed)
+            content.add(_buildBulletItem(bulletPoint.join('\n'), baseStyle, context));
           }
+
+          currentLineIndex += bulletLineCount;
         }
 
         i = j; // Skip the lines we've processed
@@ -147,13 +172,32 @@ class Typogram extends StatelessWidget {
           content.add(SizedBox(height: _quoteBreakSpace)); // Add paragraph break
         }
 
-        final quoteWidget = _buildQuote(quoteContent.join('\n'), baseStyle, context);
-        // Wrap with opacity if this block contains the last line
-        if (i <= lastLineIndex && lastLineIndex < j) {
+        // Check if revealing the last line of this multi-line quote
+        if (quoteContent.length > 1 &&
+            i + quoteContent.length - 1 == lastLineIndex &&
+            lastLineOpacity != null) {
+
+          // Render lines 1..(N-1) as unified quote block
+          final visibleLines = quoteContent.sublist(0, quoteContent.length - 1);
+          content.add(_buildQuote(visibleLines.join('\n'), baseStyle, context));
+
+          // Render last line separately with opacity animation
+          final lastLine = quoteContent.last;
+          Widget lastWidget = _buildQuoteLine(lastLine, baseStyle, context);
+          content.add(Opacity(opacity: lastLineOpacity!, child: lastWidget));
+
+        } else if (quoteContent.length == 1 &&
+                   i == lastLineIndex &&
+                   lastLineOpacity != null) {
+          // Single line quote being revealed
+          final quoteWidget = _buildQuote(quoteContent.join('\n'), baseStyle, context);
           content.add(Opacity(opacity: lastLineOpacity!, child: quoteWidget));
+
         } else {
-          content.add(quoteWidget);
+          // Normal unified rendering (all visible or not being revealed)
+          content.add(_buildQuote(quoteContent.join('\n'), baseStyle, context));
         }
+
         i = j; // Skip the lines we've processed
       }
       // Regular text parsing
@@ -276,7 +320,45 @@ class Typogram extends StatelessWidget {
     );
   }
 
-  // Build a quote
+  // Build a bullet continuation line (without bullet marker, just indented)
+  Widget _buildBulletContinuation(String text, TextStyle baseStyle, BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 2, left: 8 + 8), // Match bullet item's left margin (marker + spacing)
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: _parseText(text, baseStyle, context),
+      ),
+    );
+  }
+
+  // Build a single quote line (with vertical bar decoration)
+  Widget _buildQuoteLine(String text, TextStyle baseStyle, BuildContext context) {
+    final color = quoteColor ?? baseStyle.color?.withValues(alpha: 0.64) ?? Colors.grey.withValues(alpha: 0.64);
+
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            width: 3,
+            margin: const EdgeInsets.only(right: 8, top: 2, bottom: 2),
+            decoration: BoxDecoration(
+              color: baseStyle.color?.withValues(alpha: 0.38) ?? Colors.grey.withValues(alpha: 0.38),
+              borderRadius: BorderRadius.circular(1),
+            ),
+          ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 2),
+              child: _parseText(text, baseStyle.copyWith(color: color), context),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Build a quote (multi-line unified block)
   Widget _buildQuote(String text, TextStyle baseStyle, BuildContext context) {
     final color = quoteColor ?? baseStyle.color?.withValues(alpha: 0.64) ?? Colors.grey.withValues(alpha: 0.64);
 
