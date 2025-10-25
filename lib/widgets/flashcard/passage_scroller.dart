@@ -21,6 +21,7 @@ class PassageScroller extends StatefulWidget {
 class _PassageScrollerState extends State<PassageScroller> {
   final ScrollController _scrollController =
       ScrollController(initialScrollOffset: 0);
+  int? _previousRevealLines;
 
   @override
   void initState() {
@@ -39,13 +40,43 @@ class _PassageScrollerState extends State<PassageScroller> {
     }
   }
 
+
   @override
   Widget build(BuildContext ctx) {
     final account = I<CurrentAccount>();
     return BlocSelector<FlashcardBloc, FlashcardState, int>(
       bloc: widget.bloc,
-      selector: (state) => state is FlashcardRun ? state.revealLines : 0,
+      selector: (state) => state is FlashcardRun ? (state.revealLines ?? 0) : 0,
       builder: (context, revealLines) {
+        // Check if we're already in scrolling territory (content exceeds viewport)
+        final alreadyScrollable = _scrollController.hasClients &&
+                                  _scrollController.position.maxScrollExtent > 0;
+
+        // Detect if new line is being revealed
+        final revealingNewLine = _previousRevealLines != null &&
+                                 revealLines > _previousRevealLines! &&
+                                 revealLines > 0;
+
+        // Only disable AnimatedSize if we're in scrolling territory AND revealing new line
+        final willScroll = alreadyScrollable && revealingNewLine;
+
+        // Auto-scroll when new lines revealed
+        if (willScroll) {
+          // Start scrolling after first layout frame, during fade-in animation
+          Future.delayed(const Duration(milliseconds: 50), () {
+            if (_scrollController.hasClients && mounted) {
+              // Cancel any ongoing animation before starting new one
+              _scrollController.jumpTo(_scrollController.offset);
+              _scrollController.animateTo(
+                _scrollController.position.maxScrollExtent,
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeOut,
+              );
+            }
+          });
+        }
+        _previousRevealLines = revealLines;
+
         return LayoutBuilder(
             builder: (BuildContext context, BoxConstraints viewport) =>
                 RawScrollbar(
@@ -71,13 +102,13 @@ class _PassageScrollerState extends State<PassageScroller> {
                                     crossAxisAlignment: CrossAxisAlignment.stretch,
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: <Widget>[
-                                      _body(account, revealLines),
+                                      _body(account, revealLines, willScroll),
                                     ]))))));
       },
     );
   }
 
-  Directionality _body(CurrentAccount account, int revealLines) {
+  Directionality _body(CurrentAccount account, int revealLines, bool willScroll) {
     final p = AppTheme.dark.textTheme.bodyLarge
         ?.copyWith(height: 1.5, fontSize: 16.0, fontFamily: account.font);
 
@@ -111,7 +142,7 @@ class _PassageScrollerState extends State<PassageScroller> {
       child: Align(
         alignment: Alignment.topLeft,
         child: AnimatedSize(
-          duration: const Duration(milliseconds: 400),
+          duration: willScroll ? Duration.zero : const Duration(milliseconds: 400),
           curve: Curves.easeInOut,
           alignment: Alignment.topLeft,
           child: Column(
