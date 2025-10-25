@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:remem_me/blocs/blocs.dart';
 
 import 'flashcard.dart';
 
 class FlashcardPassage extends FlashcardLayout {
+  final FlashcardBloc bloc;
+
   @override
   final gradientBegin = Alignment.topLeft;
   @override
@@ -10,13 +13,14 @@ class FlashcardPassage extends FlashcardLayout {
 
   const FlashcardPassage({
     super.key,
+    required this.bloc,
     required run,
     onTap,
   }) : super(run: run, onTap: onTap);
 
 
   @override
-  Widget content(BuildContext ctx) => PassageScroller(run: run);
+  Widget content(BuildContext ctx) => PassageScroller(bloc: bloc, run: run);
 
 
   @override

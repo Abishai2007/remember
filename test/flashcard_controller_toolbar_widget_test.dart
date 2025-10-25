@@ -55,6 +55,7 @@ void main() {
         home: Material(
           child: FlashcardController(
             bloc: mockBloc,
+            state: state,
           ),
         ),
       );
