@@ -58,8 +58,6 @@ class _PassageScrollerState extends State<PassageScroller> {
           // Start scrolling after first layout frame, during fade-in animation
           Future.delayed(const Duration(milliseconds: 50), () {
             if (_scrollController.hasClients && mounted) {
-              // Cancel any ongoing animation before starting new one
-              _scrollController.jumpTo(_scrollController.offset);
               _scrollController.animateTo(
                 _scrollController.position.maxScrollExtent,
                 duration: const Duration(milliseconds: 300),

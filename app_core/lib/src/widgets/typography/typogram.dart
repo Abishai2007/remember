@@ -61,7 +61,18 @@ class Typogram extends StatelessWidget {
     // Split text by lines to handle bullets and quotes
     final lines = text.split('\n');
 
-    // Find the last non-empty line index for opacity animation
+    // --- Last Line Opacity Animation ---
+    // When lastLineOpacity is provided, we track line indices to apply opacity
+    // animation ONLY to the last revealed line. This enables line-by-line fade-in
+    // effects for flashcard reveals.
+    //
+    // Challenge: Multi-line blocks (bullets/quotes) are parsed as single units,
+    // but opacity must be applied at the widget level. Solution: When revealing
+    // the last line of a multi-line block, we split it into:
+    //   - Lines 1..(N-1): rendered as unified block (already visible)
+    //   - Line N: rendered separately with opacity wrapper (currently revealing)
+    //
+    // See _renderBlockWithAnimation() for implementation details.
     final lastLineIndex = lastLineOpacity != null
         ? lines.lastIndexWhere((line) => line.trim().isNotEmpty)
         : -1;
@@ -113,35 +124,17 @@ class Typogram extends StatelessWidget {
 
         for (int bulletIndex = 0; bulletIndex < bulletPoints.length; bulletIndex++) {
           final bulletPoint = bulletPoints[bulletIndex];
-          final bulletLineCount = bulletPoint.length;
 
-          // Check if revealing the last line of this multi-line bullet
-          if (bulletLineCount > 1 &&
-              currentLineIndex + bulletLineCount - 1 == lastLineIndex &&
-              lastLineOpacity != null) {
+          // Use helper to handle split rendering logic
+          content.addAll(_renderBlockWithAnimation(
+            lines: bulletPoint,
+            currentLineIndex: currentLineIndex,
+            lastLineIdx: lastLineIndex,
+            buildUnified: (text) => _buildBulletItem(text, baseStyle, context),
+            buildContinuation: (text) => _buildBulletContinuation(text, baseStyle, context),
+          ));
 
-            // Render lines 1..(N-1) as unified bullet
-            final visibleLines = bulletPoint.sublist(0, bulletLineCount - 1);
-            content.add(_buildBulletItem(visibleLines.join('\n'), baseStyle, context));
-
-            // Render last line separately with opacity animation
-            final lastLine = bulletPoint.last;
-            Widget lastWidget = _buildBulletContinuation(lastLine, baseStyle, context);
-            content.add(Opacity(opacity: lastLineOpacity!, child: lastWidget));
-
-          } else if (bulletLineCount == 1 &&
-                     currentLineIndex == lastLineIndex &&
-                     lastLineOpacity != null) {
-            // Single line bullet being revealed
-            Widget bulletWidget = _buildBulletItem(bulletPoint.join('\n'), baseStyle, context);
-            content.add(Opacity(opacity: lastLineOpacity!, child: bulletWidget));
-
-          } else {
-            // Normal unified rendering (all visible or not being revealed)
-            content.add(_buildBulletItem(bulletPoint.join('\n'), baseStyle, context));
-          }
-
-          currentLineIndex += bulletLineCount;
+          currentLineIndex += bulletPoint.length;
         }
 
         i = j; // Skip the lines we've processed
@@ -172,31 +165,14 @@ class Typogram extends StatelessWidget {
           content.add(SizedBox(height: _quoteBreakSpace)); // Add paragraph break
         }
 
-        // Check if revealing the last line of this multi-line quote
-        if (quoteContent.length > 1 &&
-            i + quoteContent.length - 1 == lastLineIndex &&
-            lastLineOpacity != null) {
-
-          // Render lines 1..(N-1) as unified quote block
-          final visibleLines = quoteContent.sublist(0, quoteContent.length - 1);
-          content.add(_buildQuote(visibleLines.join('\n'), baseStyle, context));
-
-          // Render last line separately with opacity animation
-          final lastLine = quoteContent.last;
-          Widget lastWidget = _buildQuoteLine(lastLine, baseStyle, context);
-          content.add(Opacity(opacity: lastLineOpacity!, child: lastWidget));
-
-        } else if (quoteContent.length == 1 &&
-                   i == lastLineIndex &&
-                   lastLineOpacity != null) {
-          // Single line quote being revealed
-          final quoteWidget = _buildQuote(quoteContent.join('\n'), baseStyle, context);
-          content.add(Opacity(opacity: lastLineOpacity!, child: quoteWidget));
-
-        } else {
-          // Normal unified rendering (all visible or not being revealed)
-          content.add(_buildQuote(quoteContent.join('\n'), baseStyle, context));
-        }
+        // Use helper to handle split rendering logic
+        content.addAll(_renderBlockWithAnimation(
+          lines: quoteContent,
+          currentLineIndex: i,
+          lastLineIdx: lastLineIndex,
+          buildUnified: (text) => _buildQuote(text, baseStyle, context),
+          buildContinuation: (text) => _buildQuoteLine(text, baseStyle, context),
+        ));
 
         i = j; // Skip the lines we've processed
       }
@@ -272,6 +248,58 @@ class Typogram extends StatelessWidget {
 
   // Special characters that need to be tracked
   static const _formatChars = {'_', '*', '#', '~', '[', ']', '\\', '>', '-', '•', '|', '{', '}'};
+
+  /// Renders a multi-line block with last-line opacity animation support.
+  ///
+  /// This helper handles the complexity of splitting multi-line blocks (bullets/quotes)
+  /// when animating the last line's opacity. The challenge is that opacity must be
+  /// applied at the widget level, but text parsing happens at the block level.
+  ///
+  /// Three rendering modes:
+  /// 1. Multi-line revealing last: Render lines 1..(N-1) unified, last line separate with opacity
+  /// 2. Single-line revealing: Wrap entire block with opacity
+  /// 3. Normal: Render entire block unified (no animation)
+  ///
+  /// Parameters:
+  /// - [lines]: The content lines of this block
+  /// - [currentLineIndex]: Absolute line position in the document (for opacity tracking)
+  /// - [lastLineIdx]: The index of the last non-empty line in the document (for opacity animation)
+  /// - [buildUnified]: Function to render all lines as a unified block
+  /// - [buildContinuation]: Function to render a single continuation line (without decoration)
+  List<Widget> _renderBlockWithAnimation({
+    required List<String> lines,
+    required int currentLineIndex,
+    required int lastLineIdx,
+    required Widget Function(String) buildUnified,
+    required Widget Function(String) buildContinuation,
+  }) {
+    final List<Widget> widgets = [];
+    final lineCount = lines.length;
+
+    // Check if revealing the last line of this multi-line block
+    if (lineCount > 1 &&
+        currentLineIndex + lineCount - 1 == lastLineIdx &&
+        lastLineOpacity != null) {
+      // Mode 1: Split - render lines 1..(N-1) unified + last line separate
+      final visibleLines = lines.sublist(0, lineCount - 1);
+      widgets.add(buildUnified(visibleLines.join('\n')));
+
+      final lastLine = lines.last;
+      widgets.add(Opacity(opacity: lastLineOpacity!, child: buildContinuation(lastLine)));
+
+    } else if (lineCount == 1 &&
+               currentLineIndex == lastLineIdx &&
+               lastLineOpacity != null) {
+      // Mode 2: Wrap - single line being revealed
+      widgets.add(Opacity(opacity: lastLineOpacity!, child: buildUnified(lines.join('\n'))));
+
+    } else {
+      // Mode 3: Normal - all visible or not being revealed
+      widgets.add(buildUnified(lines.join('\n')));
+    }
+
+    return widgets;
+  }
 
   // Build a bulleted list item
   Widget _buildBulletItem(String text, TextStyle baseStyle, BuildContext context) {
