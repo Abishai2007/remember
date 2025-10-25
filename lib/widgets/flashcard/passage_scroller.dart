@@ -48,20 +48,13 @@ class _PassageScrollerState extends State<PassageScroller> {
       bloc: widget.bloc,
       selector: (state) => state is FlashcardRun ? (state.revealLines ?? 0) : 0,
       builder: (context, revealLines) {
-        // Check if we're already in scrolling territory (content exceeds viewport)
-        final alreadyScrollable = _scrollController.hasClients &&
-                                  _scrollController.position.maxScrollExtent > 0;
-
         // Detect if new line is being revealed
         final revealingNewLine = _previousRevealLines != null &&
                                  revealLines > _previousRevealLines! &&
                                  revealLines > 0;
 
-        // Only disable AnimatedSize if we're in scrolling territory AND revealing new line
-        final willScroll = alreadyScrollable && revealingNewLine;
-
         // Auto-scroll when new lines revealed
-        if (willScroll) {
+        if (revealingNewLine) {
           // Start scrolling after first layout frame, during fade-in animation
           Future.delayed(const Duration(milliseconds: 50), () {
             if (_scrollController.hasClients && mounted) {
@@ -102,13 +95,13 @@ class _PassageScrollerState extends State<PassageScroller> {
                                     crossAxisAlignment: CrossAxisAlignment.stretch,
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: <Widget>[
-                                      _body(account, revealLines, willScroll),
+                                      _body(account, revealLines),
                                     ]))))));
       },
     );
   }
 
-  Directionality _body(CurrentAccount account, int revealLines, bool willScroll) {
+  Directionality _body(CurrentAccount account, int revealLines) {
     final p = AppTheme.dark.textTheme.bodyLarge
         ?.copyWith(height: 1.5, fontSize: 16.0, fontFamily: account.font);
 
@@ -141,33 +134,28 @@ class _PassageScrollerState extends State<PassageScroller> {
       textDirection: account.languageDirection,
       child: Align(
         alignment: Alignment.topLeft,
-        child: AnimatedSize(
-          duration: willScroll ? Duration.zero : const Duration(milliseconds: 400),
-          curve: Curves.easeInOut,
-          alignment: Alignment.topLeft,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TweenAnimationBuilder<double>(
-                key: ValueKey('passage-fade-$revealLines'),
-                duration: const Duration(milliseconds: 400),
-                tween: Tween<double>(begin: 0.0, end: lastLineOpacity ?? 1.0),
-                builder: (context, opacity, child) {
-                  return Typogram(
-                    text: textToShow,
-                    style: p,
-                    quoteColor: p?.color?.withValues(alpha: 0.8),
-                    textAlign: TextAlign.start,
-                    overflow: TextOverflow.clip,
-                    lastLineOpacity: lastLineOpacity != null ? opacity : null,
-                  );
-                },
-              ),
-              if (revealLines > 0 && revealLines < totalLines)
-                Text('...', style: p?.copyWith(height: 0.8)),
-            ],
-          ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TweenAnimationBuilder<double>(
+              key: ValueKey('passage-fade-$revealLines'),
+              duration: const Duration(milliseconds: 400),
+              tween: Tween<double>(begin: 0.0, end: lastLineOpacity ?? 1.0),
+              builder: (context, opacity, child) {
+                return Typogram(
+                  text: textToShow,
+                  style: p,
+                  quoteColor: p?.color?.withValues(alpha: 0.8),
+                  textAlign: TextAlign.start,
+                  overflow: TextOverflow.clip,
+                  lastLineOpacity: lastLineOpacity != null ? opacity : null,
+                );
+              },
+            ),
+            if (revealLines > 0 && revealLines < totalLines)
+              Text('...', style: p?.copyWith(height: 0.8)),
+          ],
         ),
       ),
     );
