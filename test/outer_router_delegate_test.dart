@@ -252,9 +252,12 @@ void main() {
   });
   setUp(() {
     final verse = MockVerse();
+    when(() => verse.id).thenReturn(1);
     when(() => verse.reference).thenReturn('reference');
     when(() => verse.passage).thenReturn('passage');
+    when(() => verse.source).thenReturn(null);
     when(() => verse.tags).thenReturn({});
+    when(() => verse.image).thenReturn(null);
     when(() => verse.level).thenReturn(0);
     when(() => verse.toEntity()).thenReturn(verse);
     homeFlashcardBloc = MockHomeFlashcardBloc();
