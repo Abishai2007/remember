@@ -4,7 +4,6 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/blocs.dart';
 
-import '../../models/flashcard_hint.dart';
 import '../../theme.dart';
 import 'efficient_blur_container.dart';
 import 'optimized_background_image.dart';
