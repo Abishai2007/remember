@@ -4,6 +4,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/blocs.dart';
 
+import '../../models/flashcard_hint.dart';
 import '../../theme.dart';
 import 'efficient_blur_container.dart';
 import 'optimized_background_image.dart';
@@ -72,22 +73,6 @@ abstract class FlashcardLayout extends StatelessWidget {
       fit: BoxFit.cover,
       placeholderColor: run.verse.color ?? AppColor.base,
     );
-  }
-
-  Widget imageBackground() {
-    // Use optimized background for non-blurred images
-    // Use same container structure as blurred to ensure consistent dimensions
-    return OptimizedBackgroundImage(
-      key: ValueKey('regular_${run.verse.image}'),
-      imageUrl: run.verse.image!,
-      isBlurred: false,
-      fit: BoxFit.cover,
-      placeholderColor: run.verse.color ?? AppColor.base,
-    );
-  }
-
-  Widget defaultBackground() {
-    return levelBackground();
   }
 
   List<Shadow> textShadows() {

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/blocs/flashcard/flashcard_bloc.dart';
+import 'package:remem_me/blocs/flashcard/flashcard_event.dart';
 import 'package:remem_me/blocs/flashcard/flashcard_state.dart';
 import 'package:remem_me/services/text_service.dart';
 
@@ -13,6 +14,7 @@ import '../../theme.dart';
 import '../audio/audio.dart';
 import 'flashcard.dart';
 import 'hint_animation_controller.dart';
+import 'optimized_background_image.dart';
 
 class FlashcardReference extends FlashcardLayout {
   final GlobalKey<VoiceRecorderState>? voiceRecorderKey;
@@ -33,6 +35,16 @@ class FlashcardReference extends FlashcardLayout {
   final gradientBegin = Alignment.topRight;
   @override
   final gradientEnd = Alignment.bottomLeft;
+
+  /// Helper to extract hinting from FlashcardState for BlocSelector
+  static Set<FlashcardHint>? _selectHinting(FlashcardState state) =>
+      state is FlashcardRun ? state.hinting : null;
+
+  /// Helper to determine if a hint should be shown
+  /// Returns true if hints is null (all shown) or contains the specific hint
+  static bool _shouldShowHint(Set<FlashcardHint>? hints, FlashcardHint hint) {
+    return hints == null || hints.contains(hint);
+  }
 
   @override
   Widget content(BuildContext ctx) {
@@ -57,8 +69,7 @@ class FlashcardReference extends FlashcardLayout {
                 const SizedBox(height: 8.0, width: double.infinity),
                 BlocSelector<FlashcardBloc, FlashcardState, Set<FlashcardHint>?>(
                   bloc: bloc,
-                  selector: (state) =>
-                      state is FlashcardRun ? state.hinting : null,
+                  selector: _selectHinting,
                   builder: (context, hinting) {
                     return _AnimatedHintsContent(
                       hinting: hinting,
@@ -91,31 +102,76 @@ class FlashcardReference extends FlashcardLayout {
         ]));
   }
 
-  Text _source() {
-    return Text(run.verse.source!,
-        textAlign: TextAlign.center,
-        style: AppTheme.dark.textTheme.titleMedium!
-            .copyWith(color: Colors.white70, shadows: textShadows()));
+  Widget _source() {
+    return BlocSelector<FlashcardBloc, FlashcardState, Set<FlashcardHint>?>(
+      bloc: bloc,
+      selector: _selectHinting,
+      builder: (context, hinting) {
+        return Text(run.verse.source!,
+            textAlign: TextAlign.center,
+            style: AppTheme.dark.textTheme.titleMedium!
+                .copyWith(color: Colors.white70, shadows: _textShadowsForHinting(hinting)));
+      },
+    );
   }
 
-  Text _title(BuildContext ctx, TextDirection textDirection) {
-    return Text(VerseService().title(run.verse),
-        textDirection: textDirection,
-        textAlign: TextAlign.center,
-        style: Theme.of(ctx).textTheme.titleLarge!.copyWith(
-              fontSize: 20.0,
-              color: Colors.white,
-              shadows: textShadows(),
-            ));
+  Widget _title(BuildContext ctx, TextDirection textDirection) {
+    return BlocSelector<FlashcardBloc, FlashcardState, Set<FlashcardHint>?>(
+      bloc: bloc,
+      selector: _selectHinting,
+      builder: (context, hinting) {
+        return Text(
+          VerseService().title(run.verse),
+          textDirection: textDirection,
+          textAlign: TextAlign.center,
+          style: Theme.of(ctx).textTheme.titleLarge!.copyWith(
+            fontSize: 20.0,
+            color: Colors.white,
+            shadows: _textShadowsForHinting(hinting),
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  List<Shadow> textShadows() {
+    return _textShadowsForHinting(run.hinting);
+  }
+
+  /// Helper method that calculates text shadows based on hint visibility
+  /// Takes hinting as a parameter to allow reactive updates from BlocSelector
+  List<Shadow> _textShadowsForHinting(Set<FlashcardHint>? hinting) {
+    if (run.verse.image == null) return [];
+
+    // Match _AnimatedImageBackground visibility logic
+    final isHintControlled = FlashcardBloc.shouldShowImageAsHint();
+
+    if (isHintControlled) {
+      // Only show shadows when image hint is visible
+      final shouldShow = _shouldShowHint(hinting, FlashcardHint.image);
+      return shouldShow ? super.textShadows() : [];
+    }
+
+    // Not hint-controlled, always show shadows
+    return super.textShadows();
   }
 
   @override
   List<Widget> backgroundLayers() {
     final layers = <Widget>[];
     layers.add(levelBackground());
+
+    // Add animated image layer when image exists
+    // The animation controller handles visibility via fade in/out
     if (run.verse.image != null) {
-      // Use optimized non-blurred background for reference view
-      layers.add(imageBackground());
+      layers.add(_AnimatedImageBackground(
+        key: ValueKey('image_anim_${run.verse.id}'),
+        bloc: bloc,
+        run: run,
+        imageUrl: run.verse.image!,
+        placeholderColor: run.verse.color ?? AppColor.base,
+      ));
     }
     return layers;
   }
@@ -180,10 +236,10 @@ class _AnimatedHintsContentState extends State<_AnimatedHintsContent>
     final hints = widget.hinting;
 
     _subtitleAnim.initialize(
-      hasSubtitle && (hints == null || hints.contains(FlashcardHint.subtitle)),
+      hasSubtitle && FlashcardReference._shouldShowHint(hints, FlashcardHint.subtitle),
     );
     _tagsAnim.initialize(
-      hasTags && (hints == null || hints.contains(FlashcardHint.tags)),
+      hasTags && FlashcardReference._shouldShowHint(hints, FlashcardHint.tags),
     );
     _beginningAnim.initialize(
       hints != null && hints.contains(FlashcardHint.beginning),
@@ -195,10 +251,10 @@ class _AnimatedHintsContentState extends State<_AnimatedHintsContent>
     final hasTags = widget.run.verse.tags.isNotEmpty;
 
     _subtitleAnim.updateVisibility(
-      hasSubtitle && (hints == null || hints.contains(FlashcardHint.subtitle)),
+      hasSubtitle && FlashcardReference._shouldShowHint(hints, FlashcardHint.subtitle),
     );
     _tagsAnim.updateVisibility(
-      hasTags && (hints == null || hints.contains(FlashcardHint.tags)),
+      hasTags && FlashcardReference._shouldShowHint(hints, FlashcardHint.tags),
     );
     _beginningAnim.updateVisibility(
       hints != null && hints.contains(FlashcardHint.beginning),
@@ -296,6 +352,95 @@ class _AnimatedHintsContentState extends State<_AnimatedHintsContent>
         textAlign: TextAlign.start,
         overflow: TextOverflow.clip,
       ),
+    );
+  }
+}
+
+/// Animated image background widget that fades in/out based on hint state
+class _AnimatedImageBackground extends StatefulWidget {
+  final FlashcardBloc bloc;
+  final FlashcardRun run;
+  final String imageUrl;
+  final Color? placeholderColor;
+
+  const _AnimatedImageBackground({
+    super.key,
+    required this.bloc,
+    required this.run,
+    required this.imageUrl,
+    this.placeholderColor,
+  });
+
+  @override
+  State<_AnimatedImageBackground> createState() =>
+      _AnimatedImageBackgroundState();
+}
+
+class _AnimatedImageBackgroundState extends State<_AnimatedImageBackground>
+    with SingleTickerProviderStateMixin {
+  late final HintAnimationController _imageAnim;
+  late final bool _isHintControlled;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _imageAnim = HintAnimationController(this);
+
+    // Determine if image should be controlled by hints
+    _isHintControlled = FlashcardBloc.shouldShowImageAsHint();
+
+    // Calculate initial visibility
+    // Read from bloc.state to get current hint state, not widget.run which may be stale
+    final bool initiallyVisible;
+    if (_isHintControlled) {
+      // Hint-controlled: shown if hinting==null or contains image hint
+      final currentState = widget.bloc.state;
+      final hints = currentState is FlashcardRun ? currentState.hinting : null;
+      initiallyVisible = FlashcardReference._shouldShowHint(hints, FlashcardHint.image);
+    } else {
+      // Not hint-controlled: always visible
+      initiallyVisible = true;
+    }
+
+    _imageAnim.initialize(initiallyVisible);
+  }
+
+  @override
+  void dispose() {
+    _imageAnim.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocSelector<FlashcardBloc, FlashcardState, Set<FlashcardHint>?>(
+      bloc: widget.bloc,
+      selector: FlashcardReference._selectHinting,
+      builder: (context, hinting) {
+        // Update visibility when hints change
+        final bool shouldShow;
+        if (_isHintControlled) {
+          // Hint-controlled: check hint state
+          shouldShow = FlashcardReference._shouldShowHint(hinting, FlashcardHint.image);
+        } else {
+          // Not hint-controlled: always visible
+          shouldShow = true;
+        }
+
+        _imageAnim.updateVisibility(shouldShow);
+
+        return FadeTransition(
+          opacity: _imageAnim.controller,
+          child: OptimizedBackgroundImage(
+            key: ValueKey('regular_${widget.imageUrl}'),
+            imageUrl: widget.imageUrl,
+            isBlurred: false,
+            fit: BoxFit.cover,
+            placeholderColor: widget.placeholderColor,
+          ),
+        );
+      },
     );
   }
 }

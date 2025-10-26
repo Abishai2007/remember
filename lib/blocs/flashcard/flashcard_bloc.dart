@@ -92,6 +92,32 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
     });
   }
 
+  /// Determines if image should be shown as a hint based on account settings
+  /// Static to allow usage from widgets
+  static bool shouldShowImageAsHint() {
+    final account = I<CurrentAccount>();
+    return account.referenceIncluded && !account.topicPreferred;
+  }
+
+  /// Adds the next available hint to the hints set based on verse content
+  /// Returns true if a hint was added, false if all hints are exhausted
+  bool _addNextAvailableHint(Set<FlashcardHint> hints, FlashcardRun run) {
+    final hasSubtitle = VerseService().subtitle(run.verse).isNotEmpty;
+    final hasTags = run.verse.tags.isNotEmpty;
+
+    if (hasSubtitle && !hints.contains(FlashcardHint.subtitle)) {
+      hints.add(FlashcardHint.subtitle);
+      return true;
+    } else if (hasTags && !hints.contains(FlashcardHint.tags)) {
+      hints.add(FlashcardHint.tags);
+      return true;
+    } else if (!hints.contains(FlashcardHint.beginning)) {
+      hints.add(FlashcardHint.beginning);
+      return true;
+    }
+    return false;
+  }
+
   Stream<FlashcardState> mapCancelledToState(FlashcardCancelled event) async* {
     yield const FlashcardLoadInProgress();
   }
@@ -134,15 +160,14 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
       final run = state as FlashcardRun;
       assert(run.hinting != null); // runs that can hint need to start with []
       var hints = {...run.hinting!};
-      final hasSubtitle = VerseService().subtitle(run.verse).isNotEmpty;
-      final hasTags = run.verse.tags.isNotEmpty;
-      if (hasSubtitle && !hints.contains(FlashcardHint.subtitle)) {
-        hints.add(FlashcardHint.subtitle);
-      } else if (hasTags && !hints.contains(FlashcardHint.tags)) {
-        hints.add(FlashcardHint.tags);
-      } else if (!hints.contains(FlashcardHint.beginning)) {
-        hints.add(FlashcardHint.beginning);
-      } else {
+
+      final hasImage = run.verse.image != null;
+      final showImageFirst = shouldShowImageAsHint() && hasImage;
+
+      if (showImageFirst && !hints.contains(FlashcardHint.image)) {
+        hints.add(FlashcardHint.image);
+      } else if (!_addNextAvailableHint(hints, run)) {
+        // All hints exhausted, show everything
         hints = defaultHints;
       }
       yield run.copyWith(hinting: hints);
