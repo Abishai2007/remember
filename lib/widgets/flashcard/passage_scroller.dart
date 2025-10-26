@@ -46,7 +46,7 @@ class _PassageScrollerState extends State<PassageScroller> {
     final account = I<CurrentAccount>();
     return BlocSelector<FlashcardBloc, FlashcardState, int>(
       bloc: widget.bloc,
-      selector: (state) => state is FlashcardRun ? (state.revealLines ?? 0) : 0,
+      selector: (state) => state is FlashcardRun ? (state.revealLines) : 0,
       builder: (context, revealLines) {
         // Detect if new line is being revealed
         final revealingNewLine = _previousRevealLines != null &&

@@ -1,1 +1,1 @@
-enum FlashcardHint { subtitle, tags, beginning }
+enum FlashcardHint { subtitle, tags, beginning, image }

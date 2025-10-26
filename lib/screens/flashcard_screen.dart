@@ -173,8 +173,8 @@ class FlashcardScreen extends StatelessWidget {
   }
 
   Widget _popupMenuButton(BuildContext ctx, FlashcardRun run) {
-    return FutureBuilder(
-        future: I<BibleService>().init(I<CurrentAccount>().language),
+    return FutureBuilder<Uri?>(
+        future: _getBibleMenuData(run.verse),
         builder: (context, snapshot) {
           // Create list of available menu items based on conditions
           final List<FlashcardMenuAction> availableActions = [
@@ -185,7 +185,7 @@ class FlashcardScreen extends StatelessWidget {
             if (onShareStop != null && run.verse.shared != null)
               FlashcardMenuAction.shareStop,
             if (snapshot.connectionState == ConnectionState.done &&
-                _getUri(run.verse) != null)
+                snapshot.data != null)
               FlashcardMenuAction.bible,
             FlashcardMenuAction.help,
           ];
@@ -306,6 +306,11 @@ class FlashcardScreen extends StatelessWidget {
         Undo(EntityAction.update, [verse])
       ]));
     }
+  }
+
+  Future<Uri?> _getBibleMenuData(Verse verse) async {
+    await I<BibleService>().init(I<CurrentAccount>().language);
+    return _getUri(verse);
   }
 
   Future<Uri?> _getUri(Verse verse) async {
