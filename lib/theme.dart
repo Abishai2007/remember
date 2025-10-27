@@ -166,6 +166,18 @@ class AppTheme {
     'SerifHebrew',
   ];
 
+  static const monoFallback = [
+    // CJK Monospace - System fonts (ja, ko, zh_Hans, zh_Hant)
+    'Noto Sans Mono CJK JP', 'Osaka-Mono', 'MS Gothic',         // Japanese
+    'Noto Sans Mono CJK KR', 'AppleGothic', 'Gulim',            // Korean
+    'Noto Sans Mono CJK SC', 'Menlo', 'Consolas',               // Simplified Chinese
+    'Noto Sans Mono CJK TC', 'Courier New',                     // Traditional Chinese
+    // Thai, Myanmar, Ethiopic, Indic - System monospace fallbacks
+    'Courier New', 'Monaco', 'Menlo', 'Consolas',               // Generic monospace
+    // Arabic - Bundled (ar, ur)
+    'NotoSansArabic',
+  ];
+
   /// Applies font family fallback to all text styles in a TextTheme
   static TextTheme _applyFallbackFonts(TextTheme theme, List<String> fallback) {
     return TextTheme(
@@ -187,13 +199,20 @@ class AppTheme {
     );
   }
 
+  /// Returns the appropriate fallback font list for the given font family
+  static List<String> fallbackFor(String fontFamily) {
+    if (fontFamily == FontType.Serif.name || fontFamily == 'SerifHebrew') return serifFallback;
+    if (fontFamily == FontType.Mono.name) return monoFallback;
+    return sansFallback;
+  }
+
   static final textLight = _applyFallbackFonts(
-    Typography.blackMountainView.apply(fontFamily: 'Sans'),
+    Typography.blackMountainView.apply(fontFamily: FontType.Sans.name),
     sansFallback,
   );
 
   static final textDark = _applyFallbackFonts(
-    Typography.whiteMountainView.apply(fontFamily: 'Sans'),
+    Typography.whiteMountainView.apply(fontFamily: FontType.Sans.name),
     sansFallback,
   );
 }

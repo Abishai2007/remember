@@ -341,6 +341,7 @@ class _AnimatedHintsContentState extends State<_AnimatedHintsContent>
       height: 1.5,
       fontSize: 16.0,
       fontFamily: widget.account.font,
+      fontFamilyFallback: AppTheme.fallbackFor(widget.account.font),
       shadows: widget.textShadows,
     );
     return Directionality(
