@@ -18,8 +18,13 @@ import 'text_format_style.dart';
 /// - Escape formatting: Use backslash (\*)
 class TypographController extends TextEditingController {
   final String? fontFamily;
+  final List<String>? fontFamilyFallback;
 
-  TypographController({String text = '', this.fontFamily}) : super(text: text);
+  TypographController({
+    String text = '',
+    this.fontFamily,
+    this.fontFamilyFallback,
+  }) : super(text: text);
 
   // Store last context for cases where we need it
   BuildContext? _lastContext;
@@ -37,9 +42,12 @@ class TypographController extends TextEditingController {
     TextStyle baseStyle =
         style ?? Theme.of(context).textTheme.bodyMedium ?? const TextStyle();
 
-    // Apply fontFamily if provided
+    // Apply fontFamily and fontFamilyFallback if provided
     if (fontFamily != null) {
-      baseStyle = baseStyle.copyWith(fontFamily: fontFamily);
+      baseStyle = baseStyle.copyWith(
+        fontFamily: fontFamily,
+        fontFamilyFallback: fontFamilyFallback,
+      );
     }
 
     // Apply the formatting and return the styled text spans

@@ -92,30 +92,41 @@ flutter_icons:
 flutter:
   uses-material-design: true
   fonts:
+    # Latin/Cyrillic/Greek (31 languages)
     - family: Sans
       fonts:
         - asset: fonts/NotoSans-Regular.ttf
-        - asset: fonts/NotoSans-Medium.ttf
-          weight: 500
-        - asset: fonts/NotoSans-SemiBold.ttf
-          weight: 600
         - asset: fonts/NotoSans-Bold.ttf
           weight: 700
+
     - family: Serif
       fonts:
         - asset: fonts/NotoSerif-Regular.ttf
         - asset: fonts/NotoSerif-Bold.ttf
           weight: 700
-    - family: SerifHebrew
-      fonts:
-        - asset: fonts/NotoSerifHebrew-Regular.ttf
-        - asset: fonts/NotoSerifHebrew-Bold.ttf
-          weight: 700
+
     - family: Mono
       fonts:
         - asset: fonts/NotoSansMono-Regular.ttf
         - asset: fonts/NotoSansMono-Bold.ttf
           weight: 700
+
+    # Hebrew (1 language: he)
+    - family: SerifHebrew
+      fonts:
+        - asset: fonts/NotoSerifHebrew-Regular.ttf
+        - asset: fonts/NotoSerifHebrew-Bold.ttf
+          weight: 700
+
+    # Arabic (2 languages: ar, ur)
+    - family: NotoSansArabic
+      fonts:
+        - asset: fonts/NotoSansArabic-Regular.ttf
+        - asset: fonts/NotoSansArabic-Bold.ttf
+          weight: 700
+
+    # CJK, Thai, Myanmar, Ethiopic, Tamil, Telugu, Malayalam use system fallback
+    # See lib/theme.dart for fontFamilyFallback configuration
 
   assets:
     - assets/ca/

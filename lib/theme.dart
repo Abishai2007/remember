@@ -131,9 +131,88 @@ class AppTheme {
     border: InputBorder.none,
   );
 
-  static final textLight =
-      Typography.blackMountainView.apply(fontFamily: 'Sans');
+  /// Font fallback chain using system fonts for comprehensive 46-language support
+  /// Covers: Latin/Cyrillic/Greek (31 langs), Hebrew (1), Arabic (2), CJK (4),
+  ///         Thai (1), Myanmar (1), Ethiopic (2), Tamil (1), Telugu (1), Malayalam (1)
+  /// Strategy: Bundle only Latin/Cyrillic/Greek/Hebrew/Arabic, use system fonts for others
+  /// Platform-specific fonts ensure fallback works even if Noto fonts unavailable
+  static const sansFallback = [
+    // CJK - System fonts (ja, ko, zh_Hans, zh_Hant)
+    // Android has Noto Sans CJK; iOS/macOS use PingFang/Hiragino; Windows uses YaHei/Gothic
+    'Noto Sans CJK JP', 'Hiragino Sans', 'Yu Gothic',           // Japanese
+    'Noto Sans CJK KR', 'Apple SD Gothic Neo', 'Malgun Gothic', // Korean
+    'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei',       // Simplified Chinese
+    'Noto Sans CJK TC', 'PingFang TC', 'Microsoft JhengHei',    // Traditional Chinese
+    // Thai, Myanmar, Ethiopic, Indic - System fonts
+    'Noto Sans Thai', 'Thonburi', 'Leelawadee UI',              // Thai (th)
+    'Noto Sans Myanmar', 'Myanmar Text',                        // Myanmar (my)
+    'Noto Sans Ethiopic', 'Kefa', 'Nyala',                      // Ethiopic (am, ti)
+    'Noto Sans Tamil', 'Tamil MN',                              // Tamil (ta)
+    'Noto Sans Telugu', 'Nirmala UI',                           // Telugu (te)
+    'Noto Sans Malayalam', 'Malayalam Sangam MN',               // Malayalam (ml)
+    // Arabic - Bundled (ar, ur)
+    'NotoSansArabic',
+  ];
 
-  static final textDark =
-      Typography.whiteMountainView.apply(fontFamily: 'Sans');
+  static const serifFallback = [
+    // CJK Serif - System fonts (ja, ko, zh_Hans, zh_Hant)
+    'Noto Serif CJK JP', 'Hiragino Mincho ProN', 'Yu Mincho',   // Japanese
+    'Noto Serif CJK KR', 'AppleMyungjo', 'Batang',              // Korean
+    'Noto Serif CJK SC', 'Songti SC', 'SimSun',                 // Simplified Chinese
+    'Noto Serif CJK TC', 'Songti TC', 'PMingLiU',               // Traditional Chinese
+    // Ethiopic Serif - System fonts (am, ti)
+    'Noto Serif Ethiopic', 'Kefa',
+    // Hebrew - Bundled (he)
+    'SerifHebrew',
+  ];
+
+  static const monoFallback = [
+    // CJK Monospace - System fonts (ja, ko, zh_Hans, zh_Hant)
+    'Noto Sans Mono CJK JP', 'Osaka-Mono', 'MS Gothic',         // Japanese
+    'Noto Sans Mono CJK KR', 'AppleGothic', 'Gulim',            // Korean
+    'Noto Sans Mono CJK SC', 'Menlo', 'Consolas',               // Simplified Chinese
+    'Noto Sans Mono CJK TC', 'Courier New',                     // Traditional Chinese
+    // Thai, Myanmar, Ethiopic, Indic - System monospace fallbacks
+    'Courier New', 'Monaco', 'Menlo', 'Consolas',               // Generic monospace
+    // Arabic - Bundled (ar, ur)
+    'NotoSansArabic',
+  ];
+
+  /// Applies font family fallback to all text styles in a TextTheme
+  static TextTheme _applyFallbackFonts(TextTheme theme, List<String> fallback) {
+    return TextTheme(
+      displayLarge: theme.displayLarge?.copyWith(fontFamilyFallback: fallback),
+      displayMedium: theme.displayMedium?.copyWith(fontFamilyFallback: fallback),
+      displaySmall: theme.displaySmall?.copyWith(fontFamilyFallback: fallback),
+      headlineLarge: theme.headlineLarge?.copyWith(fontFamilyFallback: fallback),
+      headlineMedium: theme.headlineMedium?.copyWith(fontFamilyFallback: fallback),
+      headlineSmall: theme.headlineSmall?.copyWith(fontFamilyFallback: fallback),
+      titleLarge: theme.titleLarge?.copyWith(fontFamilyFallback: fallback),
+      titleMedium: theme.titleMedium?.copyWith(fontFamilyFallback: fallback),
+      titleSmall: theme.titleSmall?.copyWith(fontFamilyFallback: fallback),
+      bodyLarge: theme.bodyLarge?.copyWith(fontFamilyFallback: fallback),
+      bodyMedium: theme.bodyMedium?.copyWith(fontFamilyFallback: fallback),
+      bodySmall: theme.bodySmall?.copyWith(fontFamilyFallback: fallback),
+      labelLarge: theme.labelLarge?.copyWith(fontFamilyFallback: fallback),
+      labelMedium: theme.labelMedium?.copyWith(fontFamilyFallback: fallback),
+      labelSmall: theme.labelSmall?.copyWith(fontFamilyFallback: fallback),
+    );
+  }
+
+  /// Returns the appropriate fallback font list for the given font family
+  static List<String> fallbackFor(String fontFamily) {
+    if (fontFamily == FontType.Serif.name || fontFamily == 'SerifHebrew') return serifFallback;
+    if (fontFamily == FontType.Mono.name) return monoFallback;
+    return sansFallback;
+  }
+
+  static final textLight = _applyFallbackFonts(
+    Typography.blackMountainView.apply(fontFamily: FontType.Sans.name),
+    sansFallback,
+  );
+
+  static final textDark = _applyFallbackFonts(
+    Typography.whiteMountainView.apply(fontFamily: FontType.Sans.name),
+    sansFallback,
+  );
 }

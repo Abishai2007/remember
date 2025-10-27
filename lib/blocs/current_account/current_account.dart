@@ -150,7 +150,7 @@ class CurrentAccount extends Cubit<Account?> {
     var family = _publisher?.fontType.name ??
         state?.fontType.name ??
         FontType.Serif.name;
-    if (language.languageCode == 'he') family += 'Hebrew';
+    if (language.languageCode == 'he' && family == FontType.Serif.name) family += 'Hebrew';
     return family;
   }
 

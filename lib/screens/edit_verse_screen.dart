@@ -329,7 +329,7 @@ class EditVerseScreenState
   List<Widget> _passageRows() {
     final currentValue = _passageKey.currentState?.value;
     var font = widget.account.fontType.name;
-    if (widget.account.language.languageCode == 'he') {
+    if (widget.account.language.languageCode == 'he' && font == FontType.Serif.name) {
       font += 'Hebrew';
     }
     return [
@@ -352,6 +352,7 @@ class EditVerseScreenState
           textDirection: widget.account.languageDirection,
           initialValue: widget.shared?.passage ?? widget.entity?.passage,
           fontFamily: font,
+          fontFamilyFallback: AppTheme.fallbackFor(font),
           validator: Validators.compose([
             Validators.required<String?>(context),
             Validators.maxLength(context, 50000),

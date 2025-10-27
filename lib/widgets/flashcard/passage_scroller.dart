@@ -100,8 +100,12 @@ class _PassageScrollerState extends State<PassageScroller> {
   }
 
   Directionality _body(CurrentAccount account, int revealLines) {
-    final p = AppTheme.dark.textTheme.bodyLarge
-        ?.copyWith(height: 1.5, fontSize: 16.0, fontFamily: account.font);
+    final p = AppTheme.dark.textTheme.bodyLarge?.copyWith(
+      height: 1.5,
+      fontSize: 16.0,
+      fontFamily: account.font,
+      fontFamilyFallback: AppTheme.fallbackFor(account.font),
+    );
 
     final lines = VerseService().lines(
         widget.run.verse,
