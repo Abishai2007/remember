@@ -166,6 +166,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
 
       if (showImageFirst && !hints.contains(FlashcardHint.image)) {
         hints.add(FlashcardHint.image);
+        _addNextAvailableHint(hints, run);  // Also add content hint
       } else if (!_addNextAvailableHint(hints, run)) {
         // All hints exhausted, show everything
         hints = defaultHints;
