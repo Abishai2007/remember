@@ -76,7 +76,7 @@ class FlashcardReference extends FlashcardLayout {
                       run: run,
                       textDirection: textDirection,
                       account: account,
-                      textShadows: textShadows(),
+                      textShadows: _textShadowsForHinting(hinting),
                     );
                   },
                 ),

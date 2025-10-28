@@ -156,7 +156,7 @@ class _PassageScrollerState extends State<PassageScroller> {
               },
             ),
             if (revealLines > 0 && revealLines < totalLines)
-              Text('...', style: p?.copyWith(height: 0.8)),
+              Text('...', style: p?.copyWith(height: 0.4)),
           ],
         ),
       ),
