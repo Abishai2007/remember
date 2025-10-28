@@ -96,8 +96,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
   /// Static to allow usage from widgets
   static bool shouldShowImageAsHint(VerseBox? box, bool discrete) {
     final account = I<CurrentAccount>();
-    return account.referenceIncluded && !account.topicPreferred &&
-           box == VerseBox.DUE && !discrete;
+    return account.referenceIncluded && !account.topicPreferred && !discrete;
   }
 
   /// Adds the next available hint to the hints set based on verse content
