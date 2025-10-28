@@ -145,7 +145,7 @@ class FlashcardReference extends FlashcardLayout {
     if (run.verse.image == null) return [];
 
     // Match _AnimatedImageBackground visibility logic
-    final isHintControlled = FlashcardBloc.shouldShowImageAsHint();
+    final isHintControlled = FlashcardBloc.shouldShowImageAsHint(run.box, run.discrete);
 
     if (isHintControlled) {
       // Only show shadows when image hint is visible
@@ -389,7 +389,7 @@ class _AnimatedImageBackgroundState extends State<_AnimatedImageBackground>
     _imageAnim = HintAnimationController(this);
 
     // Determine if image should be controlled by hints
-    _isHintControlled = FlashcardBloc.shouldShowImageAsHint();
+    _isHintControlled = FlashcardBloc.shouldShowImageAsHint(widget.run.box, widget.run.discrete);
 
     // Calculate initial visibility
     // Read from bloc.state to get current hint state, not widget.run which may be stale

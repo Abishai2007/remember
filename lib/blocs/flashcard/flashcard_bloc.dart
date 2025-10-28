@@ -94,9 +94,10 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
 
   /// Determines if image should be shown as a hint based on account settings
   /// Static to allow usage from widgets
-  static bool shouldShowImageAsHint() {
+  static bool shouldShowImageAsHint(VerseBox? box, bool discrete) {
     final account = I<CurrentAccount>();
-    return account.referenceIncluded && !account.topicPreferred;
+    return account.referenceIncluded && !account.topicPreferred &&
+           box == VerseBox.DUE && !discrete;
   }
 
   /// Adds the next available hint to the hints set based on verse content
@@ -162,7 +163,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
       var hints = {...run.hinting!};
 
       final hasImage = run.verse.image != null;
-      final showImageFirst = shouldShowImageAsHint() && hasImage;
+      final showImageFirst = shouldShowImageAsHint(run.box, run.discrete) && hasImage;
 
       if (showImageFirst && !hints.contains(FlashcardHint.image)) {
         hints.add(FlashcardHint.image);
