@@ -15,8 +15,13 @@ enum Slip { upIn, downIn, upOut, downOut, leftOut, rightOut }
 
 class FlashcardAnimator extends StatefulWidget {
   final FlashcardBloc bloc;
+  final FlashcardRun state;
 
-  const FlashcardAnimator({super.key, required this.bloc});
+  const FlashcardAnimator({
+    super.key,
+    required this.bloc,
+    required this.state,
+  });
 
   @override
   State<StatefulWidget> createState() {
@@ -49,14 +54,12 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
         vsync: this, duration: const Duration(milliseconds: 400));
     _slipController = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 400));
-    final state = widget.bloc.state;
-    if (state is FlashcardRun) {
-      if (state.reverse) _flipController.value = 1.0;
-      if (state.previous != null) {
-        _slipController
-          ..value = 1.0
-          ..reverse();
-      }
+    final state = widget.state;
+    if (state.reverse) _flipController.value = 1.0;
+    if (state.previous != null) {
+      _slipController
+        ..value = 1.0
+        ..reverse();
     }
   }
 
@@ -80,33 +83,38 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
   }
 
   Widget _buildCard() {
-    return BlocBuilder<FlashcardBloc, FlashcardState>(
-        bloc: widget.bloc,
-        builder: (ctx, state) {
-          _log.fine('$runtimeType.build for $state');
-          final run = state as FlashcardRun;
-          return Flipper(
-              animationController: _flipController,
-              front: SkippedDismisser(
-                  child: _buildFront(ctx, run, onTap: () => flip())),
-              back: !run.quizzing
-                  ? SkippedDismisser(
-                      child: _buildBack(ctx, run, onTap: () => flip()))
-                  : run.box == VerseBox.NEW
-                      ? CommittedDismisser(
-                          child: _buildBack(ctx, run, onTap: () => flip()))
-                      : ReviewedDismisser(
-                          child: _buildBack(ctx, run, onTap: () => flip())),
-              onTap: () => flip());
-        });
+    final state = widget.state;
+    _log.fine('$runtimeType.build for $state');
+
+    return Flipper(
+      animationController: _flipController,
+      front: SkippedDismisser(
+        child: _buildFront(context, state, onTap: () => flip()),
+      ),
+      back: !state.quizzing
+          ? SkippedDismisser(
+              child: _buildBack(context, state, onTap: () => flip()))
+          : state.box == VerseBox.NEW
+              ? CommittedDismisser(
+                  child: _buildBack(context, state, onTap: () => flip()))
+              : ReviewedDismisser(
+                  child: _buildBack(context, state, onTap: () => flip())),
+      onTap: () => flip(),
+    );
   }
 
   Widget _buildFront(BuildContext ctx, FlashcardRun state,
       {void Function()? onTap}) {
     return state.inverse
-        ? FlashcardPassage(run: state, onTap: onTap)
-        : FlashcardReference(
+        ? FlashcardPassage(
+            key: ValueKey('passage-${state.verse.id}'),
+            bloc: widget.bloc,
             run: state,
+            onTap: onTap)
+        : FlashcardReference(
+            key: ValueKey('reference-${state.verse.id}'),
+            run: state,
+            bloc: widget.bloc,
             onTap: onTap,
             onLongPress: hint,
             onHint: hint,
@@ -117,8 +125,16 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
   Widget _buildBack(BuildContext ctx, FlashcardRun state,
       {void Function()? onTap}) {
     return state.inverse
-        ? FlashcardReference(run: state, onTap: onTap)
-        : FlashcardPassage(run: state, onTap: onTap);
+        ? FlashcardReference(
+            key: ValueKey('reference-${state.verse.id}'),
+            run: state,
+            bloc: widget.bloc,
+            onTap: onTap)
+        : FlashcardPassage(
+            key: ValueKey('passage-${state.verse.id}'),
+            bloc: widget.bloc,
+            run: state,
+            onTap: onTap);
   }
 
   void flip() {

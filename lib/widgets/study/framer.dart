@@ -7,6 +7,7 @@ import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/blocs/study/study.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/text_service.dart';
+import 'package:remem_me/theme.dart';
 
 import '../zoom/zoom.dart';
 
@@ -158,7 +159,10 @@ class Framer {
 
   Text _text(String value, {TextStyle style = const TextStyle()}) {
     final font = I<CurrentAccount>().font;
-    return Text(value, style: style.copyWith(fontFamily: font));
+    return Text(value, style: style.copyWith(
+      fontFamily: font,
+      fontFamilyFallback: AppTheme.fallbackFor(font),
+    ));
   }
 
   @Deprecated('use blur() instead')

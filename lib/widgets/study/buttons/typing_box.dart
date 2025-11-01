@@ -238,6 +238,7 @@ class _TypingBoxState extends State<TypingBox>
                     fontSize: 18,
                     fontWeight: FontWeight.w400,
                     fontFamily: I<CurrentAccount>().font,
+                    fontFamilyFallback: AppTheme.fallbackFor(I<CurrentAccount>().font),
                   ),
                 ),
               ),

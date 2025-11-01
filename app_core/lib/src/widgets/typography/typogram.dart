@@ -24,6 +24,7 @@ class Typogram extends StatelessWidget {
   final TextAlign textAlign;
   final int? maxLines;
   final TextOverflow overflow;
+  final double? lastLineOpacity;
 
   Typogram({
     super.key,
@@ -33,6 +34,7 @@ class Typogram extends StatelessWidget {
     this.textAlign = TextAlign.start,
     this.maxLines,
     this.overflow = TextOverflow.clip,
+    this.lastLineOpacity,
   });
 
   // Constants for prefix lengths and spacing
@@ -58,7 +60,23 @@ class Typogram extends StatelessWidget {
 
     // Split text by lines to handle bullets and quotes
     final lines = text.split('\n');
-    
+
+    // --- Last Line Opacity Animation ---
+    // When lastLineOpacity is provided, we track line indices to apply opacity
+    // animation ONLY to the last revealed line. This enables line-by-line fade-in
+    // effects for flashcard reveals.
+    //
+    // Challenge: Multi-line blocks (bullets/quotes) are parsed as single units,
+    // but opacity must be applied at the widget level. Solution: When revealing
+    // the last line of a multi-line block, we split it into:
+    //   - Lines 1..(N-1): rendered as unified block (already visible)
+    //   - Line N: rendered separately with opacity wrapper (currently revealing)
+    //
+    // See _renderBlockWithAnimation() for implementation details.
+    final lastLineIndex = lastLineOpacity != null
+        ? lines.lastIndexWhere((line) => line.trim().isNotEmpty)
+        : -1;
+
     int i = 0;
     while (i < lines.length) {
       final line = lines[i];
@@ -102,8 +120,21 @@ class Typogram extends StatelessWidget {
         }
 
         // Create bullet items for each point
-        for (final bulletPoint in bulletPoints) {
-          content.add(_buildBulletItem(bulletPoint.join('\n'), baseStyle, context));
+        int currentLineIndex = i;  // Track absolute line position for opacity
+
+        for (int bulletIndex = 0; bulletIndex < bulletPoints.length; bulletIndex++) {
+          final bulletPoint = bulletPoints[bulletIndex];
+
+          // Use helper to handle split rendering logic
+          content.addAll(_renderBlockWithAnimation(
+            lines: bulletPoint,
+            currentLineIndex: currentLineIndex,
+            lastLineIdx: lastLineIndex,
+            buildUnified: (text) => _buildBulletItem(text, baseStyle, context),
+            buildContinuation: (text) => _buildBulletContinuation(text, baseStyle, context),
+          ));
+
+          currentLineIndex += bulletPoint.length;
         }
 
         i = j; // Skip the lines we've processed
@@ -134,7 +165,15 @@ class Typogram extends StatelessWidget {
           content.add(SizedBox(height: _quoteBreakSpace)); // Add paragraph break
         }
 
-        content.add(_buildQuote(quoteContent.join('\n'), baseStyle, context));
+        // Use helper to handle split rendering logic
+        content.addAll(_renderBlockWithAnimation(
+          lines: quoteContent,
+          currentLineIndex: i,
+          lastLineIdx: lastLineIndex,
+          buildUnified: (text) => _buildQuote(text, baseStyle, context),
+          buildContinuation: (text) => _buildQuoteLine(text, baseStyle, context),
+        ));
+
         i = j; // Skip the lines we've processed
       }
       // Regular text parsing
@@ -150,7 +189,13 @@ class Typogram extends StatelessWidget {
         }
         // Regular line
         else {
-          content.add(_parseText(line, baseStyle, context));
+          final textWidget = _parseText(line, baseStyle, context);
+          // Wrap with opacity if this is the last line
+          if (i == lastLineIndex) {
+            content.add(Opacity(opacity: lastLineOpacity!, child: textWidget));
+          } else {
+            content.add(textWidget);
+          }
           i++;
         }
       }
@@ -204,6 +249,58 @@ class Typogram extends StatelessWidget {
   // Special characters that need to be tracked
   static const _formatChars = {'_', '*', '#', '~', '[', ']', '\\', '>', '-', '•', '|', '{', '}'};
 
+  /// Renders a multi-line block with last-line opacity animation support.
+  ///
+  /// This helper handles the complexity of splitting multi-line blocks (bullets/quotes)
+  /// when animating the last line's opacity. The challenge is that opacity must be
+  /// applied at the widget level, but text parsing happens at the block level.
+  ///
+  /// Three rendering modes:
+  /// 1. Multi-line revealing last: Render lines 1..(N-1) unified, last line separate with opacity
+  /// 2. Single-line revealing: Wrap entire block with opacity
+  /// 3. Normal: Render entire block unified (no animation)
+  ///
+  /// Parameters:
+  /// - [lines]: The content lines of this block
+  /// - [currentLineIndex]: Absolute line position in the document (for opacity tracking)
+  /// - [lastLineIdx]: The index of the last non-empty line in the document (for opacity animation)
+  /// - [buildUnified]: Function to render all lines as a unified block
+  /// - [buildContinuation]: Function to render a single continuation line (without decoration)
+  List<Widget> _renderBlockWithAnimation({
+    required List<String> lines,
+    required int currentLineIndex,
+    required int lastLineIdx,
+    required Widget Function(String) buildUnified,
+    required Widget Function(String) buildContinuation,
+  }) {
+    final List<Widget> widgets = [];
+    final lineCount = lines.length;
+
+    // Check if revealing the last line of this multi-line block
+    if (lineCount > 1 &&
+        currentLineIndex + lineCount - 1 == lastLineIdx &&
+        lastLineOpacity != null) {
+      // Mode 1: Split - render lines 1..(N-1) unified + last line separate
+      final visibleLines = lines.sublist(0, lineCount - 1);
+      widgets.add(buildUnified(visibleLines.join('\n')));
+
+      final lastLine = lines.last;
+      widgets.add(Opacity(opacity: lastLineOpacity!, child: buildContinuation(lastLine)));
+
+    } else if (lineCount == 1 &&
+               currentLineIndex == lastLineIdx &&
+               lastLineOpacity != null) {
+      // Mode 2: Wrap - single line being revealed
+      widgets.add(Opacity(opacity: lastLineOpacity!, child: buildUnified(lines.join('\n'))));
+
+    } else {
+      // Mode 3: Normal - all visible or not being revealed
+      widgets.add(buildUnified(lines.join('\n')));
+    }
+
+    return widgets;
+  }
+
   // Build a bulleted list item
   Widget _buildBulletItem(String text, TextStyle baseStyle, BuildContext context) {
     // Split the text back into lines to preserve formatting
@@ -251,7 +348,45 @@ class Typogram extends StatelessWidget {
     );
   }
 
-  // Build a quote
+  // Build a bullet continuation line (without bullet marker, just indented)
+  Widget _buildBulletContinuation(String text, TextStyle baseStyle, BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 2, left: 8 + 8), // Match bullet item's left margin (marker + spacing)
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: _parseText(text, baseStyle, context),
+      ),
+    );
+  }
+
+  // Build a single quote line (with vertical bar decoration)
+  Widget _buildQuoteLine(String text, TextStyle baseStyle, BuildContext context) {
+    final color = quoteColor ?? baseStyle.color?.withValues(alpha: 0.64) ?? Colors.grey.withValues(alpha: 0.64);
+
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            width: 3,
+            margin: const EdgeInsets.only(right: 8, top: 2, bottom: 2),
+            decoration: BoxDecoration(
+              color: baseStyle.color?.withValues(alpha: 0.38) ?? Colors.grey.withValues(alpha: 0.38),
+              borderRadius: BorderRadius.circular(1),
+            ),
+          ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 2),
+              child: _parseText(text, baseStyle.copyWith(color: color), context),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Build a quote (multi-line unified block)
   Widget _buildQuote(String text, TextStyle baseStyle, BuildContext context) {
     final color = quoteColor ?? baseStyle.color?.withValues(alpha: 0.64) ?? Colors.grey.withValues(alpha: 0.64);
 

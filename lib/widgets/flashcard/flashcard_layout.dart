@@ -74,22 +74,6 @@ abstract class FlashcardLayout extends StatelessWidget {
     );
   }
 
-  Widget imageBackground() {
-    // Use optimized background for non-blurred images
-    // Use same container structure as blurred to ensure consistent dimensions
-    return OptimizedBackgroundImage(
-      key: ValueKey('regular_${run.verse.image}'),
-      imageUrl: run.verse.image!,
-      isBlurred: false,
-      fit: BoxFit.cover,
-      placeholderColor: run.verse.color ?? AppColor.base,
-    );
-  }
-
-  Widget defaultBackground() {
-    return levelBackground();
-  }
-
   List<Shadow> textShadows() {
     return run.verse.image != null
         ? [

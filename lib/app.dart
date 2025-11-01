@@ -126,6 +126,12 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       DateService().updateToday();
       if (!kIsWeb) {
         RatingService().countDownToRating();
+
+        // Check for deep links when app resumes (iOS only - Android uses onNewIntent)
+        if (Platform.isIOS) {
+          _checkForDeepLinkLaunch();
+        }
+
         if (I<AuthBloc>().state is AccessRemote) {
           final replState = I<ReplicationBloc>().state;
           if (replState is ReplicationSuccess) {
@@ -153,12 +159,14 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!kIsWeb && Platform.isAndroid) {
+    if (!kIsWeb) {
       _checkForDeepLinkLaunch();
-      HomeWidget.widgetClicked.listen((uri) {
-        _log.fine('_AppState.widgetClicked $uri');
-        _launchedFromWidget(uri);
-      });
+      if (Platform.isAndroid) {
+        HomeWidget.widgetClicked.listen((uri) {
+          _log.fine('_AppState.widgetClicked $uri');
+          _launchedFromWidget(uri);
+        });
+      }
     }
   }
 
@@ -177,7 +185,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
 
   void _checkForDeepLinkLaunch() {
     DeepLinkHandler.initiallyLaunchedFromDeepLink().then((uri) {
-      _log.fine('_AppState.initiallyLaunchedFromHomeWidget $uri');
+      _log.fine('_AppState.initiallyLaunchedFromDeepLink $uri');
       _launchedFromDeepLink(uri);
     });
   }
