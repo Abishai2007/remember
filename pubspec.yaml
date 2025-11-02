@@ -1,6 +1,6 @@
 name: remem_me
 description: Open Source client for the popular Bible memory app Remember Me
-version: 6.7.20+1617
+version: 6.7.20+1619
 publish_to: none
 
 environment:
@@ -96,18 +96,30 @@ flutter:
     - family: Sans
       fonts:
         - asset: fonts/NotoSans-Regular.ttf
+        - asset: fonts/NotoSans-Medium.ttf
+          weight: 500
+        - asset: fonts/NotoSans-SemiBold.ttf
+          weight: 600
         - asset: fonts/NotoSans-Bold.ttf
           weight: 700
 
     - family: Serif
       fonts:
         - asset: fonts/NotoSerif-Regular.ttf
+        - asset: fonts/NotoSerif-Medium.ttf
+          weight: 500
+        - asset: fonts/NotoSerif-SemiBold.ttf
+          weight: 600
         - asset: fonts/NotoSerif-Bold.ttf
           weight: 700
 
     - family: Mono
       fonts:
         - asset: fonts/NotoSansMono-Regular.ttf
+        - asset: fonts/NotoSansMono-Medium.ttf
+          weight: 500
+        - asset: fonts/NotoSansMono-SemiBold.ttf
+          weight: 600
         - asset: fonts/NotoSansMono-Bold.ttf
           weight: 700
 
@@ -115,6 +127,10 @@ flutter:
     - family: SerifHebrew
       fonts:
         - asset: fonts/NotoSerifHebrew-Regular.ttf
+        - asset: fonts/NotoSerifHebrew-Medium.ttf
+          weight: 500
+        - asset: fonts/NotoSerifHebrew-SemiBold.ttf
+          weight: 600
         - asset: fonts/NotoSerifHebrew-Bold.ttf
           weight: 700
 
@@ -122,6 +138,10 @@ flutter:
     - family: NotoSansArabic
       fonts:
         - asset: fonts/NotoSansArabic-Regular.ttf
+        - asset: fonts/NotoSansArabic-Medium.ttf
+          weight: 500
+        - asset: fonts/NotoSansArabic-SemiBold.ttf
+          weight: 600
         - asset: fonts/NotoSansArabic-Bold.ttf
           weight: 700
 
