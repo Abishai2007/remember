@@ -253,7 +253,7 @@ class TtsService {
 
     try {
       await _ensureEngineReady();
-      if (locale.languageCode == 'he') text = TextService().removeVowels(text);
+      if (locale.languageCode == 'he') text = TextUtil.removeVowels(text);
       _isStopRequested = false;
       await _configureEngine();
       await _updateVoice(locale);

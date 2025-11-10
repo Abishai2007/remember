@@ -187,9 +187,27 @@ class TextService {
   }
 
   bool startsWith(String? word, String letters) {
-    return letters.isNotEmpty &&
-        removeDiacritics(stripPunctuation(word!).toLowerCase())
-            .startsWith(removeDiacritics(letters.toLowerCase()));
+    if (letters.isEmpty) return false;
+
+    // Normalize both strings: strip punctuation and lowercase
+    final normalizedWord = stripPunctuation(word!).toLowerCase();
+    final normalizedLetters = letters.toLowerCase();
+
+    // Apply language-aware diacritic removal
+    final String cleanWord;
+    final String cleanLetters;
+
+    if (languageCode == 'el') {
+      // Greek: use Greek polytonic diacritic removal
+      cleanWord = TextUtil.removeGreekDiacritics(normalizedWord);
+      cleanLetters = TextUtil.removeGreekDiacritics(normalizedLetters);
+    } else {
+      // Other languages: use standard Latin diacritic removal
+      cleanWord = removeDiacritics(normalizedWord);
+      cleanLetters = removeDiacritics(normalizedLetters);
+    }
+
+    return cleanWord.startsWith(cleanLetters);
   }
 
   /// Returns the beginning of the given text.
@@ -395,20 +413,6 @@ class TextService {
       i++;
     }
     return i;
-  }
-
-  /// Removes Hebrew vowel points (niqqud) from the given string.
-  ///
-  /// This method uses a regular expression to match and remove
-  /// Hebrew vowel points, which are Unicode characters in the range
-  /// U+0591 to U+05C7.
-  ///
-  /// Example:
-  /// ```dart
-  /// removeVowels("שָׁלוֹם"); // Returns: "שלום"
-  /// ```
-  String removeVowels(String s) {
-    return s.replaceAll(RegExp(r'[\u0591-\u05C7]'), '');
   }
 
   /// Wraps the differences between the original and extended strings in square brackets.
