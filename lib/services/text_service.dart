@@ -186,11 +186,11 @@ class TextService {
             count + line.fold(0, ((count, mark) => mark ? count + 1 : count)));
   }
 
-  bool startsWith(String? word, String letters) {
+  bool startsWith(String word, String letters) {
     if (letters.isEmpty) return false;
 
     // Normalize both strings: strip punctuation and lowercase
-    final normalizedWord = stripPunctuation(word!).toLowerCase();
+    final normalizedWord = stripPunctuation(word).toLowerCase();
     final normalizedLetters = letters.toLowerCase();
 
     // Apply language-aware diacritic removal
