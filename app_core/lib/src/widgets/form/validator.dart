@@ -15,21 +15,37 @@ abstract class Validators {
           ? L10n.of(ctx).t8('Validator.required')
           : null;
 
-  static Validator<String?> email(BuildContext ctx) => (String? val) =>
-      val!.isEmpty || _emailPattern.hasMatch(val) ? null : L10n.of(ctx).t8('Validator.email');
+  static Validator<String?> email(BuildContext ctx) => (String? val) {
+    final trimmed = val?.trim();
+    if (trimmed == null || trimmed.isEmpty) return null;
+    return _emailPattern.hasMatch(trimmed)
+        ? null
+        : L10n.of(ctx).t8('Validator.email');
+  };
 
-  static Validator<String?> url(BuildContext ctx) => (String? val) =>
-      val!.isEmpty || _urlPattern.hasMatch(val) ? null : L10n.of(ctx).t8('Validator.url');
+  static Validator<String?> url(BuildContext ctx) => (String? val) {
+    final trimmed = val?.trim();
+    if (trimmed == null || trimmed.isEmpty) return null;
+    return _urlPattern.hasMatch(trimmed)
+        ? null
+        : L10n.of(ctx).t8('Validator.url');
+  };
 
   static Validator<String?> minLength(BuildContext ctx, int? min) =>
-      (String? val) => min != null && val!.length < min
-          ? L10n.of(ctx).t8('Validator.minLength', [min.toString()])
-          : null;
+      (String? val) {
+        if (min == null || val == null) return null;
+        return val.length < min
+            ? L10n.of(ctx).t8('Validator.minLength', [min.toString()])
+            : null;
+      };
 
   static Validator<String?> maxLength(BuildContext ctx, int max) =>
-      (String? val) => val!.length > max
-          ? L10n.of(ctx).t8('Validator.maxLength', [max.toString()])
-          : null;
+      (String? val) {
+        if (val == null) return null;
+        return val.length > max
+            ? L10n.of(ctx).t8('Validator.maxLength', [max.toString()])
+            : null;
+      };
 
   static Validator<int?> minimum(BuildContext ctx, int min) =>
       (int? val) => val != null && val < min

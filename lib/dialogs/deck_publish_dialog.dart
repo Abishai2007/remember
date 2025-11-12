@@ -139,7 +139,7 @@ class _DeckPublishDialogState
             Validators.error<String?>(errors['website'], _website),
             Validators.maxLength(ctx, 500)
           ]),
-          onSaved: (value) => _website = value,
+          onSaved: (value) => _website = value?.trim(),
           onFieldSubmitted: (_) => saveForm(),
         ),
         SizedBox(height: spacing),
