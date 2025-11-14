@@ -121,7 +121,7 @@ class _TypingBoxState extends State<TypingBox>
         .map(_keyboardTypeFromStudyState)
         .where((keyboardType) => _keyboardType != keyboardType)
         .listen((keyboardType) {
-      if (!(I<Settings>().getBool(Settings.STUDY_DICTATION_ON) ?? true)) {
+      if (!(I<Settings>().getBool(Settings.STUDY_DICTATION_ON) ?? false)) {
         _updateKeyboardType(keyboardType);
       }
     });
@@ -129,7 +129,7 @@ class _TypingBoxState extends State<TypingBox>
 
   Function() _listenKeyboardTypeBySetting() {
     return () {
-      if ((I<Settings>().getBool(Settings.STUDY_DICTATION_ON) ?? true)) {
+      if ((I<Settings>().getBool(Settings.STUDY_DICTATION_ON) ?? false)) {
         if (_keyboardType != _KEYBOARD_TEXT) {
           _updateKeyboardType(_KEYBOARD_TEXT);
         }
@@ -251,7 +251,7 @@ class _TypingBoxState extends State<TypingBox>
 
   Widget _listener(BuildContext ctx) {
     bool isDictationOn =
-        Settings().getBool(Settings.STUDY_DICTATION_ON) ?? true;
+        Settings().getBool(Settings.STUDY_DICTATION_ON) ?? false;
     return Opacity(
         opacity: 0.0,
         child: TextField(
