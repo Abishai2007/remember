@@ -9,17 +9,47 @@ import workmanager_apple
   private var deepLink: String?
   private var methodChannel: FlutterMethodChannel?
 
+  // Flutter 3.38+ required: Initialize plugins and method channels via implicit engine delegate
+  func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+    // Register plugins with the new implicit engine pattern
+    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+
+    // Set up MethodChannel using the engine bridge messenger
+    methodChannel = FlutterMethodChannel(
+      name: "me.remem.web",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    )
+
+    methodChannel?.setMethodCallHandler { [weak self] (call, result) in
+      guard let self = self else {
+        result(FlutterError(code: "UNAVAILABLE", message: "AppDelegate not available", details: nil))
+        return
+      }
+
+      switch call.method {
+      case "initiallyLaunchedFromDeepLink":
+        NSLog("iOS: MethodChannel returning deepLink: \(self.deepLink ?? "nil")")
+        result(self.deepLink)
+        self.deepLink = nil
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+
+    NSLog("iOS: MethodChannel configured successfully via FlutterImplicitEngineDelegate")
+  }
+
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
-    GeneratedPluginRegistrant.register(with: self)
-    
+    // Note: Plugin registration moved to didInitializeImplicitFlutterEngine (Flutter 3.38+ pattern)
+
     // Configure background fetch for widget updates (2 hour interval)
     // This ensures updates happen between 2am-4am without excessive battery usage
     // DISABLED: Widget functionality is not yet enabled
     // application.setMinimumBackgroundFetchInterval(TimeInterval(60 * 120))
-    
+
     // Register WorkManager plugin callback for background isolate
     // DISABLED: WorkManager is only used for widget functionality which is currently disabled
     // Re-enable this when iOS widgets are implemented
@@ -28,7 +58,7 @@ import workmanager_apple
       GeneratedPluginRegistrant.register(with: registry)
     }
     */
-    
+
     // Register HomeWidget background worker for iOS 17+ (if available)
     // DISABLED: Widget functionality is not yet enabled
     /*
@@ -38,46 +68,12 @@ import workmanager_apple
       }
     }
     */
-    
+
     if #available(iOS 10.0, *) {  // for flutter_local_notifications
       UNUserNotificationCenter.current().delegate = self as? UNUserNotificationCenterDelegate
     }
 
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
-  }
-
-  // Called when Flutter engine is initialized (UISceneDelegate migration)
-  // This replaces the previous MethodChannel setup in didFinishLaunchingWithOptions
-  func didInitializeImplicitFlutterEngine(_ engine: FlutterEngine) {
-    // GeneratedPluginRegistrant is already called by Flutter, no need to call again
-
-    // Set up MethodChannel - this matches Android's configureFlutterEngine pattern
-    if let controller = engine.viewController as? FlutterViewController {
-      methodChannel = FlutterMethodChannel(
-        name: "me.remem.web",
-        binaryMessenger: controller.binaryMessenger
-      )
-
-      methodChannel?.setMethodCallHandler { [weak self] (call, result) in
-        guard let self = self else {
-          result(FlutterError(code: "UNAVAILABLE", message: "AppDelegate not available", details: nil))
-          return
-        }
-
-        switch call.method {
-        case "initiallyLaunchedFromDeepLink":
-          NSLog("iOS: MethodChannel returning deepLink: \(self.deepLink ?? "nil")")
-          result(self.deepLink)
-          self.deepLink = nil
-        default:
-          result(FlutterMethodNotImplemented)
-        }
-      }
-
-      NSLog("iOS: MethodChannel configured successfully")
-    } else {
-      NSLog("iOS: ERROR - FlutterViewController not available - MethodChannel NOT configured")
-    }
   }
 
   // Handle universal links (matches Android's handleIntent for ACTION_VIEW)
