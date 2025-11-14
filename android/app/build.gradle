@@ -25,6 +25,8 @@ if (flutterVersionName == null) {
 android {
     namespace 'me.remem.app'
     compileSdk 36
+    // Required by integration_test plugin for compatibility
+    ndkVersion = "28.2.13676358"
 
     buildFeatures {
         viewBinding true

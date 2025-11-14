@@ -4,7 +4,7 @@ import workmanager_apple
 // import home_widget  // Disabled until widget feature is enabled
 
 @main
-@objc class AppDelegate: FlutterAppDelegate {
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   // Deep link storage (matches Android pattern)
   private var deepLink: String?
   private var methodChannel: FlutterMethodChannel?
@@ -43,11 +43,16 @@ import workmanager_apple
       UNUserNotificationCenter.current().delegate = self as? UNUserNotificationCenterDelegate
     }
 
-    let result = super.application(application, didFinishLaunchingWithOptions: launchOptions)
+    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
 
-    // Set up MethodChannel after super call when FlutterEngine is ready
-    // This matches Android's configureFlutterEngine pattern
-    if let controller = window?.rootViewController as? FlutterViewController {
+  // Called when Flutter engine is initialized (UISceneDelegate migration)
+  // This replaces the previous MethodChannel setup in didFinishLaunchingWithOptions
+  func didInitializeImplicitFlutterEngine(_ engine: FlutterEngine) {
+    // GeneratedPluginRegistrant is already called by Flutter, no need to call again
+
+    // Set up MethodChannel - this matches Android's configureFlutterEngine pattern
+    if let controller = engine.viewController as? FlutterViewController {
       methodChannel = FlutterMethodChannel(
         name: "me.remem.web",
         binaryMessenger: controller.binaryMessenger
@@ -73,8 +78,6 @@ import workmanager_apple
     } else {
       NSLog("iOS: ERROR - FlutterViewController not available - MethodChannel NOT configured")
     }
-
-    return result
   }
 
   // Handle universal links (matches Android's handleIntent for ACTION_VIEW)
