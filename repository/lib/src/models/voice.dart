@@ -24,6 +24,8 @@ class Voice extends Equatable {
       name: parts[0],
       idiom: parts[1],
       identifier: parts.length > 2 && parts[2].isNotEmpty ? parts[2] : null,
+      quality: parts.length > 3 && parts[3].isNotEmpty ? parts[3] : null,
+      gender: parts.length > 4 && parts[4].isNotEmpty ? parts[4] : null,
     );
   }
 
@@ -183,11 +185,15 @@ class Voice extends Equatable {
 
   @override
   String toString() {
-    // Include identifier for unique voice identification
-    if (identifier != null && identifier!.isNotEmpty) {
-      return '$name | $idiom | $identifier';
-    }
-    return '$name | $idiom';
+    // Serialize all fields to preserve voice properties across save/load
+    final parts = [
+      name,
+      idiom,
+      identifier ?? '',
+      quality ?? '',
+      gender ?? '',
+    ];
+    return parts.join(' | ');
   }
 
   @override
