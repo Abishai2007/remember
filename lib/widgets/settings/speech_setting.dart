@@ -7,7 +7,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/services/tts_service.dart';
-import 'package:remem_me/util/build_context.dart';
 import 'package:remem_me/widgets/settings/setting_number.dart';
 import 'package:remem_me/widgets/settings/voice_selector.dart';
 import 'package:repository/repository.dart';
@@ -109,11 +108,42 @@ class _SpeechSettingFormState extends State<SpeechSettingForm> {
       builder: (context, snapshot) {
         final currentVoice = _settings.getVoice(locale) ?? snapshot.data;
 
+        // Calculate display text with numbering for duplicates
+        // Uses same algorithm as voice_selector.dart to ensure consistent numbering
+        String displayText = t8('Setting.speech.voice.empty');
+        if (currentVoice != null) {
+          final voices = I<TtsService>().voices.toList();
+
+          final duplicateCount = voices
+              .where((v) => v.displayName == currentVoice.displayName)
+              .length;
+
+          displayText = currentVoice.displayName;
+
+          // Add numbering if there are duplicates
+          if (duplicateCount > 1) {
+            // Find the voice in the full list
+            final voiceIndex = voices.indexWhere(
+              (v) => v.identifier == currentVoice.identifier &&
+                     v.displayName == currentVoice.displayName
+            );
+
+            if (voiceIndex >= 0) {
+              // Count duplicates encountered up to this position (matching voice_selector logic)
+              final voiceNumber = voices
+                  .take(voiceIndex + 1)
+                  .where((v) => v.displayName == currentVoice.displayName)
+                  .length;
+              displayText = '${currentVoice.displayName} #$voiceNumber';
+            }
+          }
+        }
+
         return ListTile(
           leading: Icon(iconData),
           title: Text("${t8('Setting.speech.voice')} $sectionName"),
           subtitle: Text(
-            currentVoice?.displayName ?? t8('Setting.speech.voice.empty'),
+            displayText,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Colors.grey[600],
             ),

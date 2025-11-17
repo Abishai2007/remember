@@ -40,6 +40,7 @@ class TtsService {
   Completer<FlutterTts>? _ttsCompleter;
   String _currentEngine = '';
   bool _isStopRequested = false;
+  bool _isPreviewMode = false;  // Track if current utterance is a preview
   String? _key;
   final completeHandlers = <MapEntry<String, Function>>[];
   final cancelHandlers = <MapEntry<String, Function>>[];
@@ -136,6 +137,12 @@ class TtsService {
   Future<void> _setupEventHandlers() async {
     final ttsInstance = await tts;
     ttsInstance.setCompletionHandler(() {
+      // Ignore preview utterance completions to avoid interfering with main TTS state
+      if (_isPreviewMode) {
+        _isPreviewMode = false;  // Reset preview mode
+        return;
+      }
+
       I<TranscriptionCubit>().clear(TranscriptionMode.caption);
       if (_isStopRequested) {
         _notify(cancelHandlers);
@@ -330,18 +337,21 @@ class TtsService {
     }
   }
 
-  /// Speak text with current settings (used for voice preview)
-  Future<void> speak(String text) async {
+  /// Speak text for voice preview (isolated from main TTS state)
+  /// This method sets preview mode to prevent interfering with paused/playing state
+  Future<void> speakPreview(String text) async {
     if (!_basicInitComplete) {
-      _log.warning('speak called but TTS not initialized. Speak skipped.');
+      _log.warning('speakPreview called but TTS not initialized. Preview skipped.');
       return;
     }
 
     try {
       final ttsInstance = await tts;
+      _isPreviewMode = true;  // Mark as preview to isolate from main TTS
       await ttsInstance.speak(text);
     } catch (e) {
-      _log.warning('Failed to speak: $e');
+      _log.warning('Failed to speak preview: $e');
+      _isPreviewMode = false;  // Reset on error
     }
   }
 

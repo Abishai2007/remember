@@ -87,9 +87,9 @@ class _VoiceSelectorState extends State<VoiceSelector> {
       // Get sample text for the locale
       final sampleText = _getSampleText(widget.locale);
 
-      // Temporarily set and speak with this voice
+      // Set voice and speak using preview mode (won't affect paused/playing state)
       await ttsService.setVoice(voice);
-      await ttsService.speak(sampleText);
+      await ttsService.speakPreview(sampleText);
     } catch (e) {
       // Silently handle preview errors
     }
@@ -274,9 +274,29 @@ class _VoiceSelectorState extends State<VoiceSelector> {
                                 ),
                               ),
 
-                              // Voice items
+                              // Voice items with numbering for duplicates
                               if (isExpanded)
-                                ...voices.map((voice) => _buildVoiceItem(voice)),
+                                ...voices.asMap().entries.map((entry) {
+                                  final index = entry.key;
+                                  final voice = entry.value;
+
+                                  // Count duplicates with same display name
+                                  final duplicateCount = voices
+                                      .where((v) => v.displayName == voice.displayName)
+                                      .length;
+                                  final needsNumbering = duplicateCount > 1;
+
+                                  // Calculate this voice's number among duplicates
+                                  int voiceNumber = 1;
+                                  if (needsNumbering) {
+                                    voiceNumber = voices
+                                            .take(index + 1)
+                                            .where((v) => v.displayName == voice.displayName)
+                                            .length;
+                                  }
+
+                                  return _buildVoiceItem(voice, needsNumbering ? voiceNumber : null);
+                                }),
                             ],
                           );
                         },
@@ -289,8 +309,12 @@ class _VoiceSelectorState extends State<VoiceSelector> {
     );
   }
 
-  Widget _buildVoiceItem(Voice voice) {
+  Widget _buildVoiceItem(Voice voice, int? number) {
     final isSelected = _selectedVoice == voice;
+    final displayName = number != null
+        ? '${voice.displayName} #$number'
+        : voice.displayName;
+    final metadata = voice.metadataString;
 
     return ListTile(
       leading: Radio<Voice>(
@@ -304,13 +328,13 @@ class _VoiceSelectorState extends State<VoiceSelector> {
         },
       ),
       title: Text(
-        voice.displayName,
+        displayName,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
       ),
-      subtitle: voice.qualityDisplay != null
+      subtitle: metadata.isNotEmpty
           ? Text(
-              voice.qualityDisplay!,
+              metadata,
               style: TextStyle(
                 fontSize: 12,
                 color: Colors.grey[600],
