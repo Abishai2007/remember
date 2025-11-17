@@ -9,6 +9,7 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/services/tts_service.dart';
 import 'package:remem_me/util/build_context.dart';
 import 'package:remem_me/widgets/settings/setting_number.dart';
+import 'package:remem_me/widgets/settings/voice_selector.dart';
 import 'package:repository/repository.dart';
 
 import '../../models/models.dart';
@@ -100,44 +101,51 @@ class _SpeechSettingFormState extends State<SpeechSettingForm> {
 
   Widget _buildVoice(BuildContext ctx, Locale locale,
       {String? l10nKey, required IconData iconData}) {
-    final List<DropdownMenuEntry<Voice>> entries = I<TtsService>()
-        .voices
-        .map(
-            (voice) => DropdownMenuEntry(value: voice, label: voice.toString()))
-        .toList();
     final t8 = L10n.of(context).t8;
     final sectionName = l10nKey != null ? '(${t8(l10nKey)}) ' : '';
-    final localeName = localeNameOf(ctx, locale.toString());
-    return Row(children: [
-      Tooltip(
-          message: "${t8('Setting.speech.voice')} $sectionName- $localeName",
-          child: Icon(iconData)),
-      SizedBox(width: 20.0),
-      Expanded(
-          child: FutureBuilder(
-        future: I<TtsService>().defaultVoice(locale),
-        builder: (context, snapshot) {
-          return DropdownMenu<Voice>(
-            hintText: t8('Setting.speech.voice.empty'),
-            expandedInsets: EdgeInsets.zero,
-            textStyle: TextStyle(overflow: TextOverflow.ellipsis),
-            inputDecorationTheme: InputDecorationTheme(
-              border: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
+
+    return FutureBuilder(
+      future: I<TtsService>().defaultVoice(locale),
+      builder: (context, snapshot) {
+        final currentVoice = _settings.getVoice(locale) ?? snapshot.data;
+
+        return ListTile(
+          leading: Icon(iconData),
+          title: Text("${t8('Setting.speech.voice')} $sectionName"),
+          subtitle: Text(
+            currentVoice?.displayName ?? t8('Setting.speech.voice.empty'),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Colors.grey[600],
             ),
-            initialSelection: _settings.getVoice(locale) ?? snapshot.data,
-            dropdownMenuEntries: entries,
-            onSelected: (result) async {
-              if (result != null) {
-                await _settings.putVoice(locale, result);
-                setState(() {});
-              }
-            },
-          );
-        },
-      )),
-    ]);
+          ),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () async {
+            final voices = I<TtsService>().voices.toList();
+            if (voices.isEmpty) {
+              // Show message that no voices are available
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(t8('Setting.speech.voice.empty')),
+                ),
+              );
+              return;
+            }
+
+            final selected = await showVoiceSelector(
+              context: context,
+              locale: locale,
+              currentVoice: currentVoice,
+              voices: voices,
+            );
+
+            if (selected != null) {
+              await _settings.putVoice(locale, selected);
+              setState(() {});
+            }
+          },
+        );
+      },
+    );
   }
 
   Widget _buildSpeed() {

@@ -197,8 +197,11 @@ class TtsService {
               .map((item) => Voice(
                     name: item['name']!,
                     idiom: item['locale']!,
+                    quality: item['quality'] as String?,      // Capture quality if available
+                    gender: item['gender'] as String?,        // Capture gender if available
+                    identifier: item['identifier'] as String?, // Capture identifier if available
                   ))
-              .sorted((a, b) => a.idiom.compareTo(b.name) != 0
+              .sorted((a, b) => a.idiom.compareTo(b.idiom) != 0
                   ? a.idiom.compareTo(b.idiom)
                   : a.name.compareTo(b.name))
               .toList();
@@ -312,12 +315,42 @@ class TtsService {
     }
   }
 
+  /// Set a specific voice (used for voice preview and selection)
+  Future<void> setVoice(Voice voice) async {
+    if (!_basicInitComplete) {
+      _log.warning('setVoice called but TTS not initialized. Voice update skipped.');
+      return;
+    }
+
+    try {
+      final ttsInstance = await tts;
+      await ttsInstance.setVoice({'name': voice.name, 'locale': voice.idiom});
+    } catch (e) {
+      _log.warning('Failed to set voice: $e');
+    }
+  }
+
+  /// Speak text with current settings (used for voice preview)
+  Future<void> speak(String text) async {
+    if (!_basicInitComplete) {
+      _log.warning('speak called but TTS not initialized. Speak skipped.');
+      return;
+    }
+
+    try {
+      final ttsInstance = await tts;
+      await ttsInstance.speak(text);
+    } catch (e) {
+      _log.warning('Failed to speak: $e');
+    }
+  }
+
   Future<void> _updateVoice(Locale locale) async {
     if (!_basicInitComplete) {
       _log.warning('_updateVoice called but TTS not initialized. Voice update skipped.');
       return;
     }
-    
+
     try {
       final ttsInstance = await tts;
       if (isVoiceSelectable && _voices.isNotEmpty) {
@@ -399,9 +432,8 @@ class TtsService {
   }
 
   bool get isVoiceSelectable {
-    return kIsWeb &&
-        [TargetPlatform.windows, TargetPlatform.macOS]
-            .contains(defaultTargetPlatform);
+    // Voice selection is available on all platforms
+    return true;
   }
 
   Future<Voice?> defaultVoice(Locale locale) async {
