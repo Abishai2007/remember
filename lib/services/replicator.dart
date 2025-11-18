@@ -23,13 +23,23 @@ class Replicator<E extends Entity, T extends E> {
     if (entityType == AccountEntity) {
       final queue = I<Queues>().get(entityType);
       for (var id in queue) {
-        entities.add((await hiveRepo.read(id))!);
+        final entity = await hiveRepo.read(id);
+        if (entity != null) {
+          entities.add(entity);
+        } else {
+          _log.warning('Entity $id in queue but not found in Hive, skipping');
+        }
       }
     } else {
       for (var account in accounts) {
         final queue = I<Queues>().get(entityType, accountId: account.id);
         for (var id in queue) {
-          entities.add((await hiveRepo.read(id, accountId: account.id))!);
+          final entity = await hiveRepo.read(id, accountId: account.id);
+          if (entity != null) {
+            entities.add(entity);
+          } else {
+            _log.warning('Entity $id in queue for account ${account.id} but not found in Hive, skipping');
+          }
         }
       }
     }
