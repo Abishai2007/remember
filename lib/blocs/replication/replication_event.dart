@@ -15,24 +15,17 @@ abstract class ReplicationEvent extends Equatable {
 }
 
 /// Event to queue local changes for push to the remote server.
-/// 
+///
 /// This is a send-only operation that doesn't pull updates from the server.
-/// Typically used when local data modifications need to be synchronized.
-/// 
-/// The [onComplete] callback is executed after the operation completes
-/// (regardless of success/failure) to reset any pending replication flags.
-/// 
+/// Triggered automatically after entity updates via debounced callback to
+/// efficiently coalesce multiple rapid changes into a single replication cycle.
+///
 /// Example usage:
 /// ```dart
-/// bloc.add(RplQueued(onComplete: () => setState(() => _isPending = false)));
+/// bloc.add(RplQueued());
 /// ```
 class RplQueued extends ReplicationEvent {
-  final void Function()? onComplete;
-  
-  const RplQueued({this.onComplete});
-  
-  @override
-  List<Object?> get props => [onComplete];
+  const RplQueued();
 }
 
 /// Event to start a complete bidirectional synchronization.

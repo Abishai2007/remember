@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:app_core/app_core.dart';
@@ -215,15 +216,13 @@ void registerRepositoriesWeb() {
 }
 
 void registerRepositoriesMobile() {
-  bool replicationInProgress = false;
+  Timer? _debounceTimer;
+
   onUpdate() {
-    if (!replicationInProgress) {
-      replicationInProgress = true;
-      I<ReplicationBloc>().add(RplQueued(onComplete: () {
-        replicationInProgress = false;
-      }));
-    }
-    // Subsequent calls while replication in progress are silently ignored
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(TimeoutConstants.replicationDebounce, () {
+      I<ReplicationBloc>().add(RplQueued());
+    });
   }
 
   I.registerSingleton<EntitiesRepository<AccountEntity>>(
