@@ -58,15 +58,13 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
   }
 
   /// Handles push-only operations to send local changes to the remote server.
-  /// 
+  ///
   /// This operation only sends data and doesn't pull updates from the server.
-  /// Typically triggered when local data changes need to be synchronized.
-  /// 
+  /// Triggered automatically after entity updates via debounced callback to
+  /// efficiently coalesce multiple rapid changes into a single replication cycle.
+  ///
   /// On success: transitions to [ReplicationSuccess]
   /// On failure: transitions to [ReplicationDirty] to indicate retry needed
-  /// 
-  /// The [event.onComplete] callback is always called regardless of outcome
-  /// to reset any pending replication flags.
   Stream<ReplicationState> mapQueuedToState(RplQueued event) async* {
     try {
       yield ReplicationInProgress();
@@ -75,9 +73,6 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
     } on MessageException catch (e) {
       _log.fine(e.messages['messages']!.join('\n'));
       yield ReplicationDirty();
-    } finally {
-      // Reset the replication flag regardless of success or failure
-      event.onComplete?.call();
     }
   }
 
