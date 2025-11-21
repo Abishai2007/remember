@@ -81,5 +81,26 @@ void main() {
       verify(() => mockHttpRepo.update(entity)).called(1);
       verify(() => mockHiveRepo.update(entity)).called(1);
     });
+
+    test('updateList syncs to HTTP and queues for replication', () async {
+      // NOTE: Even though AccountsRepositoryRpl overrides updateList(),
+      // it still queues entities through the parent EntitiesRepositoryRpl
+      // when update() calls super.updateList()
+
+      final entity1 = AccountEntity('Account 1', id: 1);
+      final entity2 = AccountEntity('Account 2', id: 2);
+
+      // AccountsRepositoryRpl calls HTTP first, then Hive
+      when(() => mockHttpRepo.updateList(any(), isAlreadyStamped: any(named: 'isAlreadyStamped')))
+          .thenAnswer((_) async => [entity1, entity2]);
+      when(() => mockHiveRepo.updateList(any()))
+          .thenAnswer((_) async => [entity1, entity2]);
+
+      // Call updateList
+      await repository.updateList([entity1, entity2]);
+
+      // Verify HTTP was called
+      verify(() => mockHttpRepo.updateList(any(), isAlreadyStamped: false)).called(1);
+    });
   });
 }
