@@ -108,35 +108,10 @@ class _SpeechSettingFormState extends State<SpeechSettingForm> {
       builder: (context, snapshot) {
         final currentVoice = _settings.getVoice(locale) ?? snapshot.data;
 
-        // Calculate display text with numbering for duplicates
-        // Uses same algorithm as voice_selector.dart to ensure consistent numbering
+        // Display voice with format: "label - displayName" (e.g., "Monica - Spanish (Spain)")
         String displayText = t8('Setting.speech.voice.empty');
         if (currentVoice != null) {
-          final voices = I<TtsService>().voices.toList();
-
-          final duplicateCount = voices
-              .where((v) => v.displayName == currentVoice.displayName)
-              .length;
-
-          displayText = currentVoice.displayName;
-
-          // Add numbering if there are duplicates
-          if (duplicateCount > 1) {
-            // Find the voice in the full list
-            final voiceIndex = voices.indexWhere(
-              (v) => v.identifier == currentVoice.identifier &&
-                     v.displayName == currentVoice.displayName
-            );
-
-            if (voiceIndex >= 0) {
-              // Count duplicates encountered up to this position (matching voice_selector logic)
-              final voiceNumber = voices
-                  .take(voiceIndex + 1)
-                  .where((v) => v.displayName == currentVoice.displayName)
-                  .length;
-              displayText = '${currentVoice.displayName} #$voiceNumber';
-            }
-          }
+          displayText = '${currentVoice.intrinsicLabel} - ${currentVoice.displayName}';
         }
 
         return ListTile(

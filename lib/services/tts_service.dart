@@ -201,17 +201,29 @@ class TtsService {
           _voices = voices
               .where((item) =>
                   item is Map && item['name'] != null && item['locale'] != null)
+              // Filter out uninstalled voices on Android (prevents error -7)
+              .where((item) {
+                final features = item['features'] as String?;
+                if (features != null && features.contains('notInstalled')) {
+                  _log.fine('Filtering out uninstalled voice: ${item['name']} (${item['locale']})');
+                  return false;
+                }
+                return true;
+              })
               .map((item) => Voice(
                     name: item['name']!,
                     idiom: item['locale']!,
-                    quality: item['quality'] as String?,      // Capture quality if available
-                    gender: item['gender'] as String?,        // Capture gender if available
-                    identifier: item['identifier'] as String?, // Capture identifier if available
+                    quality: item['quality'] as String?,            // Capture quality if available
+                    gender: item['gender'] as String?,              // Capture gender if available
+                    identifier: item['identifier'] as String?,       // Capture identifier if available
+                    networkRequired: _parseBool(item['network_required']), // Capture for UI metadata (Online/Offline badge)
+                    features: item['features'] as String?,          // Capture features (contains notInstalled flag)
                   ))
               .sorted((a, b) => a.idiom.compareTo(b.idiom) != 0
                   ? a.idiom.compareTo(b.idiom)
                   : a.name.compareTo(b.name))
               .toList();
+          _log.fine('Loaded ${_voices.length} voices');
         }
       } catch (e) {
         _log.warning('Failed to update voices: $e');
@@ -219,6 +231,17 @@ class TtsService {
     }
   }
 
+  /// Parse boolean from various formats returned by platform (string "0"/"1", bool, int)
+  static bool? _parseBool(dynamic value) {
+    if (value == null) return null;
+    if (value is bool) return value;
+    if (value is int) return value != 0;
+    if (value is String) {
+      if (value == '0' || value.toLowerCase() == 'false') return false;
+      if (value == '1' || value.toLowerCase() == 'true') return true;
+    }
+    return null;
+  }
 
   void _notify(List<MapEntry<String, Function>> handlers) {
     handlers.where((item) => item.key == _key).forEach((item) => item.value());

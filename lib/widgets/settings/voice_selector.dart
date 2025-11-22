@@ -274,29 +274,9 @@ class _VoiceSelectorState extends State<VoiceSelector> {
                                 ),
                               ),
 
-                              // Voice items with numbering for duplicates
+                              // Voice items with intrinsic labels
                               if (isExpanded)
-                                ...voices.asMap().entries.map((entry) {
-                                  final index = entry.key;
-                                  final voice = entry.value;
-
-                                  // Count duplicates with same display name
-                                  final duplicateCount = voices
-                                      .where((v) => v.displayName == voice.displayName)
-                                      .length;
-                                  final needsNumbering = duplicateCount > 1;
-
-                                  // Calculate this voice's number among duplicates
-                                  int voiceNumber = 1;
-                                  if (needsNumbering) {
-                                    voiceNumber = voices
-                                            .take(index + 1)
-                                            .where((v) => v.displayName == voice.displayName)
-                                            .length;
-                                  }
-
-                                  return _buildVoiceItem(voice, needsNumbering ? voiceNumber : null);
-                                }),
+                                ...voices.map((voice) => _buildVoiceItem(voice)),
                             ],
                           );
                         },
@@ -309,11 +289,10 @@ class _VoiceSelectorState extends State<VoiceSelector> {
     );
   }
 
-  Widget _buildVoiceItem(Voice voice, int? number) {
+  Widget _buildVoiceItem(Voice voice) {
     final isSelected = _selectedVoice == voice;
-    final displayName = number != null
-        ? '${voice.displayName} #$number'
-        : voice.displayName;
+    // Show intrinsic label only (locale is already in section header)
+    final displayText = voice.intrinsicLabel;
     final metadata = voice.metadataString;
 
     return ListTile(
@@ -328,7 +307,7 @@ class _VoiceSelectorState extends State<VoiceSelector> {
         },
       ),
       title: Text(
-        displayName,
+        displayText,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
       ),
