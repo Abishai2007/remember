@@ -35,7 +35,7 @@ class ReplicationService {
 
   Future<void> send({bool all = false}) async {
     if(!I.isRegistered<L10n>()) await L10n.initialized;
-    
+
     // Safely get account replicator to prevent null pointer exceptions
     final accountReplicator = _replicators[AccountEntity];
     if (accountReplicator == null) {
@@ -43,13 +43,20 @@ class ReplicationService {
         'messages': [L10n.current.t8('Account.none')]
       });
     }
-    
+
     final accountState = accountReplicator.bloc.state;
     if (accountState is! EntitiesLoadSuccess<AccountEntity>) {
       throw MessageException({
         'messages': [L10n.current.t8('Account.none')]
       });
     }
+
+    // Skip replication if no accounts exist (fresh install, post-logout)
+    if (accountState.items.isEmpty) {
+      _log.fine('No accounts to replicate, skipping send');
+      return;
+    }
+
     final errors = <String, List<String>>{};
     for (var entityType in _order) {
       if(_replicators[entityType] == null) continue;
@@ -92,7 +99,7 @@ class ReplicationService {
     if (accountState is EntitiesLoadSuccess<AccountEntity>) {
       accounts = accountState.items;
     }
-    
+
     // Clear all entity storage
     for (var entityType in _order) {
       try {
@@ -105,7 +112,15 @@ class ReplicationService {
         // Continue clearing other types
       }
     }
-    
+
+    // Clear all replication queues to prevent stale queue entries
+    try {
+      await I<Queues>().clear();
+      _log.fine('Cleared all replication queues');
+    } catch (e) {
+      _log.fine('Error clearing queues: $e');
+    }
+
     // Clear device ID
     _settings.delete(Settings.RPL_DEVICE_ID);
   }

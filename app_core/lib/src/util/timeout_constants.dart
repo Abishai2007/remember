@@ -12,7 +12,14 @@ class TimeoutConstants {
   // Batch processing
   static const int defaultBatchSize = 50;
   static const Duration batchYieldDuration = Duration.zero;
-  
+
+  // Debounce configuration
+  // Replication debounce: 250ms chosen to fix race condition where VersesBloc
+  // (~300ms pause on yield) completes after ScoresBloc (~200ms). Also efficiently
+  // coalesces rapid entity updates into single replication cycle.
+  // Adjust if needed: <200ms risks race on slow devices, >300ms adds UX delay.
+  static const Duration replicationDebounce = Duration(milliseconds: 250);
+
   // Backwards compatibility - map old constants to new simplified ones
   static const Duration platformChannelTimeout = shortTimeout;
   static const Duration serviceInitTimeout = standardTimeout;

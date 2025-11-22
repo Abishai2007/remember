@@ -410,14 +410,123 @@ void main() {
     group('removeVowels', () {
       test('should remove vowels from a string', () {
         const s = 'בְּרֵאשִׁית';
-        final result = textService.removeVowels(s);
+        final result = TextUtil.removeVowels(s);
         expect(result, 'בראשית');
       });
 
       test('should handle empty string', () {
         const s = '';
-        final result = textService.removeVowels(s);
+        final result = TextUtil.removeVowels(s);
         expect(result, '');
+      });
+    });
+
+    group('removeGreekDiacritics', () {
+      test('should remove breathing marks from alpha', () {
+        const s = 'ἀἁ'; // U+1F00, U+1F01
+        final result = TextUtil.removeGreekDiacritics(s);
+        expect(result, 'αα');
+      });
+
+      test('should remove accents from epsilon', () {
+        const s = 'ἐἑἒἓἔἕ'; // U+1F10-U+1F15
+        final result = TextUtil.removeGreekDiacritics(s);
+        expect(result, 'εεεεεε');
+      });
+
+      test('should remove accents from omega', () {
+        const s = 'ὠὡὢὣὤὥὦὧ'; // U+1F60-U+1F67
+        final result = TextUtil.removeGreekDiacritics(s);
+        expect(result, 'ωωωωωωωω');
+      });
+
+      test('should remove iota subscript from alpha', () {
+        const s = 'ᾳᾀᾁᾂᾃᾄᾅᾆᾇ'; // U+1FB3, U+1F80-U+1F87
+        final result = TextUtil.removeGreekDiacritics(s);
+        expect(result, 'ααααααααα');
+      });
+
+      test('should handle uppercase letters', () {
+        const s = 'ἈἉἊἋἌἍἎἏ'; // U+1F08-U+1F0F
+        final result = TextUtil.removeGreekDiacritics(s);
+        expect(result, 'ΑΑΑΑΑΑΑΑ');
+      });
+
+      test('should handle the user example', () {
+        const s = 'ἐγνώκαμεν'; // ἐ=U+1F10, ώ=U+1F7D
+        final result = TextUtil.removeGreekDiacritics(s);
+        expect(result, 'εγνωκαμεν');
+      });
+
+      test('should handle combining diacriticals', () {
+        const s = 'α\u0301\u0313'; // α + combining acute + combining comma above
+        final result = TextUtil.removeGreekDiacritics(s);
+        expect(result, 'α');
+      });
+
+      test('should handle empty string', () {
+        const s = '';
+        final result = TextUtil.removeGreekDiacritics(s);
+        expect(result, '');
+      });
+
+      test('should preserve non-Greek characters', () {
+        const s = 'ἐγνώκαμεν test 123';
+        final result = TextUtil.removeGreekDiacritics(s);
+        expect(result, 'εγνωκαμεν test 123');
+      });
+
+      test('should handle eta with iota subscript', () {
+        const s = 'ᾐᾑᾒᾓᾔᾕᾖᾗ'; // U+1F90-U+1F97
+        final result = TextUtil.removeGreekDiacritics(s);
+        expect(result, 'ηηηηηηηη');
+      });
+    });
+
+    group('startsWith with Greek polytonic', () {
+      test('should match Greek polytonic to plain Greek', () {
+        when(() => currentAccount.language).thenReturn(const Locale('el'));
+
+        const word = 'ἐγνώκαμεν';
+        const letters = 'εγνωκ';
+        final result = textService.startsWith(word, letters);
+        expect(result, true);
+      });
+
+      test('should match plain Greek to Greek polytonic', () {
+        when(() => currentAccount.language).thenReturn(const Locale('el'));
+
+        const word = 'εγνωκαμεν';
+        const letters = 'ἐγνώκ';
+        final result = textService.startsWith(word, letters);
+        expect(result, true);
+      });
+
+      test('should match Greek polytonic to Greek polytonic', () {
+        when(() => currentAccount.language).thenReturn(const Locale('el'));
+
+        const word = 'ἐγνώκαμεν';
+        const letters = 'ἐγνώκ';
+        final result = textService.startsWith(word, letters);
+        expect(result, true);
+      });
+
+      test('should handle different diacritics on same base letter', () {
+        when(() => currentAccount.language).thenReturn(const Locale('el'));
+
+        const word = 'ἀγαθός'; // U+1F00 (alpha with psili)
+        const letters = 'ἁγα'; // U+1F01 (alpha with dasia)
+        final result = textService.startsWith(word, letters);
+        expect(result, true); // Both normalize to 'αγα'
+      });
+
+      test('should use Latin diacritics for non-Greek languages', () {
+        when(() => currentAccount.language).thenReturn(const Locale('en'));
+
+        const word = 'café';
+        const letters = 'cafe';
+        final result = textService.startsWith(word, letters);
+        expect(result, true);
       });
     });
   });
