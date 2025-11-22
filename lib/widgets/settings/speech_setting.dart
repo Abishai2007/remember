@@ -4,14 +4,17 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/services/tts_service.dart';
 import 'package:remem_me/widgets/settings/setting_number.dart';
+import 'package:remem_me/widgets/settings/setting_voice.dart';
 import 'package:remem_me/widgets/settings/voice_selector.dart';
 import 'package:repository/repository.dart';
 
 import '../../models/models.dart';
+import '../../util/util.dart';
 import '../widgets.dart';
 
 class SpeechSettingForm extends StatefulWidget {
@@ -80,50 +83,44 @@ class _SpeechSettingFormState extends State<SpeechSettingForm> {
         bloc: I<CurrentAccount>(),
         builder: (context, account) {
           if (account == null) return SizedBox.shrink(); // RETURN
+          final t8 = L10n.of(context).t8;
           return Column(
             children: account.language == account.langRef
                 ? [
                     _buildVoice(ctx, account.language,
+                        l10nKey: 'Setting.speech.voice',
                         iconData: Icons.record_voice_over_rounded)
                   ]
                 : [
-                    _buildVoice(ctx, account.language,
-                        l10nKey: 'Verse.passage',
-                        iconData: Icons.record_voice_over_outlined),
+                    // Reference before Passage
                     _buildVoice(ctx, account.langRef,
-                        l10nKey: 'Verse.reference',
-                        iconData: Icons.record_voice_over_rounded)
+                        l10nKey: '${t8('Setting.speech.voice')} (${t8('Verse.reference')})',
+                        iconData: Icons.record_voice_over_rounded),
+                    _buildVoice(ctx, account.language,
+                        l10nKey: '${t8('Setting.speech.voice')} (${t8('Verse.passage')})',
+                        iconData: Icons.record_voice_over_outlined),
                   ],
           );
         });
   }
 
   Widget _buildVoice(BuildContext ctx, Locale locale,
-      {String? l10nKey, required IconData iconData}) {
+      {required String l10nKey, required IconData iconData}) {
     final t8 = L10n.of(context).t8;
-    final sectionName = l10nKey != null ? '(${t8(l10nKey)}) ' : '';
 
-    return FutureBuilder(
+    return FutureBuilder<Voice?>(
       future: I<TtsService>().defaultVoice(locale),
       builder: (context, snapshot) {
         final currentVoice = _settings.getVoice(locale) ?? snapshot.data;
 
-        // Display voice with format: "label - displayName" (e.g., "Monica - Spanish (Spain)")
-        String displayText = t8('Setting.speech.voice.empty');
-        if (currentVoice != null) {
-          displayText = '${currentVoice.intrinsicLabel} - ${currentVoice.displayName}';
-        }
+        // Build tooltip with account language: "Voice (Reference) - Spanish"
+        final languageName = _getLanguageName(locale);
+        final tooltip = '$l10nKey - $languageName';
 
-        return ListTile(
-          leading: Icon(iconData),
-          title: Text("${t8('Setting.speech.voice')} $sectionName"),
-          subtitle: Text(
-            displayText,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Colors.grey[600],
-            ),
-          ),
-          trailing: const Icon(Icons.chevron_right),
+        return SettingVoice(
+          icon: iconData,
+          tooltip: tooltip,
+          currentVoice: currentVoice,
           onTap: () async {
             final voices = I<TtsService>().voices.toList();
             if (voices.isEmpty) {
@@ -276,5 +273,20 @@ class _SpeechSettingFormState extends State<SpeechSettingForm> {
             }),
       ]))
     ]);
+  }
+
+  /// Format locale to friendly language name (e.g., Locale("es", "ES") → "Spanish (ES)")
+  /// Uses LocaleNames for localized language name + country code
+  String _getLanguageName(Locale locale) {
+    // Get localized language name (e.g., "Spanish", "Español")
+    final languageName = LocaleNames.of(context)?.nameOf(locale.languageCode)
+        ?? locale.languageCode.toUpperCase();
+
+    // Add country code if present (e.g., "Spanish (ES)")
+    if (locale.countryCode != null && locale.countryCode!.isNotEmpty) {
+      return '$languageName (${locale.countryCode})';
+    }
+
+    return languageName;
   }
 }

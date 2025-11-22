@@ -30,8 +30,18 @@ ScreenSize screenSize(BuildContext ctx) {
 }
 
 String localeNameOf(BuildContext ctx, String locale) {
-  return LocaleNames.of(ctx)?.nameOf(locale) ??
-      L10n.of(ctx).t8('Locale.$locale');
+  final parsedLocale = TextUtil.toLocale(locale);
+
+  // Get localized language name (e.g., "Spanish", "Español")
+  final languageName = LocaleNames.of(ctx)?.nameOf(parsedLocale.languageCode)
+      ?? L10n.of(ctx).t8('Locale.$locale');
+
+  // Add country code if present (e.g., "Spanish (ES)")
+  if (parsedLocale.countryCode != null && parsedLocale.countryCode!.isNotEmpty) {
+    return '$languageName (${parsedLocale.countryCode})';
+  }
+
+  return languageName;
 }
 
 Map<String, String> languageMap(BuildContext ctx,

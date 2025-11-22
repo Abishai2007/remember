@@ -465,8 +465,10 @@ class TtsService {
   }
 
   bool get isVoiceSelectable {
-    // Voice selection is available on all platforms
     return true;
+    /*return kIsWeb &&
+        [TargetPlatform.windows, TargetPlatform.macOS]
+            .contains(defaultTargetPlatform);*/
   }
 
   Future<Voice?> defaultVoice(Locale locale) async {
