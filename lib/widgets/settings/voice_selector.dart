@@ -1,4 +1,7 @@
+import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:repository/repository.dart';
 import 'package:remem_me/services/tts_service.dart';
 import 'package:app_core/app_core.dart';
@@ -96,37 +99,16 @@ class _VoiceSelectorState extends State<VoiceSelector> {
   }
 
   String _getSampleText(Locale locale) {
-    // Return sample text in the appropriate language
-    switch (locale.languageCode) {
-      case 'en':
-        return 'This is a voice preview.';
-      case 'es':
-        return 'Esta es una vista previa de voz.';
-      case 'fr':
-        return 'Ceci est un aperçu vocal.';
-      case 'de':
-        return 'Dies ist eine Stimmvorschau.';
-      case 'it':
-        return 'Questa è un\'anteprima vocale.';
-      case 'pt':
-        return 'Esta é uma prévia de voz.';
-      case 'nl':
-        return 'Dit is een stemvoorbeeld.';
-      case 'ru':
-        return 'Это предварительный просмотр голоса.';
-      case 'zh':
-        return '这是语音预览。';
-      case 'ja':
-        return 'これは音声プレビューです。';
-      case 'ko':
-        return '음성 미리보기입니다.';
-      case 'ar':
-        return 'هذه معاينة صوتية.';
-      case 'he':
-        return 'זוהי תצוגה מקדימה של קול.';
-      default:
-        return 'Voice preview';
-    }
+    // Try exact match first (e.g., zh_Hans_CN)
+    final exactMatch = BIBLE_DEFAULTS[locale.toString()];
+    if (exactMatch != null) return exactMatch.sample;
+
+    // Try language-only match (e.g., zh_Hans from zh_Hans_CN locale)
+    final langMatch = BIBLE_DEFAULTS[locale.languageCode];
+    if (langMatch != null) return langMatch.sample;
+
+    // Fallback to English
+    return BIBLE_DEFAULTS['en']!.sample;
   }
 
   @override
@@ -220,10 +202,18 @@ class _VoiceSelectorState extends State<VoiceSelector> {
                               ),
                         ),
                       )
-                    : ListView.builder(
-                        controller: scrollController,
-                        itemCount: filteredVoices.length,
-                        itemBuilder: (context, index) {
+                    : RadioGroup<Voice>(
+                        groupValue: _selectedVoice,
+                        onChanged: (Voice? value) {
+                          if (value != null) {
+                            setState(() => _selectedVoice = value);
+                            widget.onVoiceSelected(value);
+                          }
+                        },
+                        child: ListView.builder(
+                          controller: scrollController,
+                          itemCount: filteredVoices.length,
+                          itemBuilder: (context, index) {
                           final entry = filteredVoices.entries.elementAt(index);
                           final locale = entry.key;
                           final voices = entry.value;
@@ -251,7 +241,7 @@ class _VoiceSelectorState extends State<VoiceSelector> {
                                       const SizedBox(width: 8),
                                       Expanded(
                                         child: Text(
-                                          locale,
+                                          _formatLanguage(context, locale),
                                           style: Theme.of(context)
                                               .textTheme
                                               .titleMedium
@@ -281,6 +271,7 @@ class _VoiceSelectorState extends State<VoiceSelector> {
                           );
                         },
                       ),
+                    ),
               ),
             ],
           ),
@@ -289,22 +280,84 @@ class _VoiceSelectorState extends State<VoiceSelector> {
     );
   }
 
+  /// Format language name from idiom (e.g., "es-ES" → "Spanish (ES)")
+  String _formatLanguage(BuildContext context, String idiom) {
+    final locale = TextUtil.toLocale(idiom);
+    final languageName = LocaleNames.of(context)?.nameOf(locale.languageCode)
+        ?? locale.languageCode.toUpperCase();
+
+    if (locale.countryCode != null && locale.countryCode!.isNotEmpty) {
+      return '$languageName (${locale.countryCode})';
+    }
+    return languageName;
+  }
+
+  /// Format voice metadata badges (Online/Offline, Quality, Gender)
+  String _formatMetadata(BuildContext context, Voice voice) {
+    final t8 = L10n.of(context).t8;
+    final metadata = <String>[];
+
+    // Online/Offline indicator for Android
+    if (!kIsWeb && Platform.isAndroid) {
+      final isNetwork = voice.name.contains('-network');
+      metadata.add(isNetwork
+        ? t8('Voice.connection.online')
+        : t8('Voice.connection.offline'));
+    }
+
+    // Quality badge for notable quality levels
+    if (voice.quality != null) {
+      final qualityKey = _getQualityKey(voice.quality!);
+      if (qualityKey != null) {
+        metadata.add(t8(qualityKey));
+      }
+    }
+
+    // Gender badge
+    final genderKey = _getGenderKey(voice);
+    if (genderKey != null) {
+      metadata.add(t8(genderKey));
+    }
+
+    return metadata.join(' • ');
+  }
+
+  /// Get L10n key for voice quality
+  String? _getQualityKey(String quality) {
+    final q = quality.toLowerCase();
+    if (q.contains('very high') || q == 'premium') return 'Voice.quality.premium';
+    if (q == 'enhanced' || q == 'high') return 'Voice.quality.enhanced';
+    if (q.contains('very low')) return 'Voice.quality.veryLow';
+    if (q == 'low') return 'Voice.quality.low';
+    if (q == 'normal') return 'Voice.quality.normal';
+    if (q == 'default') return 'Voice.quality.default';
+    return null;
+  }
+
+  /// Get L10n key for voice gender
+  String? _getGenderKey(Voice voice) {
+    if (voice.gender != null && voice.gender!.isNotEmpty) {
+      final g = voice.gender!.toLowerCase();
+      if (g == 'male') return 'Voice.gender.male';
+      if (g == 'female') return 'Voice.gender.female';
+    }
+
+    // Try to parse from technical name (Google TTS pattern)
+    if (voice.name.contains('#male')) return 'Voice.gender.male';
+    if (voice.name.contains('#female')) return 'Voice.gender.female';
+
+    return null;
+  }
+
   Widget _buildVoiceItem(Voice voice) {
     final isSelected = _selectedVoice == voice;
     // Show intrinsic label only (locale is already in section header)
     final displayText = voice.intrinsicLabel;
-    final metadata = voice.metadataString;
+    final metadata = _formatMetadata(context, voice);
 
     return ListTile(
       leading: Radio<Voice>(
         value: voice,
-        groupValue: _selectedVoice,
-        onChanged: (Voice? value) {
-          if (value != null) {
-            setState(() => _selectedVoice = value);
-            widget.onVoiceSelected(value);
-          }
-        },
       ),
       title: Text(
         displayText,
@@ -314,9 +367,8 @@ class _VoiceSelectorState extends State<VoiceSelector> {
       subtitle: metadata.isNotEmpty
           ? Text(
               metadata,
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.grey[600],
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             )
           : null,

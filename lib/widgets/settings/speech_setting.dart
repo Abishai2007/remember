@@ -14,7 +14,6 @@ import 'package:remem_me/widgets/settings/voice_selector.dart';
 import 'package:repository/repository.dart';
 
 import '../../models/models.dart';
-import '../../util/util.dart';
 import '../widgets.dart';
 
 class SpeechSettingForm extends StatefulWidget {
@@ -94,10 +93,12 @@ class _SpeechSettingFormState extends State<SpeechSettingForm> {
                 : [
                     // Reference before Passage
                     _buildVoice(ctx, account.langRef,
-                        l10nKey: '${t8('Setting.speech.voice')} (${t8('Verse.reference')})',
+                        l10nKey: 'Setting.speech.voice',
+                        addition: t8('Verse.reference'),
                         iconData: Icons.record_voice_over_rounded),
                     _buildVoice(ctx, account.language,
-                        l10nKey: '${t8('Setting.speech.voice')} (${t8('Verse.passage')})',
+                        l10nKey: 'Setting.speech.voice',
+                        addition: t8('Verse.passage'),
                         iconData: Icons.record_voice_over_outlined),
                   ],
           );
@@ -105,7 +106,7 @@ class _SpeechSettingFormState extends State<SpeechSettingForm> {
   }
 
   Widget _buildVoice(BuildContext ctx, Locale locale,
-      {required String l10nKey, required IconData iconData}) {
+      {required String l10nKey, String? addition, required IconData iconData}) {
     final t8 = L10n.of(context).t8;
 
     return FutureBuilder<Voice?>(
@@ -115,7 +116,9 @@ class _SpeechSettingFormState extends State<SpeechSettingForm> {
 
         // Build tooltip with account language: "Voice (Reference) - Spanish"
         final languageName = _getLanguageName(locale);
-        final tooltip = '$l10nKey - $languageName';
+        final baseLabel = t8(l10nKey);
+        final label = addition != null ? '$baseLabel ($addition)' : baseLabel;
+        final tooltip = '$label - $languageName';
 
         return SettingVoice(
           icon: iconData,
