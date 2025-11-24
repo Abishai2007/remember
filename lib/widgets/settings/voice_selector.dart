@@ -1,10 +1,12 @@
+import 'dart:async';
 import 'dart:io';
+
+import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:flutter_localized_locales/flutter_localized_locales.dart';
-import 'package:repository/repository.dart';
 import 'package:remem_me/services/tts_service.dart';
-import 'package:app_core/app_core.dart';
+import 'package:remem_me/util/build_context.dart';
+import 'package:repository/repository.dart';
 
 /// Bottom sheet for selecting TTS voices
 class VoiceSelector extends StatefulWidget {
@@ -29,6 +31,7 @@ class _VoiceSelectorState extends State<VoiceSelector> {
   String _searchQuery = '';
   Voice? _selectedVoice;
   final Set<String> _expandedLocales = {};
+  Completer<void>? _previewInterruptCompleter;
 
   @override
   void initState() {
@@ -40,6 +43,25 @@ class _VoiceSelectorState extends State<VoiceSelector> {
     }
     // Also expand the target locale
     _expandedLocales.add(widget.locale.toLanguageTag());
+
+    // Register cancel handler for completer
+    I<TtsService>().registerCancelHandler('preview', () async {
+      _previewInterruptCompleter?.complete();
+    });
+
+    // Register interrupt handler for preview context
+    I<TtsService>().registerInterruptHandler('preview', () async {
+      _previewInterruptCompleter = Completer<void>();
+      await I<TtsService>().stop();
+      await _previewInterruptCompleter!.future;  // Wait for cancel to fire
+      _previewInterruptCompleter = null;
+    });
+  }
+
+  @override
+  void dispose() {
+    I<TtsService>().unregisterHandlers('preview');
+    super.dispose();
   }
 
   /// Group voices by locale (idiom)
@@ -90,9 +112,9 @@ class _VoiceSelectorState extends State<VoiceSelector> {
       // Get sample text for the locale
       final sampleText = _getSampleText(widget.locale);
 
-      // Set voice and speak using preview mode (won't affect paused/playing state)
+      // Set voice and speak using 'preview' key (will pause any active playback)
       await ttsService.setVoice(voice);
-      await ttsService.speakPreview(sampleText);
+      await ttsService.speakText('preview', sampleText, widget.locale);
     } catch (e) {
       // Silently handle preview errors
     }
@@ -241,7 +263,7 @@ class _VoiceSelectorState extends State<VoiceSelector> {
                                       const SizedBox(width: 8),
                                       Expanded(
                                         child: Text(
-                                          _formatLanguage(context, locale),
+                                          localeNameOf(context, locale),
                                           style: Theme.of(context)
                                               .textTheme
                                               .titleMedium
@@ -280,18 +302,6 @@ class _VoiceSelectorState extends State<VoiceSelector> {
     );
   }
 
-  /// Format language name from idiom (e.g., "es-ES" → "Spanish (ES)")
-  String _formatLanguage(BuildContext context, String idiom) {
-    final locale = TextUtil.toLocale(idiom);
-    final languageName = LocaleNames.of(context)?.nameOf(locale.languageCode)
-        ?? locale.languageCode.toUpperCase();
-
-    if (locale.countryCode != null && locale.countryCode!.isNotEmpty) {
-      return '$languageName (${locale.countryCode})';
-    }
-    return languageName;
-  }
-
   /// Format voice metadata badges (Online/Offline, Quality, Gender)
   String _formatMetadata(BuildContext context, Voice voice) {
     final t8 = L10n.of(context).t8;
@@ -299,7 +309,9 @@ class _VoiceSelectorState extends State<VoiceSelector> {
 
     // Online/Offline indicator for Android
     if (!kIsWeb && Platform.isAndroid) {
-      final isNetwork = voice.name.contains('-network');
+      // Prefer the explicit networkRequired flag; fall back to name heuristic for backward compatibility
+      final bool isNetwork =
+          (voice.networkRequired != null) ? voice.networkRequired! : voice.name.contains('-network');
       metadata.add(isNetwork
         ? t8('Voice.connection.online')
         : t8('Voice.connection.offline'));
@@ -358,6 +370,13 @@ class _VoiceSelectorState extends State<VoiceSelector> {
     return ListTile(
       leading: Radio<Voice>(
         value: voice,
+        groupValue: _selectedVoice,
+        onChanged: (Voice? value) {
+          if (value != null) {
+            setState(() => _selectedVoice = value);
+            widget.onVoiceSelected(value);
+          }
+        },
       ),
       title: Text(
         displayText,

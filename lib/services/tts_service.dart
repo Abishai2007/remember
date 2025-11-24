@@ -40,11 +40,11 @@ class TtsService {
   Completer<FlutterTts>? _ttsCompleter;
   String _currentEngine = '';
   bool _isStopRequested = false;
-  bool _isPreviewMode = false;  // Track if current utterance is a preview
-  String? _key;
+  String? _speakingContext;  // Context that started the current utterance
   final completeHandlers = <MapEntry<String, Function>>[];
   final cancelHandlers = <MapEntry<String, Function>>[];
   final errorHandlers = <MapEntry<String, Function>>[];
+  final interruptHandlers = <MapEntry<String, Function>>[];
   List<String> _chunks = const [];
   List<Voice> _voices = const [];
 
@@ -137,12 +137,6 @@ class TtsService {
   Future<void> _setupEventHandlers() async {
     final ttsInstance = await tts;
     ttsInstance.setCompletionHandler(() {
-      // Ignore preview utterance completions to avoid interfering with main TTS state
-      if (_isPreviewMode) {
-        _isPreviewMode = false;  // Reset preview mode
-        return;
-      }
-
       I<TranscriptionCubit>().clear(TranscriptionMode.caption);
       if (_isStopRequested) {
         _notify(cancelHandlers);
@@ -244,7 +238,20 @@ class TtsService {
   }
 
   void _notify(List<MapEntry<String, Function>> handlers) {
-    handlers.where((item) => item.key == _key).forEach((item) => item.value());
+    if (_speakingContext == null) return;
+    handlers.where((item) => item.key == _speakingContext).forEach((item) => item.value());
+  }
+
+  Future<void> _notifyInterruptAsync(
+    List<MapEntry<String, Function>> handlers,
+    String targetKey,
+  ) async {
+    final handlersToCall = handlers
+        .where((item) => item.key == targetKey)
+        .toList();
+    for (final handler in handlersToCall) {
+      await handler.value();
+    }
   }
 
   void registerCompleteHandler(String key, Function fn) {
@@ -257,6 +264,17 @@ class TtsService {
 
   void registerErrorHandler(String key, Function fn) {
     errorHandlers.add(MapEntry(key, fn));
+  }
+
+  void registerInterruptHandler(String key, Function fn) {
+    interruptHandlers.add(MapEntry(key, fn));
+  }
+
+  void unregisterHandlers(String key) {
+    completeHandlers.removeWhere((h) => h.key == key);
+    cancelHandlers.removeWhere((h) => h.key == key);
+    errorHandlers.removeWhere((h) => h.key == key);
+    interruptHandlers.removeWhere((h) => h.key == key);
   }
 
   Future<void> stop() async {
@@ -274,8 +292,20 @@ class TtsService {
 
   Future<void> speakText(String key, String text, Locale locale,
       {bool isResumed = false}) async {
-    _key = key;
     await _ensureBasicInit();
+
+    // If switching contexts, notify the previous context to interrupt itself
+    // Wait for handler to complete before changing context
+    if (_speakingContext != null && _speakingContext != key && _basicInitComplete) {
+      try {
+        await _notifyInterruptAsync(interruptHandlers, _speakingContext!);
+      } catch (e) {
+        _log.warning('Failed to interrupt previous context: $e');
+      }
+    }
+
+    // Set speaking context for this utterance (safe after handlers complete)
+    _speakingContext = key;
     
     if (!_basicInitComplete) {
       _log.warning('TTS not initialized, skipping speech request');
@@ -357,24 +387,6 @@ class TtsService {
       await ttsInstance.setVoice({'name': voice.name, 'locale': voice.idiom});
     } catch (e) {
       _log.warning('Failed to set voice: $e');
-    }
-  }
-
-  /// Speak text for voice preview (isolated from main TTS state)
-  /// This method sets preview mode to prevent interfering with paused/playing state
-  Future<void> speakPreview(String text) async {
-    if (!_basicInitComplete) {
-      _log.warning('speakPreview called but TTS not initialized. Preview skipped.');
-      return;
-    }
-
-    try {
-      final ttsInstance = await tts;
-      _isPreviewMode = true;  // Mark as preview to isolate from main TTS
-      await ttsInstance.speak(text);
-    } catch (e) {
-      _log.warning('Failed to speak preview: $e');
-      _isPreviewMode = false;  // Reset on error
     }
   }
 
@@ -464,12 +476,9 @@ class TtsService {
     }
   }
 
-  bool get isVoiceSelectable {
-    return true;
-    /*return kIsWeb &&
-        [TargetPlatform.windows, TargetPlatform.macOS]
-            .contains(defaultTargetPlatform);*/
-  }
+  /// Whether voice selection is available on this platform
+  /// Voice selection is supported on all platforms
+  bool get isVoiceSelectable => true;
 
   Future<Voice?> defaultVoice(Locale locale) async {
     if (_voices.isEmpty) return null; // RETURN

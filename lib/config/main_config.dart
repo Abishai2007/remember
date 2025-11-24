@@ -50,6 +50,10 @@ Future<void> mainConfig() async {
       200 << 20; // 200MB (default is 100MB)
 
   setupLog();
+
+  // Register BlocObserver before any BLoCs/Cubits are created
+  Bloc.observer = SimpleBlocObserver();
+
   String? storagePath;
   var hive = HiveService();
   I.registerSingleton<HiveService>(hive);
@@ -92,8 +96,6 @@ Future<void> mainConfig() async {
   }
   I.registerFactory<http.Client>(() => http.Client());
   I.registerSingleton<HomeWidgetService>(HomeWidgetService());
-
-  Bloc.observer = SimpleBlocObserver();
   I.registerSingleton(ZoomCubit());
   I.registerSingleton(TextFocus());
   await registerServices();

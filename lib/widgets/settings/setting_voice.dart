@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:repository/repository.dart';
+import 'package:remem_me/util/build_context.dart';
 import 'package:app_core/app_core.dart';
 
 /// Setting widget for voice selection
@@ -54,7 +55,7 @@ class SettingVoice extends StatelessWidget {
     final title = currentVoice!.intrinsicLabel;
 
     // Subtitle: language formatted from idiom (e.g., "Spanish (ES)")
-    final subtitle = _formatLanguage(context, currentVoice!.idiom);
+    final subtitle = localeNameOf(context, currentVoice!.idiom);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -76,22 +77,5 @@ class SettingVoice extends StatelessWidget {
         ),
       ],
     );
-  }
-
-  /// Format idiom to friendly language name (e.g., "es-ES" → "Spanish (ES)")
-  /// Uses LocaleNames for localized language name + country code
-  String _formatLanguage(BuildContext context, String idiom) {
-    final locale = TextUtil.toLocale(idiom);
-
-    // Get localized language name (e.g., "Spanish", "Español")
-    final languageName = LocaleNames.of(context)?.nameOf(locale.languageCode)
-        ?? locale.languageCode.toUpperCase();
-
-    // Add country code if present (e.g., "Spanish (ES)")
-    if (locale.countryCode != null && locale.countryCode!.isNotEmpty) {
-      return '$languageName (${locale.countryCode})';
-    }
-
-    return languageName;
   }
 }
