@@ -1,7 +1,4 @@
-import 'dart:io';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:repository/repository.dart';
 import 'package:remem_me/util/build_context.dart';
 import 'package:app_core/app_core.dart';

@@ -362,22 +362,11 @@ class _VoiceSelectorState extends State<VoiceSelector> {
   }
 
   Widget _buildVoiceItem(Voice voice) {
-    final isSelected = _selectedVoice == voice;
-    // Show intrinsic label only (locale is already in section header)
     final displayText = voice.intrinsicLabel;
     final metadata = _formatMetadata(context, voice);
 
     return ListTile(
-      leading: Radio<Voice>(
-        value: voice,
-        groupValue: _selectedVoice,
-        onChanged: (Voice? value) {
-          if (value != null) {
-            setState(() => _selectedVoice = value);
-            widget.onVoiceSelected(value);
-          }
-        },
-      ),
+      leading: Radio<Voice>(value: voice),
       title: Text(
         displayText,
         maxLines: 2,
@@ -396,7 +385,7 @@ class _VoiceSelectorState extends State<VoiceSelector> {
         tooltip: L10n.of(context).t8('Setting.speech.voice.preview'),
         onPressed: () => _previewVoice(voice),
       ),
-      selected: isSelected,
+      selected: _selectedVoice == voice,
       onTap: () {
         setState(() => _selectedVoice = voice);
         widget.onVoiceSelected(voice);
