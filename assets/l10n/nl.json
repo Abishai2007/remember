@@ -392,10 +392,8 @@
   "Voice.gender.male": "Mannelijk",
   "Voice.quality.default": "Standaard",
   "Voice.quality.enhanced": "Hoog",
-  "Voice.quality.high": "Hoog",
   "Voice.quality.low": "Laag",
   "Voice.quality.normal": "Normaal",
   "Voice.quality.premium": "Premium",
-  "Voice.quality.veryHigh": "Zeer hoog",
   "Voice.quality.veryLow": "Zeer laag"
 }

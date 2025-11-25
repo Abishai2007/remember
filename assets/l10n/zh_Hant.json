@@ -392,10 +392,8 @@
   "Voice.gender.male": "男性",
   "Voice.quality.default": "預設",
   "Voice.quality.enhanced": "增強",
-  "Voice.quality.high": "高",
   "Voice.quality.low": "低",
   "Voice.quality.normal": "正常",
   "Voice.quality.premium": "高級",
-  "Voice.quality.veryHigh": "非常高",
   "Voice.quality.veryLow": "非常低"
 }

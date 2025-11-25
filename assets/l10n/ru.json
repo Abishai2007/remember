@@ -392,10 +392,8 @@
   "Voice.gender.male": "Мужской",
   "Voice.quality.default": "По умолчанию",
   "Voice.quality.enhanced": "Высокое",
-  "Voice.quality.high": "Высокий",
   "Voice.quality.low": "Низкий",
   "Voice.quality.normal": "Обычный",
   "Voice.quality.premium": "Премиум",
-  "Voice.quality.veryHigh": "Очень высокий",
   "Voice.quality.veryLow": "Очень низкий"
 }

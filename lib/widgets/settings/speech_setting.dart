@@ -4,7 +4,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_localized_locales/flutter_localized_locales.dart';
+import 'package:remem_me/util/build_context.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/services/tts_service.dart';
@@ -117,7 +117,7 @@ class _SpeechSettingFormState extends State<SpeechSettingForm> {
         final currentVoice = _settings.getVoice(locale) ?? snapshot.data;
 
         // Build tooltip with account language: "Voice (Reference) - Spanish"
-        final languageName = _getLanguageName(locale);
+        final languageName = localeNameOf(context, locale.toString());
         final baseLabel = t8(l10nKey);
         final label = addition != null ? '$baseLabel ($addition)' : baseLabel;
         final tooltip = '$label - $languageName';
@@ -278,20 +278,5 @@ class _SpeechSettingFormState extends State<SpeechSettingForm> {
             }),
       ]))
     ]);
-  }
-
-  /// Format locale to friendly language name (e.g., Locale("es", "ES") → "Spanish (ES)")
-  /// Uses LocaleNames for localized language name + country code
-  String _getLanguageName(Locale locale) {
-    // Get localized language name (e.g., "Spanish", "Español")
-    final languageName = LocaleNames.of(context)?.nameOf(locale.languageCode)
-        ?? locale.languageCode.toUpperCase();
-
-    // Add country code if present (e.g., "Spanish (ES)")
-    if (locale.countryCode != null && locale.countryCode!.isNotEmpty) {
-      return '$languageName (${locale.countryCode})';
-    }
-
-    return languageName;
   }
 }
