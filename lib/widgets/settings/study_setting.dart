@@ -49,7 +49,8 @@ class _StudySettingFormState extends State<StudySettingForm> {
                 Settings.TIP_TOOLTIP,
               ]),
               builder: (context, bx, wdg) {
-                return Column(
+                return SingleChildScrollView(
+                  child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -70,7 +71,8 @@ class _StudySettingFormState extends State<StudySettingForm> {
                       const SizedBox(height: 8),
                       _buildSpeechSpeed(),
                       _buildSpeechVolume(),
-                    ]);
+                    ]),
+                );
               })),
     );
   }

@@ -47,7 +47,8 @@ class _SpeechSettingFormState extends State<SpeechSettingForm> {
                 Settings.TIP_TOOLTIP,
               ]),
               builder: (ctx, bx, wdg) {
-                return Column(
+                return SingleChildScrollView(
+                  child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -72,7 +73,8 @@ class _SpeechSettingFormState extends State<SpeechSettingForm> {
                       _buildControl(ctx),
                       const SizedBox(height: 16.0),
                       _buildTranscription(ctx),
-                    ]);
+                    ]),
+                );
               })),
     );
   }
