@@ -281,7 +281,7 @@ class EditVerseScreenState
                       (widget.shared?.passage == null
                           ? widget.account.defaultSource ??
                               BIBLE_DEFAULTS[
-                                  widget.account.language.languageCode]
+                                  widget.account.language.languageCode]?.bibleDefault
                           : null),
                   optionBuilder: _sourceOptionBuilder,
                   optionTooltip: L10n.of(context).t8('Bible.versions'),

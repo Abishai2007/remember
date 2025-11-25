@@ -40,10 +40,11 @@ class TtsService {
   Completer<FlutterTts>? _ttsCompleter;
   String _currentEngine = '';
   bool _isStopRequested = false;
-  String? _key;
+  String? _speakingContext;  // Context that started the current utterance
   final completeHandlers = <MapEntry<String, Function>>[];
   final cancelHandlers = <MapEntry<String, Function>>[];
   final errorHandlers = <MapEntry<String, Function>>[];
+  final interruptHandlers = <MapEntry<String, Function>>[];
   List<String> _chunks = const [];
   List<Voice> _voices = const [];
 
@@ -194,14 +195,29 @@ class TtsService {
           _voices = voices
               .where((item) =>
                   item is Map && item['name'] != null && item['locale'] != null)
+              // Filter out uninstalled voices on Android (prevents error -7)
+              .where((item) {
+                final features = item['features'] as String?;
+                if (features != null && features.contains('notInstalled')) {
+                  _log.fine('Filtering out uninstalled voice: ${item['name']} (${item['locale']})');
+                  return false;
+                }
+                return true;
+              })
               .map((item) => Voice(
                     name: item['name']!,
                     idiom: item['locale']!,
+                    quality: item['quality'] as String?,            // Capture quality if available
+                    gender: item['gender'] as String?,              // Capture gender if available
+                    identifier: item['identifier'] as String?,       // Capture identifier if available
+                    networkRequired: _parseBool(item['network_required']), // Capture for UI metadata (Online/Offline badge)
+                    features: item['features'] as String?,          // Capture features (contains notInstalled flag)
                   ))
-              .sorted((a, b) => a.idiom.compareTo(b.name) != 0
+              .sorted((a, b) => a.idiom.compareTo(b.idiom) != 0
                   ? a.idiom.compareTo(b.idiom)
                   : a.name.compareTo(b.name))
               .toList();
+          _log.fine('Loaded ${_voices.length} voices');
         }
       } catch (e) {
         _log.warning('Failed to update voices: $e');
@@ -209,9 +225,33 @@ class TtsService {
     }
   }
 
+  /// Parse boolean from various formats returned by platform (string "0"/"1", bool, int)
+  static bool? _parseBool(dynamic value) {
+    if (value == null) return null;
+    if (value is bool) return value;
+    if (value is int) return value != 0;
+    if (value is String) {
+      if (value == '0' || value.toLowerCase() == 'false') return false;
+      if (value == '1' || value.toLowerCase() == 'true') return true;
+    }
+    return null;
+  }
 
   void _notify(List<MapEntry<String, Function>> handlers) {
-    handlers.where((item) => item.key == _key).forEach((item) => item.value());
+    if (_speakingContext == null) return;
+    handlers.where((item) => item.key == _speakingContext).forEach((item) => item.value());
+  }
+
+  Future<void> _notifyInterruptAsync(
+    List<MapEntry<String, Function>> handlers,
+    String targetKey,
+  ) async {
+    final handlersToCall = handlers
+        .where((item) => item.key == targetKey)
+        .toList();
+    for (final handler in handlersToCall) {
+      await handler.value();
+    }
   }
 
   void registerCompleteHandler(String key, Function fn) {
@@ -224,6 +264,17 @@ class TtsService {
 
   void registerErrorHandler(String key, Function fn) {
     errorHandlers.add(MapEntry(key, fn));
+  }
+
+  void registerInterruptHandler(String key, Function fn) {
+    interruptHandlers.add(MapEntry(key, fn));
+  }
+
+  void unregisterHandlers(String key) {
+    completeHandlers.removeWhere((h) => h.key == key);
+    cancelHandlers.removeWhere((h) => h.key == key);
+    errorHandlers.removeWhere((h) => h.key == key);
+    interruptHandlers.removeWhere((h) => h.key == key);
   }
 
   Future<void> stop() async {
@@ -241,8 +292,20 @@ class TtsService {
 
   Future<void> speakText(String key, String text, Locale locale,
       {bool isResumed = false}) async {
-    _key = key;
     await _ensureBasicInit();
+
+    // If switching contexts, notify the previous context to interrupt itself
+    // Wait for handler to complete before changing context
+    if (_speakingContext != null && _speakingContext != key && _basicInitComplete) {
+      try {
+        await _notifyInterruptAsync(interruptHandlers, _speakingContext!);
+      } catch (e) {
+        _log.warning('Failed to interrupt previous context: $e');
+      }
+    }
+
+    // Set speaking context for this utterance (safe after handlers complete)
+    _speakingContext = key;
     
     if (!_basicInitComplete) {
       _log.warning('TTS not initialized, skipping speech request');
@@ -312,12 +375,27 @@ class TtsService {
     }
   }
 
+  /// Set a specific voice (used for voice preview and selection)
+  Future<void> setVoice(Voice voice) async {
+    if (!_basicInitComplete) {
+      _log.warning('setVoice called but TTS not initialized. Voice update skipped.');
+      return;
+    }
+
+    try {
+      final ttsInstance = await tts;
+      await ttsInstance.setVoice({'name': voice.name, 'locale': voice.idiom});
+    } catch (e) {
+      _log.warning('Failed to set voice: $e');
+    }
+  }
+
   Future<void> _updateVoice(Locale locale) async {
     if (!_basicInitComplete) {
       _log.warning('_updateVoice called but TTS not initialized. Voice update skipped.');
       return;
     }
-    
+
     try {
       final ttsInstance = await tts;
       if (isVoiceSelectable && _voices.isNotEmpty) {
@@ -398,11 +476,9 @@ class TtsService {
     }
   }
 
-  bool get isVoiceSelectable {
-    return kIsWeb &&
-        [TargetPlatform.windows, TargetPlatform.macOS]
-            .contains(defaultTargetPlatform);
-  }
+  /// Whether voice selection is available on this platform
+  /// Voice selection is supported on all platforms
+  bool get isVoiceSelectable => true;
 
   Future<Voice?> defaultVoice(Locale locale) async {
     if (_voices.isEmpty) return null; // RETURN

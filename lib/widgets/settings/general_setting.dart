@@ -35,7 +35,8 @@ class _GeneralSettingFormState extends State<GeneralSettingForm> {
               builder: (context, bx, wdg) {
                 final isTipsOn = Settings.ALL_TIPS
                     .every((key) => settings.getBool(key) ?? true);
-                return Column(
+                return SingleChildScrollView(
+                  child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -112,7 +113,8 @@ class _GeneralSettingFormState extends State<GeneralSettingForm> {
                           min: 0.6,
                           max: 2.0,
                           divisions: 14),
-                    ]);
+                    ]),
+                );
               })),
     );
   }

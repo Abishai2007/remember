@@ -26,13 +26,21 @@ class TtsController extends Cubit<Speaking> {
   @visibleForTesting
   Timer? silence;
   Speaking _cancelState = Speaking.cancelled;
+  Completer<void>? _interruptCompleter;
 
   TtsController() : super(Speaking.completed) {
+    I<TtsService>().registerInterruptHandler(_ttsKey, () async {
+      _interruptCompleter = Completer<void>();
+      await pause();  // Triggers platform stop
+      await _interruptCompleter!.future;  // Wait for cancel handler to fire
+      _interruptCompleter = null;
+    });
     I<TtsService>().registerCompleteHandler(_ttsKey, () async {
       _proceed();
     });
     I<TtsService>().registerCancelHandler(_ttsKey, () async {
       emit(_cancelState);
+      _interruptCompleter?.complete();  // Unblock interrupt handler
     });
     I<TtsService>().registerErrorHandler(_ttsKey, () async {
       emit(Speaking.failed);

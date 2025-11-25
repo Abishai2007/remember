@@ -65,6 +65,11 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
       _pending = null;
     } else if (engineState == Speaking.failed) {
       pause();
+    } else if (engineState == Speaking.paused) {
+      // Update playbackState when TtsController is paused by interruption
+      if (playbackState.value.playing) {
+        playbackState.add(I<PlaybackService>().paused(playbackState.value));
+      }
     }
   }
 
