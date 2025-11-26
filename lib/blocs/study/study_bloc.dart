@@ -351,7 +351,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
         await _ttsService.speakText(_ttsKey, spoken, language);
       } else {
         _ttsPending = Pending(spoken, language);
-        if (_ttsIsStopping) {
+        if (!_ttsIsStopping) {
           _ttsIsStopping = true;
           await _ttsService.stop();
         }
