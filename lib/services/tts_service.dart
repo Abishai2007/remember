@@ -291,7 +291,7 @@ class TtsService {
   }
 
   Future<void> speakText(String key, String text, Locale locale,
-      {bool isResumed = false}) async {
+      {bool isResumed = false, Voice? voice}) async {
     await _ensureBasicInit();
 
     // If switching contexts, notify the previous context to interrupt itself
@@ -319,7 +319,11 @@ class TtsService {
       if (locale.languageCode == 'he') text = TextUtil.removeVowels(text);
       _isStopRequested = false;
       await _configureEngine();
-      await _updateVoice(locale);
+      if (voice != null) {
+        await setVoice(voice);
+      } else {
+        await _updateVoice(locale);
+      }
       if (!isResumed || _chunks.isEmpty) _chunks = TextService().lines(text);
       await _speakNextChunk();
     } catch (e) {

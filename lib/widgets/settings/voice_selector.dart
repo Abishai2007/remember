@@ -109,12 +109,9 @@ class _VoiceSelectorState extends State<VoiceSelector> {
   Future<void> _previewVoice(Voice voice) async {
     try {
       final ttsService = I<TtsService>();
-      // Get sample text for the locale
       final sampleText = _getSampleText(widget.locale);
-
-      // Set voice and speak using 'preview' key (will pause any active playback)
-      await ttsService.setVoice(voice);
-      await ttsService.speakText('preview', sampleText, widget.locale);
+      // Pass voice directly to speakText to avoid it being overridden
+      await ttsService.speakText('preview', sampleText, widget.locale, voice: voice);
     } catch (e) {
       // Silently handle preview errors
     }

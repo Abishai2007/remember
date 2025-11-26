@@ -138,5 +138,7 @@ class Voice extends Equatable {
   }
 
   @override
-  List<Object?> get props => [name, idiom, quality, gender, identifier, networkRequired, features];
+  // Only compare name and idiom for equality - other fields are display metadata
+  // This ensures saved voice preferences match platform voices correctly
+  List<Object?> get props => [name, idiom];
 }
