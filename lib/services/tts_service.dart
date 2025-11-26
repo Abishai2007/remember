@@ -250,7 +250,11 @@ class TtsService {
         .where((item) => item.key == targetKey)
         .toList();
     for (final handler in handlersToCall) {
-      await handler.value();
+      // Timeout protects against handlers that never complete (platform issues)
+      await Future.any<void>([
+        Future.value(handler.value()),
+        Future.delayed(const Duration(seconds: 2)),
+      ]);
     }
   }
 

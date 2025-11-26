@@ -56,6 +56,10 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
         transformer: sequential()); // process events sequentially
 
     _ttsService.registerInterruptHandler(_ttsKey, () async {
+      // If not actively speaking, nothing to interrupt
+      if (_ttsSpeaking == null) {
+        return;
+      }
       _studyInterruptCompleter = Completer<void>();
       await _ttsService.stop();
       await _studyInterruptCompleter!.future;  // Wait for cancel to fire
