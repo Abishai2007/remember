@@ -63,8 +63,12 @@ void main() {
         .thenAnswer((_) async {});
     when(() => ttsService.registerErrorHandler(any(), any()))
         .thenAnswer((_) async {});
+    when(() => ttsService.registerInterruptHandler(any(), any()))
+        .thenAnswer((_) async {});
     when(() => ttsService.stop()).thenAnswer((_) async {});
-    when(() => ttsService.speakText(any(), any(), any(), isResumed: any(named: 'isResumed')))
+    when(() => ttsService.speakText(any(), any(), any(),
+        isResumed: any(named: 'isResumed'),
+        voice: any(named: 'voice')))
         .thenAnswer((_) async {});
     when(() => verseService.spokenReference(any())).thenAnswer((_) => Future.value('spoken reference'));
     I.registerSingleton<Settings>(settings);
