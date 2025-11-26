@@ -44,7 +44,7 @@ class TtsService {
   final completeHandlers = <MapEntry<String, Function>>[];
   final cancelHandlers = <MapEntry<String, Function>>[];
   final errorHandlers = <MapEntry<String, Function>>[];
-  final interruptHandlers = <MapEntry<String, Function>>[];
+  final interruptHandlers = <MapEntry<String, Future<void> Function()>>[];
   List<String> _chunks = const [];
   List<Voice> _voices = const [];
 
@@ -242,15 +242,20 @@ class TtsService {
     handlers.where((item) => item.key == _speakingContext).forEach((item) => item.value());
   }
 
-  Future<void> _notifyInterruptAsync(
-    List<MapEntry<String, Function>> handlers,
+  @visibleForTesting
+  Future<void> notifyInterruptAsync(
+    List<MapEntry<String, Future<void> Function()>> handlers,
     String targetKey,
   ) async {
     final handlersToCall = handlers
         .where((item) => item.key == targetKey)
         .toList();
     for (final handler in handlersToCall) {
-      await handler.value();
+      // Timeout protects against handlers that never complete (platform issues)
+      await Future.any([
+        handler.value(),
+        Future.delayed(const Duration(seconds: 2)),
+      ]);
     }
   }
 
@@ -266,7 +271,7 @@ class TtsService {
     errorHandlers.add(MapEntry(key, fn));
   }
 
-  void registerInterruptHandler(String key, Function fn) {
+  void registerInterruptHandler(String key, Future<void> Function() fn) {
     interruptHandlers.add(MapEntry(key, fn));
   }
 
@@ -291,14 +296,14 @@ class TtsService {
   }
 
   Future<void> speakText(String key, String text, Locale locale,
-      {bool isResumed = false}) async {
+      {bool isResumed = false, Voice? voice}) async {
     await _ensureBasicInit();
 
     // If switching contexts, notify the previous context to interrupt itself
     // Wait for handler to complete before changing context
     if (_speakingContext != null && _speakingContext != key && _basicInitComplete) {
       try {
-        await _notifyInterruptAsync(interruptHandlers, _speakingContext!);
+        await notifyInterruptAsync(interruptHandlers, _speakingContext!);
       } catch (e) {
         _log.warning('Failed to interrupt previous context: $e');
       }
@@ -319,7 +324,11 @@ class TtsService {
       if (locale.languageCode == 'he') text = TextUtil.removeVowels(text);
       _isStopRequested = false;
       await _configureEngine();
-      await _updateVoice(locale);
+      if (voice != null) {
+        await setVoice(voice);
+      } else {
+        await _updateVoice(locale);
+      }
       if (!isResumed || _chunks.isEmpty) _chunks = TextService().lines(text);
       await _speakNextChunk();
     } catch (e) {

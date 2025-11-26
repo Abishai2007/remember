@@ -30,6 +30,10 @@ class TtsController extends Cubit<Speaking> {
 
   TtsController() : super(Speaking.completed) {
     I<TtsService>().registerInterruptHandler(_ttsKey, () async {
+      // If not actively speaking, nothing to interrupt
+      if (state != Speaking.started) {
+        return;
+      }
       _interruptCompleter = Completer<void>();
       await pause();  // Triggers platform stop
       await _interruptCompleter!.future;  // Wait for cancel handler to fire
