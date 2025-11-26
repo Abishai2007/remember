@@ -44,7 +44,7 @@ class TtsService {
   final completeHandlers = <MapEntry<String, Function>>[];
   final cancelHandlers = <MapEntry<String, Function>>[];
   final errorHandlers = <MapEntry<String, Function>>[];
-  final interruptHandlers = <MapEntry<String, Function>>[];
+  final interruptHandlers = <MapEntry<String, Future<void> Function()>>[];
   List<String> _chunks = const [];
   List<Voice> _voices = const [];
 
@@ -242,8 +242,9 @@ class TtsService {
     handlers.where((item) => item.key == _speakingContext).forEach((item) => item.value());
   }
 
-  Future<void> _notifyInterruptAsync(
-    List<MapEntry<String, Function>> handlers,
+  @visibleForTesting
+  Future<void> notifyInterruptAsync(
+    List<MapEntry<String, Future<void> Function()>> handlers,
     String targetKey,
   ) async {
     final handlersToCall = handlers
@@ -251,8 +252,8 @@ class TtsService {
         .toList();
     for (final handler in handlersToCall) {
       // Timeout protects against handlers that never complete (platform issues)
-      await Future.any<void>([
-        Future.value(handler.value()),
+      await Future.any([
+        handler.value(),
         Future.delayed(const Duration(seconds: 2)),
       ]);
     }
@@ -270,7 +271,7 @@ class TtsService {
     errorHandlers.add(MapEntry(key, fn));
   }
 
-  void registerInterruptHandler(String key, Function fn) {
+  void registerInterruptHandler(String key, Future<void> Function() fn) {
     interruptHandlers.add(MapEntry(key, fn));
   }
 
@@ -302,7 +303,7 @@ class TtsService {
     // Wait for handler to complete before changing context
     if (_speakingContext != null && _speakingContext != key && _basicInitComplete) {
       try {
-        await _notifyInterruptAsync(interruptHandlers, _speakingContext!);
+        await notifyInterruptAsync(interruptHandlers, _speakingContext!);
       } catch (e) {
         _log.warning('Failed to interrupt previous context: $e');
       }

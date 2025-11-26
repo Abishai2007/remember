@@ -149,10 +149,10 @@ void main() {
     group('interrupt handler', () {
       test('should not call stop when state is not Speaking.started', () async {
         // Capture the interrupt handler that was registered
-        late Function capturedHandler;
+        late Future<void> Function() capturedHandler;
         when(() => ttsService.registerInterruptHandler(any(), any()))
             .thenAnswer((invocation) {
-          capturedHandler = invocation.positionalArguments[1] as Function;
+          capturedHandler = invocation.positionalArguments[1] as Future<void> Function();
         });
 
         // Create a new controller (this registers the handler)
@@ -170,10 +170,10 @@ void main() {
 
       test('should not call stop when state is Speaking.paused', () async {
         // Capture the interrupt handler
-        late Function capturedHandler;
+        late Future<void> Function() capturedHandler;
         when(() => ttsService.registerInterruptHandler(any(), any()))
             .thenAnswer((invocation) {
-          capturedHandler = invocation.positionalArguments[1] as Function;
+          capturedHandler = invocation.positionalArguments[1] as Future<void> Function();
         });
 
         final testController = TtsController();
@@ -194,10 +194,10 @@ void main() {
 
       test('should call stop when state is Speaking.started', () async {
         // Capture the interrupt handler
-        late Function capturedHandler;
+        late Future<void> Function() capturedHandler;
         when(() => ttsService.registerInterruptHandler(any(), any()))
             .thenAnswer((invocation) {
-          capturedHandler = invocation.positionalArguments[1] as Function;
+          capturedHandler = invocation.positionalArguments[1] as Future<void> Function();
         });
 
         final testController = TtsController();
