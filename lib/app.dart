@@ -91,26 +91,30 @@ class _AppState extends State<App> with WidgetsBindingObserver {
           valueListenable:
               I<Settings>().listenable(keys: [Settings.THEME_MODE]),
           builder: (context, bx, wdg) {
-            return MaterialApp.router(
-              debugShowCheckedModeBanner: false,
-              themeMode: I<Settings>()
-                      .getEnum(Settings.THEME_MODE, ThemeMode.values) ??
-                  ThemeMode.system,
-              theme: AppTheme.light,
-              darkTheme: AppTheme.dark,
-              supportedLocales: TextUtil.appLocales,
-              localizationsDelegates: const [
-                L10n.delegate,
-                LocaleNamesLocalizationsDelegate(),
-                GlobalMaterialLocalizations.delegate,
-                GlobalCupertinoLocalizations.delegate,
-                GlobalWidgetsLocalizations.delegate,
-              ],
-              onGenerateTitle: (BuildContext ctx) =>
-                  L10n.of(ctx).t8('App.name'),
-              scaffoldMessengerKey: scaffoldMessengerKey,
-              routerDelegate: OuterRouterDelegate(),
-              routeInformationParser: AppRouteInformationParser(),
+            final themeMode = I<Settings>()
+                    .getEnum(Settings.THEME_MODE, ThemeMode.values) ??
+                ThemeMode.system;
+            return ThemeModeProvider(
+              themeMode: themeMode,
+              child: MaterialApp.router(
+                debugShowCheckedModeBanner: false,
+                themeMode: themeMode,
+                theme: AppTheme.light,
+                darkTheme: AppTheme.dark,
+                supportedLocales: TextUtil.appLocales,
+                localizationsDelegates: const [
+                  L10n.delegate,
+                  LocaleNamesLocalizationsDelegate(),
+                  GlobalMaterialLocalizations.delegate,
+                  GlobalCupertinoLocalizations.delegate,
+                  GlobalWidgetsLocalizations.delegate,
+                ],
+                onGenerateTitle: (BuildContext ctx) =>
+                    L10n.of(ctx).t8('App.name'),
+                scaffoldMessengerKey: scaffoldMessengerKey,
+                routerDelegate: OuterRouterDelegate(),
+                routeInformationParser: AppRouteInformationParser(),
+              ),
             );
           }),
     );

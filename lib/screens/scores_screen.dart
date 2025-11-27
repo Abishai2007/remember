@@ -170,7 +170,10 @@ class _ScoresScreenState extends State<ScoresScreen> {
   Future<void> _showDeleteOldScoresDialog(BuildContext ctx) async {
     final result = await showDialog<LocalDate>(
       context: ctx,
-      builder: (context) => const DeleteOldScoresDialog(),
+      builder: (context) => Theme(
+        data: AppTheme.current(context),
+        child: const DeleteOldScoresDialog(),
+      ),
     );
     
     if (result != null && mounted) {

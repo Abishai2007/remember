@@ -11,6 +11,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../dialogs/dialogs.dart';
 import '../models/collections/collections.dart';
+import '../theme.dart';
 import '../models/flashcard/flashcard_state_selector.dart';
 import '../services/bible_service.dart';
 import '../util/util.dart';
@@ -192,6 +193,7 @@ class FlashcardScreen extends StatelessWidget {
 
           // Group the menu items by category for better organization
           final List<PopupMenuEntry<FlashcardMenuAction>> menuItems = [];
+          final menuTheme = AppTheme.current(ctx);
 
           // Add each menu item with dividers between logical groups
           for (int i = 0; i < availableActions.length; i++) {
@@ -219,12 +221,16 @@ class FlashcardScreen extends StatelessWidget {
                     Icon(
                       action.icon,
                       size: 22,
+                      color: menuTheme.colorScheme.outline,
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         _getMenuItemText(ctx, action),
-                        style: const TextStyle(fontSize: 16),
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: menuTheme.colorScheme.onSurface,
+                        ),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
@@ -239,6 +245,7 @@ class FlashcardScreen extends StatelessWidget {
             onSelected: (FlashcardMenuAction action) => _do(ctx, run, action),
             tooltip: L10n.of(ctx).t8('Button.menu'),
             itemBuilder: (BuildContext context) => menuItems,
+            color: menuTheme.colorScheme.surfaceContainerLow,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
@@ -292,11 +299,14 @@ class FlashcardScreen extends StatelessWidget {
     final updatedVerses = await showDialog<List<Verse>>(
         context: ctx,
         builder: (BuildContext context) {
-          return TagSelectionDialog(
-            tags: List.from((BlocProvider.of<TagsBloc>(ctx).state
-                    as EntitiesLoadSuccess<TagEntity>)
-                .items),
-            selection: {verse.id: verse},
+          return Theme(
+            data: AppTheme.current(context),
+            child: TagSelectionDialog(
+              tags: List.from((BlocProvider.of<TagsBloc>(ctx).state
+                      as EntitiesLoadSuccess<TagEntity>)
+                  .items),
+              selection: {verse.id: verse},
+            ),
           );
         });
     if (updatedVerses != null) {
