@@ -1,15 +1,34 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:repository/repository.dart';
+
+/// Provides the user's theme mode preference to the widget tree.
+/// Place inside a listener that rebuilds when settings change.
+class ThemeModeProvider extends InheritedWidget {
+  final ThemeMode themeMode;
+
+  const ThemeModeProvider({
+    super.key,
+    required this.themeMode,
+    required super.child,
+  });
+
+  static ThemeMode of(BuildContext context) {
+    final provider =
+        context.dependOnInheritedWidgetOfExactType<ThemeModeProvider>();
+    return provider?.themeMode ?? ThemeMode.system;
+  }
+
+  @override
+  bool updateShouldNotify(ThemeModeProvider oldWidget) =>
+      themeMode != oldWidget.themeMode;
+}
 
 class AppTheme {
   /// Returns the appropriate theme based on app settings and system brightness.
   /// Use this for dialogs that need to respect the app's theme setting.
   static ThemeData current(BuildContext context) {
-    final themeMode =
-        I<Settings>().getEnum(Settings.THEME_MODE, ThemeMode.values) ??
-            ThemeMode.system;
+    final themeMode = ThemeModeProvider.of(context);
     final isLight = themeMode == ThemeMode.system
         ? MediaQuery.of(context).platformBrightness == Brightness.light
         : themeMode == ThemeMode.light;
