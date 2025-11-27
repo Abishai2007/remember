@@ -17,9 +17,7 @@ class BoxOrderDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: MediaQuery.of(context).platformBrightness == Brightness.light
-          ? AppTheme.light
-          : AppTheme.dark,
+      data: AppTheme.current(context),
       child: SimpleDialog(
         title: Text(L10n.of(context).t8('VerseOrder.title')),
         children: <Widget>[

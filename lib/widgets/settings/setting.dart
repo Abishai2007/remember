@@ -42,9 +42,7 @@ class Setting extends StatelessWidget {
         context: ctx,
         builder: (BuildContext context) {
           return Theme(
-              data: MediaQuery.of(context).platformBrightness == Brightness.light
-                      ? AppTheme.light
-                      : AppTheme.dark,
+              data: AppTheme.current(context),
               child: Dialog(child: form));
         });
   }
