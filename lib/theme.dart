@@ -1,8 +1,20 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:repository/repository.dart';
 
 class AppTheme {
+  /// Returns the appropriate theme based on app settings and system brightness.
+  /// Use this for dialogs that need to respect the app's theme setting.
+  static ThemeData current(BuildContext context) {
+    final themeMode =
+        I<Settings>().getEnum(Settings.THEME_MODE, ThemeMode.values) ??
+            ThemeMode.system;
+    final isLight = themeMode == ThemeMode.system
+        ? MediaQuery.of(context).platformBrightness == Brightness.light
+        : themeMode == ThemeMode.light;
+    return isLight ? light : dark;
+  }
   static ThemeData light = ThemeData.from(
           useMaterial3: true,
           colorScheme: AppColorScheme.light,
