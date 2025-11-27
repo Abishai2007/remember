@@ -136,6 +136,7 @@ class SelectionBar extends StatelessWidget {
   ) {
     // Build menu items
     final List<PopupMenuEntry<SelectionMenuAction>> menuItems = [];
+    final menuTheme = AppTheme.current(ctx);
 
     // Add each menu item with dividers between logical groups
     for (int i = 0; i < actions.length; i++) {
@@ -166,11 +167,15 @@ class SelectionBar extends StatelessWidget {
               Icon(
                 action.icon,
                 size: 22,
+                color: menuTheme.colorScheme.outline,
               ),
               const SizedBox(width: 12),
               Text(
                 _getMenuItemText(ctx, action),
-                style: const TextStyle(fontSize: 16),
+                style: TextStyle(
+                  fontSize: 16,
+                  color: menuTheme.colorScheme.onSurface,
+                ),
               ),
             ],
           ),
@@ -184,6 +189,7 @@ class SelectionBar extends StatelessWidget {
       onSelected: (SelectionMenuAction action) => _do(ctx, selection, action),
       tooltip: L10n.of(ctx).t8('Button.menu'),
       itemBuilder: (BuildContext context) => menuItems,
+      color: menuTheme.colorScheme.surfaceContainerLow,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
       ),
@@ -249,9 +255,7 @@ class SelectionBar extends StatelessWidget {
         context: ctx,
         builder: (BuildContext context) {
           return Theme(
-            data: MediaQuery.of(context).platformBrightness == Brightness.light
-                ? AppTheme.light
-                : AppTheme.dark,
+            data: AppTheme.current(context),
             child: TagSelectionDialog(
               tags: List.from((BlocProvider.of<TagsBloc>(ctx).state
                       as EntitiesLoadSuccess<TagEntity>)
@@ -325,9 +329,7 @@ class SelectionBar extends StatelessWidget {
         context: ctx,
         builder: (BuildContext context) {
           return Theme(
-            data: MediaQuery.of(context).platformBrightness == Brightness.light
-                ? AppTheme.light
-                : AppTheme.dark,
+            data: AppTheme.current(context),
             child: PostponeDialog(
               selection: selection,
             ),

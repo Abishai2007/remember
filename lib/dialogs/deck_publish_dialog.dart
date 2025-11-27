@@ -53,17 +53,14 @@ class _DeckPublishDialogState
                     children: [
                       SizedBox(width: 12.0),
                       Icon(Icons.label_rounded,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant),
+                        color: Theme.of(context).colorScheme.outline),
                       SizedBox(width: 12.0),
                       Text(
                         widget.tagText,
-                        style: TextStyle(
-                            color: Theme.of(context)
+                        style: Theme.of(context)
                                 .textTheme
-                                .bodyMedium!
-                                .color!
-                                .withValues(alpha: 0.64)),
-                      ),
+                                .titleMedium!.copyWith(color: Theme.of(context)
+                            .textTheme.bodySmall!.color)),
                     ],
                   ),
                   SizedBox(height: 16.0),
