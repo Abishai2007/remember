@@ -190,6 +190,10 @@ class FileImportService {
     const XTypeGroup typeGroup = XTypeGroup(
       label: 'text',
       extensions: <String>['txt', 'csv'],
+      uniformTypeIdentifiers: <String>[
+        'public.plain-text',
+        'public.comma-separated-values-text',
+      ],
     );
     final XFile? file = await openFile(
       acceptedTypeGroups: <XTypeGroup>[typeGroup],

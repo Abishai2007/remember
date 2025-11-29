@@ -5,6 +5,19 @@ import workmanager_apple
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+  // Bridge window from scene to AppDelegate for legacy plugin compatibility
+  // Plugins like file_selector_ios use UIApplication.shared.delegate?.window
+  override var window: UIWindow? {
+    get {
+      return UIApplication.shared.connectedScenes
+        .compactMap { $0 as? UIWindowScene }
+        .first?.windows.first
+    }
+    set {
+      // No-op: window is managed by scene delegate
+    }
+  }
+
   // Deep link storage (matches Android pattern)
   private var deepLink: String?
   private var methodChannel: FlutterMethodChannel?
