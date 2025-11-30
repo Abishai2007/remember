@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:equatable/equatable.dart';
 
 /// Difficult verse item V1 - represents a single difficult verse with metadata
@@ -18,7 +19,7 @@ class DifficultVerseItemV1 extends Equatable {
     return DifficultVerseItemV1(
       verseId: json['verse_id'] as int,
       reference: json['reference'] as String,
-      passagePreview: json['passage_preview'] as String,
+      passagePreview: TextUtil.stripMarkup(json['passage_preview'] as String),
       difficultyScore: (json['difficulty_score'] as num).toDouble(),
     );
   }
