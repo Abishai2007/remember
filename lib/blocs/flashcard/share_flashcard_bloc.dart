@@ -57,7 +57,6 @@ class ShareFlashcardBloc extends FlashcardBloc {
   }
 
   Stream<FlashcardState> mapImportedToState(FlashcardImported event) async* {
-    yield FlashcardLoadInProgress();
     final state = this.state;
     final account = I<CurrentAccount>().state;
     if (state is FlashcardRun && account is Account) {
