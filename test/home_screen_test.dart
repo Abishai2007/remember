@@ -153,6 +153,7 @@ class HomeScreenTestHelper {
     when(() => currentAccount.language).thenReturn(const Locale('en'));
     when(() => currentAccount.topicPreferred).thenReturn(false);
     when(() => currentAccount.font).thenReturn('serif');
+    when(() => currentAccount.languageDirection).thenReturn(TextDirection.ltr);
 
     // Navigation
     when(() => nav.stream).thenAnswer((_) => NeverStream());
@@ -391,6 +392,7 @@ class HomeScreenTestHelper {
     when(() => testCurrentAccount.language).thenReturn(const Locale('en'));
     when(() => testCurrentAccount.topicPreferred).thenReturn(false);
     when(() => testCurrentAccount.font).thenReturn('serif');
+    when(() => testCurrentAccount.languageDirection).thenReturn(TextDirection.ltr);
 
     // Setup additional services needed for AccountsBloc
     final services = _createAccountsBlocDependencies();

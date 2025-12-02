@@ -29,20 +29,26 @@ class _TranscriptionDialogState extends State<TranscriptionDialog> {
             child: SingleChildScrollView(
                 controller: _scrollController,
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48),
+                  constraints: const BoxConstraints(
+                      minHeight: 48, minWidth: double.infinity),
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16.0, 16.0, 24.0, 16.0),
-                    child: Text(widget.transcription.text.trim(),
-                        style: TextStyle(
-                            fontSize: 15,
-                            fontFamily: widget.transcription.mode ==
-                                    TranscriptionMode.script
-                                ? I<CurrentAccount>().font
-                                : FontType.Sans.name,
-                            fontFamilyFallback: widget.transcription.mode ==
-                                    TranscriptionMode.script
-                                ? AppTheme.fallbackFor(I<CurrentAccount>().font)
-                                : AppTheme.fallbackFor(FontType.Sans.name))),
+                    padding: const EdgeInsets.fromLTRB(16.0, 24.0, 24.0, 16.0),
+                    child: Directionality(
+                      textDirection: I<CurrentAccount>().languageDirection,
+                      child: Text(widget.transcription.text.trim(),
+                          textAlign: TextAlign.start,
+                          style: TextStyle(
+                              fontSize: 15,
+                              fontFamily: widget.transcription.mode ==
+                                      TranscriptionMode.script
+                                  ? I<CurrentAccount>().font
+                                  : FontType.Sans.name,
+                              fontFamilyFallback: widget.transcription.mode ==
+                                      TranscriptionMode.script
+                                  ? AppTheme.fallbackFor(
+                                      I<CurrentAccount>().font)
+                                  : AppTheme.fallbackFor(FontType.Sans.name))),
+                    ),
                   ),
                 )),
           ),
