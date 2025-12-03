@@ -45,7 +45,7 @@ class SimpleNavigator extends InnerNavigator {
             key: const ValueKey('VerseBinPage'),
           ),
       ],
-      onPopPage: popPage,
+      onDidRemovePage: didRemovePage,
     );
   }
 

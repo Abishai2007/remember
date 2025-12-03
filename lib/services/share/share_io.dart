@@ -23,11 +23,11 @@ Future<void> shareWidgetScreenshot(
     final file = File('${tempDir.path}/screenshot.png');
     await file.writeAsBytes(imageBytes);
 
-    await Share.shareXFiles(
-      [XFile(file.path)],
+    await SharePlus.instance.share(ShareParams(
+      files: [XFile(file.path)],
       text: text,
       subject: title,
-    );
+    ));
   } catch (e) {
     debugPrint('Error sharing screenshot: $e');
   }

@@ -54,9 +54,9 @@ class HomeNavigator extends InnerNavigator {
             key: const ValueKey('VerseAddPage'),
           )
       ],
-      onPopPage: (route, result) {
+      onDidRemovePage: (page) {
         if (path is ChildPath) nav.go((path as ChildPath).parent);
-        return popPage(route, result);
+        didRemovePage(page);
       },
     );
   }
@@ -81,18 +81,18 @@ class HomeNavigator extends InnerNavigator {
       await _updateShared(ctx, verse, auth);
     } on Exception catch (e) {
       _log.warning('Not shared: $e');
-      Share.share(
-        '${TextUtil.stripMarkup(verse.passage)}\n\n'
-        '${VerseService().subject(verse)}'
-        '\n$WEB_URL',
-      );
+      SharePlus.instance.share(ShareParams(
+        text: '${TextUtil.stripMarkup(verse.passage)}\n\n'
+            '${VerseService().subject(verse)}'
+            '\n$WEB_URL',
+      ));
       return;
     }
-    Share.share(
-      '$WEB_URL/share/${verse.id}\n\n'
-      '${TextUtil.stripMarkup(verse.passage)}\n\n'
-      '${VerseService().subject(verse)}',
-    );
+    SharePlus.instance.share(ShareParams(
+      text: '$WEB_URL/share/${verse.id}\n\n'
+          '${TextUtil.stripMarkup(verse.passage)}\n\n'
+          '${VerseService().subject(verse)}',
+    ));
     return;
   }
 

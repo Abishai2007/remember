@@ -61,12 +61,8 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
                         else
                           _notFound(ctx),
                       ],
-                      onPopPage: (route, result) {
-                        if (!route.didPop(result)) {
-                          return false;
-                        }
+                      onDidRemovePage: (page) {
                         notifyListeners();
-                        return true;
                       },
                     ))));
   }

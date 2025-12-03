@@ -33,11 +33,11 @@ class SettingsNavigator extends InnerNavigator {
             key: const ValueKey('AccountEditPage'),
           ),
       ],
-      onPopPage: (route, result) {
+      onDidRemovePage: (page) {
         if (path is ChildPath) {
           nav.go((path as ChildPath).parent);
         }
-        return popPage(route, result);
+        didRemovePage(page);
       },
     );
   }
