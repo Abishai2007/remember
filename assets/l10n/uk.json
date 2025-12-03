@@ -235,6 +235,7 @@
   "Speech.timer.expired": "Таймер сну закінчився.",
   "Speech.title": "Мова",
   "Speech.ttsEngineError": "Помилка синтезу мовлення: #1",
+  "Speech.voiceNotInstalled": "Помилка голосу. Чи встановлені голосові дані?",
   "Speech.notInitialized": "Текст-у-мовлення не ініціалізовано",
   "Speech.setupFailed": "Налаштування голосу не вдалося: #1",
   "Speech.playbackFailed": "Відтворення голосу не вдалося: #1",

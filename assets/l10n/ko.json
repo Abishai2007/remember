@@ -235,6 +235,7 @@
   "Speech.timer.expired": "취침 타이머가 만료되었습니다.",
   "Speech.title": "음성",
   "Speech.ttsEngineError": "음성 읽기 오류: #1",
+  "Speech.voiceNotInstalled": "음성 오류. 음성 데이터가 설치되어 있습니까?",
   "Speech.notInitialized": "음성 읽기를 사용할 수 없습니다",
   "Speech.setupFailed": "음성 읽기를 설정할 수 없습니다: #1",
   "Speech.playbackFailed": "텍스트를 읽을 수 없습니다: #1",

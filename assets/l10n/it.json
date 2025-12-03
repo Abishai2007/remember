@@ -235,6 +235,7 @@
   "Speech.timer.expired": "Il timer di spegnimento è scaduto.",
   "Speech.title": "Discorso",
   "Speech.ttsEngineError": "Errore nella lettura vocale: #1",
+  "Speech.voiceNotInstalled": "Errore vocale. I dati vocali sono installati?",
   "Speech.notInitialized": "La lettura vocale non è disponibile",
   "Speech.setupFailed": "Impossibile configurare la lettura vocale: #1",
   "Speech.playbackFailed": "Impossibile leggere il testo: #1",

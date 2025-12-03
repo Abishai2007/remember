@@ -235,6 +235,7 @@
   "Speech.timer.expired": "Insomningstimern har löpt ut.",
   "Speech.title": "Tal",
   "Speech.ttsEngineError": "Talsyntes-fel: #1",
+  "Speech.voiceNotInstalled": "Rösten misslyckades. Är röstdata installerat?",
   "Speech.notInitialized": "Text-till-tal är inte initialiserat",
   "Speech.setupFailed": "Röstinställning misslyckades: #1",
   "Speech.playbackFailed": "Röstuppspelning misslyckades: #1",

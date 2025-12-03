@@ -235,6 +235,7 @@
   "Speech.timer.expired": "La minuterie de sommeil a expiré.",
   "Speech.title": "Élocution",
   "Speech.ttsEngineError": "Erreur de lecture vocale: #1",
+  "Speech.voiceNotInstalled": "Échec de la voix. Les données vocales sont-elles installées ?",
   "Speech.notInitialized": "La lecture vocale n'est pas disponible",
   "Speech.setupFailed": "Impossible de configurer la lecture vocale: #1",
   "Speech.playbackFailed": "Impossible de lire le texte: #1",

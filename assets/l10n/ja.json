@@ -235,6 +235,7 @@
   "Speech.timer.expired": "スリープタイマーが切れました。",
   "Speech.title": "読み上げ音声設定",
   "Speech.ttsEngineError": "音声読み上げエラー：#1",
+  "Speech.voiceNotInstalled": "音声エラー。音声データはインストールされていますか？",
   "Speech.notInitialized": "音声読み上げが利用できません",
   "Speech.setupFailed": "音声読み上げを設定できませんでした：#1",
   "Speech.playbackFailed": "テキストを読み上げできませんでした：#1",

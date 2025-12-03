@@ -235,6 +235,7 @@
   "Speech.timer.expired": "Таймерът за заспиване изтече.",
   "Speech.title": "Реч",
   "Speech.ttsEngineError": "Грешка в модула за синтез на реч: #1",
+  "Speech.voiceNotInstalled": "Грешка на гласа. Инсталирани ли са гласовите данни?",
   "Speech.notInitialized": "Синтезът на реч не е инициализиран",
   "Speech.setupFailed": "Неуспешно настройване на гласовия изход: #1",
   "Speech.playbackFailed": "Неуспешно възпроизвеждане на глас: #1",

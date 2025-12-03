@@ -156,6 +156,10 @@ class TtsService {
         // Web platform fires 'interrupted' instead of cancel event
         // Treat it like a cancel to match mobile behavior
         _notify(cancelHandlers);
+      } else if (kIsWeb && e == 'synthesis-failed') {
+        // Web platform: synthesis-failed often means voice data not downloaded
+        I<MessageService>().warn(L10n.current.t8('Speech.voiceNotInstalled'));
+        _notify(errorHandlers);
       } else {
         I<MessageService>().warn(L10n.current.t8('Speech.ttsEngineError', [e.toString()]));
         _notify(errorHandlers);

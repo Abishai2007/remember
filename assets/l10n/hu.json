@@ -235,6 +235,7 @@
   "Speech.timer.expired": "Az alvási időzítő lejárt.",
   "Speech.title": "Beszéd",
   "Speech.ttsEngineError": "Beszédszintetizáló hiba: #1",
+  "Speech.voiceNotInstalled": "A hang nem működik. Telepítve vannak a hangadatok?",
   "Speech.notInitialized": "Szövegfelolvasás nincs inicializálva",
   "Speech.setupFailed": "Hangbeállítás sikertelen: #1",
   "Speech.playbackFailed": "Hanglejátszás sikertelen: #1",

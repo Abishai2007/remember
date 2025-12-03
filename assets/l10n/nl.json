@@ -235,6 +235,7 @@
   "Speech.timer.expired": "De slaaptimer is verlopen.",
   "Speech.title": "Spraak",
   "Speech.ttsEngineError": "Fout bij voorlezen: #1",
+  "Speech.voiceNotInstalled": "Stem mislukt. Zijn de stemgegevens geïnstalleerd?",
   "Speech.notInitialized": "Voorlezen is niet beschikbaar",
   "Speech.setupFailed": "Voorlezen kon niet ingesteld worden: #1",
   "Speech.playbackFailed": "Tekst kon niet voorgelezen worden: #1",

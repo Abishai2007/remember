@@ -235,6 +235,7 @@
   "Speech.timer.expired": "睡眠定时器已过期。",
   "Speech.title": "语音",
   "Speech.ttsEngineError": "语音朗读出错：#1",
+  "Speech.voiceNotInstalled": "语音失败。语音数据是否已安装？",
   "Speech.notInitialized": "语音朗读功能不可用",
   "Speech.setupFailed": "无法设置语音朗读：#1",
   "Speech.playbackFailed": "无法朗读文本：#1",

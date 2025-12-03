@@ -235,6 +235,7 @@
   "Speech.timer.expired": "The sleep timer has expired.",
   "Speech.title": "Speech",
   "Speech.ttsEngineError": "TTS Engine Error: #1",
+  "Speech.voiceNotInstalled": "Voice failed. Is the voice data installed?",
   "Speech.notInitialized": "Text-to-Speech not initialized",
   "Speech.setupFailed": "Speech setup failed: #1",
   "Speech.playbackFailed": "Speech playback failed: #1",

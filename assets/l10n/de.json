@@ -235,6 +235,7 @@
   "Speech.timer.expired": "Der Einschlaf-Timer ist abgelaufen.",
   "Speech.title": "Sprachausgabe",
   "Speech.ttsEngineError": "Fehler bei der Sprachausgabe: #1",
+  "Speech.voiceNotInstalled": "Sprachausgabe fehlgeschlagen. Sind die Stimmdaten installiert?",
   "Speech.notInitialized": "Sprachausgabe ist nicht verfügbar",
   "Speech.setupFailed": "Sprachausgabe konnte nicht eingerichtet werden: #1",
   "Speech.playbackFailed": "Text konnte nicht vorgelesen werden: #1",

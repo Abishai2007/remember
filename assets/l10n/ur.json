@@ -235,6 +235,7 @@
   "Speech.timer.expired": "سونے کا ٹائمر ختم ہو گیا ہے۔",
   "Speech.title": "بولنا",
   "Speech.ttsEngineError": "آواز تیاری کی خرابی: #1",
+  "Speech.voiceNotInstalled": "آواز ناکام۔ کیا آواز کا ڈیٹا انسٹال ہے؟",
   "Speech.notInitialized": "متن سے آواز شروع نہیں ہوا",
   "Speech.setupFailed": "آواز کی ترتیب ناکام: #1",
   "Speech.playbackFailed": "آواز چلانا ناکام: #1",

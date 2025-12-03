@@ -235,6 +235,7 @@
   "Speech.timer.expired": "Таймер сна истек.",
   "Speech.title": "Речь",
   "Speech.ttsEngineError": "Ошибка озвучивания текста: #1",
+  "Speech.voiceNotInstalled": "Ошибка голоса. Установлены ли голосовые данные?",
   "Speech.notInitialized": "Озвучивание текста недоступно",
   "Speech.setupFailed": "Не удалось настроить озвучивание: #1",
   "Speech.playbackFailed": "Не удалось озвучить текст: #1",

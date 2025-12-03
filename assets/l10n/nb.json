@@ -235,6 +235,7 @@
   "Speech.timer.expired": "Innsovningstimeren har utløpt.",
   "Speech.title": "Tale",
   "Speech.ttsEngineError": "Feil ved opplesing: #1",
+  "Speech.voiceNotInstalled": "Stemme mislyktes. Er stemmedataene installert?",
   "Speech.notInitialized": "Opplesing er ikke tilgjengelig",
   "Speech.setupFailed": "Kunne ikke sette opp opplesing: #1",
   "Speech.playbackFailed": "Kunne ikke lese opp teksten: #1",

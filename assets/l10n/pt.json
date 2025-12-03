@@ -235,6 +235,7 @@
   "Speech.timer.expired": "O temporizador de sono expirou.",
   "Speech.title": "Discurso",
   "Speech.ttsEngineError": "Erro na leitura de voz: #1",
+  "Speech.voiceNotInstalled": "Erro de voz. Os dados de voz estão instalados?",
   "Speech.notInitialized": "A leitura de voz não está disponível",
   "Speech.setupFailed": "Não foi possível configurar a leitura de voz: #1",
   "Speech.playbackFailed": "Não foi possível ler o texto: #1",

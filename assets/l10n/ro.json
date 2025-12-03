@@ -235,6 +235,7 @@
   "Speech.timer.expired": "Temporizatorul de somn a expirat.",
   "Speech.title": "Vorbire",
   "Speech.ttsEngineError": "Eroare motor sinteza vocală: #1",
+  "Speech.voiceNotInstalled": "Vocea a eșuat. Sunt instalate datele vocale?",
   "Speech.notInitialized": "Text-la-vorbire nu este inițializat",
   "Speech.setupFailed": "Configurarea vocală a eșuat: #1",
   "Speech.playbackFailed": "Redarea vocală a eșuat: #1",
