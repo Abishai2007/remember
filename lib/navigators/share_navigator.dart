@@ -30,7 +30,13 @@ class ShareNavigator extends InnerNavigator {
                 key: ValueKey('SharePage-${path.verseId}')),
             if (path is ShareStudyPath) MaterialPage(child: _studyScreen()),
           ],
-          onDidRemovePage: didRemovePage);
+          onPopPage: (route, result) {
+            if (path is ChildPath) {
+              nav.go((path as ChildPath).parent,
+                  propagates: true); // propagates doesn't make a difference.
+            }
+            return popPage(route, result);
+          });
     });
   }
 

@@ -10,9 +10,8 @@ abstract class InnerNavigator extends StatelessWidget {
 
   InnerNavigator(this.navigatorKey, {super.key, required this.onNotify});
 
-  /// Called when a page is removed from the navigator.
-  /// Used with onDidRemovePage callback.
-  void didRemovePage(Page<Object?> page) {
+  bool popPage(Route route, result) {
     onNotify();
+    return route.didPop(result);
   }
 }

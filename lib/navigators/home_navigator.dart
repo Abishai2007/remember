@@ -54,7 +54,10 @@ class HomeNavigator extends InnerNavigator {
             key: const ValueKey('VerseAddPage'),
           )
       ],
-      onDidRemovePage: didRemovePage,
+      onPopPage: (route, result) {
+        if (path is ChildPath) nav.go((path as ChildPath).parent);
+        return popPage(route, result);
+      },
     );
   }
 

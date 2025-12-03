@@ -1,6 +1,5 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/navigators/navigators.dart';
@@ -17,19 +16,6 @@ class InnerRouterDelegate extends RouterDelegate<AppRoutePath>
 
   @override
   final GlobalKey<NavigatorState> navigatorKey = innerNavigatorKey;
-
-  @override
-  Future<bool> popRoute() {
-    final nav = I<NavigationCubit>();
-    final path = nav.state;
-    // Update navigation state BEFORE the pop happens
-    if (path is ChildPath) {
-      nav.go((path as ChildPath).parent, propagates: true);
-      return SynchronousFuture(true);
-    }
-    // No child path to pop, let the system handle it
-    return super.popRoute();
-  }
 
   @override
   Widget build(BuildContext context) {
