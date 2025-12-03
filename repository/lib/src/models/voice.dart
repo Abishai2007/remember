@@ -87,6 +87,25 @@ class Voice extends Equatable {
           .replaceAll('#', '-')
           .replaceAll('_', '-')
           .toLowerCase();
+    } else if (kIsWeb) {
+      // Web voices (Windows/Edge) have names like:
+      // "Microsoft Katja - German (Germany)"
+      // "Google US English"
+      // Extract the meaningful voice name
+
+      // Pattern: "Microsoft {Name} - {Language}" → extract {Name}
+      final microsoftMatch = RegExp(r'^Microsoft (\w+)').firstMatch(name);
+      if (microsoftMatch != null) {
+        return microsoftMatch.group(1)!.toLowerCase();
+      }
+
+      // Pattern: "Google {Language}" → use as-is but lowercase
+      if (name.startsWith('Google ')) {
+        return name.substring(7).toLowerCase();
+      }
+
+      // Fallback: use full name
+      return name;
     } else {
       // Last resort: use last segment of name
       final parts = name.split('-');
