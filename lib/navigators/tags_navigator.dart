@@ -27,12 +27,7 @@ class TagsNavigator extends InnerNavigator {
             key: const ValueKey('TagBinPage'),
           ),
       ],
-      onDidRemovePage: (page) {
-        if (path is ChildPath) {
-          nav.go((path as ChildPath).parent);
-        }
-        didRemovePage(page);
-      },
+      onDidRemovePage: didRemovePage,
     );
   }
 

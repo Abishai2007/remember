@@ -33,12 +33,7 @@ class SettingsNavigator extends InnerNavigator {
             key: const ValueKey('AccountEditPage'),
           ),
       ],
-      onDidRemovePage: (page) {
-        if (path is ChildPath) {
-          nav.go((path as ChildPath).parent);
-        }
-        didRemovePage(page);
-      },
+      onDidRemovePage: didRemovePage,
     );
   }
 

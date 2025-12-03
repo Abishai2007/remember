@@ -54,10 +54,7 @@ class HomeNavigator extends InnerNavigator {
             key: const ValueKey('VerseAddPage'),
           )
       ],
-      onDidRemovePage: (page) {
-        if (path is ChildPath) nav.go((path as ChildPath).parent);
-        didRemovePage(page);
-      },
+      onDidRemovePage: didRemovePage,
     );
   }
 
