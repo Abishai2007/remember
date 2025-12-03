@@ -493,7 +493,8 @@ class _TagsScreenState extends State<TagsScreen> {
 
   void _shareTag(BuildContext ctx, TagEntity tag) {
     final subject = '${L10n.of(ctx).t8('Collection.title')}: ${tag.text}';
-    Share.share('$subject\n$WEB_URL/collections/${tag.id}');
+    SharePlus.instance.share(ShareParams(
+        text: '$subject\n$WEB_URL/collections/${tag.id}'));
   }
 
   void _navigateToMetrics(BuildContext ctx, TagEntity tag) {

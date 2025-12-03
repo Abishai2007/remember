@@ -241,8 +241,9 @@ class _CollectionDetailScreenState extends State<CollectionDetailScreen> {
   void _share(BuildContext ctx, CollectionDetailLoadSuccess collectionState) {
     final subject = '${L10n.of(ctx).t8('Collection.title')}: '
         '${collectionState.collection.name}';
-    Share.share('$WEB_URL/collections/${collectionState.collection.id}\n\n'
-        '$subject');
+    SharePlus.instance.share(ShareParams(
+        text: '$WEB_URL/collections/${collectionState.collection.id}\n\n'
+            '$subject'));
   }
 
   Widget _loadingIndicator(CollectionDetailLoadSuccess state) {

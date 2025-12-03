@@ -41,12 +41,12 @@ class CollectionsNavigator extends InnerNavigator {
               if (path is CollectionStudyPath)
                 MaterialPage(child: _studyScreen()),
             ],
-            onPopPage: (route, result) {
+            onDidRemovePage: (page) {
               if (path is ChildPath) {
                 nav.go((path as ChildPath).parent,
                     propagates: true); // propagates doesn't make a difference.
               }
-              return popPage(route, result);
+              didRemovePage(page);
             });
       }),
     );
@@ -80,9 +80,10 @@ class CollectionsNavigator extends InnerNavigator {
       return FlashcardScreen(
         onStudy: (verse) => nav.go(path.study),
         onShare: (verse) =>
-            Share.share('$WEB_URL/collections/${path.id}/${verse.id}\n\n'
-                '${verse.passage}\n\n'
-                '${VerseService().subject(verse)}'),
+            SharePlus.instance.share(ShareParams(
+                text: '$WEB_URL/collections/${path.id}/${verse.id}\n\n'
+                    '${verse.passage}\n\n'
+                    '${VerseService().subject(verse)}')),
       );
     });
   }
