@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:http/http.dart' as http;
 import 'package:app_core/app_core.dart';
 import 'package:http/http.dart';
@@ -22,6 +23,12 @@ class AuthService {
   factory AuthService() {
     _instance ??= AuthService._internal();
     return _instance!;
+  }
+
+  /// Reset singleton instance for testing purposes only
+  @visibleForTesting
+  static void resetInstance() {
+    _instance = null;
   }
 
   AuthService._internal() {
@@ -78,7 +85,7 @@ class AuthService {
           'messages': [L10n.current.t8('Connection.error.title')]
         });
       }
-      return response!;
+      return response;
     } else {
       throw MessageException({
         'messages': [L10n.current.t8('User.login.required')]
