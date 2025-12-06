@@ -2,9 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:http/http.dart' as http;
 import 'package:app_core/app_core.dart';
 import 'package:http/http.dart';
+import 'package:logging/logging.dart';
 
 import '../../repository.dart';
 
@@ -12,11 +14,21 @@ typedef HttpCallback = Future<http.Response?> Function(Map<String, String>);
 
 class AuthService {
   static AuthService? _instance;
+  static final _log = Logger('AuthService');
+  static const _maxRetries = 3;
+  static const _baseDelayMs = 1000; // Base for exponential backoff (actual delays: 2s, 4s, 8s)
+
   late AuthBloc _authBloc;
 
   factory AuthService() {
     _instance ??= AuthService._internal();
     return _instance!;
+  }
+
+  /// Reset singleton instance for testing purposes only
+  @visibleForTesting
+  static void resetInstance() {
+    _instance = null;
   }
 
   AuthService._internal() {
@@ -27,9 +39,12 @@ class AuthService {
     if(!I.isRegistered<L10n>()) await L10n.initialized;
     if (_authBloc.state is AccessRemote) {
       http.Response? response;
+      int retryCount = 0;
       try {
         response = await request(
             headers(accessToken: (_authBloc.state as AccessRemote).accessToken));
+
+        // Handle 403 with token refresh (once, before any rate-limit retries)
         if (response!.statusCode == 403) {
           String? accessToken = await _refreshAccessToken();
           if (accessToken != null) {
@@ -40,7 +55,43 @@ class AuthService {
               'messages': [L10n.current.t8('User.loggedOut.summary')]
             });
           }
-        } else if (response.statusCode >= 500) {
+        }
+
+        // Handle 429 (rate limited) with exponential backoff.
+        // Note: If a retry returns 403, we intentionally don't retry token refresh -
+        // this avoids potential loops and surfaces the underlying auth issue.
+        while (response!.statusCode == 429 && retryCount < _maxRetries) {
+          retryCount++;
+
+          // Prefer server's Retry-After header if present (capped at 60s)
+          Duration delay;
+          final retryAfter = response.headers['retry-after'];
+          if (retryAfter != null) {
+            final seconds = int.tryParse(retryAfter);
+            if (seconds != null && seconds > 0 && seconds <= 60) {
+              delay = Duration(seconds: seconds);
+            } else {
+              delay = Duration(milliseconds: _baseDelayMs * (1 << retryCount));
+            }
+          } else {
+            delay = Duration(milliseconds: _baseDelayMs * (1 << retryCount)); // 2s, 4s, 8s
+          }
+
+          _log.fine('Rate limited, retry $retryCount after ${delay.inSeconds}s');
+          await Future.delayed(delay);
+
+          // Guard against auth state changes during backoff (e.g., user logged out)
+          if (_authBloc.state is! AccessRemote) {
+            throw MessageException({
+              'messages': [L10n.current.t8('User.login.required')]
+            });
+          }
+
+          response = await request(
+              headers(accessToken: (_authBloc.state as AccessRemote).accessToken));
+        }
+
+        if (response.statusCode >= 500) {
           throw MessageException({
             'messages': [L10n.current.t8('Server.error.summary')]
           });
@@ -56,7 +107,7 @@ class AuthService {
           'messages': [L10n.current.t8('Connection.error.title')]
         });
       }
-      return response!;
+      return response;
     } else {
       throw MessageException({
         'messages': [L10n.current.t8('User.login.required')]
@@ -87,8 +138,12 @@ class AuthService {
       // see https://www.django-rest-framework.org/api-guide/versioning/
       // HttpHeaders.acceptHeader: 'application/json; version=v1',
       HttpHeaders.acceptLanguageHeader: L10n.current.locale.toLanguageTag(),
-      HttpHeaders.contentTypeHeader: 'application/json; charset=utf-8'
+      HttpHeaders.contentTypeHeader: 'application/json; charset=utf-8',
     };
+    final appVersion = I<Settings>().appVersion;
+    if (appVersion != null) {
+      headers['X-App-Version'] = appVersion;
+    }
     if (accessToken != null) {
       headers[HttpHeaders.authorizationHeader] = 'Bearer $accessToken';
     }

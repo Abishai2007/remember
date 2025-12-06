@@ -34,7 +34,8 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
         // This event is irrelevant for AccessLocal
         if (result != ConnectivityResult.none && _auth.state is AccessRemote) {
           if (_currentAccount.state != null) {
-            if (!kIsWeb) {
+            if (!kIsWeb &&
+                I<ReplicationBloc>().state is! ReplicationInProgress) {
               _log.fine('RplStarted from ConnectivityChange');
               I<ReplicationBloc>().add(const RplStarted());
             }
@@ -108,7 +109,9 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
       MessageService().warn(e.toString());
       yield const EntitiesLoadFailure<AccountEntity>('AccountsLoadedException');
     }
-    if (!kIsWeb && I<AuthBloc>().state is AccessRemote) {
+    if (!kIsWeb &&
+        I<AuthBloc>().state is AccessRemote &&
+        I<ReplicationBloc>().state is! ReplicationInProgress) {
       _log.fine('RplStarted from AccountEntitiesLoaded');
       I<ReplicationBloc>().add(const RplStarted());
     }

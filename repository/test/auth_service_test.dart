@@ -1,0 +1,383 @@
+import 'dart:io';
+import 'dart:ui';
+
+import 'package:fake_async/fake_async.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:mocktail/mocktail.dart';
+import 'package:app_core/app_core.dart';
+import 'package:repository/repository.dart';
+
+class MockSettings extends Mock implements Settings {}
+
+class MockAuthBloc extends Mock implements AuthBloc {}
+
+class MockL10n extends Mock implements L10n {}
+
+void main() {
+  group('AuthService', () {
+    late MockSettings mockSettings;
+    late MockAuthBloc mockAuthBloc;
+    late MockL10n mockL10n;
+
+    setUp(() {
+      mockSettings = MockSettings();
+      mockAuthBloc = MockAuthBloc();
+      mockL10n = MockL10n();
+
+      // Reset singleton and GetIt
+      AuthService.resetInstance();
+      I.reset();
+
+      // Register mocks
+      I.registerSingleton<Settings>(mockSettings);
+      I.registerSingleton<AuthBloc>(mockAuthBloc);
+      I.registerSingleton<L10n>(mockL10n);
+
+      // Default mock behaviors
+      when(() => mockSettings.appVersion).thenReturn(null);
+      when(() => mockL10n.locale).thenReturn(const Locale('en', 'US'));
+    });
+
+    tearDown(() {
+      AuthService.resetInstance();
+      I.reset();
+    });
+
+    group('headers()', () {
+      test('includes X-App-Version when set', () {
+        when(() => mockSettings.appVersion).thenReturn('2.5.0+123');
+
+        final headers = AuthService.headers();
+
+        expect(headers['X-App-Version'], '2.5.0+123');
+      });
+
+      test('excludes X-App-Version when null', () {
+        when(() => mockSettings.appVersion).thenReturn(null);
+
+        final headers = AuthService.headers();
+
+        expect(headers.containsKey('X-App-Version'), isFalse);
+      });
+
+      test('includes Authorization with Bearer token when provided', () {
+        final headers = AuthService.headers(accessToken: 'test_token_123');
+
+        expect(headers[HttpHeaders.authorizationHeader], 'Bearer test_token_123');
+      });
+
+      test('excludes Authorization when no token provided', () {
+        final headers = AuthService.headers();
+
+        expect(headers.containsKey(HttpHeaders.authorizationHeader), isFalse);
+      });
+
+      test('includes Accept-Language header from locale', () {
+        when(() => mockL10n.locale).thenReturn(const Locale('ko', 'KR'));
+
+        final headers = AuthService.headers();
+
+        expect(headers[HttpHeaders.acceptLanguageHeader], 'ko-KR');
+      });
+
+      test('includes Content-Type as application/json', () {
+        final headers = AuthService.headers();
+
+        expect(headers[HttpHeaders.contentTypeHeader], 'application/json; charset=utf-8');
+      });
+
+    });
+
+    group('call() - 429 rate limiting', () {
+      late AuthService authService;
+
+      setUp(() {
+        // Setup for call() tests - need AccessRemote state
+        when(() => mockAuthBloc.state).thenReturn(
+          const AccessRemote(accessToken: 'test_token', refreshToken: 'refresh_token'),
+        );
+        when(() => mockL10n.t8(any())).thenReturn('Error message');
+        // Ensure locale is mocked for headers() calls during retries
+        when(() => mockL10n.locale).thenReturn(const Locale('en', 'US'));
+
+        authService = AuthService();
+      });
+
+      test('retries on 429 and returns success when retry succeeds', () {
+        fakeAsync((async) {
+          int callCount = 0;
+
+          Future<http.Response?> mockRequest(Map<String, String> headers) async {
+            callCount++;
+            if (callCount == 1) {
+              return http.Response('{"error": "rate limited"}', 429);
+            }
+            return http.Response('{"data": "success"}', 200);
+          }
+
+          http.Response? response;
+          authService.call(mockRequest).then((r) => response = r);
+
+          // Initial call happens immediately
+          async.elapse(Duration.zero);
+          expect(callCount, 1);
+
+          // First retry after 2 seconds
+          async.elapse(const Duration(seconds: 2));
+          expect(callCount, 2);
+          expect(response?.statusCode, 200);
+        });
+      });
+
+      test('retries up to max retries on persistent 429', () {
+        fakeAsync((async) {
+          int callCount = 0;
+
+          Future<http.Response?> mockRequest(Map<String, String> headers) async {
+            callCount++;
+            return http.Response('{"error": "rate limited"}', 429);
+          }
+
+          Object? caughtError;
+          authService.call(mockRequest).then((_) {}).catchError((e) {
+            caughtError = e;
+            return null;
+          });
+
+          // Initial call
+          async.elapse(Duration.zero);
+          expect(callCount, 1);
+
+          // Retry 1 after 2s
+          async.elapse(const Duration(seconds: 2));
+          expect(callCount, 2);
+
+          // Retry 2 after 4s
+          async.elapse(const Duration(seconds: 4));
+          expect(callCount, 3);
+
+          // Retry 3 after 8s - after this, throws MessageException for 429 >= 300
+          async.elapse(const Duration(seconds: 8));
+          expect(callCount, 4);
+          // After max retries, the 429 response triggers the >= 300 error handler
+          expect(caughtError, isA<MessageException>());
+        });
+      });
+
+      test('does not retry on non-429 status codes', () async {
+        int callCount = 0;
+
+        Future<http.Response?> mockRequest(Map<String, String> headers) async {
+          callCount++;
+          return http.Response('{"data": "success"}', 200);
+        }
+
+        final response = await authService.call(mockRequest);
+
+        expect(callCount, 1);
+        expect(response.statusCode, 200);
+      });
+
+      test('succeeds on third retry after multiple 429s', () {
+        fakeAsync((async) {
+          int callCount = 0;
+
+          Future<http.Response?> mockRequest(Map<String, String> headers) async {
+            callCount++;
+            // First 3 calls return 429, 4th succeeds
+            if (callCount <= 3) {
+              return http.Response('{"error": "rate limited"}', 429);
+            }
+            return http.Response('{"data": "success"}', 200);
+          }
+
+          http.Response? response;
+          authService.call(mockRequest).then((r) => response = r);
+
+          // Initial + 3 retries = elapse total of 2+4+8 = 14 seconds
+          async.elapse(const Duration(seconds: 15));
+
+          expect(callCount, 4); // Initial + 3 retries
+          expect(response?.statusCode, 200);
+        });
+      });
+
+      test('uses Retry-After header when present', () {
+        fakeAsync((async) {
+          int callCount = 0;
+
+          Future<http.Response?> mockRequest(Map<String, String> headers) async {
+            callCount++;
+            if (callCount == 1) {
+              // Server says wait 5 seconds
+              return http.Response(
+                '{"error": "rate limited"}',
+                429,
+                headers: {'retry-after': '5'},
+              );
+            }
+            return http.Response('{"data": "success"}', 200);
+          }
+
+          http.Response? response;
+          authService.call(mockRequest).then((r) => response = r);
+
+          // Initial call
+          async.elapse(Duration.zero);
+          expect(callCount, 1);
+
+          // Should wait 5 seconds (from Retry-After), not 2 seconds (exponential backoff)
+          async.elapse(const Duration(seconds: 4));
+          expect(callCount, 1); // Still waiting
+
+          async.elapse(const Duration(seconds: 1));
+          expect(callCount, 2); // Now retried
+          expect(response?.statusCode, 200);
+        });
+      });
+
+      test('caps Retry-After at 60 seconds', () {
+        fakeAsync((async) {
+          int callCount = 0;
+
+          Future<http.Response?> mockRequest(Map<String, String> headers) async {
+            callCount++;
+            if (callCount == 1) {
+              // Server says wait 120 seconds (too long, should be capped)
+              return http.Response(
+                '{"error": "rate limited"}',
+                429,
+                headers: {'retry-after': '120'},
+              );
+            }
+            return http.Response('{"data": "success"}', 200);
+          }
+
+          http.Response? response;
+          authService.call(mockRequest).then((r) => response = r);
+
+          // Initial call
+          async.elapse(Duration.zero);
+          expect(callCount, 1);
+
+          // Should fall back to exponential backoff (2s) since 120s > 60s cap
+          async.elapse(const Duration(seconds: 2));
+          expect(callCount, 2);
+          expect(response?.statusCode, 200);
+        });
+      });
+
+      test('falls back to exponential backoff when Retry-After invalid', () {
+        fakeAsync((async) {
+          int callCount = 0;
+
+          Future<http.Response?> mockRequest(Map<String, String> headers) async {
+            callCount++;
+            if (callCount == 1) {
+              return http.Response(
+                '{"error": "rate limited"}',
+                429,
+                headers: {'retry-after': 'invalid'},
+              );
+            }
+            return http.Response('{"data": "success"}', 200);
+          }
+
+          http.Response? response;
+          authService.call(mockRequest).then((r) => response = r);
+
+          // Initial call
+          async.elapse(Duration.zero);
+          expect(callCount, 1);
+
+          // Should use exponential backoff (2s) since Retry-After is invalid
+          async.elapse(const Duration(seconds: 2));
+          expect(callCount, 2);
+          expect(response?.statusCode, 200);
+        });
+      });
+
+      test('throws MessageException if auth state changes during 429 backoff', () {
+        fakeAsync((async) {
+          int callCount = 0;
+
+          Future<http.Response?> mockRequest(Map<String, String> headers) async {
+            callCount++;
+            return http.Response('{"error": "rate limited"}', 429);
+          }
+
+          Object? caughtError;
+          authService.call(mockRequest).then((_) {}).catchError((e) {
+            caughtError = e;
+            return null;
+          });
+
+          // Initial call
+          async.elapse(Duration.zero);
+          expect(callCount, 1);
+
+          // Simulate user logout during backoff
+          when(() => mockAuthBloc.state).thenReturn(const AccessLocal());
+
+          // Retry should detect logout and throw before making request
+          async.elapse(const Duration(seconds: 2));
+          expect(callCount, 1); // No retry attempted
+          expect(caughtError, isA<MessageException>());
+        });
+      });
+    });
+
+    group('call() - error handling', () {
+      late AuthService authService;
+
+      setUp(() {
+        when(() => mockAuthBloc.state).thenReturn(
+          const AccessRemote(accessToken: 'test_token', refreshToken: 'refresh_token'),
+        );
+        when(() => mockL10n.t8(any())).thenReturn('Error message');
+
+        authService = AuthService();
+      });
+
+      test('throws MessageException on 500+ status', () async {
+        Future<http.Response?> mockRequest(Map<String, String> headers) async {
+          return http.Response('{"error": "server error"}', 500);
+        }
+
+        expect(
+          () => authService.call(mockRequest),
+          throwsA(isA<MessageException>()),
+        );
+      });
+
+      test('throws MessageException when not AccessRemote', () async {
+        when(() => mockAuthBloc.state).thenReturn(const AccessLocal());
+
+        // Need fresh instance with new state
+        AuthService.resetInstance();
+        authService = AuthService();
+
+        Future<http.Response?> mockRequest(Map<String, String> headers) async {
+          return http.Response('{}', 200);
+        }
+
+        expect(
+          () => authService.call(mockRequest),
+          throwsA(isA<MessageException>()),
+        );
+      });
+
+      test('throws MessageException on 300-499 status (except 403, 429)', () async {
+        Future<http.Response?> mockRequest(Map<String, String> headers) async {
+          return http.Response('{"messages": ["Bad request"]}', 400);
+        }
+
+        expect(
+          () => authService.call(mockRequest),
+          throwsA(isA<MessageException>()),
+        );
+      });
+    });
+  });
+}
