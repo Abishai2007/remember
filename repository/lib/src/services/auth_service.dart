@@ -62,7 +62,21 @@ class AuthService {
         // this avoids potential loops and surfaces the underlying auth issue.
         while (response!.statusCode == 429 && retryCount < _maxRetries) {
           retryCount++;
-          final delay = Duration(milliseconds: _baseDelayMs * (1 << retryCount)); // 2s, 4s, 8s
+
+          // Prefer server's Retry-After header if present (capped at 60s)
+          Duration delay;
+          final retryAfter = response.headers['retry-after'];
+          if (retryAfter != null) {
+            final seconds = int.tryParse(retryAfter);
+            if (seconds != null && seconds > 0 && seconds <= 60) {
+              delay = Duration(seconds: seconds);
+            } else {
+              delay = Duration(milliseconds: _baseDelayMs * (1 << retryCount));
+            }
+          } else {
+            delay = Duration(milliseconds: _baseDelayMs * (1 << retryCount)); // 2s, 4s, 8s
+          }
+
           _log.fine('Rate limited, retry $retryCount after ${delay.inSeconds}s');
           await Future.delayed(delay);
           response = await request(

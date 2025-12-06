@@ -86,6 +86,20 @@ void main() {
 
         expect(headers[HttpHeaders.contentTypeHeader], 'application/json; charset=utf-8');
       });
+
+      test('works when Settings not registered', () {
+        // Unregister Settings to simulate context where it's not available
+        I.unregister<Settings>();
+
+        final headers = AuthService.headers();
+
+        // Should not throw, and should not include X-App-Version
+        expect(headers.containsKey('X-App-Version'), isFalse);
+        expect(headers[HttpHeaders.contentTypeHeader], 'application/json; charset=utf-8');
+
+        // Re-register for other tests
+        I.registerSingleton<Settings>(mockSettings);
+      });
     });
 
     group('call() - 429 rate limiting', () {
@@ -198,6 +212,101 @@ void main() {
           async.elapse(const Duration(seconds: 15));
 
           expect(callCount, 4); // Initial + 3 retries
+          expect(response?.statusCode, 200);
+        });
+      });
+
+      test('uses Retry-After header when present', () {
+        fakeAsync((async) {
+          int callCount = 0;
+
+          Future<http.Response?> mockRequest(Map<String, String> headers) async {
+            callCount++;
+            if (callCount == 1) {
+              // Server says wait 5 seconds
+              return http.Response(
+                '{"error": "rate limited"}',
+                429,
+                headers: {'retry-after': '5'},
+              );
+            }
+            return http.Response('{"data": "success"}', 200);
+          }
+
+          http.Response? response;
+          authService.call(mockRequest).then((r) => response = r);
+
+          // Initial call
+          async.elapse(Duration.zero);
+          expect(callCount, 1);
+
+          // Should wait 5 seconds (from Retry-After), not 2 seconds (exponential backoff)
+          async.elapse(const Duration(seconds: 4));
+          expect(callCount, 1); // Still waiting
+
+          async.elapse(const Duration(seconds: 1));
+          expect(callCount, 2); // Now retried
+          expect(response?.statusCode, 200);
+        });
+      });
+
+      test('caps Retry-After at 60 seconds', () {
+        fakeAsync((async) {
+          int callCount = 0;
+
+          Future<http.Response?> mockRequest(Map<String, String> headers) async {
+            callCount++;
+            if (callCount == 1) {
+              // Server says wait 120 seconds (too long, should be capped)
+              return http.Response(
+                '{"error": "rate limited"}',
+                429,
+                headers: {'retry-after': '120'},
+              );
+            }
+            return http.Response('{"data": "success"}', 200);
+          }
+
+          http.Response? response;
+          authService.call(mockRequest).then((r) => response = r);
+
+          // Initial call
+          async.elapse(Duration.zero);
+          expect(callCount, 1);
+
+          // Should fall back to exponential backoff (2s) since 120s > 60s cap
+          async.elapse(const Duration(seconds: 2));
+          expect(callCount, 2);
+          expect(response?.statusCode, 200);
+        });
+      });
+
+      test('falls back to exponential backoff when Retry-After invalid', () {
+        fakeAsync((async) {
+          int callCount = 0;
+
+          Future<http.Response?> mockRequest(Map<String, String> headers) async {
+            callCount++;
+            if (callCount == 1) {
+              return http.Response(
+                '{"error": "rate limited"}',
+                429,
+                headers: {'retry-after': 'invalid'},
+              );
+            }
+            return http.Response('{"data": "success"}', 200);
+          }
+
+          http.Response? response;
+          authService.call(mockRequest).then((r) => response = r);
+
+          // Initial call
+          async.elapse(Duration.zero);
+          expect(callCount, 1);
+
+          // Should use exponential backoff (2s) since Retry-After is invalid
+          async.elapse(const Duration(seconds: 2));
+          expect(callCount, 2);
           expect(response?.statusCode, 200);
         });
       });
