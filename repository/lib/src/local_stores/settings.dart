@@ -67,6 +67,7 @@ class Settings {
   static const TIP_VERSE_SELECT = 'tip_verse_select_on';
   static const TIP_VERSES_RECOVER = 'tip_verses_recover_on';
   static const ZOOM_SCALE_FACTOR = 'zoom_scale_factor';
+  static const APP_VERSION = 'app_version';
   static const VERSES_LIST_TIPS = [
     TIP_ACCOUNT_LOCAL,
     TIP_COLLECTION_VERSE,
@@ -248,5 +249,13 @@ class Settings {
     if (!kIsWeb) {
       await putInt(Settings.RPL_DB_VERSION, Settings.CURRENT_RPL_DB_VERSION);
     }
+  }
+
+  /// App version string (e.g., "2.5.0+123"), set during app initialization
+  String? get appVersion => get(APP_VERSION);
+
+  /// Store app version during initialization
+  Future<void> setAppVersion(String version) async {
+    await put(APP_VERSION, version);
   }
 }

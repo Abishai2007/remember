@@ -2,7 +2,6 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:repository/repository.dart';
 
@@ -110,16 +109,11 @@ class _NavDrawerState extends State<NavDrawer> {
   }
 
   Widget _appVersion(BuildContext ctx) {
-    return FutureBuilder(
-      future: PackageInfo.fromPlatform(),
-      builder: (BuildContext context, AsyncSnapshot<PackageInfo> snapshot) {
-        final info = snapshot.data;
-        return info != null
-            ? Text(
-                style: Theme.of(ctx).textTheme.bodySmall,
-                '${L10n.of(ctx).t8('App.name')} ${info.version} (${info.buildNumber}) ${AppConfig.googleId == 'org.bible.remember_me' ? '' : 'β'}')
-            : const SizedBox.shrink();
-      },
+    final appVersion = I<Settings>().appVersion;
+    if (appVersion == null) return const SizedBox.shrink();
+    return Text(
+      style: Theme.of(ctx).textTheme.bodySmall,
+      '${L10n.of(ctx).t8('App.name')} $appVersion ${AppConfig.googleId == 'org.bible.remember_me' ? '' : 'β'}',
     );
   }
 }
