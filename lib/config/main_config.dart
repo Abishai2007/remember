@@ -8,10 +8,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:home_widget/home_widget.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:logging/logging.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
@@ -35,8 +35,6 @@ import '../models/models.dart';
 import '../routers/routers.dart';
 import '../services/audio_player_factory.dart';
 import '../services/start_service.dart';
-import '../update_home_widget_task.dart';
-import 'anr_prevention_config.dart';
 import 'config.dart';
 
 Future<void> mainConfig() async {
@@ -73,7 +71,12 @@ Future<void> mainConfig() async {
   if (AppConfig.appFlavor == Flavor.alpha) {
     Settings.DEFAULTS[Settings.RPL_SERVER] = 'https://rpl-test.remem.me';
   }
-  I.registerSingleton<Settings>(await Settings().init());
+  final settings = await Settings().init();
+  I.registerSingleton<Settings>(settings);
+
+  // Store app version for HTTP headers
+  final packageInfo = await PackageInfo.fromPlatform();
+  await settings.setAppVersion('${packageInfo.version}+${packageInfo.buildNumber}');
   I.registerSingleton(PlaybackService());
   final ttsService = TtsService();
   await ttsService.init(); // Initialize TTS once during app startup

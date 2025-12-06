@@ -2,7 +2,6 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:repository/repository.dart';
 
@@ -93,7 +92,7 @@ class _NavDrawerState extends State<NavDrawer> {
                   Tooltip(
                     message: L10n.of(ctx).t8('Tip.user.local'),
                     child: Icon(Icons.cloud_off_rounded,
-                        color: Colors.white),
+                        color: AppTheme.appBar.iconTheme!.color),
                   )
               ]),
               accountEmail: null,
@@ -110,22 +109,15 @@ class _NavDrawerState extends State<NavDrawer> {
   }
 
   Widget _appVersion(BuildContext ctx) {
-    return FutureBuilder(
-      future: PackageInfo.fromPlatform(),
-      builder: (BuildContext context, AsyncSnapshot<PackageInfo> snapshot) {
-        final info = snapshot.data;
-        final flavorTag = switch (AppConfig.googleId) {
-          'org.bible.remember_me' => '',
-          'me.remem.app' => 'β',
-          'me.remem.app.test' => 'α',
-          _ => '',
-        };
-        return info != null
-            ? Text(
-                style: Theme.of(ctx).textTheme.bodySmall,
-                '${L10n.of(ctx).t8('App.name')} ${info.version} (${info.buildNumber}) $flavorTag')
-            : const SizedBox.shrink();
-      },
-    );
+    final flavorTag = switch (AppConfig.googleId) {
+      'me.remem.app.test' => 'α',
+      'me.remem.app' => 'β',
+      _ => '',
+    };
+    final appVersion = I<Settings>().appVersion;
+    if (appVersion == null) return const SizedBox.shrink();
+    return Text(
+        style: Theme.of(ctx).textTheme.bodySmall,
+        '${L10n.of(ctx).t8('App.name')} $appVersion $flavorTag');
   }
 }
