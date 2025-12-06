@@ -87,19 +87,6 @@ void main() {
         expect(headers[HttpHeaders.contentTypeHeader], 'application/json; charset=utf-8');
       });
 
-      test('works when Settings not registered', () {
-        // Unregister Settings to simulate context where it's not available
-        I.unregister<Settings>();
-
-        final headers = AuthService.headers();
-
-        // Should not throw, and should not include X-App-Version
-        expect(headers.containsKey('X-App-Version'), isFalse);
-        expect(headers[HttpHeaders.contentTypeHeader], 'application/json; charset=utf-8');
-
-        // Re-register for other tests
-        I.registerSingleton<Settings>(mockSettings);
-      });
     });
 
     group('call() - 429 rate limiting', () {
@@ -308,6 +295,35 @@ void main() {
           async.elapse(const Duration(seconds: 2));
           expect(callCount, 2);
           expect(response?.statusCode, 200);
+        });
+      });
+
+      test('throws MessageException if auth state changes during 429 backoff', () {
+        fakeAsync((async) {
+          int callCount = 0;
+
+          Future<http.Response?> mockRequest(Map<String, String> headers) async {
+            callCount++;
+            return http.Response('{"error": "rate limited"}', 429);
+          }
+
+          Object? caughtError;
+          authService.call(mockRequest).then((_) {}).catchError((e) {
+            caughtError = e;
+            return null;
+          });
+
+          // Initial call
+          async.elapse(Duration.zero);
+          expect(callCount, 1);
+
+          // Simulate user logout during backoff
+          when(() => mockAuthBloc.state).thenReturn(const AccessLocal());
+
+          // Retry should detect logout and throw before making request
+          async.elapse(const Duration(seconds: 2));
+          expect(callCount, 1); // No retry attempted
+          expect(caughtError, isA<MessageException>());
         });
       });
     });

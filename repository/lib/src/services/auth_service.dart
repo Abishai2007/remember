@@ -79,6 +79,14 @@ class AuthService {
 
           _log.fine('Rate limited, retry $retryCount after ${delay.inSeconds}s');
           await Future.delayed(delay);
+
+          // Guard against auth state changes during backoff (e.g., user logged out)
+          if (_authBloc.state is! AccessRemote) {
+            throw MessageException({
+              'messages': [L10n.current.t8('User.login.required')]
+            });
+          }
+
           response = await request(
               headers(accessToken: (_authBloc.state as AccessRemote).accessToken));
         }
