@@ -29,6 +29,8 @@ class Scripture {
         _parseBibleIs(data);
       } else if (url.contains('https://ref.ly/')) {
         _parseLogos(text, url);
+      } else if (url.contains('/mobileRedirectBible/')) {
+        _parseBibleBooster(text, url);
       } else {
         passage = data;
       }
@@ -142,6 +144,36 @@ class Scripture {
     }
     source = url.substring(i + 1);
     if(!kIsWeb && Platform.isIOS) source = source?.toUpperCase();
+  }
+
+  // Sacharja 3
+  // Die vierte Schauung. Jehoschua, der Hohe Priester
+  // [1] Und er liess mich Jehoschua... [2] Und der Herr sprach zum Satan:
+  //
+  // https://www.die-bibel.de/mobileRedirectBible/ZB/ZEC.3.1-ZEC.3.2
+  void _parseBibleBooster(String? text, String url) {
+    _log.fine('$runtimeType._parseBibleBooster');
+    // Extract translation and reference from URL
+    final urlMatch = RegExp(r'/mobileRedirectBible/(\w+)/(.+)$').firstMatch(url);
+    if (urlMatch != null) {
+      source = urlMatch.group(1)?.toUpperCase();
+      final rawRef = urlMatch.group(2);
+      if (rawRef != null) {
+        reference = VerseService().formattedReference(rawRef);
+      }
+    }
+
+    if (text != null) {
+      // Split into lines, remove empty lines
+      final lines = text.split('\n').where((l) => l.trim().isNotEmpty).toList();
+      if (lines.length >= 2) {
+        // First line is book/chapter header (e.g., "Sacharja 3") - skip it
+        // Include everything else (section titles + verse text with [N] markers)
+        passage = lines.skip(1).join(' ').trim();
+      } else {
+        passage = text;
+      }
+    }
   }
 
   @override
