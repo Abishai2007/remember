@@ -153,25 +153,49 @@ class Scripture {
   // https://www.die-bibel.de/mobileRedirectBible/ZB/ZEC.3.1-ZEC.3.2
   void _parseBibleBooster(String? text, String url) {
     _log.fine('$runtimeType._parseBibleBooster');
-    // Extract translation and reference from URL
+
+    // Extract translation from URL
     final urlMatch = RegExp(r'/mobileRedirectBible/(\w+)/(.+)$').firstMatch(url);
     if (urlMatch != null) {
       source = urlMatch.group(1)?.toUpperCase();
-      final rawRef = urlMatch.group(2);
-      if (rawRef != null) {
-        reference = VerseService().formattedReference(rawRef);
-      }
     }
 
     if (text != null) {
-      // Split into lines, remove empty lines
       final lines = text.split('\n').where((l) => l.trim().isNotEmpty).toList();
-      if (lines.length >= 2) {
-        // First line is book/chapter header (e.g., "Sacharja 3") - skip it
-        // Include everything else (section titles + verse text with [N] markers)
-        passage = lines.skip(1).join(' ').trim();
-      } else {
-        passage = text;
+      if (lines.isNotEmpty) {
+        // First line is localized book + chapter (e.g., "Sacharja 3")
+        final bookChapter = lines[0].trim();
+
+        // Extract verse range from URL (e.g., "ZEC.3.1-ZEC.3.2" → "1-2")
+        final rawRef = urlMatch?.group(2);
+        if (rawRef != null) {
+          // Pattern: BOOK.CHAPTER.VERSE or BOOK.CHAPTER.VERSE-BOOK.CHAPTER.VERSE
+          final verseMatch = RegExp(r'\.(\d+)(?:-\w+\.\d+\.(\d+))?$').firstMatch(rawRef);
+          if (verseMatch != null) {
+            final startVerse = verseMatch.group(1);
+            final endVerse = verseMatch.group(2);
+            if (endVerse != null && startVerse != endVerse) {
+              reference = '$bookChapter:$startVerse-$endVerse';
+            } else {
+              reference = '$bookChapter:$startVerse';
+            }
+          } else {
+            reference = bookChapter;
+          }
+        } else {
+          reference = bookChapter;
+        }
+
+        // Passage: everything except first line
+        if (lines.length >= 2) {
+          passage = lines.skip(1).join(' ').trim();
+        }
+      }
+    } else {
+      // Fallback: URL-only, use formattedReference
+      final rawRef = urlMatch?.group(2);
+      if (rawRef != null) {
+        reference = VerseService().formattedReference(rawRef);
       }
     }
   }
