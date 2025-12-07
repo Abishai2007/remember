@@ -186,9 +186,9 @@ class Scripture {
           reference = bookChapter;
         }
 
-        // Passage: everything except first line
+        // Passage: everything except first line, preserve line breaks
         if (lines.length >= 2) {
-          passage = lines.skip(1).join(' ').trim();
+          passage = lines.skip(1).join('\n').trim();
         }
       }
     } else {

@@ -53,7 +53,7 @@ https://example.com/mobileRedirectBible/ESV/GEN.1.1-GEN.1.1''';
       expect(scripture.reference, 'Genesis 1:1');
     });
 
-    test('extracts passage without first line', () {
+    test('extracts passage without first line and preserves line breaks', () {
       final data = '''Book Chapter
 Section Title
 [1] Actual verse text
@@ -62,7 +62,7 @@ https://example.com/mobileRedirectBible/VER/GEN.1.1''';
 
       final scripture = Scripture(data);
 
-      expect(scripture.passage, 'Section Title [1] Actual verse text');
+      expect(scripture.passage, 'Section Title\n[1] Actual verse text');
     });
   });
 }
