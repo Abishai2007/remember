@@ -28,6 +28,12 @@ class TextService {
   static final TextService _instance = TextService._internal();
   final ja = TinySegmenter();
 
+  // Languages that use comma as chapter:verse separator
+  static const _commaLanguages = {'da', 'de'};
+
+  // Languages that use period as chapter:verse separator
+  static const _periodLanguages = {'fr'};
+
   //static final delimiter = RegExp(r'(?<!^\p{P})\s+(?!\p{P}+(\s+|$))', unicode: true);
   @visibleForTesting
   static final wordDelimiterEn =
@@ -398,6 +404,15 @@ class TextService {
   @visibleForTesting
   String get languageCode {
     return I<CurrentAccount>().language.languageCode;
+  }
+
+  /// Returns the chapter:verse separator for the user's reference language.
+  /// German/Danish use comma, French uses period, others use colon.
+  String get chapterVerseSeparator {
+    final langCode = I<CurrentAccount>().langRef.languageCode;
+    if (_commaLanguages.contains(langCode)) return ',';
+    if (_periodLanguages.contains(langCode)) return '.';
+    return ':';
   }
 
   /// Generates a list of new words from the difference between the previous and next text.

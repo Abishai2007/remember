@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
+import 'package:remem_me/services/text_service.dart';
 import 'package:remem_me/services/verse_service.dart';
 
 class Scripture {
@@ -29,6 +30,8 @@ class Scripture {
         _parseBibleIs(data);
       } else if (url.contains('https://ref.ly/')) {
         _parseLogos(text, url);
+      } else if (url.contains('/mobileRedirectBible/')) {
+        _parseBibleBooster(text, url);
       } else {
         passage = data;
       }
@@ -142,6 +145,61 @@ class Scripture {
     }
     source = url.substring(i + 1);
     if(!kIsWeb && Platform.isIOS) source = source?.toUpperCase();
+  }
+
+  // Sacharja 3
+  // Die vierte Schauung. Jehoschua, der Hohe Priester
+  // [1] Und er liess mich Jehoschua... [2] Und der Herr sprach zum Satan:
+  //
+  // https://www.die-bibel.de/mobileRedirectBible/ZB/ZEC.3.1-ZEC.3.2
+  void _parseBibleBooster(String? text, String url) {
+    _log.fine('$runtimeType._parseBibleBooster');
+
+    // Extract translation from URL
+    final urlMatch = RegExp(r'/mobileRedirectBible/(\w+)/(.+)$').firstMatch(url);
+    if (urlMatch != null) {
+      source = urlMatch.group(1)?.toUpperCase();
+    }
+
+    if (text != null) {
+      final lines = text.split('\n').where((l) => l.trim().isNotEmpty).toList();
+      if (lines.isNotEmpty) {
+        // First line is localized book + chapter (e.g., "Sacharja 3")
+        final bookChapter = lines[0].trim();
+
+        // Extract verse range from URL (e.g., "ZEC.3.1-ZEC.3.2" → "1-2")
+        final rawRef = urlMatch?.group(2);
+        if (rawRef != null) {
+          // Pattern: BOOK.CHAPTER.VERSE or BOOK.CHAPTER.VERSE-BOOK.CHAPTER.VERSE
+          final verseMatch = RegExp(r'\.(\d+)(?:-\w+\.\d+\.(\d+))?$').firstMatch(rawRef);
+          if (verseMatch != null) {
+            final sep = TextService().chapterVerseSeparator;
+            final startVerse = verseMatch.group(1);
+            final endVerse = verseMatch.group(2);
+            if (endVerse != null && startVerse != endVerse) {
+              reference = '$bookChapter$sep$startVerse-$endVerse';
+            } else {
+              reference = '$bookChapter$sep$startVerse';
+            }
+          } else {
+            reference = bookChapter;
+          }
+        } else {
+          reference = bookChapter;
+        }
+
+        // Passage: everything except first line, preserve line breaks
+        if (lines.length >= 2) {
+          passage = lines.skip(1).join('\n').trim();
+        }
+      }
+    } else {
+      // Fallback: URL-only, use formattedReference
+      final rawRef = urlMatch?.group(2);
+      if (rawRef != null) {
+        reference = VerseService().formattedReference(rawRef);
+      }
+    }
   }
 
   @override
