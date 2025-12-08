@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
+import 'package:remem_me/services/text_service.dart';
 import 'package:remem_me/services/verse_service.dart';
 
 class Scripture {
@@ -172,12 +173,13 @@ class Scripture {
           // Pattern: BOOK.CHAPTER.VERSE or BOOK.CHAPTER.VERSE-BOOK.CHAPTER.VERSE
           final verseMatch = RegExp(r'\.(\d+)(?:-\w+\.\d+\.(\d+))?$').firstMatch(rawRef);
           if (verseMatch != null) {
+            final sep = TextService().chapterVerseSeparator;
             final startVerse = verseMatch.group(1);
             final endVerse = verseMatch.group(2);
             if (endVerse != null && startVerse != endVerse) {
-              reference = '$bookChapter:$startVerse-$endVerse';
+              reference = '$bookChapter$sep$startVerse-$endVerse';
             } else {
-              reference = '$bookChapter:$startVerse';
+              reference = '$bookChapter$sep$startVerse';
             }
           } else {
             reference = bookChapter;
