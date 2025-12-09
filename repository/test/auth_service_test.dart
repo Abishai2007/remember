@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui';
 
@@ -8,26 +9,45 @@ import 'package:mocktail/mocktail.dart';
 import 'package:app_core/app_core.dart';
 import 'package:repository/repository.dart';
 
-class MockSettings extends Mock implements Settings {}
+class MockSettings extends Mock implements Settings {
+  @override
+  String? get(String key) {
+    if (key == Settings.RPL_SERVER) {
+      return 'https://api.example.com';
+    }
+    return null;
+  }
+}
 
 class MockAuthBloc extends Mock implements AuthBloc {}
 
 class MockL10n extends Mock implements L10n {}
 
+class MockHttpClient extends Mock implements http.Client {}
+
+class FakeAuthEvent extends Fake implements AuthEvent {}
+
+class FakeUri extends Fake implements Uri {}
+
 void main() {
+  setUpAll(() {
+    registerFallbackValue(FakeAuthEvent());
+    registerFallbackValue(FakeUri());
+  });
+
   group('AuthService', () {
     late MockSettings mockSettings;
     late MockAuthBloc mockAuthBloc;
     late MockL10n mockL10n;
 
-    setUp(() {
+    setUp(() async {
       mockSettings = MockSettings();
       mockAuthBloc = MockAuthBloc();
       mockL10n = MockL10n();
 
-      // Reset singleton and GetIt
+      // Reset singleton and GetIt - must await since reset() is async
       AuthService.resetInstance();
-      I.reset();
+      await I.reset();
 
       // Register mocks
       I.registerSingleton<Settings>(mockSettings);
@@ -39,9 +59,9 @@ void main() {
       when(() => mockL10n.locale).thenReturn(const Locale('en', 'US'));
     });
 
-    tearDown(() {
+    tearDown(() async {
       AuthService.resetInstance();
-      I.reset();
+      await I.reset(dispose: false);
     });
 
     group('headers()', () {
@@ -325,6 +345,245 @@ void main() {
           expect(callCount, 1); // No retry attempted
           expect(caughtError, isA<MessageException>());
         });
+      });
+    });
+
+    group('token refresh coordination', () {
+      late AuthService authService;
+      late MockHttpClient mockHttpClient;
+
+      setUp(() {
+        mockHttpClient = MockHttpClient();
+
+        when(() => mockAuthBloc.state).thenReturn(
+          const AccessRemote(accessToken: 'expired_token', refreshToken: 'refresh_token'),
+        );
+        when(() => mockAuthBloc.add(any())).thenReturn(null);
+        when(() => mockL10n.t8(any())).thenReturn('Error message');
+
+        // Register http.Client in GetIt (standard codebase pattern)
+        I.registerSingleton<http.Client>(mockHttpClient);
+
+        authService = AuthService();
+      });
+
+      test('successful refresh dispatches AuthTokenRefreshed event with new tokens', () async {
+        AuthEvent? capturedEvent;
+        when(() => mockAuthBloc.add(any())).thenAnswer((invocation) {
+          capturedEvent = invocation.positionalArguments[0] as AuthEvent;
+        });
+
+        when(() => mockHttpClient.post(
+          any(),
+          body: any(named: 'body'),
+          headers: any(named: 'headers'),
+          encoding: any(named: 'encoding'),
+        )).thenAnswer((_) async {
+          return http.Response(
+            '{"access": "fresh_access_token", "refresh": "fresh_refresh_token"}',
+            200,
+          );
+        });
+
+        int callCount = 0;
+        Future<http.Response?> mockRequest(Map<String, String> headers) async {
+          callCount++;
+          if (callCount == 1) {
+            return http.Response('{"detail": "Token expired"}', 403);
+          }
+          return http.Response('{"data": "success"}', 200);
+        }
+
+        await authService.call(mockRequest);
+
+        // Verify AuthTokenRefreshed event was dispatched with correct tokens
+        expect(capturedEvent, isA<AuthTokenRefreshed>());
+        final refreshEvent = capturedEvent as AuthTokenRefreshed;
+        expect(refreshEvent.accessToken, 'fresh_access_token');
+        expect(refreshEvent.refreshToken, 'fresh_refresh_token');
+      });
+
+      test('concurrent 403s result in only one refresh HTTP call', () async {
+        int refreshCallCount = 0;
+        final refreshCompleter = Completer<http.Response>();
+
+        when(() => mockHttpClient.post(
+          any(),
+          body: any(named: 'body'),
+          headers: any(named: 'headers'),
+          encoding: any(named: 'encoding'),
+        )).thenAnswer((_) {
+          refreshCallCount++;
+          return refreshCompleter.future;
+        });
+
+        int request403Count = 0;
+        Future<http.Response?> mock403Request(Map<String, String> headers) async {
+          request403Count++;
+          // Use lowercase header key (HttpHeaders.authorizationHeader is 'authorization')
+          if (headers[HttpHeaders.authorizationHeader] == 'Bearer expired_token') {
+            return http.Response('{"detail": "Token expired"}', 403);
+          }
+          return http.Response('{"data": "success"}', 200);
+        }
+
+        // Launch 4 concurrent calls
+        final futures = [
+          authService.call(mock403Request),
+          authService.call(mock403Request),
+          authService.call(mock403Request),
+          authService.call(mock403Request),
+        ];
+
+        // Give time for calls to reach refresh
+        await Future.delayed(const Duration(milliseconds: 100));
+
+        // Complete the refresh
+        refreshCompleter.complete(http.Response(
+          '{"access": "new_token", "refresh": "new_refresh_token"}',
+          200,
+        ));
+
+        await Future.wait(futures);
+
+        expect(refreshCallCount, 1, reason: 'Only one refresh call should be made');
+        expect(request403Count, 8);
+      });
+
+      test('all concurrent callers receive the same refreshed token', () async {
+        final refreshCompleter = Completer<http.Response>();
+        final tokensReceived = <String>[];
+
+        when(() => mockHttpClient.post(
+          any(),
+          body: any(named: 'body'),
+          headers: any(named: 'headers'),
+          encoding: any(named: 'encoding'),
+        )).thenAnswer((_) => refreshCompleter.future);
+
+        Future<http.Response?> mock403Request(Map<String, String> headers) async {
+          final token = headers[HttpHeaders.authorizationHeader];
+          if (token == 'Bearer expired_token') {
+            return http.Response('{"detail": "Token expired"}', 403);
+          }
+          // Capture the token used after refresh
+          tokensReceived.add(token ?? 'none');
+          return http.Response('{"data": "success"}', 200);
+        }
+
+        // Launch concurrent calls
+        final futures = [
+          authService.call(mock403Request),
+          authService.call(mock403Request),
+          authService.call(mock403Request),
+        ];
+
+        await Future.delayed(Duration.zero);
+
+        // Complete refresh
+        refreshCompleter.complete(http.Response(
+          '{"access": "shared_new_token", "refresh": "new_refresh"}',
+          200,
+        ));
+
+        await Future.wait(futures);
+
+        // All callers should have received the same new token
+        expect(tokensReceived, everyElement('Bearer shared_new_token'));
+        expect(tokensReceived.length, 3);
+      });
+
+      test('failed refresh (non-200) is propagated to all waiting callers', () async {
+        final refreshCompleter = Completer<http.Response>();
+
+        when(() => mockHttpClient.post(
+          any(),
+          body: any(named: 'body'),
+          headers: any(named: 'headers'),
+          encoding: any(named: 'encoding'),
+        )).thenAnswer((_) => refreshCompleter.future);
+
+        Future<http.Response?> mock403Request(Map<String, String> headers) async {
+          return http.Response('{"detail": "Token expired"}', 403);
+        }
+
+        // Launch concurrent calls
+        final future1 = authService.call(mock403Request);
+        final future2 = authService.call(mock403Request);
+
+        await Future.delayed(Duration.zero);
+
+        // Refresh fails with non-200 status
+        refreshCompleter.complete(http.Response('{"detail": "Invalid refresh token"}', 401));
+
+        // Both callers should receive the failure (Revoked event triggers MessageException)
+        await expectLater(future1, throwsA(isA<MessageException>()));
+        await expectLater(future2, throwsA(isA<MessageException>()));
+      });
+
+      test('network error during refresh is propagated to all waiting callers', () async {
+        when(() => mockHttpClient.post(
+          any(),
+          body: any(named: 'body'),
+          headers: any(named: 'headers'),
+          encoding: any(named: 'encoding'),
+        )).thenThrow(const SocketException('Network unreachable'));
+
+        Future<http.Response?> mock403Request(Map<String, String> headers) async {
+          return http.Response('{"detail": "Token expired"}', 403);
+        }
+
+        // Launch concurrent calls - both should see the same network error
+        final future1 = authService.call(mock403Request);
+        final future2 = authService.call(mock403Request);
+
+        // Both callers should receive the network error as MessageException
+        await expectLater(future1, throwsA(isA<MessageException>()));
+        await expectLater(future2, throwsA(isA<MessageException>()));
+      });
+
+      test('new 403 after completed refresh triggers fresh refresh call', () async {
+        int refreshCallCount = 0;
+
+        when(() => mockHttpClient.post(
+          any(),
+          body: any(named: 'body'),
+          headers: any(named: 'headers'),
+          encoding: any(named: 'encoding'),
+        )).thenAnswer((_) async {
+          refreshCallCount++;
+          return http.Response(
+            '{"access": "token_$refreshCallCount", "refresh": "refresh_$refreshCallCount"}',
+            200,
+          );
+        });
+
+        // First call: returns 403, triggers refresh, retry succeeds
+        int call1Count = 0;
+        Future<http.Response?> firstCallRequest(Map<String, String> headers) async {
+          call1Count++;
+          if (call1Count == 1) {
+            return http.Response('{"detail": "Token expired"}', 403);
+          }
+          return http.Response('{"data": "success"}', 200);
+        }
+
+        await authService.call(firstCallRequest);
+        expect(refreshCallCount, 1);
+
+        // Second call: also returns 403 on first try, should trigger NEW refresh
+        int call2Count = 0;
+        Future<http.Response?> secondCallRequest(Map<String, String> headers) async {
+          call2Count++;
+          if (call2Count == 1) {
+            return http.Response('{"detail": "Token expired"}', 403);
+          }
+          return http.Response('{"data": "success"}', 200);
+        }
+
+        await authService.call(secondCallRequest);
+        expect(refreshCallCount, 2,
+            reason: 'A new 403 after previous refresh completed should trigger fresh refresh');
       });
     });
 
