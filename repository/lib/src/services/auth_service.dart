@@ -19,6 +19,7 @@ class AuthService {
   static const _baseDelayMs = 1000; // Base for exponential backoff (actual delays: 2s, 4s, 8s)
 
   late AuthBloc _authBloc;
+  Completer<String?>? _refreshCompleter;
 
   factory AuthService() {
     _instance ??= AuthService._internal();
@@ -115,25 +116,47 @@ class AuthService {
     }
   }
 
-  Future<String?> _refreshAccessToken(/*http.Client client*/) async {
-    if (_authBloc.state is! AccessRemote) return null; // RETURN
-    var refreshToken = (_authBloc.state as AccessRemote).refreshToken;
-    var body = jsonEncode({'refresh': refreshToken});
-    var response = await http.post(await replicationUri('/v1/access/refresh/'),
-        body: body, headers: headers());
-    if (response.statusCode == 200) {
-      var accessToken = jsonDecode(response.body)['access'];
-      refreshToken = jsonDecode(response.body)['refresh'];
-      _authBloc.add(AuthTokenRefreshed(
-          accessToken: accessToken, refreshToken: refreshToken));
-      return accessToken;
-    } else {
-      return null;
+  Future<String?> _refreshAccessToken() async {
+    // If a refresh is already in progress, await its result
+    if (_refreshCompleter != null) {
+      _log.fine('Token refresh already in progress, awaiting result');
+      return _refreshCompleter!.future;
+    }
+
+    if (_authBloc.state is! AccessRemote) return null;
+
+    // Create completer to coordinate concurrent callers
+    _refreshCompleter = Completer<String?>();
+
+    try {
+      var refreshToken = (_authBloc.state as AccessRemote).refreshToken;
+      var body = jsonEncode({'refresh': refreshToken});
+      final uri = await replicationUri('/v1/access/refresh/');
+      assert(I.isRegistered<http.Client>(),
+          'http.Client must be registered before token refresh');
+      final httpClient = I<http.Client>();
+      final response = await httpClient.post(uri, body: body, headers: headers());
+      if (response.statusCode == 200) {
+        var accessToken = jsonDecode(response.body)['access'];
+        refreshToken = jsonDecode(response.body)['refresh'];
+        _authBloc.add(AuthTokenRefreshed(
+            accessToken: accessToken, refreshToken: refreshToken));
+        _refreshCompleter!.complete(accessToken);
+        return accessToken;
+      } else {
+        _refreshCompleter!.complete(null);
+        return null;
+      }
+    } catch (e) {
+      // Use completeError so concurrent callers see the error, rethrow for direct caller
+      _refreshCompleter!.completeError(e);
+      rethrow;
+    } finally {
+      _refreshCompleter = null;
     }
   }
 
-  static Map<String, String> headers(
-      {String? accessToken} /*http.Client client*/) {
+  static Map<String, String> headers({String? accessToken}) {
     final headers = <String, String>{
       // see https://www.django-rest-framework.org/api-guide/versioning/
       // HttpHeaders.acceptHeader: 'application/json; version=v1',
