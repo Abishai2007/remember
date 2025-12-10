@@ -753,5 +753,75 @@ void main() {
 
       verifyNever(() => mockVersesBloc.add(any()));
     });
+
+    test('edited verse is preserved during smartSync', () async {
+      // Setup: subscription verse with originRefreshed != null (publisher controlled)
+      final verse = VerseEntity('John 3:16', 'Original passage',
+          id: 200,
+          accountId: 1,
+          modified: 1000,
+          modifiedBy: 123,
+          originId: 100,
+          originRefreshed: 2000,
+          tags: {10: 'Test Collection'});
+
+      final tag = TagEntity('Test Collection',
+          id: 10,
+          accountId: 1,
+          modified: 1000,
+          modifiedBy: 123,
+          originId: 1,
+          originRefreshed: 2000);
+
+      // Step 1: User edits the verse (simulates home_navigator calling onUserEdit)
+      await service.onUserEdit(verse);
+
+      // Verify originRefreshed was set to null
+      verify(() => mockVersesBloc.add(any(
+          that: predicate<EntitiesUpdated<VerseEntity>>((event) =>
+              event.entities.length == 1 &&
+              event.entities[0].id == 200 &&
+              event.entities[0].originRefreshed == null)))).called(1);
+
+      // Step 2: Create customized verse state (originRefreshed = null)
+      final customizedVerse = verse.copyWith(
+        passage: 'User edited passage',
+        nullValues: ['originRefreshed'],
+      );
+
+      // Setup mock state with customized verse
+      mockBlocState(tags: [tag], verses: [customizedVerse]);
+
+      // Publisher has updates
+      when(() => mockCollectionService.fetchCollection(1))
+          .thenAnswer((_) async => Collection(
+                1,
+                'test-collection',
+                'Test Collection',
+                description: 'Test',
+                publisher: Publisher(1, 'Publisher',
+                    language: const Locale('en'),
+                    langRef: const Locale('en'),
+                    referenceIncluded: false,
+                    topicPreferred: false,
+                    canon: Canon.protestant,
+                    fontType: FontType.Serif),
+                created: LocalDate(2024, 1, 1),
+                modified: 5000, // Publisher updated
+                verses: [
+                  Verse.fromEntity(
+                    VerseEntity('John 3:16', 'Publisher updated passage',
+                        id: 100, accountId: 0, modified: 5000),
+                    rank: 1,
+                  ),
+                ],
+              ));
+
+      // Step 3: Smart sync should preserve user's edit
+      final result = await service.smartSync(10);
+
+      expect(result.preserved, 1); // User edit preserved, not overwritten
+      expect(result.updated, 0); // No updates since verse is customized
+    });
   });
 }
