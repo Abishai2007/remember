@@ -490,8 +490,13 @@ class TtsService {
   }
 
   /// Whether voice selection is available on this platform
-  /// Voice selection is supported on all platforms
-  bool get isVoiceSelectable => true;
+  /// Enabled for native apps and desktop web (Windows/macOS)
+  /// Mobile browsers list voices that may require additional downloads
+  bool get isVoiceSelectable {
+    return !kIsWeb ||
+        [TargetPlatform.windows, TargetPlatform.macOS]
+            .contains(defaultTargetPlatform);
+  }
 
   Future<Voice?> defaultVoice(Locale locale) async {
     if (_voices.isEmpty) return null; // RETURN
