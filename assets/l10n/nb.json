@@ -281,6 +281,7 @@
   "Tag.edit": "Rediger etikett",
   "Tag.editLabel": "Rediger etikett",
   "Tag.unpublishedLabel": "Upublisert etikett",
+  "Tag.localLabel": "Etikett",
   "Tag.publishedCollection": "Publisert samling",
   "Tag.subscribedCollection": "Abonnert samling",
   "Tag.publishCollection": "Publiser samling",

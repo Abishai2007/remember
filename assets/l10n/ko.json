@@ -281,6 +281,7 @@
   "Tag.edit": "라벨 편집",
   "Tag.editLabel": "라벨 편집",
   "Tag.unpublishedLabel": "게시되지 않은 라벨",
+  "Tag.localLabel": "라벨",
   "Tag.publishedCollection": "게시된 컬렉션",
   "Tag.subscribedCollection": "구독 중인 컬렉션",
   "Tag.publishCollection": "컬렉션 게시",

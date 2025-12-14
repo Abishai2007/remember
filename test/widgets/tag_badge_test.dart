@@ -53,15 +53,16 @@ void main() {
   }
 
   group('TagBadge - Authentication States', () {
-    testWidgets('Shows empty space when AccessLocal (no badges)', (tester) async {
+    testWidgets('Shows badge with local tooltip when AccessLocal', (tester) async {
       when(() => mockAuthBloc.state).thenReturn(const AccessLocal());
 
       await tester.pumpWidget(createTestWidget(tag: testTag));
       await tester.pumpAndSettle();
 
-      // Should show SizedBox but no IconButton
-      expect(find.byType(SizedBox), findsWidgets);
-      expect(find.byType(IconButton), findsNothing);
+      expect(find.byType(IconButton), findsOneWidget);
+      expect(find.byIcon(Icons.label_outline), findsOneWidget);
+      final iconButton = tester.widget<IconButton>(find.byType(IconButton));
+      expect(iconButton.tooltip, 'Tag.localLabel');
     });
 
     testWidgets('Shows badge when AccessRemote', (tester) async {

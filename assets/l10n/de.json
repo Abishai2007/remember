@@ -281,6 +281,7 @@
   "Tag.edit": "Schlagwort bearbeiten",
   "Tag.editLabel": "Schlagwort bearbeiten",
   "Tag.unpublishedLabel": "Unveröffentlichtes Schlagwort",
+  "Tag.localLabel": "Schlagwort",
   "Tag.publishedCollection": "Veröffentlichte Sammlung",
   "Tag.subscribedCollection": "Abonnierte Sammlung",
   "Tag.publishCollection": "Sammlung veröffentlichen",

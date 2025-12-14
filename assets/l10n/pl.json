@@ -281,6 +281,7 @@
   "Tag.edit": "Edytuj etykietę",
   "Tag.editLabel": "Edytuj etykietę",
   "Tag.unpublishedLabel": "Niepublikowana etykieta",
+  "Tag.localLabel": "Etykieta",
   "Tag.publishedCollection": "Opublikowana kolekcja",
   "Tag.subscribedCollection": "Subskrybowana kolekcja",
   "Tag.publishCollection": "Opublikuj kolekcję",

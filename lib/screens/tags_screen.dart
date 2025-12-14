@@ -263,12 +263,14 @@ class _TagsScreenState extends State<TagsScreen> {
         _buildMenuItem(context, TagMenuAction.unpublish),
       ]);
     } else {
-      // Unpublished collection menu
+      // Unpublished/local label menu
       items.addAll([
         _buildMenuItem(context, TagMenuAction.edit),
         _buildMenuItem(context, TagMenuAction.delete),
-        const PopupMenuDivider(),
-        _buildMenuItem(context, TagMenuAction.publish),
+        if (I<AuthBloc>().state is AccessRemote) ...[
+          const PopupMenuDivider(),
+          _buildMenuItem(context, TagMenuAction.publish),
+        ],
       ]);
     }
 
@@ -334,8 +336,10 @@ class _TagsScreenState extends State<TagsScreen> {
       return Text(L10n.of(ctx).t8('Tag.subscribedCollection'));
     } else if (tag.published) {
       return Text(L10n.of(ctx).t8('Tag.publishedCollection'));
-    } else {
+    } else if (I<AuthBloc>().state is AccessRemote) {
       return Text(L10n.of(ctx).t8('Tag.unpublishedLabel'));
+    } else {
+      return null;
     }
   }
 

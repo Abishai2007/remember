@@ -281,6 +281,7 @@
   "Tag.edit": "编辑标签",
   "Tag.editLabel": "编辑标签",
   "Tag.unpublishedLabel": "未发布的标签",
+  "Tag.localLabel": "标签",
   "Tag.publishedCollection": "已发布的集合",
   "Tag.subscribedCollection": "已订阅的集合",
   "Tag.publishCollection": "发布集合",

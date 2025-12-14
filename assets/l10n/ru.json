@@ -281,6 +281,7 @@
   "Tag.edit": "Редактировать метку",
   "Tag.editLabel": "Редактировать метку",
   "Tag.unpublishedLabel": "Неопубликованная метка",
+  "Tag.localLabel": "Метка",
   "Tag.publishedCollection": "Опубликованная коллекция",
   "Tag.subscribedCollection": "Подписанная коллекция",
   "Tag.publishCollection": "Опубликовать коллекцию",

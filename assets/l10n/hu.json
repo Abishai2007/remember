@@ -281,6 +281,7 @@
   "Tag.edit": "Címke szerkesztése",
   "Tag.editLabel": "Címke szerkesztése",
   "Tag.unpublishedLabel": "Közzé nem tett címke",
+  "Tag.localLabel": "Címke",
   "Tag.publishedCollection": "Közzétett gyűjtemény",
   "Tag.subscribedCollection": "Feliratkozott gyűjtemény",
   "Tag.publishCollection": "Gyűjtemény közzététele",
