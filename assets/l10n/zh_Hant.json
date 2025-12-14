@@ -281,6 +281,7 @@
   "Tag.edit": "編輯標籤",
   "Tag.editLabel": "編輯標籤",
   "Tag.unpublishedLabel": "未發布的標籤",
+  "Tag.localLabel": "標籤",
   "Tag.publishedCollection": "已發布的集合",
   "Tag.subscribedCollection": "已訂閱的集合",
   "Tag.publishCollection": "發布集合",

@@ -281,6 +281,7 @@
   "Tag.edit": "Edit label",
   "Tag.editLabel": "Edit label",
   "Tag.unpublishedLabel": "Unpublished label",
+  "Tag.localLabel": "Label",
   "Tag.publishedCollection": "Published collection",
   "Tag.subscribedCollection": "Subscribed collection",
   "Tag.publishCollection": "Publish collection",
