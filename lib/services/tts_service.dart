@@ -197,17 +197,17 @@ class TtsService {
         );
         
         if (voices is List<dynamic>) {
-          _voices = voices
+          final validVoices = voices
               .where((item) =>
                   item is Map && item['name'] != null && item['locale'] != null)
+              .toList();
+          final totalCount = validVoices.length;
+
+          _voices = validVoices
               // Filter out uninstalled voices on Android (prevents error -7)
               .where((item) {
                 final features = item['features'] as String?;
-                if (features != null && features.contains('notInstalled')) {
-                  _log.fine('Filtering out uninstalled voice: ${item['name']} (${item['locale']})');
-                  return false;
-                }
-                return true;
+                return features == null || !features.contains('notInstalled');
               })
               .map((item) => Voice(
                     name: item['name']!,
@@ -222,7 +222,13 @@ class TtsService {
                   ? a.idiom.compareTo(b.idiom)
                   : a.name.compareTo(b.name))
               .toList();
-          _log.fine('Loaded ${_voices.length} voices');
+
+          final filteredCount = totalCount - _voices.length;
+          if (filteredCount > 0) {
+            _log.fine('Loaded ${_voices.length} voices ($filteredCount uninstalled voices filtered out)');
+          } else {
+            _log.fine('Loaded ${_voices.length} voices');
+          }
         }
       } catch (e) {
         _log.warning('Failed to update voices: $e');
