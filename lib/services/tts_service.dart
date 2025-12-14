@@ -53,7 +53,7 @@ class TtsService {
   bool _engineInitComplete = false; // Engine configured, ready for speech
   Future<void>? _basicInitFuture;
   Future<void>? _engineInitFuture;
-  Completer<void>? _webVoicesLoaded; // Web: completes when voiceschanged fires
+  bool _firstLanguageCheck = true;  // Suppress false warning on mobile web first check
 
   static final TtsService _instance = TtsService._internal();
 
@@ -168,16 +168,7 @@ class TtsService {
     });
     ttsInstance.setVoicesChangedHandler(() {
       _loadAvailableVoices();
-      // Signal that voices are now available (mobile web)
-      if (_webVoicesLoaded != null && !_webVoicesLoaded!.isCompleted) {
-        _webVoicesLoaded!.complete();
-      }
     });
-    // On mobile web, set up completer to wait for voices
-    // isVoiceSelectable is false on mobile web where voice loading is async
-    if (!isVoiceSelectable) {
-      _webVoicesLoaded = Completer<void>();
-    }
   }
   
   /// Initialize the TTS engine (potentially slow operation)
@@ -419,15 +410,6 @@ class TtsService {
       return;
     }
 
-    // On mobile web, wait for voices to be loaded (with timeout)
-    // isVoiceSelectable is false on mobile web where voice loading is async
-    if (!isVoiceSelectable && _webVoicesLoaded != null && !_webVoicesLoaded!.isCompleted) {
-      await _webVoicesLoaded!.future.timeout(
-        const Duration(seconds: 3),
-        onTimeout: () => _log.warning('Timeout waiting for web voices to load'),
-      );
-    }
-
     try {
       final ttsInstance = await tts;
       if (isVoiceSelectable && _voices.isNotEmpty) {
@@ -474,7 +456,11 @@ class TtsService {
   Future<String> _availableLang(Locale intended) async {
     var available = await _intendedLang(intended);
     if (available == null) {
-      _messageLanguageNotAvailable(intended.toString());
+      // On mobile web, suppress warning on first check (likely false positive due to async voice loading)
+      if (isVoiceSelectable || !_firstLanguageCheck) {
+        _messageLanguageNotAvailable(intended.toString());
+      }
+      _firstLanguageCheck = false;
       available = await _intendedLang(L10n.current.locale);
     }
     available ??= 'en';
