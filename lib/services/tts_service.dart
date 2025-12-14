@@ -420,9 +420,7 @@ class TtsService {
       } else {
         var idiom = await _availableLang(locale);
         final isAvailable = await ttsInstance.isLanguageAvailable(idiom).timeout(TimeoutConstants.standardTimeout);
-        // On mobile web (!isVoiceSelectable), always call setLanguage even if isAvailable=false
-        // because isLanguageAvailable is unreliable before voices are loaded
-        if (isAvailable || !isVoiceSelectable) {
+        if (isAvailable) {
           await ttsInstance.setLanguage(idiom).timeout(TimeoutConstants.standardTimeout);
         }
       }
