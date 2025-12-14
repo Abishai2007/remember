@@ -4,12 +4,11 @@ import 'package:repository/repository.dart';
 
 /// Badge widget that displays tag status in the tags list.
 ///
-/// Shows different visual states based on tag type and authentication:
-/// - AccessLocal: No badge (empty space)
-/// - Unpublished tag: Grey draft icon
-/// - Published tag: Amber/success colored icon
-/// - Subscribed tag: Red/primary colored icon
-/// - Has updates: Primary color + blue notification dot
+/// Shows different visual states based on tag type:
+/// - Unpublished/local tag: Grey label icon
+/// - Published tag: Primary colored public icon
+/// - Subscribed tag: Tertiary colored bookmark icon
+/// - Has updates: Notification dot overlay
 class TagBadge extends StatelessWidget {
   final TagEntity tag;
   final bool hasUpdates;
@@ -24,13 +23,6 @@ class TagBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final authState = I<AuthBloc>().state;
-
-    // No badges in local-only mode
-    if (authState is! AccessRemote) {
-      return const SizedBox(width: 48);
-    }
-
     return SizedBox(
       width: 48,
       height: 48,
@@ -92,8 +84,10 @@ class TagBadge extends StatelessWidget {
           : L10n.of(context).t8('Tag.subscribedCollection');
     } else if (tag.published) {
       return L10n.of(context).t8('Tag.publishedCollection');
-    } else {
+    } else if (I<AuthBloc>().state is AccessRemote) {
       return L10n.of(context).t8('Tag.unpublishedLabel');
+    } else {
+      return L10n.of(context).t8('Tag.localLabel');
     }
   }
 

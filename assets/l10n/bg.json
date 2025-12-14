@@ -281,6 +281,7 @@
   "Tag.edit": "Редактиране на етикет",
   "Tag.editLabel": "Редактиране на етикет",
   "Tag.unpublishedLabel": "Непубликуван етикет",
+  "Tag.localLabel": "Етикет",
   "Tag.publishedCollection": "Публикувана колекция",
   "Tag.subscribedCollection": "Абонирана колекция",
   "Tag.publishCollection": "Публикуване на колекция",

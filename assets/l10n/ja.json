@@ -281,6 +281,7 @@
   "Tag.edit": "ラベルを編集",
   "Tag.editLabel": "ラベルを編集",
   "Tag.unpublishedLabel": "未公開のラベル",
+  "Tag.localLabel": "ラベル",
   "Tag.publishedCollection": "公開されたコレクション",
   "Tag.subscribedCollection": "購読中のコレクション",
   "Tag.publishCollection": "コレクションを公開",
