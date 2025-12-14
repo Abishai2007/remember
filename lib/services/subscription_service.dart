@@ -213,6 +213,9 @@ class SubscriptionService {
     final List<VerseEntity> newVerses = [];
     final List<VerseEntity> updatedVerses = [];
     final List<VerseEntity> deletedVerses = [];
+    // Store original verses for undo (before modification)
+    final List<VerseEntity> originalUpdatedVerses = [];
+    final List<VerseEntity> originalDeletedVerses = [];
     int preserved = 0;
 
     // Process remote verses
@@ -236,6 +239,7 @@ class SubscriptionService {
         // UPDATABLE - publisher still controls (originRefreshed != null)
         // Only update if publisher modified the verse after our last sync
         if (remoteVerse.modified > localVerse.originRefreshed!) {
+          originalUpdatedVerses.add(localVerse); // Store original for undo
           updatedVerses.add(localVerse.copyWith(
             reference: remoteVerse.reference,
             passage: remoteVerse.passage,
@@ -261,6 +265,7 @@ class SubscriptionService {
           !remoteIds.contains(localVerse.originId) &&
           localVerse.isSubscriptionControlled) {
         // Publisher removed it, user hasn't customized - soft delete
+        originalDeletedVerses.add(localVerse); // Store original for undo
         deletedVerses.add(localVerse.copyWith(deleted: true));
       }
     }
@@ -285,10 +290,13 @@ class SubscriptionService {
     _tagsBloc.add(EntitiesUpdated<TagEntity>([updatedTag]));
 
     // Add undo action (reverse order: tag first, then verses)
+    // Use original verses (before modification) so undo restores previous state
     _undoBloc.add(UndoAdded([
       Undo(EntityAction.update, <TagEntity>[tag]),
-      if (deletedVerses.isNotEmpty) Undo(EntityAction.update, deletedVerses),
-      if (updatedVerses.isNotEmpty) Undo(EntityAction.update, updatedVerses),
+      if (originalDeletedVerses.isNotEmpty)
+        Undo(EntityAction.update, originalDeletedVerses),
+      if (originalUpdatedVerses.isNotEmpty)
+        Undo(EntityAction.update, originalUpdatedVerses),
       if (newVerses.isNotEmpty) Undo(EntityAction.create, newVerses),
     ]));
 

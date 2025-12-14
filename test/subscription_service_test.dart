@@ -9,6 +9,7 @@ import 'package:remem_me/blocs/entities/entities_event.dart';
 import 'package:remem_me/blocs/entities/entities_state.dart';
 import 'package:remem_me/blocs/tags/tags_bloc.dart';
 import 'package:remem_me/blocs/undo/undo_bloc.dart';
+import 'package:remem_me/blocs/undo/undo_event.dart';
 import 'package:remem_me/blocs/verses/verses_bloc.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/models/collections/collections.dart';
@@ -90,6 +91,7 @@ void main() {
       TagEntity('', id: 0, accountId: 0, modified: 0, modifiedBy: 123)
     ]));
     registerFallbackValue(<Undo>[]);
+    registerFallbackValue(UndoAdded(<Undo>[]));
   });
 
   // Helper function to mock BLoC state with test data
@@ -420,6 +422,138 @@ void main() {
       mockBlocState(tags: [nonSubscriptionTag]);
 
       expect(() => service.smartSync(10), throwsA(isA<MessageException>()));
+    });
+
+    test('undo stores original verse values when updating', () async {
+      final testTag = TagEntity(
+        'Test Collection',
+        id: 10,
+        accountId: 1,
+        modified: 1000,
+        modifiedBy: 123,
+        originId: 1,
+        originRefreshed: 2000,
+      );
+      final localVerse = VerseEntity(
+        'John 3:16',
+        'Original passage',
+        id: 200,
+        accountId: 1,
+        modified: 1000,
+        modifiedBy: 123,
+        originId: 100,
+        originRefreshed: 2000,
+        topic: 'Original topic',
+        tags: {10: 'Test Collection'},
+      );
+
+      mockBlocState(tags: [testTag], verses: [localVerse]);
+      when(() => mockCollectionService.fetchCollection(1))
+          .thenAnswer((_) async => Collection(
+                1,
+                'test-collection',
+                'Test Collection',
+                description: 'Test',
+                publisher: Publisher(1, 'Publisher',
+                    language: const Locale('en'),
+                    langRef: const Locale('en'),
+                    referenceIncluded: false,
+                    topicPreferred: false,
+                    canon: Canon.protestant,
+                    fontType: FontType.Serif),
+                created: LocalDate(2024, 1, 1),
+                modified: 3000,
+                verses: [
+                  Verse.fromEntity(
+                    VerseEntity('John 3:16', 'New passage from publisher',
+                        id: 100, accountId: 0, modified: 3000, topic: 'New topic'),
+                    rank: 1,
+                  ),
+                ],
+              ));
+      when(() => mockUndoBloc.add(any())).thenReturn(null);
+
+      await service.smartSync(10);
+
+      // Verify undo stores ORIGINAL values, not updated values
+      verify(() => mockUndoBloc.add(any(
+          that: predicate<UndoAdded>((event) {
+            final verseUndo = event.undos.firstWhere(
+              (u) =>
+                  u.action == EntityAction.update &&
+                  u.entities.isNotEmpty &&
+                  u.entities.first is VerseEntity,
+              orElse: () => throw StateError('No verse undo found'),
+            );
+            final verse = verseUndo.entities.first as VerseEntity;
+            return verse.passage == 'Original passage' &&
+                verse.topic == 'Original topic';
+          })))).called(1);
+    });
+
+    test('undo stores original verse values when deleting', () async {
+      final testTag = TagEntity(
+        'Test Collection',
+        id: 10,
+        accountId: 1,
+        modified: 1000,
+        modifiedBy: 123,
+        originId: 1,
+        originRefreshed: 2000,
+      );
+      // Local verse that will be deleted (publisher removed it)
+      final localVerse = VerseEntity(
+        'Removed verse',
+        'This verse was removed by publisher',
+        id: 200,
+        accountId: 1,
+        modified: 1000,
+        modifiedBy: 123,
+        originId: 100,
+        originRefreshed: 2000,
+        tags: {10: 'Test Collection'},
+      );
+
+      mockBlocState(tags: [testTag], verses: [localVerse]);
+      // Remote collection doesn't include verse 100 anymore
+      when(() => mockCollectionService.fetchCollection(1))
+          .thenAnswer((_) async => Collection(
+                1,
+                'test-collection',
+                'Test Collection',
+                description: 'Test',
+                publisher: Publisher(1, 'Publisher',
+                    language: const Locale('en'),
+                    langRef: const Locale('en'),
+                    referenceIncluded: false,
+                    topicPreferred: false,
+                    canon: Canon.protestant,
+                    fontType: FontType.Serif),
+                created: LocalDate(2024, 1, 1),
+                modified: 3000,
+                verses: [], // Publisher removed the verse
+              ));
+      when(() => mockUndoBloc.add(any())).thenReturn(null);
+
+      final result = await service.smartSync(10);
+
+      expect(result.deleted, 1);
+
+      // Verify undo stores ORIGINAL verse (deleted: false), not deleted state
+      verify(() => mockUndoBloc.add(any(
+          that: predicate<UndoAdded>((event) {
+            final verseUndo = event.undos.firstWhere(
+              (u) =>
+                  u.action == EntityAction.update &&
+                  u.entities.isNotEmpty &&
+                  u.entities.first is VerseEntity,
+              orElse: () => throw StateError('No verse undo found'),
+            );
+            final verse = verseUndo.entities.first as VerseEntity;
+            return verse.id == 200 &&
+                verse.deleted == false &&
+                verse.passage == 'This verse was removed by publisher';
+          })))).called(1);
     });
   });
 
