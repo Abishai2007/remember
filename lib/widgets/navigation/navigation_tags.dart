@@ -73,7 +73,7 @@ class NavigationTags extends StatelessWidget {
       _displayAll(ctx, taggedState, filteredVerses),
       _displayUntagged(ctx, taggedState, filteredVerses),
       ReviewedTodayToggle(versesReviewedToday),
-      SharedToggle(versesShared),
+      if (I<AuthBloc>().state is AccessRemote) SharedToggle(versesShared),
     ];
   }
 
