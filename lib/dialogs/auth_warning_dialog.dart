@@ -1,15 +1,10 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
-import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/services/file_export_service.dart';
-import 'package:repository/repository.dart';
 
-/// Dialog shown when authentication is suspended due to persistent auth failures.
+/// Informational dialog shown when authentication is suspended due to persistent auth failures.
 ///
-/// Gives the user options to:
-/// - Export their data before potentially losing access
-/// - Log out immediately
-/// - Continue using the app offline (dismiss dialog)
+/// Displays instructions for backing up verses before access is lost.
+/// User can dismiss by tapping outside the dialog.
 class AuthWarningDialog {
   final String message;
 
@@ -18,7 +13,7 @@ class AuthWarningDialog {
   Future<void> show(BuildContext ctx) {
     return showDialog(
       context: ctx,
-      barrierDismissible: false,
+      barrierDismissible: true,
       builder: (ctx) => AlertDialog(
         title: Text(L10n.of(ctx).t8('Dialog.authWarning.title')),
         content: SingleChildScrollView(
@@ -30,64 +25,45 @@ class AuthWarningDialog {
                 L10n.of(ctx).t8('Dialog.authWarning.summary'),
                 style: Theme.of(ctx).textTheme.bodySmall,
               ),
+              const SizedBox(height: 16),
+              _buildExportInstructions(ctx),
             ],
           ),
         ),
-        actionsAlignment: MainAxisAlignment.spaceBetween,
-        actions: <Widget>[
-          // Continue Offline (dismiss)
-          TextButton(
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(ctx).textTheme.bodySmall!.color,
-            ),
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(
-              L10n.of(ctx).t8('Dialog.authWarning.continueOffline').toUpperCase(),
-            ),
-          ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Export Data
-              TextButton(
-                onPressed: () async {
-                  await _exportData(ctx);
-                  if (ctx.mounted) Navigator.of(ctx).pop();
-                },
-                child: Text(
-                  L10n.of(ctx).t8('File.export').toUpperCase(),
-                ),
-              ),
-              const SizedBox(width: 8),
-              // Log Out
-              TextButton(
-                style: TextButton.styleFrom(
-                  foregroundColor: Theme.of(ctx).colorScheme.error,
-                ),
-                onPressed: () {
-                  Navigator.of(ctx).pop();
-                  I<ReplicationBloc>().add(const RplLoggedOut());
-                },
-                child: Text(
-                  L10n.of(ctx).t8('Auth.logout').toUpperCase(),
-                ),
-              ),
-            ],
-          ),
-        ],
       ),
     );
   }
 
-  Future<void> _exportData(BuildContext ctx) async {
-    final tabState = I<TabBloc>().state;
-    final bloc = OrderedVersesBloc.from(tabState);
-    if (bloc.state is OrderSuccess) {
-      final verses = (bloc.state as OrderSuccess).verses;
-      final isExported = await FileExportService().writeCsv(verses);
-      I<MessageService>().info(
-        L10n.current.t8('File.export.success', [(isExported ? verses.length : 0).toString()]),
-      );
-    }
+  Widget _buildExportInstructions(BuildContext ctx) {
+    final textStyle = Theme.of(ctx).textTheme.bodySmall;
+    final l10n = L10n.of(ctx);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.t8('Dialog.authWarning.exportInstructions.title'),
+          style: textStyle?.copyWith(fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 8),
+        _buildStep(1, l10n.t8('Dialog.authWarning.exportInstructions.step1'), textStyle),
+        _buildStep(2, l10n.t8('Dialog.authWarning.exportInstructions.step2'), textStyle),
+        _buildStep(3, l10n.t8('Dialog.authWarning.exportInstructions.step3'), textStyle),
+        _buildStep(4, l10n.t8('Dialog.authWarning.exportInstructions.step4'), textStyle),
+        _buildStep(5, l10n.t8('Dialog.authWarning.exportInstructions.step5'), textStyle),
+        const SizedBox(height: 8),
+        Text(
+          l10n.t8('Dialog.authWarning.exportInstructions.repeatForAccounts'),
+          style: textStyle?.copyWith(fontStyle: FontStyle.italic),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStep(int number, String text, TextStyle? style) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 8, bottom: 4),
+      child: Text('$number. $text', style: style),
+    );
   }
 }
