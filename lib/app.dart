@@ -44,11 +44,9 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     // Update date immediately on app start to ensure blocs have current date
     DateService().updateToday();
 
-    // Reset auth warning flag when user logs out
-    _authSubscription = I<AuthBloc>().stream.listen((state) {
-      if (state is NoAuth) {
-        _authWarningShown = false;
-      }
+    // Reset auth warning flag on any auth state change
+    _authSubscription = I<AuthBloc>().stream.listen((_) {
+      _authWarningShown = false;
     });
 
     WidgetsBinding.instance.addObserver(this);
@@ -126,20 +124,23 @@ class _AppState extends State<App> with WidgetsBindingObserver {
               routerDelegate: OuterRouterDelegate(),
               routeInformationParser: AppRouteInformationParser(),
               builder: (context, child) {
+                final wrappedChild = child ?? const SizedBox.shrink();
+                // ReplicationBloc is only registered on mobile (offline-first sync)
+                if (kIsWeb || !I.isRegistered<ReplicationBloc>()) {
+                  return wrappedChild;
+                }
                 return BlocListener<ReplicationBloc, ReplicationState>(
                   bloc: I<ReplicationBloc>(),
                   listenWhen: (previous, current) =>
                       current is ReplicationAuthSuspended && !_authWarningShown,
                   listener: (context, state) {
                     _authWarningShown = true;
-                    final navContext = outerNavigatorKey.currentContext;
-                    if (navContext != null) {
-                      AuthWarningDialog(
-                        message: (state as ReplicationAuthSuspended).message,
-                      ).show(navContext);
-                    }
+                    final navContext = outerNavigatorKey.currentContext ?? context;
+                    AuthWarningDialog(
+                      message: (state as ReplicationAuthSuspended).message,
+                    ).show(navContext);
                   },
-                  child: child ?? const SizedBox.shrink(),
+                  child: wrappedChild,
                 );
               },
             ),

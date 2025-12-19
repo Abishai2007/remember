@@ -35,9 +35,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
         if (result != ConnectivityResult.none && _auth.state is AccessRemote) {
           if (_currentAccount.state != null) {
             final replState = I<ReplicationBloc>().state;
-            if (!kIsWeb &&
-                replState is! ReplicationInProgress &&
-                replState is! ReplicationAuthSuspended) {
+            if (!kIsWeb && replState.canStartSync) {
               _log.fine('RplStarted from ConnectivityChange');
               I<ReplicationBloc>().add(const RplStarted());
             }
@@ -60,8 +58,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
           state != null &&
           I<AuthBloc>().state is AccessRemote) {
         final replState = I<ReplicationBloc>().state;
-        if (replState is! ReplicationInProgress &&
-            replState is! ReplicationAuthSuspended) {
+        if (replState.canStartSync) {
           _log.fine('RplStarted from Account selected');
           I<ReplicationBloc>().add(const RplStarted());
         }

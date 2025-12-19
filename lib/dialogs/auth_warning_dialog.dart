@@ -11,7 +11,7 @@ class AuthWarningDialog {
   const AuthWarningDialog({required this.message});
 
   Future<void> show(BuildContext ctx) {
-    return showDialog(
+    return showDialog<void>(
       context: ctx,
       barrierDismissible: true,
       builder: (ctx) => AlertDialog(

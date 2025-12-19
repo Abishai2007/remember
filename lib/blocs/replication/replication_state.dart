@@ -20,6 +20,11 @@ abstract class ReplicationState extends Equatable {
 
   @override
   List<Object?> get props => [];
+
+  /// Whether sync can be started in this state.
+  /// Returns false if sync is already in progress or auth is suspended.
+  bool get canStartSync =>
+      this is! ReplicationInProgress && this is! ReplicationAuthSuspended;
 }
 
 /// Initial state when ReplicationBloc is first created.
