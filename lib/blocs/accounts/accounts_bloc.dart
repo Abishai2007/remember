@@ -34,8 +34,8 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
         // This event is irrelevant for AccessLocal
         if (result != ConnectivityResult.none && _auth.state is AccessRemote) {
           if (_currentAccount.state != null) {
-            final replState = I<ReplicationBloc>().state;
-            if (!kIsWeb && replState.canStartSync) {
+            // ReplicationBloc is only registered on mobile
+            if (!kIsWeb && I<ReplicationBloc>().state.canStartSync) {
               _log.fine('RplStarted from ConnectivityChange');
               I<ReplicationBloc>().add(const RplStarted());
             }
