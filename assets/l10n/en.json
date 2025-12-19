@@ -121,7 +121,6 @@
   "Deck.website": "Website",
   "Decks.edit": "My collections",
   "Decks.empty": "Verses with the same label can be published as a collection.",
-  "Dialog.authWarning.continueOffline": "Continue offline",
   "Dialog.authWarning.exportInstructions.repeatForAccounts": "Repeat for each account",
   "Dialog.authWarning.exportInstructions.step1": "Open the visibility drawer on the right",
   "Dialog.authWarning.exportInstructions.step2": "Turn OFF 'Boxes' if enabled",
