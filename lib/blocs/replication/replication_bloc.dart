@@ -1,4 +1,3 @@
-
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:equatable/equatable.dart';
@@ -70,6 +69,9 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
       yield ReplicationInProgress();
       await ReplicationService().send();
       yield ReplicationSuccess();
+    } on AuthSuspendedException catch (e) {
+      _log.warning('Auth suspended during send: ${e.message}');
+      yield ReplicationSuspended(e.message);
     } on MessageException catch (e) {
       _log.fine(e.messages['messages']!.join('\n'));
       yield ReplicationDirty();
@@ -93,6 +95,11 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
       yield ReplicationInProgress();
       await ReplicationService().receive(all: event.all);
       yield ReplicationSuccess();
+    } on AuthSuspendedException catch (e) {
+      // Suspend sync and let user decide (export data, logout, or continue offline)
+      // Note: Web doesn't use ReplicationBloc, so this path is mobile-only
+      _log.warning('Auth suspended during poll: ${e.message}');
+      yield ReplicationSuspended(e.message);
     } on MessageException catch (e) {
       _log.fine(e.messages['messages']!.join('\n'));
       yield ReplicationFailure(e.messages);
@@ -125,6 +132,11 @@ class ReplicationBloc extends Bloc<ReplicationEvent, ReplicationState> {
       yield ReplicationInProgress();
       await ReplicationService().replicate(all: event.all);
       yield ReplicationSuccess();
+    } on AuthSuspendedException catch (e) {
+      // Suspend sync and let user decide (export data, logout, or continue offline)
+      // Note: Web doesn't use ReplicationBloc, so this path is mobile-only
+      _log.warning('Auth suspended during sync: ${e.message}');
+      yield ReplicationSuspended(e.message);
     } on MessageException catch (e) {
       _log.fine(e.messages['messages']!.join('\n'));
       yield ReplicationFailure(e.messages);

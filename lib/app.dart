@@ -4,12 +4,14 @@ import 'dart:io';
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/dialogs/auth_warning_dialog.dart';
 import 'package:remem_me/routers/deep_link_handler.dart';
 import 'package:remem_me/services/box_manager_service.dart';
 import 'package:remem_me/services/home_widget_initializer.dart';
@@ -32,6 +34,8 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   static final _log = Logger('_AppState');
 
   StreamSubscription? _homeWidgetSubscription;
+  StreamSubscription? _authSubscription;
+  bool _authWarningShown = false;
 
   @override
   void initState() {
@@ -39,6 +43,11 @@ class _AppState extends State<App> with WidgetsBindingObserver {
 
     // Update date immediately on app start to ensure blocs have current date
     DateService().updateToday();
+
+    // Reset auth warning flag on any auth state change
+    _authSubscription = I<AuthBloc>().stream.listen((_) {
+      _authWarningShown = false;
+    });
 
     WidgetsBinding.instance.addObserver(this);
     if (!kIsWeb) {
@@ -88,35 +97,55 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   Widget build(BuildContext ctx) {
     return ZoomDetector(
       child: ValueListenableBuilder<Box>(
-          valueListenable:
-              I<Settings>().listenable(keys: [Settings.THEME_MODE]),
-          builder: (context, bx, wdg) {
-            final themeMode = I<Settings>()
-                    .getEnum(Settings.THEME_MODE, ThemeMode.values) ??
-                ThemeMode.system;
-            return ThemeModeProvider(
+        valueListenable:
+            I<Settings>().listenable(keys: [Settings.THEME_MODE]),
+        builder: (context, bx, wdg) {
+          final themeMode = I<Settings>()
+                  .getEnum(Settings.THEME_MODE, ThemeMode.values) ??
+              ThemeMode.system;
+          return ThemeModeProvider(
+            themeMode: themeMode,
+            child: MaterialApp.router(
+              debugShowCheckedModeBanner: false,
               themeMode: themeMode,
-              child: MaterialApp.router(
-                debugShowCheckedModeBanner: false,
-                themeMode: themeMode,
-                theme: AppTheme.light,
-                darkTheme: AppTheme.dark,
-                supportedLocales: TextUtil.appLocales,
-                localizationsDelegates: const [
-                  L10n.delegate,
-                  LocaleNamesLocalizationsDelegate(),
-                  GlobalMaterialLocalizations.delegate,
-                  GlobalCupertinoLocalizations.delegate,
-                  GlobalWidgetsLocalizations.delegate,
-                ],
-                onGenerateTitle: (BuildContext ctx) =>
-                    L10n.of(ctx).t8('App.name'),
-                scaffoldMessengerKey: scaffoldMessengerKey,
-                routerDelegate: OuterRouterDelegate(),
-                routeInformationParser: AppRouteInformationParser(),
-              ),
-            );
-          }),
+              theme: AppTheme.light,
+              darkTheme: AppTheme.dark,
+              supportedLocales: TextUtil.appLocales,
+              localizationsDelegates: const [
+                L10n.delegate,
+                LocaleNamesLocalizationsDelegate(),
+                GlobalMaterialLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+              ],
+              onGenerateTitle: (BuildContext ctx) =>
+                  L10n.of(ctx).t8('App.name'),
+              scaffoldMessengerKey: scaffoldMessengerKey,
+              routerDelegate: OuterRouterDelegate(),
+              routeInformationParser: AppRouteInformationParser(),
+              builder: (context, child) {
+                final wrappedChild = child ?? const SizedBox.shrink();
+                // ReplicationBloc is only registered on mobile (offline-first sync)
+                if (kIsWeb || !I.isRegistered<ReplicationBloc>()) {
+                  return wrappedChild;
+                }
+                return BlocListener<ReplicationBloc, ReplicationState>(
+                  bloc: I<ReplicationBloc>(),
+                  listenWhen: (previous, current) =>
+                      current is ReplicationSuspended && !_authWarningShown,
+                  listener: (context, state) {
+                    _authWarningShown = true;
+                    final navContext = outerNavigatorKey.currentContext ?? context;
+                    AuthWarningDialog(
+                      message: (state as ReplicationSuspended).message,
+                    ).show(navContext);
+                  },
+                  child: wrappedChild,
+                );
+              },
+            ),
+          );
+        }),
     );
   }
 
@@ -138,7 +167,10 @@ class _AppState extends State<App> with WidgetsBindingObserver {
 
         if (I<AuthBloc>().state is AccessRemote) {
           final replState = I<ReplicationBloc>().state;
-          if (replState is ReplicationSuccess) {
+          // Skip sync when auth is suspended to prevent flooding server with 403s
+          if (replState is ReplicationSuspended) {
+            _log.fine('Skipping sync on resume - auth suspended');
+          } else if (replState is ReplicationSuccess) {
             I<ReplicationBloc>().add(RplPolled());
           } else if (replState is ReplicationDirty) {
             I<ReplicationBloc>().add(RplStarted());
@@ -156,6 +188,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   @override
   void dispose() {
     _homeWidgetSubscription?.cancel();
+    _authSubscription?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }

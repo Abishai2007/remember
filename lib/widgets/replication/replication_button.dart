@@ -44,11 +44,13 @@ class ReplicationButton extends StatelessWidget {
                     onDone();
                   },
                   child: Icon(
-                      state is ReplicationDirty
-                          ? Icons.sync_rounded
-                          : state is ReplicationFailure
-                              ? Icons.sync_problem_rounded
-                              : Icons.refresh_rounded,
+                      state is ReplicationSuspended
+                          ? Icons.sync_lock
+                          : state is ReplicationDirty
+                              ? Icons.sync_rounded
+                              : state is ReplicationFailure
+                                  ? Icons.sync_problem_rounded
+                                  : Icons.refresh_rounded,
                       color: Colors.white)),
             ));
       }

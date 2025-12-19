@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:http/http.dart' as http;
 import 'package:app_core/app_core.dart';
 import 'package:http/http.dart';
@@ -32,6 +32,12 @@ class AuthService {
     _instance = null;
   }
 
+  /// Override kIsWeb for testing purposes only
+  @visibleForTesting
+  static bool? isWebOverride;
+
+  bool get _isWeb => isWebOverride ?? kIsWeb;
+
   AuthService._internal() {
     _authBloc = I<AuthBloc>();
   }
@@ -46,15 +52,21 @@ class AuthService {
             headers(accessToken: (_authBloc.state as AccessRemote).accessToken));
 
         // Handle 403 with token refresh (once, before any rate-limit retries)
-        if (response!.statusCode == 403) {
+        // 401 alternative added in 6.8.0 for future server migration
+        if (response!.statusCode == 403 || response.statusCode == 401) {
           String? accessToken = await _refreshAccessToken();
           if (accessToken != null) {
             response = await request(headers(accessToken: accessToken));
+            // If retry also returns 403, the account has a persistent auth issue
+            // (e.g., deactivated, deleted, or permissions revoked)
+            if (response!.statusCode == 403 || response.statusCode == 401) {
+              _log.warning('Persistent 403 after token refresh - auth suspended');
+              _failAuth('User.accessIssue.summary');
+            }
           } else {
-            _authBloc.add(Revoked()); // todo: clear replication data
-            throw MessageException({
-              'messages': [L10n.current.t8('User.loggedOut.summary')]
-            });
+            // Token refresh failed
+            _log.warning('Token refresh failed - auth suspended');
+            _failAuth('User.accessExpired.summary');
           }
         }
 
@@ -153,6 +165,24 @@ class AuthService {
       rethrow;
     } finally {
       _refreshCompleter = null;
+    }
+  }
+
+  /// Fails auth based on platform.
+  /// On web: logs out immediately (no local data to preserve).
+  /// On mobile: throws AuthSuspendedException for ReplicationBloc to catch.
+  Never _failAuth(String messageKey) {
+    final l10n = L10n.current;
+    final reason = l10n.t8(messageKey);
+    final action = _isWeb
+        ? l10n.t8('User.loggedOut.summary') // "Please log back in."
+        : l10n.t8('User.logoutAndLogin'); // "Please log out and log back in."
+    final message = '$reason $action';
+    if (_isWeb) {
+      _authBloc.add(Revoked());
+      throw MessageException({'messages': [message]});
+    } else {
+      throw AuthSuspendedException(message);
     }
   }
 
