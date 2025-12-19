@@ -516,9 +516,9 @@ void main() {
         // Refresh fails with non-200 status
         refreshCompleter.complete(http.Response('{"detail": "Invalid refresh token"}', 401));
 
-        // Both callers should receive the failure (Revoked event triggers MessageException)
-        await expectLater(future1, throwsA(isA<MessageException>()));
-        await expectLater(future2, throwsA(isA<MessageException>()));
+        // Both callers should receive AuthSuspendedException (caller decides how to handle)
+        await expectLater(future1, throwsA(isA<AuthSuspendedException>()));
+        await expectLater(future2, throwsA(isA<AuthSuspendedException>()));
       });
 
       test('network error during refresh is propagated to all waiting callers', () async {
@@ -540,6 +540,31 @@ void main() {
         // Both callers should receive the network error as MessageException
         await expectLater(future1, throwsA(isA<MessageException>()));
         await expectLater(future2, throwsA(isA<MessageException>()));
+      });
+
+      test('persistent 403 after successful refresh throws AuthSuspendedException', () async {
+        when(() => mockHttpClient.post(
+          any(),
+          body: any(named: 'body'),
+          headers: any(named: 'headers'),
+          encoding: any(named: 'encoding'),
+        )).thenAnswer((_) async {
+          return http.Response(
+            '{"access": "new_token", "refresh": "new_refresh"}',
+            200,
+          );
+        });
+
+        // Request returns 403 both before AND after refresh
+        Future<http.Response?> persistentlyForbiddenRequest(Map<String, String> headers) async {
+          return http.Response('{"detail": "Account deactivated"}', 403);
+        }
+
+        // Should throw AuthSuspendedException (caller decides how to handle - web: logout, mobile: warning)
+        await expectLater(
+          authService.call(persistentlyForbiddenRequest),
+          throwsA(isA<AuthSuspendedException>()),
+        );
       });
 
       test('new 403 after completed refresh triggers fresh refresh call', () async {

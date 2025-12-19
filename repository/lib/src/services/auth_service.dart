@@ -50,11 +50,20 @@ class AuthService {
           String? accessToken = await _refreshAccessToken();
           if (accessToken != null) {
             response = await request(headers(accessToken: accessToken));
+            // If retry also returns 403, the account has a persistent auth issue
+            // (e.g., deactivated, deleted, or permissions revoked)
+            // Throw AuthSuspendedException to let caller decide how to handle
+            // based on platform (web: logout, mobile: show warning)
+            if (response!.statusCode == 403) {
+              _log.warning('Persistent 403 after token refresh - auth suspended');
+              throw AuthSuspendedException(
+                  L10n.current.t8('User.accessIssue.summary'));
+            }
           } else {
-            _authBloc.add(Revoked()); // todo: clear replication data
-            throw MessageException({
-              'messages': [L10n.current.t8('User.loggedOut.summary')]
-            });
+            // Token refresh failed - let caller decide how to handle
+            _log.warning('Token refresh failed - auth suspended');
+            throw AuthSuspendedException(
+                L10n.current.t8('User.accessExpired.summary'));
           }
         }
 

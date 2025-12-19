@@ -34,8 +34,10 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
         // This event is irrelevant for AccessLocal
         if (result != ConnectivityResult.none && _auth.state is AccessRemote) {
           if (_currentAccount.state != null) {
+            final replState = I<ReplicationBloc>().state;
             if (!kIsWeb &&
-                I<ReplicationBloc>().state is! ReplicationInProgress) {
+                replState is! ReplicationInProgress &&
+                replState is! ReplicationAuthSuspended) {
               _log.fine('RplStarted from ConnectivityChange');
               I<ReplicationBloc>().add(const RplStarted());
             }
@@ -56,10 +58,13 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
       I<UndoBloc>().add(UndoCleared());
       if (!kIsWeb &&
           state != null &&
-          I<AuthBloc>().state is AccessRemote &&
-          I<ReplicationBloc>().state is! ReplicationInProgress) {
-        _log.fine('RplStarted from Account selected');
-        I<ReplicationBloc>().add(const RplStarted());
+          I<AuthBloc>().state is AccessRemote) {
+        final replState = I<ReplicationBloc>().state;
+        if (replState is! ReplicationInProgress &&
+            replState is! ReplicationAuthSuspended) {
+          _log.fine('RplStarted from Account selected');
+          I<ReplicationBloc>().add(const RplStarted());
+        }
       }
       final tabBloc = I.get<TabBloc>();
       // Only initialize tab if not already initialized

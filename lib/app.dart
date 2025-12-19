@@ -4,12 +4,14 @@ import 'dart:io';
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/dialogs/auth_warning_dialog.dart';
 import 'package:remem_me/routers/deep_link_handler.dart';
 import 'package:remem_me/services/box_manager_service.dart';
 import 'package:remem_me/services/home_widget_initializer.dart';
@@ -32,6 +34,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   static final _log = Logger('_AppState');
 
   StreamSubscription? _homeWidgetSubscription;
+  bool _authWarningShown = false;
 
   @override
   void initState() {
@@ -88,35 +91,53 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   Widget build(BuildContext ctx) {
     return ZoomDetector(
       child: ValueListenableBuilder<Box>(
-          valueListenable:
-              I<Settings>().listenable(keys: [Settings.THEME_MODE]),
-          builder: (context, bx, wdg) {
-            final themeMode = I<Settings>()
-                    .getEnum(Settings.THEME_MODE, ThemeMode.values) ??
-                ThemeMode.system;
-            return ThemeModeProvider(
+        valueListenable:
+            I<Settings>().listenable(keys: [Settings.THEME_MODE]),
+        builder: (context, bx, wdg) {
+          final themeMode = I<Settings>()
+                  .getEnum(Settings.THEME_MODE, ThemeMode.values) ??
+              ThemeMode.system;
+          return ThemeModeProvider(
+            themeMode: themeMode,
+            child: MaterialApp.router(
+              debugShowCheckedModeBanner: false,
               themeMode: themeMode,
-              child: MaterialApp.router(
-                debugShowCheckedModeBanner: false,
-                themeMode: themeMode,
-                theme: AppTheme.light,
-                darkTheme: AppTheme.dark,
-                supportedLocales: TextUtil.appLocales,
-                localizationsDelegates: const [
-                  L10n.delegate,
-                  LocaleNamesLocalizationsDelegate(),
-                  GlobalMaterialLocalizations.delegate,
-                  GlobalCupertinoLocalizations.delegate,
-                  GlobalWidgetsLocalizations.delegate,
-                ],
-                onGenerateTitle: (BuildContext ctx) =>
-                    L10n.of(ctx).t8('App.name'),
-                scaffoldMessengerKey: scaffoldMessengerKey,
-                routerDelegate: OuterRouterDelegate(),
-                routeInformationParser: AppRouteInformationParser(),
-              ),
-            );
-          }),
+              theme: AppTheme.light,
+              darkTheme: AppTheme.dark,
+              supportedLocales: TextUtil.appLocales,
+              localizationsDelegates: const [
+                L10n.delegate,
+                LocaleNamesLocalizationsDelegate(),
+                GlobalMaterialLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+              ],
+              onGenerateTitle: (BuildContext ctx) =>
+                  L10n.of(ctx).t8('App.name'),
+              scaffoldMessengerKey: scaffoldMessengerKey,
+              routerDelegate: OuterRouterDelegate(),
+              routeInformationParser: AppRouteInformationParser(),
+              builder: (context, child) {
+                return BlocListener<ReplicationBloc, ReplicationState>(
+                  bloc: I<ReplicationBloc>(),
+                  listenWhen: (previous, current) =>
+                      current is ReplicationAuthSuspended && !_authWarningShown,
+                  listener: (context, state) {
+                    if (state is ReplicationAuthSuspended && !_authWarningShown) {
+                      _authWarningShown = true;
+                      // Use outerNavigatorKey context which has access to Navigator
+                      final navContext = outerNavigatorKey.currentContext;
+                      if (navContext != null) {
+                        AuthWarningDialog(message: state.message).show(navContext);
+                      }
+                    }
+                  },
+                  child: child ?? const SizedBox.shrink(),
+                );
+              },
+            ),
+          );
+        }),
     );
   }
 
@@ -138,7 +159,10 @@ class _AppState extends State<App> with WidgetsBindingObserver {
 
         if (I<AuthBloc>().state is AccessRemote) {
           final replState = I<ReplicationBloc>().state;
-          if (replState is ReplicationSuccess) {
+          // Skip sync when auth is suspended to prevent flooding server with 403s
+          if (replState is ReplicationAuthSuspended) {
+            _log.fine('Skipping sync on resume - auth suspended');
+          } else if (replState is ReplicationSuccess) {
             I<ReplicationBloc>().add(RplPolled());
           } else if (replState is ReplicationDirty) {
             I<ReplicationBloc>().add(RplStarted());
