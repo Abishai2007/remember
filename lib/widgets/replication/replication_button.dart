@@ -44,7 +44,7 @@ class ReplicationButton extends StatelessWidget {
                     onDone();
                   },
                   child: Icon(
-                      state is ReplicationAuthSuspended
+                      state is ReplicationSuspended
                           ? Icons.sync_lock
                           : state is ReplicationDirty
                               ? Icons.sync_rounded

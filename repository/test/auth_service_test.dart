@@ -663,5 +663,97 @@ void main() {
         );
       });
     });
+
+    group('web platform path (isWebOverride = true)', () {
+      late AuthService authService;
+      late MockHttpClient mockHttpClient;
+
+      setUp(() {
+        AuthService.isWebOverride = true;
+
+        mockHttpClient = MockHttpClient();
+
+        when(() => mockAuthBloc.state).thenReturn(
+          const AccessRemote(accessToken: 'expired_token', refreshToken: 'refresh_token'),
+        );
+        when(() => mockAuthBloc.add(any())).thenReturn(null);
+        when(() => mockL10n.t8(any())).thenReturn('Error message');
+
+        I.registerSingleton<http.Client>(mockHttpClient);
+
+        authService = AuthService();
+      });
+
+      tearDown(() {
+        AuthService.isWebOverride = null;
+      });
+
+      test('persistent 403 after refresh dispatches Revoked and throws MessageException', () async {
+        final capturedEvents = <AuthEvent>[];
+        when(() => mockAuthBloc.add(any())).thenAnswer((invocation) {
+          capturedEvents.add(invocation.positionalArguments[0] as AuthEvent);
+        });
+
+        // Token refresh succeeds
+        when(() => mockHttpClient.post(
+          any(),
+          body: any(named: 'body'),
+          headers: any(named: 'headers'),
+          encoding: any(named: 'encoding'),
+        )).thenAnswer((_) async {
+          return http.Response(
+            '{"access": "new_token", "refresh": "new_refresh"}',
+            200,
+          );
+        });
+
+        // Request returns 403 both before AND after refresh
+        Future<http.Response?> persistentlyForbiddenRequest(Map<String, String> headers) async {
+          return http.Response('{"detail": "Account deactivated"}', 403);
+        }
+
+        // Should throw MessageException (not AuthSuspendedException) on web
+        await expectLater(
+          authService.call(persistentlyForbiddenRequest),
+          throwsA(isA<MessageException>()),
+        );
+
+        // Verify Revoked event was dispatched (not AuthTokenRefreshed only)
+        expect(capturedEvents.whereType<Revoked>().length, 1,
+            reason: 'Revoked should be dispatched on web');
+      });
+
+      test('failed token refresh dispatches Revoked and throws MessageException', () async {
+        final capturedEvents = <AuthEvent>[];
+        when(() => mockAuthBloc.add(any())).thenAnswer((invocation) {
+          capturedEvents.add(invocation.positionalArguments[0] as AuthEvent);
+        });
+
+        // Token refresh fails with non-200
+        when(() => mockHttpClient.post(
+          any(),
+          body: any(named: 'body'),
+          headers: any(named: 'headers'),
+          encoding: any(named: 'encoding'),
+        )).thenAnswer((_) async {
+          return http.Response('{"detail": "Invalid refresh token"}', 401);
+        });
+
+        // First request returns 403, triggering refresh
+        Future<http.Response?> mock403Request(Map<String, String> headers) async {
+          return http.Response('{"detail": "Token expired"}', 403);
+        }
+
+        // Should throw MessageException (not AuthSuspendedException) on web
+        await expectLater(
+          authService.call(mock403Request),
+          throwsA(isA<MessageException>()),
+        );
+
+        // Verify Revoked event was dispatched
+        expect(capturedEvents.whereType<Revoked>().length, 1,
+            reason: 'Revoked should be dispatched on web when refresh fails');
+      });
+    });
   });
 }

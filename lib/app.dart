@@ -132,12 +132,12 @@ class _AppState extends State<App> with WidgetsBindingObserver {
                 return BlocListener<ReplicationBloc, ReplicationState>(
                   bloc: I<ReplicationBloc>(),
                   listenWhen: (previous, current) =>
-                      current is ReplicationAuthSuspended && !_authWarningShown,
+                      current is ReplicationSuspended && !_authWarningShown,
                   listener: (context, state) {
                     _authWarningShown = true;
                     final navContext = outerNavigatorKey.currentContext ?? context;
                     AuthWarningDialog(
-                      message: (state as ReplicationAuthSuspended).message,
+                      message: (state as ReplicationSuspended).message,
                     ).show(navContext);
                   },
                   child: wrappedChild,
@@ -168,7 +168,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
         if (I<AuthBloc>().state is AccessRemote) {
           final replState = I<ReplicationBloc>().state;
           // Skip sync when auth is suspended to prevent flooding server with 403s
-          if (replState is ReplicationAuthSuspended) {
+          if (replState is ReplicationSuspended) {
             _log.fine('Skipping sync on resume - auth suspended');
           } else if (replState is ReplicationSuccess) {
             I<ReplicationBloc>().add(RplPolled());

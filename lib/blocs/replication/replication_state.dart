@@ -24,7 +24,7 @@ abstract class ReplicationState extends Equatable {
   /// Whether sync can be started in this state.
   /// Returns false if sync is already in progress or auth is suspended.
   bool get canStartSync =>
-      this is! ReplicationInProgress && this is! ReplicationAuthSuspended;
+      this is! ReplicationInProgress && this is! ReplicationSuspended;
 }
 
 /// Initial state when ReplicationBloc is first created.
@@ -118,16 +118,16 @@ class ReplicationFailure extends ReplicationState {
 ///
 /// On web, this state is NOT used - immediate logout occurs instead since
 /// there's no local data persistence.
-class ReplicationAuthSuspended extends ReplicationState {
+class ReplicationSuspended extends ReplicationState {
   final String message;
 
-  const ReplicationAuthSuspended(this.message);
+  const ReplicationSuspended(this.message);
 
   @override
   List<Object?> get props => [message];
 
   @override
   String toString() {
-    return 'ReplicationAuthSuspended { message: $message }';
+    return 'ReplicationSuspended { message: $message }';
   }
 }

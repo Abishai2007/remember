@@ -64,10 +64,10 @@ void main() {
   }
 
   group('ReplicationButton icon states', () {
-    testWidgets('displays sync_lock icon when ReplicationAuthSuspended',
+    testWidgets('displays sync_lock icon when ReplicationSuspended',
         (tester) async {
       mockReplicationBloc =
-          MockReplicationBloc(const ReplicationAuthSuspended('Access issue'));
+          MockReplicationBloc(const ReplicationSuspended('Access issue'));
 
       await tester.pumpWidget(createTestWidget(mockReplicationBloc));
       await tester.pumpAndSettle();
@@ -146,11 +146,11 @@ void main() {
           .called(1);
     });
 
-    testWidgets('still allows tap when ReplicationAuthSuspended',
+    testWidgets('still allows tap when ReplicationSuspended',
         (tester) async {
       // User should be able to retry sync even when auth is suspended
       mockReplicationBloc =
-          MockReplicationBloc(const ReplicationAuthSuspended('Access issue'));
+          MockReplicationBloc(const ReplicationSuspended('Access issue'));
       when(() => mockReplicationBloc.add(any())).thenReturn(null);
 
       await tester.pumpWidget(createTestWidget(mockReplicationBloc));

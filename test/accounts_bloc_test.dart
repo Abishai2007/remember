@@ -188,10 +188,10 @@ void main() {
       );
 
       blocTest<AccountsBloc, EntitiesState<AccountEntity>>(
-        'does not dispatch RplStarted when ReplicationAuthSuspended',
+        'does not dispatch RplStarted when ReplicationSuspended',
         setUp: () {
           when(() => replicationBloc.state)
-              .thenReturn(const ReplicationAuthSuspended('Access issue'));
+              .thenReturn(const ReplicationSuspended('Access issue'));
         },
         build: () => AccountsBloc(EntitiesLoadSuccess(testAccounts)),
         verify: (_) {
