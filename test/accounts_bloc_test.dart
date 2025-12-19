@@ -176,27 +176,28 @@ void main() {
     );
 
     group('replication guard', () {
-      test('does not dispatch RplStarted when ReplicationInProgress', () {
-        // Setup: Replication is already in progress
-        when(() => replicationBloc.state).thenReturn(ReplicationInProgress());
+      blocTest<AccountsBloc, EntitiesState<AccountEntity>>(
+        'does not dispatch RplStarted when ReplicationInProgress',
+        setUp: () {
+          when(() => replicationBloc.state).thenReturn(ReplicationInProgress());
+        },
+        build: () => AccountsBloc(EntitiesLoadSuccess(testAccounts)),
+        verify: (_) {
+          verifyNever(() => replicationBloc.add(const RplStarted()));
+        },
+      );
 
-        // Create a new AccountsBloc - the constructor sets up listeners
-        // but replication dispatch only happens in response to specific events
-        accountsBloc = AccountsBloc(EntitiesLoadSuccess(testAccounts));
-
-        // Verify RplStarted was never added during construction
-        // (because ReplicationInProgress guard prevents it)
-        verifyNever(() => replicationBloc.add(const RplStarted()));
-      });
-
-      test('state check uses correct type', () {
-        // Verify the guard condition is properly checking ReplicationInProgress
-        when(() => replicationBloc.state).thenReturn(ReplicationInProgress());
-        expect(replicationBloc.state, isA<ReplicationInProgress>());
-
-        when(() => replicationBloc.state).thenReturn(ReplicationInitial());
-        expect(replicationBloc.state, isNot(isA<ReplicationInProgress>()));
-      });
+      blocTest<AccountsBloc, EntitiesState<AccountEntity>>(
+        'does not dispatch RplStarted when ReplicationAuthSuspended',
+        setUp: () {
+          when(() => replicationBloc.state)
+              .thenReturn(const ReplicationAuthSuspended('Access issue'));
+        },
+        build: () => AccountsBloc(EntitiesLoadSuccess(testAccounts)),
+        verify: (_) {
+          verifyNever(() => replicationBloc.add(const RplStarted()));
+        },
+      );
     });
   });
 }
