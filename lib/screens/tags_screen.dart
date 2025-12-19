@@ -19,6 +19,7 @@ import '../widgets/widgets.dart';
 enum TagMenuAction {
   edit,
   delete,
+  unsubscribe,
   publish,
   update,
   share,
@@ -36,6 +37,8 @@ extension TagMenuActionInfo on TagMenuAction {
         return Icons.edit_rounded;
       case TagMenuAction.delete:
         return Icons.delete_rounded;
+      case TagMenuAction.unsubscribe:
+        return Icons.link_off_rounded;
       case TagMenuAction.publish:
         return Icons.public_rounded;
       case TagMenuAction.update:
@@ -61,6 +64,8 @@ extension TagMenuActionInfo on TagMenuAction {
         return L10n.of(ctx).t8('Tag.editLabel');
       case TagMenuAction.delete:
         return L10n.of(ctx).t8('Button.delete');
+      case TagMenuAction.unsubscribe:
+        return L10n.of(ctx).t8('Tag.endSubscription');
       case TagMenuAction.publish:
         return L10n.of(ctx).t8('Tag.publishCollection');
       case TagMenuAction.update:
@@ -244,17 +249,16 @@ class _TagsScreenState extends State<TagsScreen> {
       // Subscribed collection menu
       items.addAll([
         _buildMenuItem(context, TagMenuAction.edit),
-        _buildMenuItem(context, TagMenuAction.delete),
+        _buildMenuItem(context, TagMenuAction.unsubscribe),
         const PopupMenuDivider(),
         if (updateFlags[tag.id] ?? false)
           _buildMenuItem(context, TagMenuAction.updateCollection),
         _buildMenuItem(context, TagMenuAction.viewSource),
       ]);
     } else if (tag.published) {
-      // Published collection menu
+      // Published collection menu - no delete option, must unpublish first
       items.addAll([
         _buildMenuItem(context, TagMenuAction.edit),
-        _buildMenuItem(context, TagMenuAction.delete),
         const PopupMenuDivider(),
         _buildMenuItem(context, TagMenuAction.update),
         _buildMenuItem(context, TagMenuAction.share),
@@ -303,6 +307,9 @@ class _TagsScreenState extends State<TagsScreen> {
         break;
       case TagMenuAction.delete:
         await _showDeleteConfirmation(ctx, tag);
+        break;
+      case TagMenuAction.unsubscribe:
+        await _showUnsubscribeConfirmation(ctx, tag);
         break;
       case TagMenuAction.publish:
         await _showPublishDialog(ctx, tag);
@@ -401,6 +408,37 @@ class _TagsScreenState extends State<TagsScreen> {
         final updatedTag = await repository.update(tag.copyWith(deleted: true));
         tagsBloc.add(EntitiesUpdated<TagEntity>([updatedTag], persist: false));
         versesBloc.add(TagDeleted(tag.id));
+      }
+    }
+  }
+
+  Future<void> _showUnsubscribeConfirmation(BuildContext ctx, TagEntity tag) async {
+    // Get verse count for unsubscribe dialog
+    final versesState = context.read<VersesBloc>().state;
+    int verseCount = 0;
+    if (versesState is EntitiesLoadSuccess<VerseEntity>) {
+      verseCount = versesState.items
+          .where((v) => v.tags.containsKey(tag.id) && !v.deleted)
+          .length;
+    }
+
+    final confirmed = await showUnsubscribeConfirmation(
+      context: ctx,
+      tag: tag,
+      verseCount: verseCount,
+    );
+
+    if (confirmed == true) {
+      try {
+        await I<SubscriptionService>().unsubscribe(tag.id, keepVerses: true);
+      } on MessageException catch (e) {
+        if (mounted) {
+          I<MessageService>().warn(e.messages['messages']!.join('\n'));
+        }
+      } catch (e) {
+        if (mounted) {
+          I<MessageService>().warn(L10n.of(ctx).t8('Error.general'));
+        }
       }
     }
   }
