@@ -34,6 +34,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   static final _log = Logger('_AppState');
 
   StreamSubscription? _homeWidgetSubscription;
+  StreamSubscription? _authSubscription;
   bool _authWarningShown = false;
 
   @override
@@ -42,6 +43,13 @@ class _AppState extends State<App> with WidgetsBindingObserver {
 
     // Update date immediately on app start to ensure blocs have current date
     DateService().updateToday();
+
+    // Reset auth warning flag when user logs out
+    _authSubscription = I<AuthBloc>().stream.listen((state) {
+      if (state is NoAuth) {
+        _authWarningShown = false;
+      }
+    });
 
     WidgetsBinding.instance.addObserver(this);
     if (!kIsWeb) {
@@ -123,13 +131,12 @@ class _AppState extends State<App> with WidgetsBindingObserver {
                   listenWhen: (previous, current) =>
                       current is ReplicationAuthSuspended && !_authWarningShown,
                   listener: (context, state) {
-                    if (state is ReplicationAuthSuspended && !_authWarningShown) {
-                      _authWarningShown = true;
-                      // Use outerNavigatorKey context which has access to Navigator
-                      final navContext = outerNavigatorKey.currentContext;
-                      if (navContext != null) {
-                        AuthWarningDialog(message: state.message).show(navContext);
-                      }
+                    _authWarningShown = true;
+                    final navContext = outerNavigatorKey.currentContext;
+                    if (navContext != null) {
+                      AuthWarningDialog(
+                        message: (state as ReplicationAuthSuspended).message,
+                      ).show(navContext);
                     }
                   },
                   child: child ?? const SizedBox.shrink(),
@@ -180,6 +187,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   @override
   void dispose() {
     _homeWidgetSubscription?.cancel();
+    _authSubscription?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
