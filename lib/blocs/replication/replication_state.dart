@@ -20,6 +20,11 @@ abstract class ReplicationState extends Equatable {
 
   @override
   List<Object?> get props => [];
+
+  /// Whether sync can be started in this state.
+  /// Returns false if sync is already in progress or auth is suspended.
+  bool get canStartSync =>
+      this is! ReplicationInProgress && this is! ReplicationSuspended;
 }
 
 /// Initial state when ReplicationBloc is first created.
@@ -93,5 +98,36 @@ class ReplicationFailure extends ReplicationState {
   @override
   String toString() {
     return 'ReplicationFailure { messages: $messages }';
+  }
+}
+
+/// State indicating authentication is suspended due to persistent auth failures.
+///
+/// This state is used on mobile when:
+/// - Token refresh succeeds but data requests still return 403 (account issue)
+/// - Token refresh fails completely
+///
+/// Unlike [ReplicationFailure], this state suspends all automatic sync attempts
+/// until the user manually logs out and logs back in. This prevents flooding
+/// the server with failed requests.
+///
+/// The user can continue using the app offline with their local data and should
+/// be prompted to:
+/// - Export their data before it's potentially lost
+/// - Log out and log back in to resolve the auth issue
+///
+/// On web, this state is NOT used - immediate logout occurs instead since
+/// there's no local data persistence.
+class ReplicationSuspended extends ReplicationState {
+  final String message;
+
+  const ReplicationSuspended(this.message);
+
+  @override
+  List<Object?> get props => [message];
+
+  @override
+  String toString() {
+    return 'ReplicationSuspended { message: $message }';
   }
 }

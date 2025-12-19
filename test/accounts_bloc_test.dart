@@ -176,27 +176,53 @@ void main() {
     );
 
     group('replication guard', () {
-      test('does not dispatch RplStarted when ReplicationInProgress', () {
-        // Setup: Replication is already in progress
-        when(() => replicationBloc.state).thenReturn(ReplicationInProgress());
+      blocTest<AccountsBloc, EntitiesState<AccountEntity>>(
+        'does not dispatch RplStarted when ReplicationInProgress',
+        setUp: () {
+          when(() => replicationBloc.state).thenReturn(ReplicationInProgress());
+        },
+        build: () => AccountsBloc(EntitiesLoadSuccess(testAccounts)),
+        verify: (_) {
+          verifyNever(() => replicationBloc.add(const RplStarted()));
+        },
+      );
 
-        // Create a new AccountsBloc - the constructor sets up listeners
-        // but replication dispatch only happens in response to specific events
-        accountsBloc = AccountsBloc(EntitiesLoadSuccess(testAccounts));
+      blocTest<AccountsBloc, EntitiesState<AccountEntity>>(
+        'does not dispatch RplStarted when ReplicationSuspended',
+        setUp: () {
+          when(() => replicationBloc.state)
+              .thenReturn(const ReplicationSuspended('Access issue'));
+        },
+        build: () => AccountsBloc(EntitiesLoadSuccess(testAccounts)),
+        verify: (_) {
+          verifyNever(() => replicationBloc.add(const RplStarted()));
+        },
+      );
 
-        // Verify RplStarted was never added during construction
-        // (because ReplicationInProgress guard prevents it)
-        verifyNever(() => replicationBloc.add(const RplStarted()));
-      });
-
-      test('state check uses correct type', () {
-        // Verify the guard condition is properly checking ReplicationInProgress
-        when(() => replicationBloc.state).thenReturn(ReplicationInProgress());
-        expect(replicationBloc.state, isA<ReplicationInProgress>());
-
-        when(() => replicationBloc.state).thenReturn(ReplicationInitial());
-        expect(replicationBloc.state, isNot(isA<ReplicationInProgress>()));
-      });
+      blocTest<AccountsBloc, EntitiesState<AccountEntity>>(
+        'does not dispatch RplStarted on EntitiesLoaded when ReplicationSuspended',
+        setUp: () {
+          when(() => authBloc.state).thenReturn(
+            const AccessRemote(accessToken: 'token', refreshToken: 'refresh'),
+          );
+          when(() => replicationBloc.state)
+              .thenReturn(const ReplicationSuspended('Access issue'));
+          // Mock repository to return test accounts
+          final mockRepo =
+              I<EntitiesRepository<AccountEntity>>() as MockAccountsRepository;
+          when(() => mockRepo.readList()).thenAnswer((_) async => testAccounts);
+        },
+        build: () => AccountsBloc(const InitialEntitiesState()),
+        act: (bloc) => bloc.add(const EntitiesLoaded<AccountEntity>()),
+        expect: () => [
+          isA<InitialEntitiesState<AccountEntity>>(),
+          isA<EntitiesLoadInProgress<AccountEntity>>(),
+          isA<EntitiesLoadSuccess<AccountEntity>>(),
+        ],
+        verify: (_) {
+          verifyNever(() => replicationBloc.add(const RplStarted()));
+        },
+      );
     });
   });
 }
