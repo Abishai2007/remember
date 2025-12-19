@@ -118,7 +118,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
     }
     if (!kIsWeb &&
         I<AuthBloc>().state is AccessRemote &&
-        I<ReplicationBloc>().state is! ReplicationInProgress) {
+        I<ReplicationBloc>().state.canStartSync) {
       _log.fine('RplStarted from AccountEntitiesLoaded');
       I<ReplicationBloc>().add(const RplStarted());
     }

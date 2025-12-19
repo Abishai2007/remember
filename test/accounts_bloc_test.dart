@@ -198,6 +198,31 @@ void main() {
           verifyNever(() => replicationBloc.add(const RplStarted()));
         },
       );
+
+      blocTest<AccountsBloc, EntitiesState<AccountEntity>>(
+        'does not dispatch RplStarted on EntitiesLoaded when ReplicationSuspended',
+        setUp: () {
+          when(() => authBloc.state).thenReturn(
+            const AccessRemote(accessToken: 'token', refreshToken: 'refresh'),
+          );
+          when(() => replicationBloc.state)
+              .thenReturn(const ReplicationSuspended('Access issue'));
+          // Mock repository to return test accounts
+          final mockRepo =
+              I<EntitiesRepository<AccountEntity>>() as MockAccountsRepository;
+          when(() => mockRepo.readList()).thenAnswer((_) async => testAccounts);
+        },
+        build: () => AccountsBloc(const InitialEntitiesState()),
+        act: (bloc) => bloc.add(const EntitiesLoaded<AccountEntity>()),
+        expect: () => [
+          isA<InitialEntitiesState<AccountEntity>>(),
+          isA<EntitiesLoadInProgress<AccountEntity>>(),
+          isA<EntitiesLoadSuccess<AccountEntity>>(),
+        ],
+        verify: (_) {
+          verifyNever(() => replicationBloc.add(const RplStarted()));
+        },
+      );
     });
   });
 }

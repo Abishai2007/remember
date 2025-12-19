@@ -172,7 +172,12 @@ class AuthService {
   /// On web: logs out immediately (no local data to preserve).
   /// On mobile: throws AuthSuspendedException for ReplicationBloc to catch.
   Never _failAuth(String messageKey) {
-    final message = L10n.current.t8(messageKey);
+    final l10n = L10n.current;
+    final reason = l10n.t8(messageKey);
+    final action = _isWeb
+        ? l10n.t8('User.loggedOut.summary') // "Please log back in."
+        : l10n.t8('User.logoutAndLogin'); // "Please log out and log back in."
+    final message = '$reason $action';
     if (_isWeb) {
       _authBloc.add(Revoked());
       throw MessageException({'messages': [message]});
