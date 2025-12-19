@@ -108,6 +108,8 @@ class AuthService {
           throw MessageException({
             'messages': [L10n.current.t8('Server.error.summary')]
           });
+        } else if (response.statusCode == 404) {
+          throw NotFoundException('Entity');
         } else if (response.statusCode >= 300) {
           throw MessageException(AuthService.parseMessages(response));
         }

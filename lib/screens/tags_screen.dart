@@ -370,15 +370,18 @@ class _TagsScreenState extends State<TagsScreen> {
     );
   }
 
-  Future<void> _showDeleteConfirmation(BuildContext ctx, TagEntity tag) async {
-    // Get verse count for delete dialog
+  int _getVerseCountForTag(int tagId) {
     final versesState = context.read<VersesBloc>().state;
-    int verseCount = 0;
     if (versesState is EntitiesLoadSuccess<VerseEntity>) {
-      verseCount = versesState.items
-          .where((v) => v.tags.containsKey(tag.id) && !v.deleted)
+      return versesState.items
+          .where((v) => v.tags.containsKey(tagId) && !v.deleted)
           .length;
     }
+    return 0;
+  }
+
+  Future<void> _showDeleteConfirmation(BuildContext ctx, TagEntity tag) async {
+    final verseCount = _getVerseCountForTag(tag.id);
 
     final confirmed = await showTagDeleteConfirmation(
       context: ctx,
@@ -387,40 +390,18 @@ class _TagsScreenState extends State<TagsScreen> {
     );
 
     if (confirmed == true) {
-      if (tag.isFromSubscription) {
-        // Implicit unsubscribe (keeps verses by default)
-        try {
-          await I<SubscriptionService>().unsubscribe(tag.id, keepVerses: true);
-        } on MessageException catch (e) {
-          if (mounted) {
-            I<MessageService>().warn(e.messages['messages']!.join('\n'));
-          }
-        } catch (e) {
-          if (mounted) {
-            I<MessageService>().warn(L10n.of(ctx).t8('Error.general'));
-          }
-        }
-      } else {
-        final repository = RepositoryProvider.of<TagsRepository>(ctx);
-        final tagsBloc = BlocProvider.of<TagsBloc>(ctx);
-        final versesBloc = BlocProvider.of<VersesBloc>(ctx);
+      final repository = RepositoryProvider.of<TagsRepository>(ctx);
+      final tagsBloc = BlocProvider.of<TagsBloc>(ctx);
+      final versesBloc = BlocProvider.of<VersesBloc>(ctx);
 
-        final updatedTag = await repository.update(tag.copyWith(deleted: true));
-        tagsBloc.add(EntitiesUpdated<TagEntity>([updatedTag], persist: false));
-        versesBloc.add(TagDeleted(tag.id));
-      }
+      final updatedTag = await repository.update(tag.copyWith(deleted: true));
+      tagsBloc.add(EntitiesUpdated<TagEntity>([updatedTag], persist: false));
+      versesBloc.add(TagDeleted(tag.id));
     }
   }
 
   Future<void> _showUnsubscribeConfirmation(BuildContext ctx, TagEntity tag) async {
-    // Get verse count for unsubscribe dialog
-    final versesState = context.read<VersesBloc>().state;
-    int verseCount = 0;
-    if (versesState is EntitiesLoadSuccess<VerseEntity>) {
-      verseCount = versesState.items
-          .where((v) => v.tags.containsKey(tag.id) && !v.deleted)
-          .length;
-    }
+    final verseCount = _getVerseCountForTag(tag.id);
 
     final confirmed = await showUnsubscribeConfirmation(
       context: ctx,
@@ -470,6 +451,12 @@ class _TagsScreenState extends State<TagsScreen> {
   Future<void> _showUpdateDeckDialog(BuildContext ctx, TagEntity tag) async {
     final repository = I<DecksRepository>();
     final deck = await repository.read(tag.id);
+    if (deck == null) {
+      if (mounted) {
+        I<MessageService>().warn(L10n.of(ctx).t8('Error.notFound.title'));
+      }
+      return;
+    }
     await showDialog<DeckEntity>(
       context: ctx,
       builder: (context) => DeckPublishDialog(
@@ -504,7 +491,7 @@ class _TagsScreenState extends State<TagsScreen> {
       final deck = await repository.read(tag.originId!);
       if (deck == null) {
         if (mounted) {
-          I<MessageService>().warn(L10n.of(ctx).t8('Error.notFound'));
+          I<MessageService>().warn(L10n.of(ctx).t8('Error.notFound.title'));
         }
         return;
       }

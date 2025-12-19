@@ -7,7 +7,6 @@ import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository/repository.dart';
 
 import '../util/build_context.dart';
-import 'confirm_dialog.dart';
 
 class DeckPublishDialog extends EntityForm<DeckEntity> {
   final String tagText;
