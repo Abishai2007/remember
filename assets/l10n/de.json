@@ -304,7 +304,7 @@
   "Tag.updateAvailable": "Aktualisierung verfügbar",
   "Tag.deleteConfirmation": "\"{name}\" löschen?",
   "Tag.deleteMessage": "Dies entfernt das Schlagwort von {count} Versen. Die Verse selbst werden nicht gelöscht.",
-  "Tag.endSubscription": "Abonnement beenden",
+  "Tag.endSubscription": "Abbestellen",
   "Tag.endSubscriptionConfirmation": "Abonnement von \"{name}\" beenden?",
   "Tag.endSubscriptionMessage": "Sie erhalten keine Aktualisierungen mehr vom Herausgeber. Das Schlagwort und {count} Verse werden beibehalten. Diese Aktion kann nicht rückgängig gemacht werden.",
   "Tags.addAndRemove": "Schlagworte hinzufügen/entfernen",

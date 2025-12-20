@@ -304,7 +304,7 @@
   "Tag.updateAvailable": "Actualización disponible",
   "Tag.deleteConfirmation": "¿Eliminar \"{name}\"?",
   "Tag.deleteMessage": "Esto eliminará la etiqueta de {count} versículos. Los versículos en sí no se eliminarán.",
-  "Tag.endSubscription": "Finalizar suscripción",
+  "Tag.endSubscription": "Desuscribirse",
   "Tag.endSubscriptionConfirmation": "¿Finalizar suscripción a \"{name}\"?",
   "Tag.endSubscriptionMessage": "Ya no recibirá actualizaciones del editor. La etiqueta y {count} versículos se conservarán. Esta acción no se puede deshacer.",
   "Tags.addAndRemove": "Agregar o quitar etiquetas",

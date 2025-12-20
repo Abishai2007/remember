@@ -304,7 +304,7 @@
   "Tag.updateAvailable": "Aggiornamento disponibile",
   "Tag.deleteConfirmation": "Eliminare \"{name}\"?",
   "Tag.deleteMessage": "Questo rimuoverà l'etichetta da {count} versetti. I versetti stessi non verranno eliminati.",
-  "Tag.endSubscription": "Termina abbonamento",
+  "Tag.endSubscription": "Annulla iscrizione",
   "Tag.endSubscriptionConfirmation": "Terminare l'abbonamento a \"{name}\"?",
   "Tag.endSubscriptionMessage": "Non riceverai più aggiornamenti dall'editore. L'etichetta e {count} versetti verranno conservati. Questa azione non può essere annullata.",
   "Tags.addAndRemove": "Aggiungi/rimuovi etichette",

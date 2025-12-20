@@ -304,7 +304,7 @@
   "Tag.updateAvailable": "Dostępna aktualizacja",
   "Tag.deleteConfirmation": "Usunąć \"{name}\"?",
   "Tag.deleteMessage": "Spowoduje to usunięcie etykiety z {count} wersetów. Same wersety nie zostaną usunięte.",
-  "Tag.endSubscription": "Zakończ subskrypcję",
+  "Tag.endSubscription": "Wypisz się",
   "Tag.endSubscriptionConfirmation": "Zakończyć subskrypcję \"{name}\"?",
   "Tag.endSubscriptionMessage": "Nie będziesz już otrzymywać aktualizacji od wydawcy. Etykieta i {count} wersetów zostaną zachowane. Tej akcji nie można cofnąć.",
   "Tags.addAndRemove": "Dodaj/usuń etykiety",

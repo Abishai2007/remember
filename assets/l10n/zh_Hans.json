@@ -304,7 +304,7 @@
   "Tag.updateAvailable": "可用更新",
   "Tag.deleteConfirmation": "删除\\\"{name}\\\"？",
   "Tag.deleteMessage": "这将从{count}节经文中删除标签。经文本身不会被删除。",
-  "Tag.endSubscription": "结束订阅",
+  "Tag.endSubscription": "取消订阅",
   "Tag.endSubscriptionConfirmation": "结束订阅\"{name}\"？",
   "Tag.endSubscriptionMessage": "您将不再收到发布者的更新。标签和{count}节经文将被保留。此操作无法撤销。",
   "Tags.addAndRemove": "添加/删除标签",

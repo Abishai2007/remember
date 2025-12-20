@@ -304,7 +304,7 @@
   "Tag.updateAvailable": "Доступно обновление",
   "Tag.deleteConfirmation": "Удалить \"{name}\"?",
   "Tag.deleteMessage": "Это удалит метку из {count} стихов. Сами стихи не будут удалены.",
-  "Tag.endSubscription": "Завершить подписку",
+  "Tag.endSubscription": "Отписаться",
   "Tag.endSubscriptionConfirmation": "Завершить подписку на \"{name}\"?",
   "Tag.endSubscriptionMessage": "Вы больше не будете получать обновления от издателя. Метка и {count} стихов будут сохранены. Это действие нельзя отменить.",
   "Tags.addAndRemove": "Добавить или удалить метки",

@@ -304,7 +304,7 @@
   "Tag.updateAvailable": "Доступне оновлення",
   "Tag.deleteConfirmation": "Видалити \"{name}\"?",
   "Tag.deleteMessage": "Це видалить мітку з {count} віршів. Самі вірші не будуть видалені.",
-  "Tag.endSubscription": "Завершити підписку",
+  "Tag.endSubscription": "Відписатися",
   "Tag.endSubscriptionConfirmation": "Завершити підписку на \"{name}\"?",
   "Tag.endSubscriptionMessage": "Ви більше не отримуватимете оновлення від видавця. Мітка і {count} віршів будуть збережені. Цю дію не можна скасувати.",
   "Tags.addAndRemove": "Додати/видалити мітки",

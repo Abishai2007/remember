@@ -304,7 +304,7 @@
   "Tag.updateAvailable": "업데이트 사용 가능",
   "Tag.deleteConfirmation": "\"{name}\"을(를) 삭제하시겠습니까?",
   "Tag.deleteMessage": "{count}개 구절에서 라벨이 제거됩니다. 구절 자체는 삭제되지 않습니다.",
-  "Tag.endSubscription": "구독 종료",
+  "Tag.endSubscription": "구독 취소",
   "Tag.endSubscriptionConfirmation": "\"{name}\" 구독을 종료하시겠습니까?",
   "Tag.endSubscriptionMessage": "더 이상 게시자로부터 업데이트를 받을 수 없습니다. 라벨과 {count}개 구절은 유지됩니다. 이 작업은 취소할 수 없습니다.",
   "Tags.addAndRemove": "태그 추가 또는 제거",

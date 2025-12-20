@@ -304,7 +304,7 @@
   "Tag.updateAvailable": "Frissítés elérhető",
   "Tag.deleteConfirmation": "Törli \"{name}\" címkét?",
   "Tag.deleteMessage": "Ez eltávolítja a címkét {count} versből. Maguk a versek nem törlődnek.",
-  "Tag.endSubscription": "Feliratkozás befejezése",
+  "Tag.endSubscription": "Leiratkozás",
   "Tag.endSubscriptionConfirmation": "Feliratkozás befejezése a(z) \"{name}\" gyűjteményre?",
   "Tag.endSubscriptionMessage": "Már nem kap frissítéseket a kiadótól. A címke és {count} vers megmarad. Ez a művelet nem vonható vissza.",
   "Tags.addAndRemove": "Címkék hozzáadása vagy eltávolítása",

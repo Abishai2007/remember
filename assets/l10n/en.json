@@ -304,7 +304,7 @@
   "Tag.updateAvailable": "Update available",
   "Tag.deleteConfirmation": "Delete \"{name}\"?",
   "Tag.deleteMessage": "This will remove the label from {count} verses. The verses themselves will not be deleted.",
-  "Tag.endSubscription": "End subscription",
+  "Tag.endSubscription": "Unsubscribe",
   "Tag.endSubscriptionConfirmation": "End subscription to \"{name}\"?",
   "Tag.endSubscriptionMessage": "You will no longer receive updates from the publisher. The label and {count} verses will be kept. This action cannot be undone.",
   "Tags.addAndRemove": "Add/remove labels",

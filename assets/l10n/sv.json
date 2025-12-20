@@ -304,7 +304,7 @@
   "Tag.updateAvailable": "Uppdatering tillgänglig",
   "Tag.deleteConfirmation": "Ta bort \"{name}\"?",
   "Tag.deleteMessage": "Detta kommer att ta bort etiketten från {count} verser. Verserna själva tas inte bort.",
-  "Tag.endSubscription": "Avsluta prenumeration",
+  "Tag.endSubscription": "Avprenumerera",
   "Tag.endSubscriptionConfirmation": "Avsluta prenumeration på \"{name}\"?",
   "Tag.endSubscriptionMessage": "Du kommer inte längre att ta emot uppdateringar från utgivaren. Etiketten och {count} verser kommer att behållas. Denna åtgärd kan inte ångras.",
   "Tags.addAndRemove": "Lägg till/ta bort taggar",

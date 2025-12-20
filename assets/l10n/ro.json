@@ -304,7 +304,7 @@
   "Tag.updateAvailable": "Actualizare disponibilă",
   "Tag.deleteConfirmation": "Șterge \"{name}\"?",
   "Tag.deleteMessage": "Aceasta va elimina eticheta din {count} versete. Versetele în sine nu vor fi șterse.",
-  "Tag.endSubscription": "Încheie abonamentul",
+  "Tag.endSubscription": "Dezabonează-te",
   "Tag.endSubscriptionConfirmation": "Încheie abonamentul la \"{name}\"?",
   "Tag.endSubscriptionMessage": "Nu veți mai primi actualizări de la editor. Eticheta și {count} versete vor fi păstrate. Această acțiune nu poate fi anulată.",
   "Tags.addAndRemove": "Adaugă/Elimină etichete",

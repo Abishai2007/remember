@@ -304,7 +304,7 @@
   "Tag.updateAvailable": "اپ ڈیٹ دستیاب ہے",
   "Tag.deleteConfirmation": "\"{name}\" حذف کریں؟",
   "Tag.deleteMessage": "یہ {count} آیات سے لیبل ہٹا دے گا۔ آیات خود حذف نہیں ہوں گی۔",
-  "Tag.endSubscription": "سبسکرپشن ختم کریں",
+  "Tag.endSubscription": "ان سبسکرائب",
   "Tag.endSubscriptionConfirmation": "\"{name}\" کی سبسکرپشن ختم کریں؟",
   "Tag.endSubscriptionMessage": "آپ کو اشاعت کنندہ سے مزید اپ ڈیٹس نہیں ملیں گی۔ لیبل اور {count} آیات محفوظ رہیں گی۔ یہ عمل واپس نہیں ہو سکتا۔",
   "Tags.addAndRemove": "ٹیگز شامل کریں یا ہٹائیں",

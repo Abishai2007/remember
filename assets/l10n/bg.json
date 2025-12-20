@@ -304,7 +304,7 @@
   "Tag.updateAvailable": "Налична е актуализация",
   "Tag.deleteConfirmation": "Изтриване на \"{name}\"?",
   "Tag.deleteMessage": "Това ще премахне етикета от {count} стиха. Самите стихове няма да бъдат изтрити.",
-  "Tag.endSubscription": "Прекратяване на абонамент",
+  "Tag.endSubscription": "Отпиши се",
   "Tag.endSubscriptionConfirmation": "Прекратяване на абонамент за \"{name}\"?",
   "Tag.endSubscriptionMessage": "Вие няма да получавате актуализации от издателя. Етикетът и {count} стихове ще бъдат запазени. Това действие не може да бъде отменено.",
   "Tags.addAndRemove": "Добавяне/Премахване на тагове",

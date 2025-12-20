@@ -304,7 +304,7 @@
   "Tag.updateAvailable": "Mise à jour disponible",
   "Tag.deleteConfirmation": "Supprimer \"{name}\" ?",
   "Tag.deleteMessage": "Cela supprimera l'étiquette de {count} versets. Les versets eux-mêmes ne seront pas supprimés.",
-  "Tag.endSubscription": "Mettre fin à l'abonnement",
+  "Tag.endSubscription": "Se désabonner",
   "Tag.endSubscriptionConfirmation": "Mettre fin à l'abonnement à \"{name}\" ?",
   "Tag.endSubscriptionMessage": "Vous ne recevrez plus de mises à jour de l'éditeur. L'étiquette et {count} versets seront conservés. Cette action ne peut pas être annulée.",
   "Tags.addAndRemove": "Ajouter/supprimer des étiquettes",

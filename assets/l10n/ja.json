@@ -304,7 +304,7 @@
   "Tag.updateAvailable": "更新可能",
   "Tag.deleteConfirmation": "\"{name}\"を削除しますか？",
   "Tag.deleteMessage": "これにより{count}個の聖句からラベルが削除されます。聖句自体は削除されません。",
-  "Tag.endSubscription": "購読を終了",
+  "Tag.endSubscription": "購読解除",
   "Tag.endSubscriptionConfirmation": "\"{name}\"の購読を終了しますか？",
   "Tag.endSubscriptionMessage": "発行者からの更新を受け取れなくなります。ラベルと{count}個の聖句は保持されます。この操作は元に戻せません。",
   "Tags.addAndRemove": "ラベルの追加/削除",
