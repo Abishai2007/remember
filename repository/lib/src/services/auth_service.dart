@@ -17,6 +17,7 @@ class AuthService {
   static final _log = Logger('AuthService');
   static const _maxRetries = 3;
   static const _baseDelayMs = 1000; // Base for exponential backoff (actual delays: 2s, 4s, 8s)
+  static const _proactiveRefreshHours = 4; // Refresh token 4h before expiration
 
   late AuthBloc _authBloc;
   Completer<String?>? _refreshCompleter;
@@ -45,6 +46,9 @@ class AuthService {
   Future<http.Response> call(HttpCallback request) async {
     if(!I.isRegistered<L10n>()) await L10n.initialized;
     if (_authBloc.state is AccessRemote) {
+      // Proactively refresh token if expiring soon (avoids 403 + retry round-trip)
+      await _proactiveRefreshIfNeeded();
+
       http.Response? response;
       int retryCount = 0;
       try {
@@ -127,6 +131,45 @@ class AuthService {
       throw MessageException({
         'messages': [L10n.current.t8('User.login.required')]
       });
+    }
+  }
+
+  /// Proactively refresh token if it expires within [_proactiveRefreshHours].
+  /// This eliminates 403s from expired tokens, reducing alert noise.
+  Future<void> _proactiveRefreshIfNeeded() async {
+    if (_authBloc.state is! AccessRemote) return;
+
+    final accessToken = (_authBloc.state as AccessRemote).accessToken;
+    final expiration = _parseTokenExpiration(accessToken);
+    if (expiration == null) return;
+
+    final timeUntilExpiry = expiration.difference(DateTime.now());
+    if (timeUntilExpiry < const Duration(hours: _proactiveRefreshHours)) {
+      _log.fine('Token expires in ${timeUntilExpiry.inMinutes}min, refreshing proactively');
+      await _refreshAccessToken();
+    }
+  }
+
+  /// Parse JWT expiration (exp claim) from token. Returns null if parsing fails.
+  DateTime? _parseTokenExpiration(String token) {
+    try {
+      final parts = token.split('.');
+      if (parts.length != 3) return null;
+
+      // Decode payload (second part)
+      var payload = parts[1];
+      // Add padding for base64
+      payload = base64.normalize(payload);
+      final decoded = jsonDecode(utf8.decode(base64Url.decode(payload)));
+
+      final exp = decoded['exp'];
+      if (exp is int) {
+        return DateTime.fromMillisecondsSinceEpoch(exp * 1000);
+      }
+      return null;
+    } catch (e) {
+      _log.fine('Failed to parse token expiration: $e');
+      return null;
     }
   }
 

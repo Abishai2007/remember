@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui';
 
@@ -764,6 +765,267 @@ void main() {
         // Verify Revoked event was dispatched
         expect(capturedEvents.whereType<Revoked>().length, 1,
             reason: 'Revoked should be dispatched on web when refresh fails');
+      });
+    });
+
+    group('proactive token refresh', () {
+      late AuthService authService;
+      late MockHttpClient mockHttpClient;
+
+      /// Creates a JWT with the specified expiration time (in seconds from now)
+      String createTestJwt({required int expiresInSeconds}) {
+        final header = base64Url.encode(utf8.encode('{"alg":"HS256","typ":"JWT"}'));
+        final exp = DateTime.now().millisecondsSinceEpoch ~/ 1000 + expiresInSeconds;
+        final payload = base64Url.encode(utf8.encode('{"user_id":1,"exp":$exp}'));
+        return '$header.$payload.fake_signature';
+      }
+
+      setUp(() {
+        mockHttpClient = MockHttpClient();
+
+        when(() => mockAuthBloc.add(any())).thenReturn(null);
+        when(() => mockL10n.t8(any())).thenReturn('Error message');
+
+        I.registerSingleton<http.Client>(mockHttpClient);
+      });
+
+      test('refreshes token proactively when expiring within 4 hours', () async {
+        // Token expires in 3 hours (within 4h window)
+        final expiringToken = createTestJwt(expiresInSeconds: 3 * 60 * 60);
+
+        // Use a variable to simulate state change after refresh
+        var currentToken = expiringToken;
+        when(() => mockAuthBloc.state).thenAnswer((_) =>
+          AccessRemote(accessToken: currentToken, refreshToken: 'refresh_token'),
+        );
+
+        // Mock successful token refresh - update state when called
+        when(() => mockHttpClient.post(
+          any(),
+          body: any(named: 'body'),
+          headers: any(named: 'headers'),
+          encoding: any(named: 'encoding'),
+        )).thenAnswer((_) async {
+          currentToken = 'new_token'; // Simulate AuthBloc state update
+          return http.Response(
+            '{"access": "new_token", "refresh": "new_refresh"}',
+            200,
+          );
+        });
+
+        authService = AuthService();
+
+        int requestCount = 0;
+        String? tokenUsed;
+        Future<http.Response?> mockRequest(Map<String, String> headers) async {
+          requestCount++;
+          tokenUsed = headers[HttpHeaders.authorizationHeader];
+          return http.Response('{"data": "success"}', 200);
+        }
+
+        await authService.call(mockRequest);
+
+        // Verify refresh was called (proactively)
+        verify(() => mockHttpClient.post(
+          any(),
+          body: any(named: 'body'),
+          headers: any(named: 'headers'),
+          encoding: any(named: 'encoding'),
+        )).called(1);
+
+        expect(requestCount, 1);
+        expect(tokenUsed, 'Bearer new_token');
+      });
+
+      test('does not refresh when token expires beyond 4 hours', () async {
+        // Token expires in 5 hours (outside 4h window)
+        final validToken = createTestJwt(expiresInSeconds: 5 * 60 * 60);
+
+        when(() => mockAuthBloc.state).thenReturn(
+          AccessRemote(accessToken: validToken, refreshToken: 'refresh_token'),
+        );
+
+        authService = AuthService();
+
+        String? tokenUsed;
+        Future<http.Response?> mockRequest(Map<String, String> headers) async {
+          tokenUsed = headers[HttpHeaders.authorizationHeader];
+          return http.Response('{"data": "success"}', 200);
+        }
+
+        await authService.call(mockRequest);
+
+        // Verify refresh was NOT called
+        verifyNever(() => mockHttpClient.post(
+          any(),
+          body: any(named: 'body'),
+          headers: any(named: 'headers'),
+          encoding: any(named: 'encoding'),
+        ));
+
+        // Original token should be used
+        expect(tokenUsed, 'Bearer $validToken');
+      });
+
+      test('handles malformed token gracefully (continues without crash)', () async {
+        // Malformed token (not valid JWT format)
+        const malformedToken = 'not.a.valid.jwt.token.with.too.many.parts';
+
+        when(() => mockAuthBloc.state).thenReturn(
+          const AccessRemote(accessToken: malformedToken, refreshToken: 'refresh_token'),
+        );
+
+        authService = AuthService();
+
+        Future<http.Response?> mockRequest(Map<String, String> headers) async {
+          return http.Response('{"data": "success"}', 200);
+        }
+
+        // Should not throw, just continue with original token
+        final response = await authService.call(mockRequest);
+        expect(response.statusCode, 200);
+
+        // Refresh should NOT be called since token parsing failed
+        verifyNever(() => mockHttpClient.post(
+          any(),
+          body: any(named: 'body'),
+          headers: any(named: 'headers'),
+          encoding: any(named: 'encoding'),
+        ));
+      });
+
+      test('handles token with invalid base64 payload gracefully', () async {
+        // Token with invalid base64 in payload
+        final header = base64Url.encode(utf8.encode('{"alg":"HS256"}'));
+        const invalidPayload = '!!!invalid-base64!!!';
+        final invalidToken = '$header.$invalidPayload.signature';
+
+        when(() => mockAuthBloc.state).thenReturn(
+          AccessRemote(accessToken: invalidToken, refreshToken: 'refresh_token'),
+        );
+
+        authService = AuthService();
+
+        Future<http.Response?> mockRequest(Map<String, String> headers) async {
+          return http.Response('{"data": "success"}', 200);
+        }
+
+        // Should not throw
+        final response = await authService.call(mockRequest);
+        expect(response.statusCode, 200);
+
+        // Refresh should NOT be called since token parsing failed
+        verifyNever(() => mockHttpClient.post(
+          any(),
+          body: any(named: 'body'),
+          headers: any(named: 'headers'),
+          encoding: any(named: 'encoding'),
+        ));
+      });
+
+      test('handles token without exp claim gracefully', () async {
+        // Valid JWT structure but no exp claim
+        final header = base64Url.encode(utf8.encode('{"alg":"HS256"}'));
+        final payload = base64Url.encode(utf8.encode('{"user_id":1}')); // No exp
+        final noExpToken = '$header.$payload.signature';
+
+        when(() => mockAuthBloc.state).thenReturn(
+          AccessRemote(accessToken: noExpToken, refreshToken: 'refresh_token'),
+        );
+
+        authService = AuthService();
+
+        Future<http.Response?> mockRequest(Map<String, String> headers) async {
+          return http.Response('{"data": "success"}', 200);
+        }
+
+        // Should not throw, just continue
+        final response = await authService.call(mockRequest);
+        expect(response.statusCode, 200);
+
+        // Refresh should NOT be called since exp not found
+        verifyNever(() => mockHttpClient.post(
+          any(),
+          body: any(named: 'body'),
+          headers: any(named: 'headers'),
+          encoding: any(named: 'encoding'),
+        ));
+      });
+
+      test('proactive refresh updates AuthBloc with new tokens', () async {
+        final expiringToken = createTestJwt(expiresInSeconds: 2 * 60 * 60);
+
+        when(() => mockAuthBloc.state).thenReturn(
+          AccessRemote(accessToken: expiringToken, refreshToken: 'refresh_token'),
+        );
+
+        AuthEvent? capturedEvent;
+        when(() => mockAuthBloc.add(any())).thenAnswer((invocation) {
+          capturedEvent = invocation.positionalArguments[0] as AuthEvent;
+        });
+
+        when(() => mockHttpClient.post(
+          any(),
+          body: any(named: 'body'),
+          headers: any(named: 'headers'),
+          encoding: any(named: 'encoding'),
+        )).thenAnswer((_) async {
+          return http.Response(
+            '{"access": "proactive_new_token", "refresh": "proactive_new_refresh"}',
+            200,
+          );
+        });
+
+        authService = AuthService();
+
+        Future<http.Response?> mockRequest(Map<String, String> headers) async {
+          return http.Response('{"data": "success"}', 200);
+        }
+
+        await authService.call(mockRequest);
+
+        // Verify AuthTokenRefreshed was dispatched
+        expect(capturedEvent, isA<AuthTokenRefreshed>());
+        final refreshEvent = capturedEvent as AuthTokenRefreshed;
+        expect(refreshEvent.accessToken, 'proactive_new_token');
+        expect(refreshEvent.refreshToken, 'proactive_new_refresh');
+      });
+
+      test('expired token triggers proactive refresh attempt', () async {
+        // Token already expired (1 hour ago)
+        final expiredToken = createTestJwt(expiresInSeconds: -1 * 60 * 60);
+
+        when(() => mockAuthBloc.state).thenReturn(
+          AccessRemote(accessToken: expiredToken, refreshToken: 'refresh_token'),
+        );
+
+        when(() => mockHttpClient.post(
+          any(),
+          body: any(named: 'body'),
+          headers: any(named: 'headers'),
+          encoding: any(named: 'encoding'),
+        )).thenAnswer((_) async {
+          return http.Response(
+            '{"access": "new_token", "refresh": "new_refresh"}',
+            200,
+          );
+        });
+
+        authService = AuthService();
+
+        Future<http.Response?> mockRequest(Map<String, String> headers) async {
+          return http.Response('{"data": "success"}', 200);
+        }
+
+        await authService.call(mockRequest);
+
+        // Expired token is within 4h window (it's already past), so refresh triggered
+        verify(() => mockHttpClient.post(
+          any(),
+          body: any(named: 'body'),
+          headers: any(named: 'headers'),
+          encoding: any(named: 'encoding'),
+        )).called(1);
       });
     });
   });
