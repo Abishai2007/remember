@@ -29,6 +29,7 @@ void main() {
 
       expect(actions.contains(TagMenuAction.edit), true);
       expect(actions.contains(TagMenuAction.delete), true);
+      expect(actions.contains(TagMenuAction.unsubscribe), true);
       expect(actions.contains(TagMenuAction.publish), true);
       expect(actions.contains(TagMenuAction.update), true);
       expect(actions.contains(TagMenuAction.share), true);
@@ -45,6 +46,10 @@ void main() {
 
     test('Delete action has correct icon', () {
       expect(TagMenuAction.delete.icon, Icons.delete_rounded);
+    });
+
+    test('Unsubscribe action has correct icon', () {
+      expect(TagMenuAction.unsubscribe.icon, Icons.link_off_rounded);
     });
 
     test('Publish action has correct icon', () {
@@ -89,6 +94,7 @@ void main() {
               // Test all actions return l10n strings (MockL10n returns keys)
               expect(TagMenuAction.edit.l10nKey(context), 'Tag.editLabel');
               expect(TagMenuAction.delete.l10nKey(context), 'Button.delete');
+              expect(TagMenuAction.unsubscribe.l10nKey(context), 'Tag.endSubscription');
               expect(TagMenuAction.publish.l10nKey(context), 'Tag.publishCollection');
               expect(TagMenuAction.update.l10nKey(context), 'Tag.updateDeck');
               expect(TagMenuAction.share.l10nKey(context), 'Tag.shareLink');
@@ -106,138 +112,82 @@ void main() {
     });
   });
 
-  group('Tag State-Based Menu Logic', () {
-    test('Subscribed tag should show subscription-specific actions', () {
+  group('Tag State Detection for Menu Logic', () {
+    test('Tag with originId is identified as subscription', () {
       final subscribedTag = TagEntity(
         'Subscribed Tag',
         id: 1,
         modified: 0,
         accountId: 1,
-        originId: 999, // Key: originId makes it subscribed
+        originId: 999,
       );
 
-      // Verify tag state that drives menu construction
-      expect(subscribedTag.isFromSubscription, true,
-          reason: 'Tag with originId should be identified as subscribed');
-      expect(subscribedTag.published, false,
-          reason: 'Subscribed tags are typically not published');
-
-      // Menu should include: edit, delete, [updateCollection if hasUpdate], editDescription, viewSource
-      // These are the actions specific to subscribed tags
+      expect(subscribedTag.isFromSubscription, true);
+      expect(subscribedTag.published, false);
+      // Menu logic uses isFromSubscription to show unsubscribe instead of delete
     });
 
-    test('Published tag should show publishing-specific actions', () {
+    test('Tag with published flag is identified as published', () {
       final publishedTag = TagEntity(
         'Published Tag',
         id: 1,
         modified: 0,
         accountId: 1,
-        published: true, // Key: published flag
+        published: true,
       );
 
-      // Verify tag state that drives menu construction
-      expect(publishedTag.published, true,
-          reason: 'Tag with published flag should be identified as published');
-      expect(publishedTag.isFromSubscription, false,
-          reason: 'Published tags created by user are not subscriptions');
-
-      // Menu should include: edit, delete, update, share, metrics, viewSource, unpublish
-      // These are the actions specific to published tags
+      expect(publishedTag.published, true);
+      expect(publishedTag.isFromSubscription, false);
+      // Menu logic uses published to hide delete option (must unpublish first)
     });
 
-    test('Unpublished local tag should show minimal menu', () {
+    test('Tag without originId or published flag is local/unpublished', () {
       final localTag = TagEntity(
         'Local Tag',
         id: 1,
         modified: 0,
         accountId: 1,
-        // No originId, no published flag
       );
 
-      // Verify tag state that drives menu construction
-      expect(localTag.published, false,
-          reason: 'Tag without published flag should not be published');
-      expect(localTag.isFromSubscription, false,
-          reason: 'Tag without originId should not be subscribed');
+      expect(localTag.published, false);
+      expect(localTag.isFromSubscription, false);
+      // Menu logic shows delete option for local tags
+    });
 
-      // Menu should include only: edit, delete, publish
-      // This is the minimal menu for unpublished local tags
+    test('Subscribed tag uses unsubscribe action, not delete', () {
+      // This verifies the unsubscribe action exists and is distinct from delete
+      expect(TagMenuAction.unsubscribe, isNot(TagMenuAction.delete));
+      expect(TagMenuAction.unsubscribe.icon, Icons.link_off_rounded);
+      expect(TagMenuAction.delete.icon, Icons.delete_rounded);
     });
   });
 
-  group('Menu Action Differentiation', () {
-    test('Update vs UpdateCollection are different actions', () {
-      // update: for updating published deck metadata
-      // updateCollection: for syncing subscribed collection
+  group('Action Semantic Differentiation', () {
+    test('Update and UpdateCollection serve different purposes', () {
+      // update: editing published deck metadata (name, description, etc.)
+      // updateCollection: syncing subscribed collection with publisher updates
+      // These must be distinct actions with different icons to avoid user confusion
 
-      expect(TagMenuAction.update, isNot(TagMenuAction.updateCollection),
-          reason: 'Update deck metadata and sync subscription are different operations');
-
-      expect(TagMenuAction.update.icon, Icons.edit_note_rounded);
-      expect(TagMenuAction.updateCollection.icon, Icons.sync_rounded,
-          reason: 'Different icons indicate different operations');
+      expect(TagMenuAction.update, isNot(TagMenuAction.updateCollection));
+      expect(TagMenuAction.update.icon, isNot(TagMenuAction.updateCollection.icon));
     });
 
-    test('EditDescription is subscription-specific', () {
-      // editDescription is only for subscribed collections (view deck info)
+    test('Delete and Unsubscribe serve different purposes', () {
+      // delete: permanently removes a local/unpublished tag
+      // unsubscribe: ends subscription but keeps local copy of verses
+      // These must be distinct actions with different icons
 
-      expect(TagMenuAction.editDescription.icon, Icons.description_rounded);
-
-      // This action should only appear in subscription menus
+      expect(TagMenuAction.delete, isNot(TagMenuAction.unsubscribe));
+      expect(TagMenuAction.delete.icon, isNot(TagMenuAction.unsubscribe.icon));
     });
 
-    test('Unpublish is publish-specific', () {
-      // unpublish is only for published collections
+    test('Publish and Unpublish are inverse operations', () {
+      // publish: makes a local tag available as a public collection
+      // unpublish: removes a collection from public availability
+      // Both use public icon variants to show relationship
 
+      expect(TagMenuAction.publish.icon, Icons.public_rounded);
       expect(TagMenuAction.unpublish.icon, Icons.public_off_rounded);
-
-      // This action should only appear in published tag menus
-    });
-
-    test('Share and Metrics are publish-specific', () {
-      // share and metrics are only for published collections
-
-      expect(TagMenuAction.share.icon, Icons.share_rounded);
-      expect(TagMenuAction.metrics.icon, Icons.analytics_rounded);
-
-      // These actions should only appear in published tag menus
-    });
-  });
-
-  group('Menu Item Count Verification', () {
-    test('Subscribed tag menu has base 4 items plus optional update', () {
-      // Base items: edit, delete, editDescription, viewSource
-      // Optional: updateCollection (if hasUpdate flag is true)
-      // Plus dividers
-
-      const baseActionCount = 4;
-      const optionalUpdateCount = 1;
-      const maxActionCount = baseActionCount + optionalUpdateCount;
-
-      expect(baseActionCount, 4,
-          reason: 'Subscribed menu has 4 base actions');
-      expect(maxActionCount, 5,
-          reason: 'Subscribed menu can have up to 5 actions with update');
-    });
-
-    test('Published tag menu has 7 action items', () {
-      // Actions: edit, delete, update, share, metrics, viewSource, unpublish
-      // Plus dividers
-
-      const publishedActionCount = 7;
-
-      expect(publishedActionCount, 7,
-          reason: 'Published menu has 7 distinct actions');
-    });
-
-    test('Unpublished tag menu has 3 action items', () {
-      // Actions: edit, delete, publish
-      // Plus divider
-
-      const unpublishedActionCount = 3;
-
-      expect(unpublishedActionCount, 3,
-          reason: 'Unpublished menu has minimal 3 actions');
     });
   });
 }

@@ -16,10 +16,14 @@ abstract class EntitiesRepositoryHttp<T extends Entity>
   }
 
   @override
-  Future<T> read(int id, {int? accountId}) async {
-    final response = await (authService
-        .call((headers) => httpService.getItem(path, id, headers)));
-    return parseItem(jsonDecode(response.body));
+  Future<T?> read(int id, {int? accountId}) async {
+    try {
+      final response = await (authService
+          .call((headers) => httpService.getItem(path, id, headers)));
+      return parseItem(jsonDecode(response.body));
+    } on NotFoundException {
+      return null;
+    }
   }
 
   @override

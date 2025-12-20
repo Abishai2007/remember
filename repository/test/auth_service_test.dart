@@ -652,7 +652,7 @@ void main() {
         );
       });
 
-      test('throws MessageException on 300-499 status (except 403, 429)', () async {
+      test('throws MessageException on 300-499 status (except 403, 404, 429)', () async {
         Future<http.Response?> mockRequest(Map<String, String> headers) async {
           return http.Response('{"messages": ["Bad request"]}', 400);
         }
@@ -660,6 +660,17 @@ void main() {
         expect(
           () => authService.call(mockRequest),
           throwsA(isA<MessageException>()),
+        );
+      });
+
+      test('throws NotFoundException on 404 status', () async {
+        Future<http.Response?> mockRequest(Map<String, String> headers) async {
+          return http.Response('{"detail": "Not found"}', 404);
+        }
+
+        expect(
+          () => authService.call(mockRequest),
+          throwsA(isA<NotFoundException>()),
         );
       });
     });

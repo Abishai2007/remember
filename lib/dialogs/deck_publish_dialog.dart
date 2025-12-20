@@ -7,7 +7,6 @@ import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository/repository.dart';
 
 import '../util/build_context.dart';
-import 'confirm_dialog.dart';
 
 class DeckPublishDialog extends EntityForm<DeckEntity> {
   final String tagText;
@@ -63,6 +62,16 @@ class _DeckPublishDialogState
                             .textTheme.bodySmall!.color)),
                     ],
                   ),
+                  if (errors['tag'] != null)
+                    Padding(
+                      padding: EdgeInsets.only(left: 12.0, top: 4.0),
+                      child: Text(
+                        errors['tag']!.join('\n'),
+                        style: Theme.of(context).textTheme.bodySmall!.copyWith(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                    ),
                   SizedBox(height: 16.0),
                   ...fields(ctx),
                 ]))),
