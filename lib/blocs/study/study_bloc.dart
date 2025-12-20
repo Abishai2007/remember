@@ -39,6 +39,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
   Pending? _ttsPending;
   String? _ttsSpeaking;
   bool _ttsIsStopping = false;
+  Completer<void>? _studyInterruptCompleter;
   late TtsService _ttsService;
   late CurrentAccount _account;
 
@@ -54,7 +55,20 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
             onData: (StudyState result) => result),
         transformer: sequential()); // process events sequentially
 
-    _ttsService.registerCancelHandler(_ttsKey, () => _ttsDoneHandler());
+    _ttsService.registerInterruptHandler(_ttsKey, () async {
+      // If not actively speaking, nothing to interrupt
+      if (_ttsSpeaking == null) {
+        return;
+      }
+      _studyInterruptCompleter = Completer<void>();
+      await _ttsService.stop();
+      await _studyInterruptCompleter!.future;  // Wait for cancel to fire
+      _studyInterruptCompleter = null;
+    });
+    _ttsService.registerCancelHandler(_ttsKey, () {
+      _studyInterruptCompleter?.complete();  // Unblock interrupt handler
+      _ttsDoneHandler();
+    });
     _ttsService.registerCompleteHandler(_ttsKey, () => _ttsDoneHandler());
     _ttsService.registerErrorHandler(_ttsKey, () => _ttsDoneHandler());
     flashcardBloc.stream
@@ -337,7 +351,7 @@ class StudyBloc extends Bloc<StudyEvent, StudyState> {
         await _ttsService.speakText(_ttsKey, spoken, language);
       } else {
         _ttsPending = Pending(spoken, language);
-        if (_ttsIsStopping) {
+        if (!_ttsIsStopping) {
           _ttsIsStopping = true;
           await _ttsService.stop();
         }

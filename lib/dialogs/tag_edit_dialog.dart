@@ -1,16 +1,16 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
-import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/blocs/current_account/current_account.dart';
+import 'package:remem_me/theme.dart';
 import 'package:remem_me/widgets/form/form.dart';
-import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository/repository.dart';
 
-import '../blocs/current_account/current_account.dart';
-
 class TagEditDialog extends EntityForm<TagEntity> {
-  const TagEditDialog(
-      {super.key, required super.onSave, super.onDelete, TagEntity? tag})
-      : super(entity: tag, poppable: true);
+  const TagEditDialog({
+    super.key,
+    required super.onSave,
+    TagEntity? tag,
+  }) : super(entity: tag, poppable: true);
 
   @override
   State<StatefulWidget> createState() {
@@ -24,41 +24,35 @@ class _TagEditDialogState extends EntityFormState<TagEntity, TagEditDialog> {
 
   @override
   Widget build(BuildContext ctx) {
+    final title = widget.entity != null
+        ? L10n.of(ctx).t8('Tag.edit')
+        : L10n.of(ctx).t8('Tag.new');
+
     return AlertDialog(
-        contentPadding: EdgeInsets.all(12.0),
-        content: SizedBox(
-            width: double.minPositive,
-            child: Stack(children: [
-              Form(
-                key: formKey,
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  ListView(shrinkWrap: true, children: fields(ctx))
-                  // don't use ListView for fields scrolling off screen
-                ]),
-              ),
-              if (isUpdating) const Positioned.fill(child: LoadingIndicator()),
-            ])),
-        actions: <Widget>[
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-            if (widget.onDelete != null)
-              IconButton(
-                tooltip: L10n.of(ctx).t8('Button.delete'),
-                icon: const Icon(Icons.delete_rounded),
-                onPressed: deleteEntity,
-              ),
-            Expanded(child: SizedBox.shrink()),
-            IconButton(
-              tooltip: L10n.of(ctx).t8('Button.save'),
-              icon: Icon(
-                Icons.save_rounded,
-                color: Theme.of(ctx).colorScheme.primary,
-              ),
-              onPressed: saveForm,
-            )
-          ])
-        ]);
+      title: Text(title),
+      contentPadding: const EdgeInsets.all(12.0),
+      content: SizedBox(
+        width: double.minPositive,
+        child: Form(
+          key: formKey,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: fields(ctx),
+            ),
+          ),
+        ),
+      ),
+      actions: <Widget>[
+        IconButton.filled(
+          style: AppTheme.filledIconButtonStyle,
+          tooltip: L10n.of(ctx).t8('Button.save'),
+          icon: Icon(Icons.save_rounded),
+          onPressed: saveForm,
+        ),
+      ],
+    );
   }
 
   @override

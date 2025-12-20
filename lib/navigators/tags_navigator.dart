@@ -18,10 +18,7 @@ class TagsNavigator extends InnerNavigator {
       key: navigatorKey,
       pages: [
         FadeAnimationPage(
-          child: RepositoryProvider<DecksRepository>(
-              create: (ctx) =>
-                  DecksRepositoryHttp(I<AuthService>(), HttpService()),
-              child: const TagsScreen()),
+          child: const TagsScreen(),
           key: ValueKey('TagsPage'),
         ),
         if (path is TagBinPath)

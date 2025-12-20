@@ -396,10 +396,10 @@ packages:
     dependency: transitive
     description:
       name: file_selector_ios
-      sha256: "628ec99afd8bb40620b4c8707d5fd5fc9e89d83e9b0b327d471fe5f7bc5fc33f"
+      sha256: e2ecf2885c121691ce13b60db3508f53c01f869fb6e8dc5c1cfa771e4c46aeca
       url: "https://pub.dev"
     source: hosted
-    version: "0.5.3+4"
+    version: "0.5.3+5"
   file_selector_linux:
     dependency: transitive
     description:
@@ -609,7 +609,7 @@ packages:
     description:
       path: "."
       ref: master
-      resolved-ref: "53c47769b75a689aad2401831ff9e0d5dbc5f443"
+      resolved-ref: "17179187691158dcc658677c14d430ee5fbda40e"
       url: "https://github.com/pschaffl/flutter_tts.git"
     source: git
     version: "4.2.3"
@@ -1636,10 +1636,10 @@ packages:
     dependency: transitive
     description:
       name: webview_flutter_android
-      sha256: "3fcca88ee2ae568807ebd42deed235bb8dd8e62b3e4d5caff67daa6bce062cca"
+      sha256: "6ff028d8b8829b4e2482f7821dfb0b039f91c34a07075ed06f36172aa7afabda"
       url: "https://pub.dev"
     source: hosted
-    version: "4.10.9"
+    version: "4.10.10"
   webview_flutter_platform_interface:
     dependency: transitive
     description:
@@ -1729,5 +1729,5 @@ packages:
     source: hosted
     version: "2.1.0"
 sdks:
-  dart: ">=3.9.2 <4.0.0"
-  flutter: ">=3.35.0"
+  dart: ">=3.10.0 <4.0.0"
+  flutter: ">=3.38.0"

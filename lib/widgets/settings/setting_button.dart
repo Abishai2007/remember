@@ -21,22 +21,23 @@ class SettingButton extends StatelessWidget {
         child: isSelected
             ? Container(
             decoration: BoxDecoration(
-              color: AppColorScheme.dark.primaryFixed,
+              color: Theme.of(context).colorScheme.primary,
               border: Border.all(
                 width: 2,
-                color: AppColorScheme.dark.primaryFixed,
+                color: Theme.of(context).colorScheme.primary,
               ),
               borderRadius: BorderRadius.circular(8.0),
             ),
                 child: _tooltip(
                     context,
                     _iconButton(context, 0,
-                        color: AppColorScheme.dark.onSurface)))
+                        color: Theme.of(context).colorScheme.onPrimary)))
             : Container(
                 decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
                   border: Border.all(
                     width: 2,
-                    color: IconTheme.of(context).color!,
+                    color: Theme.of(context).colorScheme.outline,
                   ),
                   borderRadius: BorderRadius.circular(8.0),
                 ),

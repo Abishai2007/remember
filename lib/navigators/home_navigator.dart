@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:logging/logging.dart';
+import 'package:remem_me/services/subscription_service.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository/repository.dart';
@@ -81,18 +82,18 @@ class HomeNavigator extends InnerNavigator {
       await _updateShared(ctx, verse, auth);
     } on Exception catch (e) {
       _log.warning('Not shared: $e');
-      Share.share(
-        '${TextUtil.stripMarkup(verse.passage)}\n\n'
-        '${VerseService().subject(verse)}'
-        '\n$WEB_URL',
-      );
+      SharePlus.instance.share(ShareParams(
+        text: '${TextUtil.stripMarkup(verse.passage)}\n\n'
+            '${VerseService().subject(verse)}'
+            '\n$WEB_URL',
+      ));
       return;
     }
-    Share.share(
-      '$WEB_URL/share/${verse.id}\n\n'
-      '${TextUtil.stripMarkup(verse.passage)}\n\n'
-      '${VerseService().subject(verse)}',
-    );
+    SharePlus.instance.share(ShareParams(
+      text: '$WEB_URL/share/${verse.id}\n\n'
+          '${TextUtil.stripMarkup(verse.passage)}\n\n'
+          '${VerseService().subject(verse)}',
+    ));
     return;
   }
 
@@ -188,6 +189,8 @@ class HomeNavigator extends InnerNavigator {
             ? EditVerseScreen(
                 account: I<CurrentAccount>().state!,
                 onSave: (ctx, updated) async {
+                  // Mark subscription verse as customized to prevent overwrite on sync
+                  await I<SubscriptionService>().onUserEdit(updated);
                   await RepositoryProvider.of<VersesRepository>(ctx)
                       .update(updated);
                   final verse =

@@ -92,6 +92,8 @@ class MockCollection extends Mock implements Collection {}
 
 class MockClient extends Mock implements http.Client {}
 
+class MockSubscriptionUpdatesBloc extends Mock implements SubscriptionUpdatesBloc {}
+
 void main() {
   setUpAll(() {
     I.registerSingleton<TextFocus>(TextFocus());
@@ -161,6 +163,11 @@ void main() {
         .thenAnswer((_) async {});
     when(() => ttsService.stop()).thenAnswer((_) async {});
     I.registerSingleton<TtsService>(ttsService);
+
+    final subscriptionUpdatesBloc = MockSubscriptionUpdatesBloc();
+    when(() => subscriptionUpdatesBloc.stream).thenAnswer((_) => NeverStream());
+    when(() => subscriptionUpdatesBloc.state).thenReturn(const SubscriptionUpdatesInitial());
+    I.registerSingleton<SubscriptionUpdatesBloc>(subscriptionUpdatesBloc);
 
     final bibleService = MockBibleService();
     when(() => bibleService.init(any(), checksApi: any(named: 'checksApi')))
@@ -422,7 +429,8 @@ void main() {
                   topicPreferred: false,
                   canon: Canon.protestant,
                   fontType: FontType.Serif),
-              created: LocalDate.today())));
+              created: LocalDate.today(),
+              modified: 1000)));
     });
 
     setUp(() {

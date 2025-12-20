@@ -22,3 +22,4 @@ export './undo/undo.dart';
 export './photos/photos_bloc.dart';
 export './transcription/transcription.dart';
 export './start/start_bloc.dart';
+export './subscription_updates/subscription_updates_bloc.dart';

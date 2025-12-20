@@ -40,10 +40,11 @@ class TtsService {
   Completer<FlutterTts>? _ttsCompleter;
   String _currentEngine = '';
   bool _isStopRequested = false;
-  String? _key;
+  String? _speakingContext;  // Context that started the current utterance
   final completeHandlers = <MapEntry<String, Function>>[];
   final cancelHandlers = <MapEntry<String, Function>>[];
   final errorHandlers = <MapEntry<String, Function>>[];
+  final interruptHandlers = <MapEntry<String, Future<void> Function()>>[];
   List<String> _chunks = const [];
   List<Voice> _voices = const [];
 
@@ -52,6 +53,7 @@ class TtsService {
   bool _engineInitComplete = false; // Engine configured, ready for speech
   Future<void>? _basicInitFuture;
   Future<void>? _engineInitFuture;
+  bool _firstLanguageCheck = true;  // Suppress false warning on mobile web first check
 
   static final TtsService _instance = TtsService._internal();
 
@@ -155,8 +157,12 @@ class TtsService {
         // Web platform fires 'interrupted' instead of cancel event
         // Treat it like a cancel to match mobile behavior
         _notify(cancelHandlers);
+      } else if (kIsWeb && e == 'synthesis-failed') {
+        // Web platform: synthesis-failed often means voice data not downloaded
+        I<MessageService>().warn(L10n.current.t8('Speech.voiceNotInstalled'));
+        _notify(errorHandlers);
       } else {
-        MessageService().warn(L10n.current.t8('Speech.ttsEngineError', [e.toString()]));
+        I<MessageService>().warn(L10n.current.t8('Speech.ttsEngineError', [e.toString()]));
         _notify(errorHandlers);
       }
     });
@@ -191,17 +197,38 @@ class TtsService {
         );
         
         if (voices is List<dynamic>) {
-          _voices = voices
+          final validVoices = voices
               .where((item) =>
                   item is Map && item['name'] != null && item['locale'] != null)
+              .toList();
+          final totalCount = validVoices.length;
+
+          _voices = validVoices
+              // Filter out uninstalled voices on Android (prevents error -7)
+              .where((item) {
+                final features = item['features'] as String?;
+                return features == null || !features.contains('notInstalled');
+              })
               .map((item) => Voice(
                     name: item['name']!,
                     idiom: item['locale']!,
+                    quality: item['quality'] as String?,            // Capture quality if available
+                    gender: item['gender'] as String?,              // Capture gender if available
+                    identifier: item['identifier'] as String?,       // Capture identifier if available
+                    networkRequired: _parseBool(item['network_required']), // Capture for UI metadata (Online/Offline badge)
+                    features: item['features'] as String?,          // Capture features (contains notInstalled flag)
                   ))
-              .sorted((a, b) => a.idiom.compareTo(b.name) != 0
+              .sorted((a, b) => a.idiom.compareTo(b.idiom) != 0
                   ? a.idiom.compareTo(b.idiom)
                   : a.name.compareTo(b.name))
               .toList();
+
+          final filteredCount = totalCount - _voices.length;
+          if (filteredCount > 0) {
+            _log.fine('Loaded ${_voices.length} voices ($filteredCount uninstalled voices filtered out)');
+          } else {
+            _log.fine('Loaded ${_voices.length} voices');
+          }
         }
       } catch (e) {
         _log.warning('Failed to update voices: $e');
@@ -209,9 +236,38 @@ class TtsService {
     }
   }
 
+  /// Parse boolean from various formats returned by platform (string "0"/"1", bool, int)
+  static bool? _parseBool(dynamic value) {
+    if (value == null) return null;
+    if (value is bool) return value;
+    if (value is int) return value != 0;
+    if (value is String) {
+      if (value == '0' || value.toLowerCase() == 'false') return false;
+      if (value == '1' || value.toLowerCase() == 'true') return true;
+    }
+    return null;
+  }
 
   void _notify(List<MapEntry<String, Function>> handlers) {
-    handlers.where((item) => item.key == _key).forEach((item) => item.value());
+    if (_speakingContext == null) return;
+    handlers.where((item) => item.key == _speakingContext).forEach((item) => item.value());
+  }
+
+  @visibleForTesting
+  Future<void> notifyInterruptAsync(
+    List<MapEntry<String, Future<void> Function()>> handlers,
+    String targetKey,
+  ) async {
+    final handlersToCall = handlers
+        .where((item) => item.key == targetKey)
+        .toList();
+    for (final handler in handlersToCall) {
+      // Timeout protects against handlers that never complete (platform issues)
+      await Future.any([
+        handler.value(),
+        Future.delayed(const Duration(seconds: 2)),
+      ]);
+    }
   }
 
   void registerCompleteHandler(String key, Function fn) {
@@ -224,6 +280,17 @@ class TtsService {
 
   void registerErrorHandler(String key, Function fn) {
     errorHandlers.add(MapEntry(key, fn));
+  }
+
+  void registerInterruptHandler(String key, Future<void> Function() fn) {
+    interruptHandlers.add(MapEntry(key, fn));
+  }
+
+  void unregisterHandlers(String key) {
+    completeHandlers.removeWhere((h) => h.key == key);
+    cancelHandlers.removeWhere((h) => h.key == key);
+    errorHandlers.removeWhere((h) => h.key == key);
+    interruptHandlers.removeWhere((h) => h.key == key);
   }
 
   Future<void> stop() async {
@@ -240,13 +307,25 @@ class TtsService {
   }
 
   Future<void> speakText(String key, String text, Locale locale,
-      {bool isResumed = false}) async {
-    _key = key;
+      {bool isResumed = false, Voice? voice}) async {
     await _ensureBasicInit();
+
+    // If switching contexts, notify the previous context to interrupt itself
+    // Wait for handler to complete before changing context
+    if (_speakingContext != null && _speakingContext != key && _basicInitComplete) {
+      try {
+        await notifyInterruptAsync(interruptHandlers, _speakingContext!);
+      } catch (e) {
+        _log.warning('Failed to interrupt previous context: $e');
+      }
+    }
+
+    // Set speaking context for this utterance (safe after handlers complete)
+    _speakingContext = key;
     
     if (!_basicInitComplete) {
       _log.warning('TTS not initialized, skipping speech request');
-      MessageService().warn(L10n.current.t8('Speech.notInitialized'));
+      I<MessageService>().warn(L10n.current.t8('Speech.notInitialized'));
       _notify(errorHandlers);
       return;
     }
@@ -256,12 +335,16 @@ class TtsService {
       if (locale.languageCode == 'he') text = TextUtil.removeVowels(text);
       _isStopRequested = false;
       await _configureEngine();
-      await _updateVoice(locale);
+      if (voice != null) {
+        await setVoice(voice);
+      } else {
+        await _updateVoice(locale);
+      }
       if (!isResumed || _chunks.isEmpty) _chunks = TextService().lines(text);
       await _speakNextChunk();
     } catch (e) {
       _log.warning('TtsService.speakText failed: $e');
-      MessageService().warn(L10n.current.t8('Speech.setupFailed', [e.toString()]));
+      I<MessageService>().warn(L10n.current.t8('Speech.setupFailed', [e.toString()]));
       _notify(errorHandlers);
     }
   }
@@ -312,12 +395,27 @@ class TtsService {
     }
   }
 
+  /// Set a specific voice (used for voice preview and selection)
+  Future<void> setVoice(Voice voice) async {
+    if (!_basicInitComplete) {
+      _log.warning('setVoice called but TTS not initialized. Voice update skipped.');
+      return;
+    }
+
+    try {
+      final ttsInstance = await tts;
+      await ttsInstance.setVoice({'name': voice.name, 'locale': voice.idiom});
+    } catch (e) {
+      _log.warning('Failed to set voice: $e');
+    }
+  }
+
   Future<void> _updateVoice(Locale locale) async {
     if (!_basicInitComplete) {
       _log.warning('_updateVoice called but TTS not initialized. Voice update skipped.');
       return;
     }
-    
+
     try {
       final ttsInstance = await tts;
       if (isVoiceSelectable && _voices.isNotEmpty) {
@@ -356,7 +454,7 @@ class TtsService {
       _log.fine('TtsService._speakNextChunk result: $result');
     } catch (e) {
       _log.warning('Failed to speak chunk: $e');
-      MessageService().warn(L10n.current.t8('Speech.playbackFailed', [e.toString()]));
+      I<MessageService>().warn(L10n.current.t8('Speech.playbackFailed', [e.toString()]));
       _notify(errorHandlers);
     }
   }
@@ -364,7 +462,11 @@ class TtsService {
   Future<String> _availableLang(Locale intended) async {
     var available = await _intendedLang(intended);
     if (available == null) {
-      _messageLanguageNotAvailable(intended.toString());
+      // On mobile web, suppress warning on first check (likely false positive due to async voice loading)
+      if (isVoiceSelectable || !_firstLanguageCheck) {
+        _messageLanguageNotAvailable(intended.toString());
+      }
+      _firstLanguageCheck = false;
       available = await _intendedLang(L10n.current.locale);
     }
     available ??= 'en';
@@ -398,8 +500,11 @@ class TtsService {
     }
   }
 
+  /// Whether voice selection is available on this platform
+  /// Enabled for native apps and desktop web (Windows/macOS)
+  /// Mobile browsers list voices that may require additional downloads
   bool get isVoiceSelectable {
-    return kIsWeb &&
+    return !kIsWeb ||
         [TargetPlatform.windows, TargetPlatform.macOS]
             .contains(defaultTargetPlatform);
   }
@@ -417,7 +522,7 @@ class TtsService {
   void _messageLanguageNotAvailable(String locale) {
     final ctx = outerNavigatorKey.currentContext; // basic BuildContext
     if (ctx != null && LocaleNames.of(ctx) != null) {
-      MessageService().warn(L10n.current.t8('Speech.languageNotAvailable',
+      I<MessageService>().warn(L10n.current.t8('Speech.languageNotAvailable',
           [localeNameOf(ctx, locale.toString())]));
     }
   }

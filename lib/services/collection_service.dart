@@ -5,6 +5,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:remem_me/models/collections/collections.dart';
+import 'package:remem_me/models/metrics/metrics.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
 
@@ -21,6 +22,12 @@ class CollectionService {
 
   CollectionService._internal() {
     httpClient = I<http.Client>();
+  }
+
+  /// Reset singleton instance (for testing only)
+  @visibleForTesting
+  static void resetInstance() {
+    _instance = null;
   }
 
   Future<List<Collection>> fetchCollections(Query query,
@@ -46,7 +53,7 @@ class CollectionService {
 
   Future<Collection> fetchCollection(int id) async {
     final uri = await replicationUri('/v1/collections/${id.toString()}/');
-    final response = await httpClient.get(uri);
+    final response = await httpClient.get(uri).timeout(TimeoutConstants.networkTimeout);
     if (response.statusCode == 200) {
       final body = json.decode(response.body);
       final collection = Collection.fromJson(body);
@@ -56,6 +63,72 @@ class CollectionService {
     }
     throw FetchException(
         response.statusCode, 'Error fetching collection with id: $id');
+  }
+
+  /// Fetch campaign metrics for a collection.
+  ///
+  /// Returns [MetricsResponse] with metrics data (flat structure).
+  /// Returns null if collection has no subscribers (HTTP 204).
+  ///
+  /// Throws [FetchException] if the HTTP request fails.
+  Future<MetricsResponse?> fetchMetrics(int id) async {
+    final uri = await replicationUri('/v1/collections/${id.toString()}/metrics/');
+    final response = await httpClient.get(uri).timeout(TimeoutConstants.networkTimeout);
+
+    if (response.statusCode == 204) {
+      // No subscribers - return null
+      return null;
+    }
+
+    if (response.statusCode == 200) {
+      final body = json.decode(response.body);
+      // Parse flat structure - metrics are at top level
+      return MetricsResponse.fromJson(body);
+    }
+
+    throw FetchException(
+        response.statusCode, 'Error fetching metrics for collection with id: $id');
+  }
+
+  /// Batch check collection metadata timestamps.
+  ///
+  /// Returns Map<deckId, metadata> where metadata contains {"modified": timestamp}.
+  /// The nested structure allows the backend to add future properties without
+  /// breaking existing clients.
+  ///
+  /// Example response:
+  /// ```json
+  /// {
+  ///   "123": {"modified": 1234567890},
+  ///   "456": {"modified": 9876543210}
+  /// }
+  /// ```
+  ///
+  /// Throws [Exception] if more than 100 deck IDs are provided.
+  /// Throws [FetchException] if the HTTP request fails.
+  Future<Map<String, Map<String, dynamic>>> getMetadata(
+      List<int> deckIds) async {
+    if (deckIds.isEmpty) return {};
+    if (deckIds.length > 100) {
+      throw Exception('Max 100 deck IDs allowed');
+    }
+
+    final uri = await replicationUri('/v1/collections/metadata/');
+    final response = await httpClient.post(
+      uri,
+      headers: {'Content-Type': 'application/json'},
+      body: json.encode({'deck_ids': deckIds}),
+    ).timeout(TimeoutConstants.networkTimeout);
+
+    if (response.statusCode == 200) {
+      final Map<String, dynamic> body = json.decode(response.body);
+      // Response format: {"123": {"modified": 1234567890}, "456": {"modified": 9876543210}}
+      return body.map(
+          (key, value) => MapEntry(key, value as Map<String, dynamic>));
+    }
+
+    throw FetchException(
+        response.statusCode, 'Error fetching collection metadata');
   }
 
   bool hasReachedMax(int collectionsCount) => collectionsCount < _fetchLimit;

@@ -8,7 +8,7 @@ part of 'tag.dart';
 
 class TagEntityAdapter extends TypeAdapter<TagEntity> {
   @override
-  final int typeId = 2;
+  final typeId = 2;
 
   @override
   TagEntity read(BinaryReader reader) {
@@ -20,6 +20,8 @@ class TagEntityAdapter extends TypeAdapter<TagEntity> {
       fields[3] as String,
       included: fields[4] as bool?,
       published: fields[6] == null ? false : fields[6] as bool,
+      originId: (fields[41] as num?)?.toInt(),
+      originRefreshed: (fields[42] as num?)?.toInt(),
       accountId: (fields[12] as num?)?.toInt(),
       id: (fields[0] as num?)?.toInt(),
       modified: (fields[1] as num?)?.toInt(),
@@ -30,7 +32,7 @@ class TagEntityAdapter extends TypeAdapter<TagEntity> {
   @override
   void write(BinaryWriter writer, TagEntity obj) {
     writer
-      ..writeByte(7)
+      ..writeByte(9)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -44,7 +46,11 @@ class TagEntityAdapter extends TypeAdapter<TagEntity> {
       ..writeByte(6)
       ..write(obj.published)
       ..writeByte(12)
-      ..write(obj.accountId);
+      ..write(obj.accountId)
+      ..writeByte(41)
+      ..write(obj.originId)
+      ..writeByte(42)
+      ..write(obj.originRefreshed);
   }
 
   @override

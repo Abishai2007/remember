@@ -21,3 +21,12 @@ class CollectionDetailLoaded extends CollectionDetailEvent {
 class CollectionImported extends CollectionDetailEvent {
   const CollectionImported();
 }
+
+class CollectionMetricsFetched extends CollectionDetailEvent {
+  final int collectionId;
+
+  const CollectionMetricsFetched(this.collectionId);
+
+  @override
+  List<Object?> get props => [collectionId];
+}

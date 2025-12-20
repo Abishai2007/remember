@@ -7,7 +7,7 @@ class FileWriter {
   Future<bool> write(String text, String name) async {
     final path = (await getApplicationDocumentsDirectory()).path;
     await File('$path/$name').writeAsString(text);
-    final result = await Share.shareXFiles([XFile('$path/$name')]);
+    final result = await SharePlus.instance.share(ShareParams(files: [XFile('$path/$name')]));
     return result.status == ShareResultStatus.success;
   }
 }

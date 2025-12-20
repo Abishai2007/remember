@@ -8,7 +8,7 @@ part of 'account.dart';
 
 class AccountEntityAdapter extends TypeAdapter<AccountEntity> {
   @override
-  final int typeId = 3;
+  final typeId = 3;
 
   @override
   AccountEntity read(BinaryReader reader) {

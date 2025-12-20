@@ -65,6 +65,10 @@ android {
             dimension "app"
             applicationId "org.bible.remember_me"
         }
+        alpha {
+            dimension "app"
+            applicationId "me.remem.app.test"
+        }
     }
 
     buildTypes {

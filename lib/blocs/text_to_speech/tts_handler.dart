@@ -65,6 +65,11 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
       _pending = null;
     } else if (engineState == Speaking.failed) {
       pause();
+    } else if (engineState == Speaking.paused) {
+      // Update playbackState when TtsController is paused by interruption
+      if (playbackState.value.playing) {
+        playbackState.add(I<PlaybackService>().paused(playbackState.value));
+      }
     }
   }
 
@@ -136,7 +141,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
 
   Timer _createTimer(double timeOut) {
     return Timer(Duration(seconds: (timeOut * 60.0).toInt()), () {
-      MessageService().info(
+      I<MessageService>().info(
           L10n.current.t8('Speech.timer.expired'));
       stop();
     });

@@ -19,8 +19,8 @@ class _EditAccountScreenState
     extends EntityFormState<AccountEntity, EditAccountScreen> {
 
   String? _name;
-  Locale? _language;
   Locale? _langRef;
+  Locale? _language;
   double? _reviewFrequency;
   int? _reviewLimit;
   int? _dailyGoal;
@@ -31,8 +31,8 @@ class _EditAccountScreenState
   Canon? _canon;
   FontType? _fontType;
 
-  Map<String, String>? _languageMap;
   Map<String, String>? _langRefMap;
+  Map<String, String>? _languageMap;
   Map<double, String>? _frequencyMap;
   Map<Canon, String>? _canonMap;
 
@@ -82,8 +82,8 @@ class _EditAccountScreenState
   AccountEntity updatedEntity() {
     return widget.entity!.copyWith(
         name: _name,
-        language: _language,
         langRef: _langRef,
+        language: _language,
         reviewFrequency: _reviewFrequency,
         reviewLimit: _reviewLimit,
         dailyGoal: _dailyGoal,
@@ -108,8 +108,8 @@ class _EditAccountScreenState
   AccountEntity createdEntity() {
     return AccountEntity(
       _name!,
-      language: _language!,
       langRef: _langRef!,
+      language: _language!,
       reviewFrequency: _reviewFrequency!,
       reviewLimit: _reviewLimit!,
       dailyGoal: _dailyGoal!,
@@ -143,6 +143,19 @@ class _EditAccountScreenState
             onSaved: (value) => _name = value),
         SizedBox(height: spacing),
         DropdownInput<String?>(
+            l10nKey: 'Account.langRef',
+            iconData: Icons.translate_rounded,
+            items: _langRefMap!,
+            initialValue:
+            (widget.entity?.langRef ?? L10n.of(ctx).locale).toString(),
+            validator: Validators.compose([
+              Validators.error<String?>(errors['langRef'], _langRef.toString()),
+              Validators.required<String?>(ctx)
+            ]),
+            onSaved: (value) =>
+            _langRef = value != null ? TextUtil.toLocale(value) : null),
+        SizedBox(height: spacing),
+        DropdownInput<String?>(
             l10nKey: 'Account.language',
             iconData: Icons.language_rounded,
             items: _languageMap!,
@@ -156,19 +169,6 @@ class _EditAccountScreenState
             ]),
             onSaved: (value) =>
                 _language = value != null ? TextUtil.toLocale(value) : null),
-        SizedBox(height: spacing),
-        DropdownInput<String?>(
-            l10nKey: 'Account.langRef',
-            iconData: Icons.translate_rounded,
-            items: _langRefMap!,
-            initialValue:
-                (widget.entity?.langRef ?? L10n.of(ctx).locale).toString(),
-            validator: Validators.compose([
-              Validators.error<String?>(errors['langRef'], _langRef.toString()),
-              Validators.required<String?>(ctx)
-            ]),
-            onSaved: (value) =>
-                _langRef = value != null ? TextUtil.toLocale(value) : null),
         SizedBox(height: spacing),
         IntegerInput(
             l10nKey: 'Account.dailyGoal.title',
@@ -267,8 +267,8 @@ class _EditAccountScreenState
   }
 
   void _options() {
-    _languageMap = languageMap(context, includingCurrentLocales: true);
     _langRefMap = langRefMap(context, includingCurrentLocales: true);
+    _languageMap = languageMap(context, includingCurrentLocales: true);
 
     _frequencyMap = {
       1.25: L10n.of(context).t8('Frequency.veryOften'),

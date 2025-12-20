@@ -109,11 +109,15 @@ class _NavDrawerState extends State<NavDrawer> {
   }
 
   Widget _appVersion(BuildContext ctx) {
+    final flavorTag = switch (AppConfig.googleId) {
+      'me.remem.app.test' => 'α',
+      'me.remem.app' => 'β',
+      _ => '',
+    };
     final appVersion = I<Settings>().appVersion;
     if (appVersion == null) return const SizedBox.shrink();
     return Text(
-      style: Theme.of(ctx).textTheme.bodySmall,
-      '${L10n.of(ctx).t8('App.name')} $appVersion ${AppConfig.googleId == 'org.bible.remember_me' ? '' : 'β'}',
-    );
+        style: Theme.of(ctx).textTheme.bodySmall,
+        '${L10n.of(ctx).t8('App.name')} $appVersion $flavorTag');
   }
 }

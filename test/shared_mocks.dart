@@ -86,3 +86,5 @@ class MockAudioPlayerFactory extends Mock implements AudioPlayerFactory {
   @override
   AudioPlayer create() => mockPlayer;
 }
+
+class MockSubscriptionUpdatesBloc extends Mock implements SubscriptionUpdatesBloc {}

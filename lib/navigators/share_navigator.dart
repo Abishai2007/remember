@@ -45,9 +45,10 @@ class ShareNavigator extends InnerNavigator {
     return FlashcardScreen(
       onStudy: (verse) => nav.go(path.study),
       onShare: (verse) async {
-        Share.share('$WEB_URL/share/${verse.id}\n\n'
-            '${verse.passage}\n\n'
-            '${VerseService().subject(verse)}');
+        SharePlus.instance.share(ShareParams(
+            text: '$WEB_URL/share/${verse.id}\n\n'
+                '${verse.passage}\n\n'
+                '${VerseService().subject(verse)}'));
         return;
       },
     );

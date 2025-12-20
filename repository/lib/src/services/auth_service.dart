@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:http/http.dart' as http;
 import 'package:app_core/app_core.dart';
 import 'package:http/http.dart';
@@ -17,8 +17,10 @@ class AuthService {
   static final _log = Logger('AuthService');
   static const _maxRetries = 3;
   static const _baseDelayMs = 1000; // Base for exponential backoff (actual delays: 2s, 4s, 8s)
+  static const _proactiveRefreshHours = 4; // Refresh token 4h before expiration
 
   late AuthBloc _authBloc;
+  Completer<String?>? _refreshCompleter;
 
   factory AuthService() {
     _instance ??= AuthService._internal();
@@ -31,6 +33,12 @@ class AuthService {
     _instance = null;
   }
 
+  /// Override kIsWeb for testing purposes only
+  @visibleForTesting
+  static bool? isWebOverride;
+
+  bool get _isWeb => isWebOverride ?? kIsWeb;
+
   AuthService._internal() {
     _authBloc = I<AuthBloc>();
   }
@@ -38,6 +46,9 @@ class AuthService {
   Future<http.Response> call(HttpCallback request) async {
     if(!I.isRegistered<L10n>()) await L10n.initialized;
     if (_authBloc.state is AccessRemote) {
+      // Proactively refresh token if expiring soon (avoids 403 + retry round-trip)
+      await _proactiveRefreshIfNeeded();
+
       http.Response? response;
       int retryCount = 0;
       try {
@@ -45,15 +56,21 @@ class AuthService {
             headers(accessToken: (_authBloc.state as AccessRemote).accessToken));
 
         // Handle 403 with token refresh (once, before any rate-limit retries)
-        if (response!.statusCode == 403) {
+        // 401 alternative added in 6.8.0 for future server migration
+        if (response!.statusCode == 403 || response.statusCode == 401) {
           String? accessToken = await _refreshAccessToken();
           if (accessToken != null) {
             response = await request(headers(accessToken: accessToken));
+            // If retry also returns 403, the account has a persistent auth issue
+            // (e.g., deactivated, deleted, or permissions revoked)
+            if (response!.statusCode == 403 || response.statusCode == 401) {
+              _log.warning('Persistent 403 after token refresh - auth suspended');
+              _failAuth('User.accessIssue.summary');
+            }
           } else {
-            _authBloc.add(Revoked()); // todo: clear replication data
-            throw MessageException({
-              'messages': [L10n.current.t8('User.loggedOut.summary')]
-            });
+            // Token refresh failed
+            _log.warning('Token refresh failed - auth suspended');
+            _failAuth('User.accessExpired.summary');
           }
         }
 
@@ -95,6 +112,8 @@ class AuthService {
           throw MessageException({
             'messages': [L10n.current.t8('Server.error.summary')]
           });
+        } else if (response.statusCode == 404) {
+          throw NotFoundException('Entity');
         } else if (response.statusCode >= 300) {
           throw MessageException(AuthService.parseMessages(response));
         }
@@ -115,25 +134,104 @@ class AuthService {
     }
   }
 
-  Future<String?> _refreshAccessToken(/*http.Client client*/) async {
-    if (_authBloc.state is! AccessRemote) return null; // RETURN
-    var refreshToken = (_authBloc.state as AccessRemote).refreshToken;
-    var body = jsonEncode({'refresh': refreshToken});
-    var response = await http.post(await replicationUri('/v1/access/refresh/'),
-        body: body, headers: headers());
-    if (response.statusCode == 200) {
-      var accessToken = jsonDecode(response.body)['access'];
-      refreshToken = jsonDecode(response.body)['refresh'];
-      _authBloc.add(AuthTokenRefreshed(
-          accessToken: accessToken, refreshToken: refreshToken));
-      return accessToken;
-    } else {
+  /// Proactively refresh token if it expires within [_proactiveRefreshHours].
+  /// This eliminates 403s from expired tokens, reducing alert noise.
+  Future<void> _proactiveRefreshIfNeeded() async {
+    if (_authBloc.state is! AccessRemote) return;
+
+    final accessToken = (_authBloc.state as AccessRemote).accessToken;
+    final expiration = _parseTokenExpiration(accessToken);
+    if (expiration == null) return;
+
+    final timeUntilExpiry = expiration.difference(DateTime.now());
+    if (timeUntilExpiry < const Duration(hours: _proactiveRefreshHours)) {
+      _log.fine('Token expires in ${timeUntilExpiry.inMinutes}min, refreshing proactively');
+      await _refreshAccessToken();
+    }
+  }
+
+  /// Parse JWT expiration (exp claim) from token. Returns null if parsing fails.
+  DateTime? _parseTokenExpiration(String token) {
+    try {
+      final parts = token.split('.');
+      if (parts.length != 3) return null;
+
+      // Decode payload (second part)
+      var payload = parts[1];
+      // Add padding for base64
+      payload = base64.normalize(payload);
+      final decoded = jsonDecode(utf8.decode(base64Url.decode(payload)));
+
+      final exp = decoded['exp'];
+      if (exp is int) {
+        return DateTime.fromMillisecondsSinceEpoch(exp * 1000);
+      }
+      return null;
+    } catch (e) {
+      _log.fine('Failed to parse token expiration: $e');
       return null;
     }
   }
 
-  static Map<String, String> headers(
-      {String? accessToken} /*http.Client client*/) {
+  Future<String?> _refreshAccessToken() async {
+    // If a refresh is already in progress, await its result
+    if (_refreshCompleter != null) {
+      _log.fine('Token refresh already in progress, awaiting result');
+      return _refreshCompleter!.future;
+    }
+
+    if (_authBloc.state is! AccessRemote) return null;
+
+    // Create completer to coordinate concurrent callers
+    _refreshCompleter = Completer<String?>();
+
+    try {
+      var refreshToken = (_authBloc.state as AccessRemote).refreshToken;
+      var body = jsonEncode({'refresh': refreshToken});
+      final uri = await replicationUri('/v1/access/refresh/');
+      assert(I.isRegistered<http.Client>(),
+          'http.Client must be registered before token refresh');
+      final httpClient = I<http.Client>();
+      final response = await httpClient.post(uri, body: body, headers: headers());
+      if (response.statusCode == 200) {
+        var accessToken = jsonDecode(response.body)['access'];
+        refreshToken = jsonDecode(response.body)['refresh'];
+        _authBloc.add(AuthTokenRefreshed(
+            accessToken: accessToken, refreshToken: refreshToken));
+        _refreshCompleter!.complete(accessToken);
+        return accessToken;
+      } else {
+        _refreshCompleter!.complete(null);
+        return null;
+      }
+    } catch (e) {
+      // Use completeError so concurrent callers see the error, rethrow for direct caller
+      _refreshCompleter!.completeError(e);
+      rethrow;
+    } finally {
+      _refreshCompleter = null;
+    }
+  }
+
+  /// Fails auth based on platform.
+  /// On web: logs out immediately (no local data to preserve).
+  /// On mobile: throws AuthSuspendedException for ReplicationBloc to catch.
+  Never _failAuth(String messageKey) {
+    final l10n = L10n.current;
+    final reason = l10n.t8(messageKey);
+    final action = _isWeb
+        ? l10n.t8('User.loggedOut.summary') // "Please log back in."
+        : l10n.t8('User.logoutAndLogin'); // "Please log out and log back in."
+    final message = '$reason $action';
+    if (_isWeb) {
+      _authBloc.add(Revoked());
+      throw MessageException({'messages': [message]});
+    } else {
+      throw AuthSuspendedException(message);
+    }
+  }
+
+  static Map<String, String> headers({String? accessToken}) {
     final headers = <String, String>{
       // see https://www.django-rest-framework.org/api-guide/versioning/
       // HttpHeaders.acceptHeader: 'application/json; version=v1',

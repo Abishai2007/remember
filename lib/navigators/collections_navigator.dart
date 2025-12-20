@@ -28,7 +28,11 @@ class CollectionsNavigator extends InnerNavigator {
                 child: _collectionsScreen(ctx),
                 key: const ValueKey('CollectionsPage'),
               ),
-              if (path is CollectionDetailPath)
+              if (path is CollectionMetricsPath)
+                MaterialPage(
+                    child: _detailScreen(ctx, path, showMetrics: true),
+                    key: ValueKey('CollectionDetailPage-${path.id}'))
+              else if (path is CollectionDetailPath)
                 MaterialPage(
                     child: _detailScreen(ctx, path),
                     key: ValueKey('CollectionDetailPage-${path.id}')),
@@ -66,8 +70,8 @@ class CollectionsNavigator extends InnerNavigator {
       },
       child: const CollectionsScreen());
 
-  Widget _detailScreen(BuildContext ctx, CollectionDetailPath path) {
-    return const CollectionDetailScreen();
+  Widget _detailScreen(BuildContext ctx, CollectionDetailPath path, {bool showMetrics = false}) {
+    return CollectionDetailScreen(showMetricsOnLoad: showMetrics);
   }
 
   Widget _flashcardScreen(CollectionFlashcardPath path) {
@@ -76,9 +80,10 @@ class CollectionsNavigator extends InnerNavigator {
       return FlashcardScreen(
         onStudy: (verse) => nav.go(path.study),
         onShare: (verse) =>
-            Share.share('$WEB_URL/collections/${path.id}/${verse.id}\n\n'
-                '${verse.passage}\n\n'
-                '${VerseService().subject(verse)}'),
+            SharePlus.instance.share(ShareParams(
+                text: '$WEB_URL/collections/${path.id}/${verse.id}\n\n'
+                    '${verse.passage}\n\n'
+                    '${VerseService().subject(verse)}')),
       );
     });
   }

@@ -15,3 +15,4 @@ export './settings/settings.dart';
 export './bottom_loader.dart';
 export './search/search.dart';
 export './app_bar/app_bar.dart';
+export './tag/tag_badge.dart';

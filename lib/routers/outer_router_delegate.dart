@@ -133,6 +133,7 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
       BlocProvider<TagsBloc>.value(value: I<TagsBloc>()),
       BlocProvider<ScoresBloc>.value(value: I<ScoresBloc>()),
       BlocProvider<TaggedVersesBloc>.value(value: I<TaggedVersesBloc>()),
+      BlocProvider<SubscriptionUpdatesBloc>.value(value: I<SubscriptionUpdatesBloc>()),
       BlocProvider<CollectionDetailBloc>(
           create: (ctx) => CollectionDetailBloc()),
       // ShareFlashcardBloc provided as FlashcardBloc for share screens.

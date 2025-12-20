@@ -32,8 +32,7 @@ class CollectionDetailBloc
     tagsBloc = I<TagsBloc>();
     versesBloc = I<VersesBloc>();
     accountsBloc = I<AccountsBloc>();
-    _navSubscription =
-        nav.stream.startWith(nav.state).distinct((prev, next) {
+    _navSubscription = nav.stream.startWith(nav.state).distinct((prev, next) {
       return prev is! CollectionDetailPath && next is! CollectionDetailPath ||
           prev == next;
     }).listen((path) {
@@ -59,6 +58,8 @@ class CollectionDetailBloc
       yield* mapCollectionDetailDismissedToState();
     } else if (event is CollectionImported) {
       yield* mapCollectionImportedToState(event);
+    } else if (event is CollectionMetricsFetched) {
+      yield* mapCollectionMetricsFetchedToState(event);
     }
   }
 
@@ -72,7 +73,9 @@ class CollectionDetailBloc
       await currentAccount.setPublisher(collection.publisher);
 
       // Create a copy of collection with empty verses list to display immediately
-      final List<Verse> initialVerses = collection.verses.isEmpty ? <Verse>[] : collection.verses.sublist(0, 0);
+      final List<Verse> initialVerses = collection.verses.isEmpty
+          ? <Verse>[]
+          : collection.verses.sublist(0, 0);
       final totalVerses = collection.verses.length;
 
       // Yield initial state with empty verses list but show we're loading verses
@@ -99,7 +102,8 @@ class CollectionDetailBloc
             .toList();
 
         processedVerses.addAll(rankedChunkVerses);
-        processedVerses.sort(VerseUtil.compare(_detectedSortOrder(processedVerses)));
+        processedVerses
+            .sort(VerseUtil.compare(_detectedSortOrder(processedVerses)));
 
         // Yield updated state with processed verses so far
         yield CollectionDetailLoadSuccess(
@@ -119,8 +123,8 @@ class CollectionDetailBloc
           loadingVerses: false,
           versesLoaded: totalVerses,
           totalVerses: totalVerses);
-
     } on FetchException {
+      I<MessageService>().warn(L10n.current.t8('Collection.notAvailable'));
       I<NavigationCubit>().go(CollectionsPath());
       yield CollectionDetailLoadInProgress(event.id);
     }
@@ -137,6 +141,31 @@ class CollectionDetailBloc
   Stream<CollectionDetailState> mapCollectionDetailDismissedToState() async* {
     await currentAccount.setPublisher(null);
     yield CollectionDetailInitialState();
+  }
+
+  Stream<CollectionDetailState> mapCollectionMetricsFetchedToState(
+      CollectionMetricsFetched event) async* {
+    final state = this.state;
+    if (state is! CollectionDetailLoadSuccess) return;
+
+    // Set loading flag
+    yield state.copyWith(isLoadingMetrics: () => true);
+
+    try {
+      final metricsResponse = await service.fetchMetrics(event.collectionId);
+      yield state.copyWith(
+        metricsResponse: () => metricsResponse,
+        isLoadingMetrics: () => false,
+      );
+    } on FetchException catch (e) {
+      debugPrint('Error fetching metrics: ${e.message}');
+      I<MessageService>().warn(L10n.current.t8('Collection.metrics.error'));
+      yield state.copyWith(isLoadingMetrics: () => false);
+    } catch (e) {
+      debugPrint('Unexpected error fetching metrics: $e');
+      I<MessageService>().warn(L10n.current.t8('Collection.metrics.error'));
+      yield state.copyWith(isLoadingMetrics: () => false);
+    }
   }
 
   Stream<CollectionDetailState> mapCollectionImportedToState(
@@ -180,8 +209,12 @@ class CollectionDetailBloc
                     localVerse.source == remoteVerse.source &&
                     !localVerse.deleted);
           })
-          .map((verse) => verse.copyWith(
-                id: IdGenerator().next(),
+          .map((verse) => VerseEntity(
+                verse.reference,
+                verse.passage,
+                source: verse.source,
+                topic: verse.topic,
+                image: verse.image,
                 accountId: account.id,
                 tags: {tag!.id: tag.text},
               ))

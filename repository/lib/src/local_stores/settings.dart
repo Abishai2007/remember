@@ -89,7 +89,7 @@ class Settings {
     TIP_VERSES_RECOVER,
     ...VERSES_LIST_TIPS,
   ];
-  static const DEFAULTS = {
+  static final DEFAULTS = {
     BIBLE_SERVER: 'https://bible.remem.me',
     IMAGE_SERVER: 'https://bible.remem.me',
     LEGACY_SERVER: 'https://my.remem.me',

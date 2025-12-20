@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:app_core/app_core.dart';
 import 'package:flutter/services.dart';
+import 'package:remem_me/theme.dart';
 import 'package:remem_me/widgets/form/form.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository/repository.dart';
@@ -61,6 +62,16 @@ class _DeckPublishDialogState
                             .textTheme.bodySmall!.color)),
                     ],
                   ),
+                  if (errors['tag'] != null)
+                    Padding(
+                      padding: EdgeInsets.only(left: 12.0, top: 4.0),
+                      child: Text(
+                        errors['tag']!.join('\n'),
+                        style: Theme.of(context).textTheme.bodySmall!.copyWith(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                    ),
                   SizedBox(height: 16.0),
                   ...fields(ctx),
                 ]))),
@@ -70,18 +81,11 @@ class _DeckPublishDialogState
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            if (widget.entity != null)
-              IconButton(
-                tooltip: L10n.of(ctx).t8('Deck.retract'),
-                icon: const Icon(Icons.public_off_rounded),
-                onPressed: deleteEntity,
-              ),
-            Expanded(child: SizedBox.shrink()),
-            IconButton(
+            IconButton.filled(
+              style: AppTheme.filledIconButtonStyle,
               tooltip: L10n.of(ctx).t8('Deck.publish'),
               icon: Icon(
                 Icons.public_rounded,
-                color: Theme.of(ctx).colorScheme.primary,
               ),
               onPressed: saveForm,
             ),

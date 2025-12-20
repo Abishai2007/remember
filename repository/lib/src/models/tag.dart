@@ -5,7 +5,7 @@ import '../../repository.dart';
 part 'tag.g.dart';
 
 @HiveType(typeId: 2)
-class TagEntity extends Accountable {
+class TagEntity extends Subscribable {
   @HiveField(3)
   final String text;
   @HiveField(4)
@@ -17,6 +17,8 @@ class TagEntity extends Accountable {
     this.text, {
     this.included,
     this.published = false,
+    super.originId,
+    super.originRefreshed,
     super.accountId,
     super.id,
     super.modified,
@@ -29,6 +31,8 @@ class TagEntity extends Accountable {
     String? text,
     bool? included,
     bool? published,
+    int? originId,
+    int? originRefreshed,
     int? accountId,
     int? id,
     int? modified,
@@ -40,6 +44,10 @@ class TagEntity extends Accountable {
         included: included ??
             (nullValues.contains('included') ? null : this.included),
         published: published ?? this.published,
+        originId: originId ??
+            (nullValues.contains('originId') ? null : this.originId),
+        originRefreshed: originRefreshed ??
+            (nullValues.contains('originRefreshed') ? null : this.originRefreshed),
         accountId: accountId ?? this.accountId,
         id: id ?? this.id,
         modified: modified ?? this.modified,
@@ -72,6 +80,8 @@ class TagEntity extends Accountable {
       json['text'] as String,
       included: json['included'] as bool?,
       published: json['published'] as bool,
+      originId: json['origin'] as int?,
+      originRefreshed: json['origin_refreshed'] as int?,
       accountId: json['account'] as int,
       id: json['id'] as int,
       modified: json['modified'] as int,

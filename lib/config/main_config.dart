@@ -24,6 +24,7 @@ import 'package:remem_me/services/playback_service.dart';
 import 'package:remem_me/services/replication_service.dart';
 import 'package:remem_me/services/replicator.dart';
 import 'package:remem_me/services/score_service.dart';
+import 'package:remem_me/services/subscription_service.dart';
 import 'package:remem_me/services/tts_service.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:remem_me/widgets/zoom/zoom_cubit.dart';
@@ -47,6 +48,10 @@ Future<void> mainConfig() async {
       200 << 20; // 200MB (default is 100MB)
 
   setupLog();
+
+  // Register BlocObserver before any BLoCs/Cubits are created
+  Bloc.observer = SimpleBlocObserver();
+
   String? storagePath;
   var hive = HiveService();
   I.registerSingleton<HiveService>(hive);
@@ -62,6 +67,10 @@ Future<void> mainConfig() async {
     }
   }
   I.registerSingleton(DateService());
+  // Configure server defaults based on flavor
+  if (AppConfig.appFlavor == Flavor.alpha) {
+    Settings.DEFAULTS[Settings.RPL_SERVER] = 'https://rpl-test.remem.me';
+  }
   final settings = await Settings().init();
   I.registerSingleton<Settings>(settings);
 
@@ -90,8 +99,6 @@ Future<void> mainConfig() async {
   }
   I.registerFactory<http.Client>(() => http.Client());
   I.registerSingleton<HomeWidgetService>(HomeWidgetService());
-
-  Bloc.observer = SimpleBlocObserver();
   I.registerSingleton(ZoomCubit());
   I.registerSingleton(TextFocus());
   await registerServices();
@@ -109,15 +116,19 @@ Future<void> registerServices() async {
   I.registerSingleton(BoxManagerService());
   I.registerSingleton<UndoBloc>(UndoBloc());
   registerRepositoriesHttp();
+  I.registerSingleton<DecksRepository>(
+      DecksRepositoryHttp(I<AuthService>(), HttpService()));
   await Queues().init();
   I.registerSingleton<Queues>(Queues());
   registerRepositoriesHive();
   registerEntitiesBlocs();
+  I.registerSingleton<SubscriptionUpdatesBloc>(SubscriptionUpdatesBloc());
   if (!kIsWeb) registerReplicators();
   registerVersesBlocs();
   I.registerSingleton<HomeFlashcardBloc>(HomeFlashcardBloc());
   I.registerSingleton(VerseService());
   I.registerSingleton(ScoreService());
+  I.registerSingleton(SubscriptionService());
   I<AuthBloc>().stream.listen((auth) {
     registerDependingOnAuth(auth);
   });

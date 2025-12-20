@@ -50,7 +50,6 @@ class AppTheme {
     inputDecorationTheme: inputDecorationLight,
     scrollbarTheme: scrollBar,
   );
-
   static ThemeData dark = ThemeData.from(
           useMaterial3: true,
           colorScheme: AppColorScheme.dark,
@@ -92,9 +91,6 @@ class AppTheme {
       indicatorColor: Flat.amber,
       unselectedLabelColor: Colors.white70);
 
-  static final iconButton = IconButtonThemeData(
-      style: ButtonStyle(iconColor: WidgetStateProperty.all(Colors.yellow)));
-
   static final listTileLight = ListTileThemeData(
     iconColor: AppColorScheme.light.outline,
     tileColor: Colors.transparent,
@@ -114,6 +110,11 @@ class AppTheme {
           backgroundColor: AppColorScheme.dark.outlineVariant,
           shape: const CircleBorder());
 
+  static final filledIconButtonStyle = IconButton.styleFrom(
+    backgroundColor: AppColor.dark,
+    foregroundColor: Colors.white,
+  );
+
   static const PageTransitionsTheme pageTransitions =
       PageTransitionsTheme(builders: {
     TargetPlatform.iOS: ZoomPageTransitionsBuilder(),
@@ -130,12 +131,26 @@ class AppTheme {
   static final dialogLight = DialogThemeData(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.0)),
       shadowColor: AppColorScheme.light.outline,
-      backgroundColor: AppColorScheme.light.surfaceContainerLow);
+      backgroundColor: AppColorScheme.light.surfaceContainerLow,
+      titleTextStyle: TextStyle(
+        fontSize: 20.0,
+        fontWeight: FontWeight.w500,
+        letterSpacing: 0.15,
+        fontFamily: FontType.Sans.name,
+        color: AppColorScheme.light.onSurface,
+      ));
 
   static final dialogDark = DialogThemeData(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.0)),
       shadowColor: AppColorScheme.dark.surface,
-      backgroundColor: AppColorScheme.dark.surfaceContainerLow);
+      backgroundColor: AppColorScheme.dark.surfaceContainerLow,
+      titleTextStyle: TextStyle(
+        fontSize: 20.0,
+        fontWeight: FontWeight.w500,
+        letterSpacing: 0.15,
+        fontFamily: FontType.Sans.name,
+        color: AppColorScheme.dark.onSurface,
+      ));
 
   static final inputDecorationLight = InputDecorationTheme(
     isDense: true,

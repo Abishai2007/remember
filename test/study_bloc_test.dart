@@ -258,4 +258,51 @@ void main() {
       ],
     );
   });
+
+  group('TTS interruption', () {
+    test('should call stop() when new speech queued during current speech', () async {
+      // Setup: Enable speech
+      final settings = I<Settings>() as MockSettings;
+      when(() => settings.getBool(Settings.STUDY_SPEECH_ON)).thenReturn(true);
+
+      // Create a fresh TtsService mock for this test to track stop() calls
+      final ttsService = MockTtsService();
+      when(() => ttsService.speakText(any(), any(), any())).thenAnswer((_) async {});
+      when(() => ttsService.registerCompleteHandler(any(), any())).thenReturn(null);
+      when(() => ttsService.registerCancelHandler(any(), any())).thenReturn(null);
+      when(() => ttsService.registerErrorHandler(any(), any())).thenReturn(null);
+      when(() => ttsService.registerInterruptHandler(any(), any())).thenReturn(null);
+      when(() => ttsService.stop()).thenAnswer((_) async {});
+
+      // Replace global TtsService
+      I.unregister<TtsService>();
+      I.registerSingleton<TtsService>(ttsService);
+
+      // Create bloc (registers TTS handlers)
+      final bloc = StudyBloc(flashcardBloc: flashcardBloc);
+
+      // Start study with multi-word verse: "aword bword cword"
+      bloc.add(StudyStarted(testVerseEn));
+      await Future.delayed(Duration.zero);
+
+      // Enter typing mode
+      bloc.add(const Typed());
+      await Future.delayed(Duration.zero);
+
+      // Type first letter 'a' - triggers _speak("aword ")
+      // This sets _ttsSpeaking = "aword "
+      bloc.add(const Typed(letters: 'a'));
+      await Future.delayed(Duration.zero);
+
+      // Type 'b' - should call stop() to interrupt first word
+      bloc.add(const Typed(letters: 'b'));
+      await Future.delayed(Duration.zero);
+
+      // BUG: stop() is NEVER called due to inverted condition
+      // EXPECTED (after fix): stop() called once
+      verify(() => ttsService.stop()).called(greaterThan(0));
+
+      await bloc.close();
+    });
+  });
 }

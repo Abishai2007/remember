@@ -47,7 +47,13 @@ class HomeWidgetService {
     _log.fine('$runtimeType._performUpdate(${verses.length} verses)');
     final account = I<CurrentAccount>();
     final allVerses = await VerseService().fromEntities(verses);
-    
+
+    // Get sample text from BIBLE_DEFAULTS for the account language
+    final languageCode = account.language.toString();
+    final config = BIBLE_DEFAULTS[languageCode] ??
+                   BIBLE_DEFAULTS[account.language.languageCode];
+    final emptyMessage = config?.sample ?? BIBLE_DEFAULTS['en']!.sample;
+
     // Store widget data for background updates
     await _storeWidgetData(
       allVerses,
@@ -55,16 +61,16 @@ class HomeWidgetService {
       orderKnown: account.orderKnown,
       orderNew: account.orderNew,
       topicPreferred: account.topicPreferred,
-      emptyMessage: L10n.current.t8('Verse.passage.default'),
+      emptyMessage: emptyMessage,
     );
-    
+
     return _updateStackWidget(
       allVerses,
       orderDue: account.orderDue,
       orderKnown: account.orderKnown,
       orderNew: account.orderNew,
       topicPreferred: account.topicPreferred,
-      emptyMessage: L10n.current.t8('Verse.passage.default'),
+      emptyMessage: emptyMessage,
       account: account,
     );
   }

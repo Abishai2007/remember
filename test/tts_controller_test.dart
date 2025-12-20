@@ -63,8 +63,12 @@ void main() {
         .thenAnswer((_) async {});
     when(() => ttsService.registerErrorHandler(any(), any()))
         .thenAnswer((_) async {});
+    when(() => ttsService.registerInterruptHandler(any(), any()))
+        .thenAnswer((_) async {});
     when(() => ttsService.stop()).thenAnswer((_) async {});
-    when(() => ttsService.speakText(any(), any(), any(), isResumed: any(named: 'isResumed')))
+    when(() => ttsService.speakText(any(), any(), any(),
+        isResumed: any(named: 'isResumed'),
+        voice: any(named: 'voice')))
         .thenAnswer((_) async {});
     when(() => verseService.spokenReference(any())).thenAnswer((_) => Future.value('spoken reference'));
     I.registerSingleton<Settings>(settings);
@@ -138,6 +142,76 @@ void main() {
         await Future.delayed(const Duration(milliseconds: 100));
         await controller.stop();
         verify(() => ttsService.registerCancelHandler('home', any())).called(1);
+        verify(() => ttsService.stop()).called(1);
+      });
+    });
+
+    group('interrupt handler', () {
+      test('should not call stop when state is not Speaking.started', () async {
+        // Capture the interrupt handler that was registered
+        late Future<void> Function() capturedHandler;
+        when(() => ttsService.registerInterruptHandler(any(), any()))
+            .thenAnswer((invocation) {
+          capturedHandler = invocation.positionalArguments[1] as Future<void> Function();
+        });
+
+        // Create a new controller (this registers the handler)
+        final testController = TtsController();
+
+        // Controller starts in Speaking.completed state
+        expect(testController.state, Speaking.completed);
+
+        // Call the interrupt handler - it should return immediately without calling stop
+        await capturedHandler();
+
+        // Verify stop was NOT called (only the initial setup call, not from interrupt)
+        verifyNever(() => ttsService.stop());
+      });
+
+      test('should not call stop when state is Speaking.paused', () async {
+        // Capture the interrupt handler
+        late Future<void> Function() capturedHandler;
+        when(() => ttsService.registerInterruptHandler(any(), any()))
+            .thenAnswer((invocation) {
+          capturedHandler = invocation.positionalArguments[1] as Future<void> Function();
+        });
+
+        final testController = TtsController();
+
+        // Put controller in paused state by setting up a silence timer and pausing
+        // Note: when silence timer exists, pause() cancels timer without calling stop()
+        testController.silence = Timer(const Duration(seconds: 10), () {});
+        await testController.pause();
+        expect(testController.state, Speaking.paused);
+
+        // Call the interrupt handler - should return immediately without calling stop
+        await capturedHandler();
+
+        // Verify stop was never called (pause with silence timer doesn't call stop,
+        // and interrupt handler should skip stop when already paused)
+        verifyNever(() => ttsService.stop());
+      });
+
+      test('should call stop when state is Speaking.started', () async {
+        // Capture the interrupt handler
+        late Future<void> Function() capturedHandler;
+        when(() => ttsService.registerInterruptHandler(any(), any()))
+            .thenAnswer((invocation) {
+          capturedHandler = invocation.positionalArguments[1] as Future<void> Function();
+        });
+
+        final testController = TtsController();
+
+        // Put controller in started state
+        testController.speakVerse(testVerses[0]);
+        expect(testController.state, Speaking.started);
+
+        // Call the interrupt handler - should call pause() which calls stop()
+        // Note: handler will wait for completer, but we're just verifying stop is called
+        unawaited(capturedHandler());
+        await Future.delayed(const Duration(milliseconds: 50));
+
+        // Verify stop WAS called (from pause() inside interrupt handler)
         verify(() => ttsService.stop()).called(1);
       });
     });

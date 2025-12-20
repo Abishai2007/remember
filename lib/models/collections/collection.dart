@@ -14,8 +14,10 @@ class Collection extends Equatable {
   final String? website;
   final String? image;
   final LocalDate created;
+  final int modified;
   final int? size;
   final int? downloads;
+  final int subscriberCount;
   final Publisher publisher;
   final List<Verse> verses;
 
@@ -23,10 +25,12 @@ class Collection extends Equatable {
       {required this.description,
       required this.publisher,
       required this.created,
+      required this.modified,
       this.website,
       this.image,
       this.size,
       this.downloads,
+      this.subscriberCount = 0,
       this.verses = const []});
 
   Collection copyWith({
@@ -37,8 +41,10 @@ class Collection extends Equatable {
     String? website,
     String? image,
     LocalDate? created,
+    int? modified,
     int? size,
     int? downloads,
+    int? subscriberCount,
     int? publisher,
     List<Verse>? verses,
   }) {
@@ -50,8 +56,10 @@ class Collection extends Equatable {
       website: website ?? this.website,
       image: image ?? this.image,
       created: created ?? this.created,
+      modified: modified ?? this.modified,
       size: size ?? this.size,
       downloads: downloads ?? this.downloads,
+      subscriberCount: subscriberCount ?? this.subscriberCount,
       publisher: publisher as Publisher? ?? this.publisher,
       verses: verses ?? this.verses,
     );
@@ -66,8 +74,10 @@ class Collection extends Equatable {
         website,
         image,
         created,
+        modified,
         size,
         downloads,
+        subscriberCount,
         publisher,
         verses,
       ];
@@ -75,7 +85,7 @@ class Collection extends Equatable {
   @override
   String toString() {
     return 'Collection { id: $id, label: $label, name: $name, description: ${description.length < 10 ? description : description.substring(0, 10)}, '
-        'website: $website, image: $image, created: $created, size: $size, '
+        'website: $website, image: $image, created: $created, modified: $modified, size: $size, '
         'downloads: $downloads, publisher: $publisher, verses: ${verses.length} }';
   }
 
@@ -90,8 +100,10 @@ class Collection extends Equatable {
       created: json['created'] != null
           ? LocalDate.parse(json['created'] as String)
           : LocalDate(2010, 3, 24),
+      modified: json['modified'] as int,
       size: json['size'] as int?,
       downloads: json['downloads'] as int?,
+      subscriberCount: json['subscriber_count'] as int? ?? 0,
       publisher: Publisher.fromJson(json['publisher'] as Map<String, dynamic>),
       verses: versesFromJson(json['verses']),
     );

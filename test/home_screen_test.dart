@@ -46,6 +46,7 @@ class MockAccountsRepository extends Mock implements AccountsRepository {}
 class MockReplicationBloc extends Mock implements ReplicationBloc {}
 class MockConnectivityCubit extends Mock implements ConnectivityCubit {}
 class MockPlaybackService extends Mock implements PlaybackService {}
+class MockSubscriptionUpdatesBloc extends Mock implements SubscriptionUpdatesBloc {}
 
 // MARK: - Fakes for fallback values
 class LocaleFake extends Fake implements Locale {}
@@ -102,6 +103,7 @@ class HomeScreenTestHelper {
   late MockScoresBloc scoresBloc;
   late MockTtsService ttsService;
   late MockTtsHandler ttsHandler;
+  late MockSubscriptionUpdatesBloc subscriptionUpdatesBloc;
   late BehaviorSubject<PlaybackState> playback;
 
   void createFreshInstances() {
@@ -126,6 +128,7 @@ class HomeScreenTestHelper {
     scoresBloc = MockScoresBloc();
     ttsService = MockTtsService();
     ttsHandler = MockTtsHandler();
+    subscriptionUpdatesBloc = MockSubscriptionUpdatesBloc();
     playback = BehaviorSubject<PlaybackState>();
   }
 
@@ -220,6 +223,10 @@ class HomeScreenTestHelper {
     when(() => ttsService.stop()).thenAnswer((_) async {});
     when(() => ttsHandler.playbackState).thenAnswer((_) => playback);
     when(() => ttsHandler.mediaProcessing).thenAnswer((_) => NeverStream());
+
+    // SubscriptionUpdatesBloc
+    when(() => subscriptionUpdatesBloc.stream).thenAnswer((_) => NeverStream());
+    when(() => subscriptionUpdatesBloc.state).thenReturn(const SubscriptionUpdatesInitial());
   }
 
   void _setupOrderedVersesBlocs() {
@@ -279,6 +286,7 @@ class HomeScreenTestHelper {
     I.registerSingleton<AuthBloc>(authBloc);
     I.registerSingleton<TtsService>(ttsService);
     I.registerSingleton<TtsHandler>(ttsHandler);
+    I.registerSingleton<SubscriptionUpdatesBloc>(subscriptionUpdatesBloc);
     I.registerSingleton<ScoreService>(ScoreService());
     I.registerSingleton<ZoomCubit>(ZoomCubit());
     I.registerSingleton<DateService>(DateService());
@@ -308,6 +316,7 @@ class HomeScreenTestHelper {
         BlocProvider<SelectionBloc>.value(value: I<SelectionBloc>()),
         BlocProvider<TranscriptionCubit>.value(value: I<TranscriptionCubit>()),
         BlocProvider<ScoresBloc>.value(value: I<ScoresBloc>()),
+        BlocProvider<SubscriptionUpdatesBloc>.value(value: I<SubscriptionUpdatesBloc>()),
       ],
       child: MediaQuery(
         data: const MediaQueryData(),
