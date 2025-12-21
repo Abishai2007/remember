@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:app_core/app_core.dart';
 import 'package:bloc_test/bloc_test.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/blocs.dart';
@@ -693,9 +694,8 @@ void main() {
   });
 
   group('SubscriptionUpdatesBloc - Wait for Tags Load', () {
-    blocTest<SubscriptionUpdatesBloc, SubscriptionUpdatesState>(
-      'waits for tags to load before checking subscriptions',
-      build: () {
+    test('waits for tags to load before checking subscriptions', () {
+      fakeAsync((async) {
         // Start with loading state - tags not yet available
         when(() => mockTagsBloc.state).thenReturn(
           EntitiesLoadInProgress<TagEntity>(),
@@ -703,30 +703,31 @@ void main() {
         when(() => mockSubscriptionService.checkAllForUpdates(any()))
             .thenAnswer((_) async => {1: true});
 
-        return SubscriptionUpdatesBloc();
-      },
-      act: (bloc) async {
+        final bloc = SubscriptionUpdatesBloc();
+        final states = <SubscriptionUpdatesState>[];
+        bloc.stream.listen(states.add);
+
         bloc.add(const SubscriptionUpdatesCheck());
-        // Simulate tags loading after 100ms (race condition scenario)
-        await Future.delayed(const Duration(milliseconds: 100));
+        async.elapse(const Duration(milliseconds: 50));
+
+        // Simulate tags loading (race condition scenario)
         tagsStreamController.add(EntitiesLoadSuccess<TagEntity>([
           TagEntity('Subscribed Collection', id: 1, modified: 1000, accountId: 1, originId: 100),
         ]));
-      },
-      wait: const Duration(milliseconds: 300),
-      expect: () => [
-        const SubscriptionUpdatesChecking(),
-        const SubscriptionUpdatesAvailable({1: true}, 1),
-      ],
-      verify: (_) {
-        // Service called only after tags loaded
-        verify(() => mockSubscriptionService.checkAllForUpdates(any())).called(1);
-      },
-    );
+        async.elapse(const Duration(milliseconds: 50));
 
-    blocTest<SubscriptionUpdatesBloc, SubscriptionUpdatesState>(
-      'ReplicationSuccess triggers check that waits for delayed tag loading',
-      build: () {
+        expect(states, [
+          const SubscriptionUpdatesChecking(),
+          const SubscriptionUpdatesAvailable({1: true}, 1),
+        ]);
+        verify(() => mockSubscriptionService.checkAllForUpdates(any())).called(1);
+
+        bloc.close();
+      });
+    });
+
+    test('ReplicationSuccess triggers check that waits for delayed tag loading', () {
+      fakeAsync((async) {
         // This tests the exact bug: ReplicationSuccess fires before tags load
         when(() => mockTagsBloc.state).thenReturn(
           EntitiesLoadInProgress<TagEntity>(),
@@ -734,31 +735,33 @@ void main() {
         when(() => mockSubscriptionService.checkAllForUpdates(any()))
             .thenAnswer((_) async => {1: true});
 
-        return SubscriptionUpdatesBloc();
-      },
-      act: (bloc) async {
+        final bloc = SubscriptionUpdatesBloc();
+        final states = <SubscriptionUpdatesState>[];
+        bloc.stream.listen(states.add);
+
         // ReplicationSuccess fires while tags are still loading
         // (simulates account switch where replication completes before tags)
         replicationStreamController.add(ReplicationSuccess());
-        // Tags load 100ms later
-        await Future.delayed(const Duration(milliseconds: 100));
+        async.elapse(const Duration(milliseconds: 50));
+
+        // Tags load after replication completes
         tagsStreamController.add(EntitiesLoadSuccess<TagEntity>([
           TagEntity('Subscribed Collection', id: 1, modified: 1000, accountId: 1, originId: 100),
         ]));
-      },
-      wait: const Duration(milliseconds: 300),
-      expect: () => [
-        const SubscriptionUpdatesChecking(),
-        const SubscriptionUpdatesAvailable({1: true}, 1),
-      ],
-      verify: (_) {
-        verify(() => mockSubscriptionService.checkAllForUpdates(any())).called(1);
-      },
-    );
+        async.elapse(const Duration(milliseconds: 50));
 
-    blocTest<SubscriptionUpdatesBloc, SubscriptionUpdatesState>(
-      'emits None and skips check when tags do not load within timeout',
-      build: () {
+        expect(states, [
+          const SubscriptionUpdatesChecking(),
+          const SubscriptionUpdatesAvailable({1: true}, 1),
+        ]);
+        verify(() => mockSubscriptionService.checkAllForUpdates(any())).called(1);
+
+        bloc.close();
+      });
+    });
+
+    test('emits None and skips check when tags do not load within timeout', () {
+      fakeAsync((async) {
         when(() => mockTagsBloc.state).thenReturn(
           EntitiesLoadInProgress<TagEntity>(),
         );
@@ -766,20 +769,19 @@ void main() {
         final bloc = SubscriptionUpdatesBloc();
         // Use short timeout for testing (instead of 10 seconds)
         bloc.tagsLoadTimeout = const Duration(milliseconds: 100);
-        return bloc;
-      },
-      act: (bloc) async {
+
+        final states = <SubscriptionUpdatesState>[];
+        bloc.stream.listen(states.add);
+
         bloc.add(const SubscriptionUpdatesCheck());
-        // Do not emit any tags - let timeout occur
-      },
-      wait: const Duration(milliseconds: 200),
-      expect: () => [
-        const SubscriptionUpdatesNone(),
-      ],
-      verify: (_) {
-        // Service never called because timeout occurred
+        // Advance past the timeout without emitting tags
+        async.elapse(const Duration(milliseconds: 150));
+
+        expect(states, [const SubscriptionUpdatesNone()]);
         verifyNever(() => mockSubscriptionService.checkAllForUpdates(any()));
-      },
-    );
+
+        bloc.close();
+      });
+    });
   });
 }
