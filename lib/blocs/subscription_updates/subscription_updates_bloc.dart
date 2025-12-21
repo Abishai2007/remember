@@ -65,6 +65,30 @@ class SubscriptionUpdatesBloc
     }
   }
 
+  /// Waits for TagsBloc to reach EntitiesLoadSuccess state.
+  ///
+  /// Returns immediately if already loaded, otherwise waits up to 10 seconds.
+  /// Returns null if timeout is reached without tags loading.
+  Future<EntitiesLoadSuccess<TagEntity>?> _waitForTagsLoad() async {
+    final currentState = I<TagsBloc>().state;
+    if (currentState is EntitiesLoadSuccess<TagEntity>) {
+      return currentState;
+    }
+
+    _log.fine('Tags not loaded yet, waiting...');
+    try {
+      final loadedState = await I<TagsBloc>()
+          .stream
+          .where((state) => state is EntitiesLoadSuccess<TagEntity>)
+          .first
+          .timeout(const Duration(seconds: 10));
+      return loadedState as EntitiesLoadSuccess<TagEntity>;
+    } on TimeoutException {
+      _log.warning('Timeout waiting for tags to load');
+      return null;
+    }
+  }
+
   Future<void> _onCheck(
     SubscriptionUpdatesCheck event,
     Emitter<SubscriptionUpdatesState> emit,
@@ -76,9 +100,10 @@ class SubscriptionUpdatesBloc
       return;
     }
 
-    // Get subscriptions from TagsBloc
-    final tagsState = I<TagsBloc>().state;
-    if (tagsState is! EntitiesLoadSuccess<TagEntity>) {
+    // Get subscriptions from TagsBloc, waiting if not yet loaded
+    final tagsState = await _waitForTagsLoad();
+    if (tagsState == null) {
+      _log.fine('Tags not loaded within timeout, skipping check');
       emit(const SubscriptionUpdatesNone());
       return;
     }
