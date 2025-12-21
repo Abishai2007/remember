@@ -767,15 +767,12 @@ void main() {
         );
 
         final bloc = SubscriptionUpdatesBloc();
-        // Use short timeout for testing (instead of 10 seconds)
-        bloc.tagsLoadTimeout = const Duration(milliseconds: 100);
-
         final states = <SubscriptionUpdatesState>[];
         bloc.stream.listen(states.add);
 
         bloc.add(const SubscriptionUpdatesCheck());
-        // Advance past the timeout without emitting tags
-        async.elapse(const Duration(milliseconds: 150));
+        // Advance past the 10 second timeout without emitting tags
+        async.elapse(const Duration(seconds: 11));
 
         expect(states, [const SubscriptionUpdatesNone()]);
         verifyNever(() => mockSubscriptionService.checkAllForUpdates(any()));

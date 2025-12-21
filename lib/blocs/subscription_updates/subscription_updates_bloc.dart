@@ -31,13 +31,9 @@ class SubscriptionUpdatesBloc
   static final _log = Logger('SubscriptionUpdatesBloc');
   DateTime? _lastCheckTime;
   static const _checkCooldown = Duration(minutes: 1);
-  static const _defaultTagsLoadTimeout = Duration(seconds: 10);
+  static const _tagsLoadTimeout = Duration(seconds: 10);
   late final StreamSubscription<EntitiesState<TagEntity>> _tagsSubscription;
   StreamSubscription<ReplicationState>? _replicationSubscription;
-
-  /// Timeout for waiting for tags to load. Can be overridden for testing.
-  @visibleForTesting
-  Duration tagsLoadTimeout = _defaultTagsLoadTimeout;
 
   SubscriptionUpdatesBloc() : super(const SubscriptionUpdatesInitial()) {
     on<SubscriptionUpdatesCheck>(_onCheck);
@@ -86,7 +82,7 @@ class SubscriptionUpdatesBloc
       final loadedState = await tagsBloc.stream
           .where((state) => state is EntitiesLoadSuccess<TagEntity>)
           .first
-          .timeout(tagsLoadTimeout);
+          .timeout(_tagsLoadTimeout);
       return loadedState as EntitiesLoadSuccess<TagEntity>;
     } on TimeoutException {
       _log.warning('Timeout waiting for tags to load');
