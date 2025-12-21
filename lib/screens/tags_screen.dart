@@ -411,7 +411,7 @@ class _TagsScreenState extends State<TagsScreen> {
 
     if (confirmed == true) {
       try {
-        await I<SubscriptionService>().unsubscribe(tag.id, keepVerses: true);
+        await I<SubscriptionService>().unsubscribe(tag.id);
       } on MessageException catch (e) {
         if (mounted) {
           I<MessageService>().warn(e.messages['messages']!.join('\n'));

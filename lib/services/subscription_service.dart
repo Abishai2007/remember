@@ -391,13 +391,11 @@ class SubscriptionService {
     return results;
   }
 
-  /// Unsubscribes from a collection.
+  /// Unsubscribes from a collection by removing origin FKs.
   ///
-  /// If keepVerses is true, removes origin FKs but keeps the verses.
-  /// If keepVerses is false, soft-deletes the tag and all verses.
-  ///
-  /// Throws [Exception] if the tag is not a subscription.
-  Future<void> unsubscribe(int tagId, {bool keepVerses = true}) async {
+  /// Keeps the tag and verses but removes the subscription link.
+  /// Throws [MessageException] if the tag is not a subscription.
+  Future<void> unsubscribe(int tagId) async {
     await _waitForTagsLoad();
 
     final tag = _getTag(tagId);
@@ -412,53 +410,23 @@ class SubscriptionService {
       });
     }
 
-    if (keepVerses) {
-      // Remove origin FKs from tag and verses
-      final updatedTag = tag.copyWith(
-        nullValues: ['originId', 'originRefreshed'],
-      );
-      _tagsBloc.add(EntitiesUpdated<TagEntity>([updatedTag]));
+    // Remove origin FKs from tag and verses
+    final updatedTag = tag.copyWith(
+      nullValues: ['originId', 'originRefreshed'],
+    );
+    _tagsBloc.add(EntitiesUpdated<TagEntity>([updatedTag]));
 
-      // Update verses to remove origin FKs
-      final allVerses = _getVersesForTag(tagId, tag.accountId!);
-      final updatedVerses = allVerses
-          .where((v) => v.originId != null)
-          .map((v) => v.copyWith(nullValues: ['originId', 'originRefreshed']))
-          .toList();
+    // Update verses to remove origin FKs
+    final allVerses = _getVersesForTag(tagId, tag.accountId!);
+    final updatedVerses = allVerses
+        .where((v) => v.originId != null)
+        .map((v) => v.copyWith(nullValues: ['originId', 'originRefreshed']))
+        .toList();
 
-      if (updatedVerses.isNotEmpty) {
-        _versesBloc.add(EntitiesUpdated<VerseEntity>(updatedVerses));
-      }
-
-      // Add undo action (store original verses with originId before update)
-      final originalVerses =
-          allVerses.where((v) => v.originId != null).toList();
-      _undoBloc.add(UndoAdded([
-        Undo(EntityAction.update, <TagEntity>[tag]),
-        if (originalVerses.isNotEmpty)
-          Undo(EntityAction.update, originalVerses),
-      ]));
-    } else {
-      // Soft delete tag and all verses
-      final deletedTag = tag.copyWith(deleted: true);
-      _tagsBloc.add(EntitiesUpdated<TagEntity>([deletedTag]));
-
-      final allVerses = _getVersesForTag(tagId, tag.accountId!);
-      final deletedVerses = allVerses
-          .map((v) => v.copyWith(deleted: true))
-          .toList();
-
-      if (deletedVerses.isNotEmpty) {
-        _versesBloc.add(EntitiesUpdated<VerseEntity>(deletedVerses));
-      }
-
-      // Add undo action (store original non-deleted verses)
-      _undoBloc.add(UndoAdded([
-        Undo(EntityAction.update, <TagEntity>[tag]),
-        if (allVerses.isNotEmpty)
-          Undo(EntityAction.update, allVerses),
-      ]));
+    if (updatedVerses.isNotEmpty) {
+      _versesBloc.add(EntitiesUpdated<VerseEntity>(updatedVerses));
     }
+    // No undo for unsubscribing to prevent subscribe+publish conflict (#631)
   }
 
   /// Gets all subscriptions for the current account.

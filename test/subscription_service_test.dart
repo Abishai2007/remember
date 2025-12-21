@@ -721,13 +721,13 @@ void main() {
               tags: {10: 'Test Collection'}),
         ];
 
-    test('keeps verses when keepVerses = true', () async {
+    test('removes origin FKs from tag and verses', () async {
       final testTag = buildTestTag();
       final testVerses = buildTestVerses();
 
       mockBlocState(tags: [testTag], verses: testVerses);
 
-      await service.unsubscribe(10, keepVerses: true);
+      await service.unsubscribe(10);
 
       verify(() => mockTagsBloc.add(any(
           that: predicate<EntitiesUpdated<TagEntity>>((event) =>
@@ -743,28 +743,6 @@ void main() {
               event.entities[0].originId == null &&
               event.entities[0].originRefreshed == null &&
               !event.entities[0].deleted &&
-              event.persist == true)))).called(1);
-    });
-
-    test('soft-deletes verses when keepVerses = false', () async {
-      final testTag = buildTestTag();
-      final testVerses = buildTestVerses();
-
-      mockBlocState(tags: [testTag], verses: testVerses);
-
-      await service.unsubscribe(10, keepVerses: false);
-
-      verify(() => mockTagsBloc.add(any(
-          that: predicate<EntitiesUpdated<TagEntity>>((event) =>
-              event.entities.length == 1 &&
-              event.entities[0].id == 10 &&
-              event.entities[0].deleted &&
-              event.persist == true)))).called(1);
-      verify(() => mockVersesBloc.add(any(
-          that: predicate<EntitiesUpdated<VerseEntity>>((event) =>
-              event.entities.length == 1 &&
-              event.entities[0].id == 200 &&
-              event.entities[0].deleted &&
               event.persist == true)))).called(1);
     });
   });
