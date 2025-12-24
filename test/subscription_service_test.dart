@@ -7,6 +7,7 @@ import 'package:remem_me/blocs/accounts/accounts_bloc.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/blocs/entities/entities_event.dart';
 import 'package:remem_me/blocs/entities/entities_state.dart';
+import 'package:remem_me/blocs/subscription_updates/subscription_updates_bloc.dart';
 import 'package:remem_me/blocs/tags/tags_bloc.dart';
 import 'package:remem_me/blocs/undo/undo_bloc.dart';
 import 'package:remem_me/blocs/undo/undo_event.dart';
@@ -44,6 +45,9 @@ class MockAccountsBloc extends Mock implements AccountsBloc {}
 
 class MockUndoBloc extends Mock implements UndoBloc {}
 
+class MockSubscriptionUpdatesBloc extends Mock
+    implements SubscriptionUpdatesBloc {}
+
 class MockL10n extends Mock implements L10n {}
 
 void main() {
@@ -60,6 +64,7 @@ void main() {
   late MockVersesBloc mockVersesBloc;
   late MockAccountsBloc mockAccountsBloc;
   late MockUndoBloc mockUndoBloc;
+  late MockSubscriptionUpdatesBloc mockSubscriptionUpdatesBloc;
   late MockL10n mockL10n;
 
   final testAccount = Account.fromEntity(
@@ -92,6 +97,7 @@ void main() {
     ]));
     registerFallbackValue(<Undo>[]);
     registerFallbackValue(UndoAdded(<Undo>[]));
+    registerFallbackValue(const SubscriptionUpdatesClearedForTag(0));
   });
 
   // Helper function to mock BLoC state with test data
@@ -119,6 +125,7 @@ void main() {
     mockVersesBloc = MockVersesBloc();
     mockAccountsBloc = MockAccountsBloc();
     mockUndoBloc = MockUndoBloc();
+    mockSubscriptionUpdatesBloc = MockSubscriptionUpdatesBloc();
     mockL10n = MockL10n();
 
     // Reset and register dependencies
@@ -135,6 +142,7 @@ void main() {
     I.registerSingleton<VersesBloc>(mockVersesBloc);
     I.registerSingleton<AccountsBloc>(mockAccountsBloc);
     I.registerSingleton<UndoBloc>(mockUndoBloc);
+    I.registerSingleton<SubscriptionUpdatesBloc>(mockSubscriptionUpdatesBloc);
     I.registerSingleton<L10n>(mockL10n);
 
     // Setup default mocks
@@ -145,6 +153,7 @@ void main() {
     when(() => mockTagsBloc.add(any())).thenReturn(null);
     when(() => mockVersesBloc.add(any())).thenReturn(null);
     when(() => mockAccountsBloc.add(any())).thenReturn(null);
+    when(() => mockSubscriptionUpdatesBloc.add(any())).thenReturn(null);
     when(() => mockTagsBloc.state)
         .thenReturn(const EntitiesLoadSuccess<TagEntity>([]));
     when(() => mockVersesBloc.state)

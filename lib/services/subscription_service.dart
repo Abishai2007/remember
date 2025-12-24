@@ -4,6 +4,7 @@ import 'package:remem_me/blocs/accounts/accounts_bloc.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/blocs/entities/entities_event.dart';
 import 'package:remem_me/blocs/entities/entities_state.dart';
+import 'package:remem_me/blocs/subscription_updates/subscription_updates_bloc.dart';
 import 'package:remem_me/blocs/tags/tags_bloc.dart';
 import 'package:remem_me/blocs/undo/undo_bloc.dart';
 import 'package:remem_me/blocs/undo/undo_event.dart';
@@ -25,14 +26,16 @@ import 'package:rxdart/rxdart.dart';
 /// - Automatic smart sync with customization preservation
 /// - Batch metadata checking for efficient update detection
 class SubscriptionService {
-  // Lazy initialization to avoid accessing repos before they're registered
-  CollectionService get _collectionService => I<CollectionService>();
+  // Getter for dependencies that get re-registered (on auth change)
   EntitiesRepository<TagEntity> get _tagRepo => I<EntitiesRepository<TagEntity>>();
-  CurrentAccount get _currentAccount => I<CurrentAccount>();
-  TagsBloc get _tagsBloc => I<TagsBloc>();
-  VersesBloc get _versesBloc => I<VersesBloc>();
-  AccountsBloc get _accountsBloc => I<AccountsBloc>();
-  UndoBloc get _undoBloc => I<UndoBloc>();
+  // Late final for cached lazy initialization
+  late final _collectionService = I<CollectionService>();
+  late final _currentAccount = I<CurrentAccount>();
+  late final _tagsBloc = I<TagsBloc>();
+  late final _versesBloc = I<VersesBloc>();
+  late final _accountsBloc = I<AccountsBloc>();
+  late final _undoBloc = I<UndoBloc>();
+  late final _subscriptionUpdatesBloc = I<SubscriptionUpdatesBloc>();
 
   /// Get a specific tag by ID from BLoC state (following TaggedVersesBloc pattern).
   TagEntity? _getTag(int tagId) {
@@ -426,6 +429,9 @@ class SubscriptionService {
     if (updatedVerses.isNotEmpty) {
       _versesBloc.add(EntitiesUpdated<VerseEntity>(updatedVerses));
     }
+
+    // Clear update flag for this tag
+    _subscriptionUpdatesBloc.add(SubscriptionUpdatesClearedForTag(tagId));
     // No undo for unsubscribing to prevent subscribe+publish conflict (#631)
   }
 

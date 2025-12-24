@@ -17,11 +17,18 @@ class AccountsRepositoryRpl extends EntitiesRepositoryRpl<AccountEntity>
   @override
   Future<AccountEntity> update(AccountEntity entity) async {
     final prev = await hiveRepo.read(entity.id);
-    if (prev?.name == entity.name) {
-      return (await super.updateList([entity])).first; // RETURN
+    // Invariant: entity should exist when updating. Defensive fallback below.
+    assert(prev != null, 'update() called for non-existent entity ${entity.id}');
+    if (prev == null || prev.name != entity.name) {
+      // Name change or new: HTTP first (validate uniqueness), then Hive.
+      // Uses single-entity endpoint; bulk endpoint returns List error format
+      // which AuthService.parseMessages doesn't handle.
+      entity = stamp(entity);
+      entity = await httpRepo.update(entity);
+      return hiveRepo.update(entity);
     }
-    entity = await httpRepo.update(entity);
-    return hiveRepo.update(entity);
+    // No name change: base class (Hive first + queued HTTP)
+    return (await super.updateList([entity])).first;
   }
 
   @override
@@ -30,11 +37,6 @@ class AccountsRepositoryRpl extends EntitiesRepositoryRpl<AccountEntity>
     return hiveRepo.createList(entities);
   }
 
-  @override
-  Future<List<AccountEntity>> updateList(List<AccountEntity> entities,
-      {bool isAlreadyStamped = false}) async {
-    entities =
-        await httpRepo.updateList(entities, isAlreadyStamped: isAlreadyStamped);
-    return hiveRepo.updateList(entities);
-  }
+  // Note: updateList() uses base class (offline-first). Name changes go through
+  // update() which validates uniqueness via single-entity HTTP endpoint.
 }
