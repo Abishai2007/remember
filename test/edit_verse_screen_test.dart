@@ -1,0 +1,149 @@
+import 'package:app_core/app_core.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce_flutter/hive_flutter.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:remem_me/models/models.dart';
+import 'package:remem_me/screens/edit_verse_screen.dart';
+import 'package:remem_me/services/bible_service.dart';
+import 'package:repository/repository.dart';
+
+class MockSettings extends Mock implements Settings {
+  @override
+  int get deviceId => 1;
+}
+
+class MockL10n extends Mock implements L10n {
+  @override
+  String t8(String key, [List<String>? args]) => key;
+}
+
+class MockBibleService extends Mock implements BibleService {}
+
+class MockBox extends Mock implements Box<String> {}
+
+void main() {
+  late MockSettings mockSettings;
+  late MockL10n mockL10n;
+  late MockBibleService mockBibleService;
+  late MockBox mockBox;
+
+  setUpAll(() {
+    registerFallbackValue(const Locale('en'));
+  });
+
+  setUp(() {
+    mockBox = MockBox();
+
+    mockSettings = MockSettings();
+    when(() => mockSettings.getBool(any())).thenReturn(true);
+    when(() => mockSettings.listenable(keys: any(named: 'keys')))
+        .thenReturn(ValueNotifier(mockBox));
+    I.registerSingleton<Settings>(mockSettings);
+
+    mockL10n = MockL10n();
+    I.registerSingleton<L10n>(mockL10n);
+
+    mockBibleService = MockBibleService();
+    when(() => mockBibleService.init(any(), checksApi: any(named: 'checksApi')))
+        .thenAnswer((_) async {});
+    when(() => mockBibleService.query(any(), any(), any()))
+        .thenAnswer((_) async => null);
+    I.registerSingleton<BibleService>(mockBibleService);
+
+    I.registerSingleton<TextFocus>(TextFocus());
+  });
+
+  tearDown(() {
+    I.reset();
+  });
+
+  Widget createTestWidget({
+    Verse? verse,
+    String? defaultSource,
+  }) {
+    final account = Account.fromEntity(
+      AccountEntity(
+        'Test Account',
+        id: 1,
+        modified: 1000,
+        language: const Locale('en'),
+        defaultSource: defaultSource,
+      ),
+    );
+    return MaterialApp(
+      home: EditVerseScreen(
+        onSave: (context, entity) async {},
+        account: account,
+        verse: verse,
+      ),
+    );
+  }
+
+  group('EditVerseScreen - Source Field Initialization', () {
+    testWidgets('preserves null source when editing existing verse',
+        (tester) async {
+      // Existing verse with null source
+      final existingVerse = Verse(
+        'John 3:16',
+        'For God so loved the world...',
+        id: 1,
+        modified: 1000,
+        accountId: 1,
+        source: null, // Explicitly null
+      );
+
+      await tester.pumpWidget(createTestWidget(
+        verse: existingVerse,
+        defaultSource: 'ESV', // Account has default source
+      ));
+      await tester.pumpAndSettle();
+
+      // Find all TextFormFields and check their values
+      final textFormFields = find.byType(TextFormField);
+      expect(textFormFields, findsWidgets);
+
+      // The source field should be empty, not 'ESV'
+      final textFields = tester.widgetList<TextFormField>(textFormFields);
+
+      // Look for a field that might have 'ESV' - it should NOT have it
+      bool foundEsvInField = false;
+      for (final field in textFields) {
+        if (field.initialValue == 'ESV') {
+          foundEsvInField = true;
+          break;
+        }
+      }
+
+      expect(foundEsvInField, isFalse,
+          reason: 'Source field should be empty when editing verse with null source');
+    });
+
+    testWidgets('applies default source when creating new verse',
+        (tester) async {
+      await tester.pumpWidget(createTestWidget(
+        verse: null, // Creating new verse
+        defaultSource: 'ESV',
+      ));
+      await tester.pumpAndSettle();
+
+      // Find all TextFormFields
+      final textFormFields = find.byType(TextFormField);
+      expect(textFormFields, findsWidgets);
+
+      // Look for a field with 'ESV' value - should exist for new verse
+      final textFields = tester.widgetList<TextFormField>(textFormFields);
+
+      bool foundEsvInField = false;
+      for (final field in textFields) {
+        if (field.initialValue == 'ESV') {
+          foundEsvInField = true;
+          break;
+        }
+      }
+
+      expect(foundEsvInField, isTrue,
+          reason: 'Source field should have default source when creating new verse');
+    });
+  });
+}
