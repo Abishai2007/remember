@@ -4,6 +4,7 @@ import 'package:remem_me/blocs/accounts/accounts_bloc.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/blocs/entities/entities_event.dart';
 import 'package:remem_me/blocs/entities/entities_state.dart';
+import 'package:remem_me/blocs/subscription_updates/subscription_updates_bloc.dart';
 import 'package:remem_me/blocs/tags/tags_bloc.dart';
 import 'package:remem_me/blocs/undo/undo_bloc.dart';
 import 'package:remem_me/blocs/undo/undo_event.dart';
@@ -426,6 +427,9 @@ class SubscriptionService {
     if (updatedVerses.isNotEmpty) {
       _versesBloc.add(EntitiesUpdated<VerseEntity>(updatedVerses));
     }
+
+    // Clear update flag for this tag
+    I<SubscriptionUpdatesBloc>().add(SubscriptionUpdatesClearedForTag(tagId));
     // No undo for unsubscribing to prevent subscribe+publish conflict (#631)
   }
 

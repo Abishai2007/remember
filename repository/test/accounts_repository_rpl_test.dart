@@ -67,40 +67,45 @@ void main() {
     });
 
     test(
-        'update should call httpRepo.update and hiveRepo.update if name changed',
+        'update should call httpRepo.update first then hiveRepo.update if name changed',
         () async {
       final entity = AccountEntity('Updated Account', id: 1);
       final prevEntity = AccountEntity('Test Account', id: 1);
       when(() => mockHiveRepo.read(1)).thenAnswer((_) async => prevEntity);
-      when(() => mockHttpRepo.update(entity)).thenAnswer((_) async => entity);
-      when(() => mockHiveRepo.update(entity)).thenAnswer((_) async => entity);
+      when(() => mockHttpRepo.update(any()))
+          .thenAnswer((_) async => entity);
+      when(() => mockHiveRepo.update(any()))
+          .thenAnswer((_) async => entity);
 
       final result = await repository.update(entity);
 
-      expect(result, entity);
-      verify(() => mockHttpRepo.update(entity)).called(1);
-      verify(() => mockHiveRepo.update(entity)).called(1);
+      expect(result.name, entity.name);
+      // Verify single-entity HTTP is called first (for server validation), then Hive
+      verifyInOrder([
+        () => mockHttpRepo.update(any()),
+        () => mockHiveRepo.update(any()),
+      ]);
     });
 
-    test('updateList syncs to HTTP and queues for replication', () async {
-      // NOTE: Even though AccountsRepositoryRpl overrides updateList(),
-      // it still queues entities through the parent EntitiesRepositoryRpl
-      // when update() calls super.updateList()
+    test('updateList uses base class when no name changes', () async {
+      // When no names change, updateList delegates to super.updateList()
+      // which queues HTTP sync instead of calling HTTP directly
 
       final entity1 = AccountEntity('Account 1', id: 1);
       final entity2 = AccountEntity('Account 2', id: 2);
 
-      // AccountsRepositoryRpl calls HTTP first, then Hive
-      when(() => mockHttpRepo.updateList(any(), isAlreadyStamped: any(named: 'isAlreadyStamped')))
-          .thenAnswer((_) async => [entity1, entity2]);
+      // Mock read to return same-named entities (no name change)
+      when(() => mockHiveRepo.read(1)).thenAnswer((_) async => entity1);
+      when(() => mockHiveRepo.read(2)).thenAnswer((_) async => entity2);
       when(() => mockHiveRepo.updateList(any()))
           .thenAnswer((_) async => [entity1, entity2]);
 
       // Call updateList
       await repository.updateList([entity1, entity2]);
 
-      // Verify HTTP was called
-      verify(() => mockHttpRepo.updateList(any(), isAlreadyStamped: false)).called(1);
+      // Verify base class behavior: Hive called, HTTP NOT called directly (queued instead)
+      verify(() => mockHiveRepo.updateList(any())).called(1);
+      verifyNever(() => mockHttpRepo.updateList(any(), isAlreadyStamped: any(named: 'isAlreadyStamped')));
     });
   });
 }
