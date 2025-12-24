@@ -278,7 +278,7 @@ class EditVerseScreenState
                   l10nKey: 'Verse.source',
                   initialValue: widget.shared?.source ??
                       widget.entity?.source ??
-                      (widget.shared?.passage == null
+                      (widget.entity == null && widget.shared?.passage == null
                           ? widget.account.defaultSource ??
                               BIBLE_DEFAULTS[
                                   widget.account.language.languageCode]?.bibleDefault
