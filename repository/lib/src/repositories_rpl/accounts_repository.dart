@@ -35,26 +35,6 @@ class AccountsRepositoryRpl extends EntitiesRepositoryRpl<AccountEntity>
     return hiveRepo.createList(entities);
   }
 
-  @override
-  Future<List<AccountEntity>> updateList(List<AccountEntity> entities,
-      {bool isAlreadyStamped = false}) async {
-    // WARNING: If bulk updates with name changes are needed in the future,
-    // AuthService.parseMessages must be updated to handle List error format
-    // from the bulk endpoint (currently only handles Map format).
-
-    // Check if any entity has a name change or is new (not in Hive)
-    for (final entity in entities) {
-      final prev = await hiveRepo.read(entity.id);
-      if (prev == null || prev.name != entity.name) {
-        // Name change or new entity: HTTP first (validate uniqueness), then Hive
-        entities = stampAll(entities);
-        await httpRepo.updateList(entities, isAlreadyStamped: true);
-        entities = await hiveRepo.updateList(entities);
-        return entities;
-      }
-    }
-
-    // No name changes: use base class (Hive first + queued HTTP)
-    return super.updateList(entities);
-  }
+  // Note: updateList() uses base class (offline-first). Name changes go through
+  // update() which validates uniqueness via single-entity HTTP endpoint.
 }

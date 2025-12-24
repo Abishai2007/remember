@@ -87,20 +87,15 @@ void main() {
       ]);
     });
 
-    test('updateList uses base class when no name changes', () async {
-      // When no names change, updateList delegates to super.updateList()
-      // which queues HTTP sync instead of calling HTTP directly
+    test('updateList uses base class (offline-first)', () async {
+      // updateList delegates to base class which does Hive first, HTTP queued
 
       final entity1 = AccountEntity('Account 1', id: 1);
       final entity2 = AccountEntity('Account 2', id: 2);
 
-      // Mock read to return same-named entities (no name change)
-      when(() => mockHiveRepo.read(1)).thenAnswer((_) async => entity1);
-      when(() => mockHiveRepo.read(2)).thenAnswer((_) async => entity2);
       when(() => mockHiveRepo.updateList(any()))
           .thenAnswer((_) async => [entity1, entity2]);
 
-      // Call updateList
       await repository.updateList([entity1, entity2]);
 
       // Verify base class behavior: Hive called, HTTP NOT called directly (queued instead)
