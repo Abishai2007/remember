@@ -17,6 +17,8 @@ class AccountsRepositoryRpl extends EntitiesRepositoryRpl<AccountEntity>
   @override
   Future<AccountEntity> update(AccountEntity entity) async {
     final prev = await hiveRepo.read(entity.id);
+    // Invariant: entity should exist when updating. Defensive fallback below.
+    assert(prev != null, 'update() called for non-existent entity ${entity.id}');
     if (prev == null || prev.name != entity.name) {
       // Name change or new: HTTP first (validate uniqueness), then Hive.
       // Uses single-entity endpoint; bulk endpoint returns List error format
