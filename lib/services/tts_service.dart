@@ -153,9 +153,9 @@ class TtsService {
     ttsInstance.setErrorHandler((e) {
       _log.warning('TtsService error: $e');
       I<TranscriptionCubit>().clear(TranscriptionMode.caption);
-      if(e == 'interrupted' || e == 'cancelled') {
-        // Web platform fires 'interrupted' or 'cancelled' instead of cancel event
-        // Safari fires 'cancelled' on synth.cancel(), treat it like a cancel
+      if(e == 'interrupted' || e == 'canceled') {
+        // Web platform fires 'interrupted' or 'canceled' instead of cancel event
+        // Safari fires 'canceled' on synth.cancel(), treat it like a cancel
         _notify(cancelHandlers);
       } else if (kIsWeb && e == 'synthesis-failed') {
         // Web platform: synthesis-failed often means voice data not downloaded
@@ -178,7 +178,11 @@ class TtsService {
     await _configureEngine();
     
     // Set speech completion behavior
-    await (await tts).awaitSpeakCompletion(true);
+    // On web (especially iOS Safari), awaitSpeakCompletion causes hang because
+    // Safari doesn't fire onEnd event on first speak. Completion still works via callbacks.
+    if (!kIsWeb) {
+      await (await tts).awaitSpeakCompletion(true);
+    }
     
     // Load available voices
     await _loadAvailableVoices();
