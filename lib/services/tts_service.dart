@@ -153,9 +153,9 @@ class TtsService {
     ttsInstance.setErrorHandler((e) {
       _log.warning('TtsService error: $e');
       I<TranscriptionCubit>().clear(TranscriptionMode.caption);
-      if(e == 'interrupted') {
-        // Web platform fires 'interrupted' instead of cancel event
-        // Treat it like a cancel to match mobile behavior
+      if(e == 'interrupted' || e == 'cancelled') {
+        // Web platform fires 'interrupted' or 'cancelled' instead of cancel event
+        // Safari fires 'cancelled' on synth.cancel(), treat it like a cancel
         _notify(cancelHandlers);
       } else if (kIsWeb && e == 'synthesis-failed') {
         // Web platform: synthesis-failed often means voice data not downloaded

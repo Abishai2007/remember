@@ -87,6 +87,7 @@ class PhotosService {
     final uri =
         await uriFromAddress(Settings.IMAGE_SERVER, '/unsplash/search/photos', {
       'query': search,
+      'content_filter': 'high',
       'per_page': _batchSize.toString(),
       // todo: allow zh-TW
       // see https://unsplash.com/documentation#supported-languages
