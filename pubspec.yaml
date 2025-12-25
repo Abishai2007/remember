@@ -19,7 +19,7 @@ dependencies:
   flutter_tts:
     git:
       url: https://github.com/pschaffl/flutter_tts.git
-      ref: master
+      ref: bda87ec  # pinned to debug commit - change back to master after debugging
 #  flutter_tts:
 #    path: ../flutter_tts
   cached_network_image: ^3.1.0
