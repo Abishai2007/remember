@@ -1,3 +1,20 @@
+# Prevent caching of entry points - forces browser to check for updates
+<FilesMatch "^(index\.html|flutter_bootstrap\.js|flutter_service_worker\.js|manifest\.json|version\.json)$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+</FilesMatch>
+
+# Long-term cache for hashed assets (Flutter adds hashes to filenames)
+<FilesMatch "\.(js|wasm)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+</FilesMatch>
+
+# Assets can be cached but revalidate weekly
+<FilesMatch "\.(png|jpg|jpeg|gif|svg|woff2?|ttf|ico)$">
+    Header set Cache-Control "public, max-age=604800"
+</FilesMatch>
+
 RewriteEngine On
 RewriteBase /
 RewriteRule ^index\.html$ - [L]
