@@ -55,7 +55,7 @@ class CollectionDetailPath extends CollectionsPath implements ChildPath {
   String get segment => id.toString();
 
   @override
-  String toString() => '${parent.toString()}/$segment';
+  String toString() => '/${CollectionsPath.name}/$segment';
 }
 
 class CollectionMetricsPath extends CollectionDetailPath {
