@@ -171,6 +171,61 @@ void main() {
     });
   });
 
+  group('VerseUtil Dutch books', () {
+    late Map<String, Book> books;
+
+    setUpAll(() async {
+      books = await BookService().loadBooks(const Locale('nl'), Canon.protestant);
+    });
+
+    test('Dutch NBG51 abbreviations with chapter should be ranked', () async {
+      expect(VerseUtil.rank("1 Kor. 10", books), 61010000);
+      expect(VerseUtil.rank("2 Kor. 5", books), 62005000);
+      expect(VerseUtil.rank("Recht. 5", books), 7005000);
+      expect(VerseUtil.rank("Marc. 1", books), 56001000);
+      expect(VerseUtil.rank("Luc. 2", books), 57002000);
+      expect(VerseUtil.rank("Ezech. 37", books), 26037000);
+      expect(VerseUtil.rank("Klaagl. 3", books), 25003000);
+      expect(VerseUtil.rank("Hebr. 11", books), 73011000);
+      expect(VerseUtil.rank("1 Tes. 5", books), 67005000);
+      expect(VerseUtil.rank("Filip. 4", books), 65004000);
+      expect(VerseUtil.rank("Hoogl. 2", books), 22002000);
+    });
+
+    test('Dutch NBG51 abbreviations with chapter and verse should be ranked', () async {
+      expect(VerseUtil.rank("1 Kor. 10:10", books), 61010010);
+      expect(VerseUtil.rank("2 Kor. 5:17", books), 62005017);
+      expect(VerseUtil.rank("Recht. 5:3", books), 7005003);
+      expect(VerseUtil.rank("Marc. 1:1", books), 56001001);
+      expect(VerseUtil.rank("Luc. 2:10", books), 57002010);
+      expect(VerseUtil.rank("Ezech. 37:1", books), 26037001);
+      expect(VerseUtil.rank("Klaagl. 3:22", books), 25003022);
+      expect(VerseUtil.rank("Hebr. 11:1", books), 73011001);
+      expect(VerseUtil.rank("1 Tes. 5:16", books), 67005016);
+      expect(VerseUtil.rank("Filip. 4:13", books), 65004013);
+      expect(VerseUtil.rank("Filem. 1:1", books), 72001001);
+    });
+
+    test('Dutch short forms should be ranked', () async {
+      expect(VerseUtil.rank("Gn 1:1", books), 1001001);
+      expect(VerseUtil.rank("Mk 1:1", books), 56001001);
+      expect(VerseUtil.rank("Lk 1:1", books), 57001001);
+    });
+
+    test('Dutch period format for numbered books should be ranked', () async {
+      expect(VerseUtil.rank("1. Kor 1:1", books), 61001001);
+      expect(VerseUtil.rank("2. Sam 1:1", books), 10001001);
+      expect(VerseUtil.rank("1. Joh 1:1", books), 77001001);
+    });
+
+    test('Dutch full book names should be ranked', () async {
+      expect(VerseUtil.rank("Genesis 1:1", books), 1001001);
+      expect(VerseUtil.rank("Openbaring 21:1", books), 81021001);
+      expect(VerseUtil.rank("Handelingen 2:38", books), 59002038);
+      expect(VerseUtil.rank("1 Korinthiërs 13:4", books), 61013004);
+    });
+  });
+
   group('VerseUtil verse subdivisions', () {
     late Map<String, Book> testBooks;
     late Map<String, Book> chineseBooks;
