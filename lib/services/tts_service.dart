@@ -207,7 +207,7 @@ class TtsService {
               .toList();
           final totalCount = validVoices.length;
 
-          _log.info('Voice filter ENABLED for testing - build Dec 26 v5');
+          _log.info('[TTS_SVC] Voice filter ENABLED - build Dec 26 v6 (debug logging)');
           _voices = validVoices
               // Filter out uninstalled voices on Android (prevents error -7)
               .where((item) {
@@ -229,11 +229,10 @@ class TtsService {
               .toList();
 
           final filteredCount = totalCount - _voices.length;
-          if (filteredCount > 0) {
-            _log.fine('Loaded ${_voices.length} voices ($filteredCount uninstalled voices filtered out)');
-          } else {
-            _log.fine('Loaded ${_voices.length} voices');
-          }
+          _log.info('[TTS_SVC] _loadAvailableVoices: loaded ${_voices.length} voices (filtered $filteredCount uninstalled)');
+          // Log first few German voices for debugging
+          final germanVoices = _voices.where((v) => v.idiom.startsWith('de')).take(5).toList();
+          _log.info('[TTS_SVC] _loadAvailableVoices: German voices sample: ${germanVoices.map((v) => '${v.name}/${v.idiom}').join(', ')}');
         }
       } catch (e) {
         _log.warning('Failed to update voices: $e');
@@ -313,6 +312,7 @@ class TtsService {
 
   Future<void> speakText(String key, String text, Locale locale,
       {bool isResumed = false, Voice? voice}) async {
+    _log.info('[TTS_SVC] speakText called: locale=$locale, voice=${voice?.name}, text=${text.substring(0, text.length > 30 ? 30 : text.length)}...');
     await _ensureBasicInit();
 
     // If switching contexts, notify the previous context to interrupt itself
@@ -402,46 +402,60 @@ class TtsService {
 
   /// Set a specific voice (used for voice preview and selection)
   Future<void> setVoice(Voice voice) async {
+    _log.info('[TTS_SVC] setVoice called: name=${voice.name}, idiom=${voice.idiom}, identifier=${voice.identifier}');
     if (!_basicInitComplete) {
-      _log.warning('setVoice called but TTS not initialized. Voice update skipped.');
+      _log.warning('[TTS_SVC] setVoice: TTS not initialized. Voice update skipped.');
       return;
     }
 
     try {
       final ttsInstance = await tts;
+      _log.info('[TTS_SVC] setVoice: calling ttsInstance.setVoice({name: ${voice.name}, locale: ${voice.idiom}})');
       await ttsInstance.setVoice({'name': voice.name, 'locale': voice.idiom});
+      _log.info('[TTS_SVC] setVoice: SUCCESS');
     } catch (e) {
-      _log.warning('Failed to set voice: $e');
+      _log.warning('[TTS_SVC] setVoice: FAILED - $e');
     }
   }
 
   Future<void> _updateVoice(Locale locale) async {
+    _log.info('[TTS_SVC] _updateVoice called: locale=$locale');
     if (!_basicInitComplete) {
-      _log.warning('_updateVoice called but TTS not initialized. Voice update skipped.');
+      _log.warning('[TTS_SVC] _updateVoice: TTS not initialized. Voice update skipped.');
       return;
     }
 
     try {
       final ttsInstance = await tts;
-      _log.info('_updateVoice: locale=$locale, isVoiceSelectable=$isVoiceSelectable, voices=${_voices.length}');
+      _log.info('[TTS_SVC] _updateVoice: isVoiceSelectable=$isVoiceSelectable, voices=${_voices.length}');
       if (isVoiceSelectable && _voices.isNotEmpty) {
         final savedVoice = I<Settings>().getVoice(locale);
-        _log.info('_updateVoice: savedVoice=$savedVoice');
-        Voice voice = _voices
-                .firstWhereOrNull((v) => v == savedVoice) ??
-            (await defaultVoice(locale))!;
-        _log.info('_updateVoice: selectedVoice=${voice.name} / ${voice.idiom}');
+        _log.info('[TTS_SVC] _updateVoice: savedVoice=$savedVoice');
+        if (savedVoice != null) {
+          _log.info('[TTS_SVC] _updateVoice: savedVoice details - name=${savedVoice.name}, idiom=${savedVoice.idiom}, identifier=${savedVoice.identifier}');
+        }
+
+        // Try to find matching voice
+        final matchedVoice = _voices.firstWhereOrNull((v) => v == savedVoice);
+        _log.info('[TTS_SVC] _updateVoice: matchedVoice by equality=${matchedVoice?.name}');
+
+        Voice voice = matchedVoice ?? (await defaultVoice(locale))!;
+        _log.info('[TTS_SVC] _updateVoice: FINAL selectedVoice=${voice.name} / ${voice.idiom} (identifier=${voice.identifier})');
+        _log.info('[TTS_SVC] _updateVoice: calling ttsInstance.setVoice({name: ${voice.name}, locale: ${voice.idiom}})');
         await ttsInstance.setVoice({'name': voice.name, 'locale': voice.idiom});
+        _log.info('[TTS_SVC] _updateVoice: setVoice completed');
       } else {
         var idiom = await _availableLang(locale);
-        _log.info('_updateVoice: using setLanguage with idiom=$idiom');
+        _log.info('[TTS_SVC] _updateVoice: using setLanguage with idiom=$idiom');
         final isAvailable = await ttsInstance.isLanguageAvailable(idiom).timeout(TimeoutConstants.standardTimeout);
+        _log.info('[TTS_SVC] _updateVoice: isLanguageAvailable($idiom)=$isAvailable');
         if (isAvailable) {
           await ttsInstance.setLanguage(idiom).timeout(TimeoutConstants.standardTimeout);
+          _log.info('[TTS_SVC] _updateVoice: setLanguage completed');
         }
       }
     } catch (e) {
-      _log.warning('Failed to update voice: $e');
+      _log.warning('[TTS_SVC] _updateVoice: FAILED - $e');
       // Continue with existing voice settings
     }
   }
@@ -456,33 +470,34 @@ class TtsService {
           .flash(Transcription(chunk, mode: TranscriptionMode.caption));
       final rate = Settings().getDouble(Settings.SPEECH_SPEED) ?? 0.5;
       final volume = Settings().getDouble(Settings.SPEECH_VOLUME) ?? 1.0;
-      
+
       await ttsInstance.setSpeechRate(rate);
       await ttsInstance.setVolume(volume);
-      _log.fine('TtsService._speakNextChunk: $chunk');
+      _log.info('[TTS_SVC] _speakNextChunk: calling speak() with chunk: ${chunk.substring(0, chunk.length > 50 ? 50 : chunk.length)}...');
       final result = await ttsInstance.speak(chunk);
-      _log.fine('TtsService._speakNextChunk result: $result');
+      _log.info('[TTS_SVC] _speakNextChunk: speak() result=$result');
     } catch (e) {
-      _log.warning('Failed to speak chunk: $e');
+      _log.warning('[TTS_SVC] _speakNextChunk: FAILED - $e');
       I<MessageService>().warn(L10n.current.t8('Speech.playbackFailed', [e.toString()]));
       _notify(errorHandlers);
     }
   }
 
   Future<String> _availableLang(Locale intended) async {
+    _log.info('[TTS_SVC] _availableLang called: intended=$intended');
     var available = await _intendedLang(intended);
-    _log.info('_availableLang: intended=$intended, _intendedLang result=$available');
+    _log.info('[TTS_SVC] _availableLang: _intendedLang result=$available');
     if (available == null) {
       // On mobile web, suppress warning on first check (likely false positive due to async voice loading)
       if (isVoiceSelectable || !_firstLanguageCheck) {
         _messageLanguageNotAvailable(intended.toString());
       }
       _firstLanguageCheck = false;
-      _log.info('_availableLang: falling back to L10n.current.locale=${L10n.current.locale}');
+      _log.info('[TTS_SVC] _availableLang: falling back to L10n.current.locale=${L10n.current.locale}');
       available = await _intendedLang(L10n.current.locale);
     }
     available ??= 'en';
-    _log.info('_availableLang: final result=$available');
+    _log.info('[TTS_SVC] _availableLang: final result=$available');
     return available;
   }
 
@@ -523,21 +538,25 @@ class TtsService {
   }
 
   Future<Voice?> defaultVoice(Locale locale) async {
-    if (_voices.isEmpty) return null; // RETURN
+    _log.info('[TTS_SVC] defaultVoice called: locale=$locale, _voices.length=${_voices.length}');
+    if (_voices.isEmpty) {
+      _log.info('[TTS_SVC] defaultVoice: no voices available, returning null');
+      return null;
+    }
     final lang = await _availableLang(locale);
-    _log.info('defaultVoice: locale=$locale, lang=$lang');
+    _log.info('[TTS_SVC] defaultVoice: looking for lang=$lang');
     final byIdiom = _voices.firstWhereOrNull(
             (v) => RegExp('^$lang(-|\$)').hasMatch(v.idiom));
     if (byIdiom != null) {
-      _log.info('defaultVoice: found by idiom: ${byIdiom.name} / ${byIdiom.idiom}');
+      _log.info('[TTS_SVC] defaultVoice: found by idiom: ${byIdiom.name} / ${byIdiom.idiom}');
       return byIdiom;
     }
     final byName = _voices.firstWhereOrNull((v) => RegExp('^$lang(-|\$)').hasMatch(v.name));
     if (byName != null) {
-      _log.info('defaultVoice: found by name: ${byName.name} / ${byName.idiom}');
+      _log.info('[TTS_SVC] defaultVoice: found by name: ${byName.name} / ${byName.idiom}');
       return byName;
     }
-    _log.info('defaultVoice: no match, using first: ${_voices.first.name} / ${_voices.first.idiom}');
+    _log.info('[TTS_SVC] defaultVoice: no match for $lang, using first voice: ${_voices.first.name} / ${_voices.first.idiom}');
     return _voices.first;
   }
 
