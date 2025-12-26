@@ -1,19 +1,21 @@
-# Prevent caching of entry points - forces browser to check for updates
-<FilesMatch "^(index\.html|flutter_bootstrap\.js|flutter_service_worker\.js|manifest\.json|version\.json)$">
-    Header set Cache-Control "no-cache, no-store, must-revalidate"
-    Header set Pragma "no-cache"
-    Header set Expires "0"
-</FilesMatch>
+# Long-term cache for static assets (applied first, can be overridden)
+<IfModule mod_headers.c>
+    <FilesMatch "\.(js|wasm)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
 
-# Long-term cache for hashed assets (Flutter adds hashes to filenames)
-<FilesMatch "\.(js|wasm)$">
-    Header set Cache-Control "public, max-age=31536000, immutable"
-</FilesMatch>
+    <FilesMatch "\.(png|jpg|jpeg|gif|svg|woff2?|ttf|ico)$">
+        Header set Cache-Control "public, max-age=604800"
+    </FilesMatch>
 
-# Assets can be cached but revalidate weekly
-<FilesMatch "\.(png|jpg|jpeg|gif|svg|woff2?|ttf|ico)$">
-    Header set Cache-Control "public, max-age=604800"
-</FilesMatch>
+    # No-cache for entry points (applied last, overrides above)
+    # main.dart.js has no content hash so must not be cached aggressively
+    <FilesMatch "^(index\.html|flutter_bootstrap\.js|flutter_service_worker\.js|main\.dart\.js|manifest\.json|version\.json)$">
+        Header set Cache-Control "no-cache, no-store, must-revalidate"
+        Header set Pragma "no-cache"
+        Header set Expires "0"
+    </FilesMatch>
+</IfModule>
 
 RewriteEngine On
 RewriteBase /
