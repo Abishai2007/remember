@@ -207,7 +207,7 @@ class TtsService {
               .toList();
           final totalCount = validVoices.length;
 
-          _log.info('Voice filter DISABLED for testing - build Dec 26 v2');
+          _log.info('Voice filter DISABLED for testing - build Dec 26 v3');
           _voices = validVoices
               // Filter out uninstalled voices on Android (prevents error -7)
               // TEMPORARILY DISABLED - testing Windows web voice issue
@@ -424,13 +424,18 @@ class TtsService {
 
     try {
       final ttsInstance = await tts;
+      _log.info('_updateVoice: locale=$locale, isVoiceSelectable=$isVoiceSelectable, voices=${_voices.length}');
       if (isVoiceSelectable && _voices.isNotEmpty) {
+        final savedVoice = I<Settings>().getVoice(locale);
+        _log.info('_updateVoice: savedVoice=$savedVoice');
         Voice voice = _voices
-                .firstWhereOrNull((v) => v == I<Settings>().getVoice(locale)) ??
+                .firstWhereOrNull((v) => v == savedVoice) ??
             (await defaultVoice(locale))!;
+        _log.info('_updateVoice: selectedVoice=${voice.name} / ${voice.idiom}');
         await ttsInstance.setVoice({'name': voice.name, 'locale': voice.idiom});
       } else {
         var idiom = await _availableLang(locale);
+        _log.info('_updateVoice: using setLanguage with idiom=$idiom');
         final isAvailable = await ttsInstance.isLanguageAvailable(idiom).timeout(TimeoutConstants.standardTimeout);
         if (isAvailable) {
           await ttsInstance.setLanguage(idiom).timeout(TimeoutConstants.standardTimeout);
@@ -467,15 +472,18 @@ class TtsService {
 
   Future<String> _availableLang(Locale intended) async {
     var available = await _intendedLang(intended);
+    _log.info('_availableLang: intended=$intended, _intendedLang result=$available');
     if (available == null) {
       // On mobile web, suppress warning on first check (likely false positive due to async voice loading)
       if (isVoiceSelectable || !_firstLanguageCheck) {
         _messageLanguageNotAvailable(intended.toString());
       }
       _firstLanguageCheck = false;
+      _log.info('_availableLang: falling back to L10n.current.locale=${L10n.current.locale}');
       available = await _intendedLang(L10n.current.locale);
     }
     available ??= 'en';
+    _log.info('_availableLang: final result=$available');
     return available;
   }
 
@@ -518,11 +526,20 @@ class TtsService {
   Future<Voice?> defaultVoice(Locale locale) async {
     if (_voices.isEmpty) return null; // RETURN
     final lang = await _availableLang(locale);
-    return _voices.firstWhereOrNull(
-            (v) => RegExp('^$lang(-|\$)').hasMatch(v.idiom)) ??
-        _voices
-            .firstWhereOrNull((v) => RegExp('^$lang(-|\$)').hasMatch(v.name)) ??
-        _voices.first;
+    _log.info('defaultVoice: locale=$locale, lang=$lang');
+    final byIdiom = _voices.firstWhereOrNull(
+            (v) => RegExp('^$lang(-|\$)').hasMatch(v.idiom));
+    if (byIdiom != null) {
+      _log.info('defaultVoice: found by idiom: ${byIdiom.name} / ${byIdiom.idiom}');
+      return byIdiom;
+    }
+    final byName = _voices.firstWhereOrNull((v) => RegExp('^$lang(-|\$)').hasMatch(v.name));
+    if (byName != null) {
+      _log.info('defaultVoice: found by name: ${byName.name} / ${byName.idiom}');
+      return byName;
+    }
+    _log.info('defaultVoice: no match, using first: ${_voices.first.name} / ${_voices.first.idiom}');
+    return _voices.first;
   }
 
   void _messageLanguageNotAvailable(String locale) {
