@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:logging/logging.dart';
 import 'package:repository/repository.dart';
 import 'package:app_core/app_core.dart';
@@ -40,6 +41,13 @@ class BoxManagerService {
   /// Call this after the initial screen is rendered
   Future<void> startBackgroundPreloading() async {
     if (_isPreloadingStarted) return;
+
+    // Skip Hive preloading on web - web uses HTTP repositories
+    if (kIsWeb) {
+      _log.info('Skipping LazyBox preloading on web (uses HTTP repositories)');
+      return;
+    }
+
     _isPreloadingStarted = true;
     _isPreloadingFailed = false;
     
