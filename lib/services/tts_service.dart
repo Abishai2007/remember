@@ -207,14 +207,13 @@ class TtsService {
               .toList();
           final totalCount = validVoices.length;
 
-          _log.info('Voice filter DISABLED for testing - build Dec 26 v3');
+          _log.info('Voice filter ENABLED for testing - build Dec 26 v4');
           _voices = validVoices
               // Filter out uninstalled voices on Android (prevents error -7)
-              // TEMPORARILY DISABLED - testing Windows web voice issue
-              // .where((item) {
-              //   final features = item['features'] as String?;
-              //   return features == null || !features.contains('notInstalled');
-              // })
+              .where((item) {
+                final features = item['features'] as String?;
+                return features == null || !features.contains('notInstalled');
+              })
               .map((item) => Voice(
                     name: item['name']!,
                     idiom: item['locale']!,
