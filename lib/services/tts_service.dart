@@ -207,7 +207,7 @@ class TtsService {
               .toList();
           final totalCount = validVoices.length;
 
-          _log.info('Voice filter ENABLED for testing - build Dec 26 v4');
+          _log.info('Voice filter ENABLED for testing - build Dec 26 v5');
           _voices = validVoices
               // Filter out uninstalled voices on Android (prevents error -7)
               .where((item) {
