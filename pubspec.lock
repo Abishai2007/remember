@@ -608,8 +608,8 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "53c47769b75a689aad2401831ff9e0d5dbc5f443"
-      resolved-ref: "53c47769b75a689aad2401831ff9e0d5dbc5f443"
+      ref: master
+      resolved-ref: af27c5c59f9d927231c37a3186aabea0cf55b4d1
       url: "https://github.com/pschaffl/flutter_tts.git"
     source: git
     version: "4.2.3"

@@ -160,6 +160,11 @@ class TtsHandler extends BaseAudioHandler with QueueHandler {
       final repeat = Settings().getBool(Settings.SPEECH_REPEAT) ?? false;
       final willPause = !playlist && !repeat;
 
+      // Guard against race condition: queue may be cleared by stop() during await
+      if (_index < 0 || _index >= queue.value.length) {
+        _log.warning('_play: invalid index $_index, queue length ${queue.value.length}');
+        return;
+      }
       mediaItem.add(queue.value[_index]);
       playbackState.add(I<PlaybackService>()
           .played(playbackState.value, willPause, repeat, playlist));
