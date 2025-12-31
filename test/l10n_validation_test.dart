@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 
 void main() {
   group('L10n JSON validation', () {
@@ -22,7 +23,7 @@ void main() {
       final errors = <String>[];
 
       for (final file in jsonFiles) {
-        final fileName = file.path.split('/').last;
+        final fileName = p.basename(file.path);
         try {
           final content = file.readAsStringSync();
           json.decode(content);
