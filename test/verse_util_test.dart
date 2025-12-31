@@ -94,6 +94,29 @@ void main() {
       expect(VerseUtil.rank("1요한1:1", books), 77001001);
       expect(VerseUtil.rank("요한1서1:1", books), 77001001);
     });
+
+    test('Korean 1 John with space should be recognized', () async {
+      // Test the exact format used in the app: "요한1서 1:5-10"
+      expect(VerseUtil.book("요한1서 1:5-10", books).key, '1JN');
+      expect(VerseUtil.book("요한1서 1:5-10", books).index, 77);
+      expect(VerseUtil.rank("요한1서 1:5-10", books), 77001005);
+
+      // Test sorting order - these should be in canonical order
+      final refs = [
+        '요한1서 1:5-10',   // chapter 1
+        '요한1서 2:15-17',  // chapter 2
+        '요한1서 4:15',     // chapter 4
+        '요한1서 5:14-15',  // chapter 5
+      ];
+
+      final ranks = refs.map((r) => VerseUtil.rank(r, books)).toList();
+
+      // Verify ranks are in ascending order (canonical)
+      for (int i = 0; i < ranks.length - 1; i++) {
+        expect(ranks[i] < ranks[i + 1], isTrue,
+          reason: '${refs[i]} (${ranks[i]}) should be before ${refs[i + 1]} (${ranks[i + 1]})');
+      }
+    });
   });
 
   group('VerseUtil German books', () {

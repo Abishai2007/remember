@@ -143,28 +143,37 @@ abstract class VerseUtil {
 
   static int chapter(String reference, Map<String, Book> books) {
     final bk = book(reference, books);
-    
+
     // Check if this is a single-chapter book
     if (singleChapterBooks.contains(bk.key)) {
       return 1; // Single-chapter books always have chapter 1
     }
-    
-    // Normal parsing for multi-chapter books
-    final pattern = RegExp(r'(?<=\D+)\d+');
-    // does not work in Safari (https://stackoverflow.com/questions/51568821/works-in-chrome-but-breaks-in-safari-invalid-regular-expression-invalid-group)
-    final match = pattern.firstMatch(reference);
+
+    // Strip the book name to avoid matching numbers in book names
+    // (e.g., Korean "요한1서", German "1.Korinther", Dutch "2. Sam")
+    final refAfterBook = _stripBookName(reference, bk);
+    final pattern = RegExp(r'\d+');
+    final match = pattern.firstMatch(refAfterBook);
     return match == null ? 0 : int.parse(match.group(0)!);
+  }
+
+  /// Strips the book name from the reference, returning the remaining portion.
+  /// Returns lowercase to avoid index issues with locale-dependent case transformations.
+  static String _stripBookName(String reference, Book bk) {
+    final refLower = reference.toLowerCase();
+    final match = bk.pattern.firstMatch(refLower);
+    return match != null ? refLower.substring(match.end) : refLower;
   }
 
   static int first(String reference, Map<String, Book> books) {
     final bk = book(reference, books);
-    
+
     // Check if this is a single-chapter book
     if (singleChapterBooks.contains(bk.key)) {
       // For single-chapter books, use the special parsing logic
       return _firstForSingleChapterBook(reference);
     }
-    
+
     // Normal parsing for multi-chapter books
     final pattern = RegExp(r'(?<=\d+\s*' + delimiter + r'\s*)\d+');
     final match = pattern.firstMatch(reference);
