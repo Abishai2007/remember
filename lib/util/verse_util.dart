@@ -157,10 +157,12 @@ abstract class VerseUtil {
     return match == null ? 0 : int.parse(match.group(0)!);
   }
 
-  /// Strips the book name from the reference, returning the remaining portion
+  /// Strips the book name from the reference, returning the remaining portion.
+  /// Returns lowercase to avoid index issues with locale-dependent case transformations.
   static String _stripBookName(String reference, Book bk) {
-    final match = bk.pattern.firstMatch(reference.toLowerCase());
-    return match != null ? reference.substring(match.end) : reference;
+    final refLower = reference.toLowerCase();
+    final match = bk.pattern.firstMatch(refLower);
+    return match != null ? refLower.substring(match.end) : refLower;
   }
 
   static int first(String reference, Map<String, Book> books) {
