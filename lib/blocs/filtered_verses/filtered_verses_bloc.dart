@@ -6,6 +6,7 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:logging/logging.dart';
+import 'package:remem_me/config/anr_prevention_config.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -46,7 +47,10 @@ class FilteredVersesBloc
                 listEquals(prev.filteredVerses, next.filteredVerses) &&
                 prev.reviewedTodayFilter.date == next.reviewedTodayFilter.date)
         .listen((state) {
-      if (state is FilteredVersesSuccess && !kIsWeb && Platform.isAndroid) {
+      if (state is FilteredVersesSuccess &&
+          !kIsWeb &&
+          (Platform.isAndroid ||
+              (Platform.isIOS && AnrPreventionConfig.enableIosHomeWidgets))) {
         I<HomeWidgetService>().update(state.filteredVerses);
       }
     });
