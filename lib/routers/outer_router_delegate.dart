@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:logging/logging.dart';
+import 'package:remem_me/config/anr_prevention_config.dart';
 import 'package:remem_me/routers/routers.dart';
 import 'package:remem_me/screens/screens.dart';
 import 'package:repository/repository.dart';
@@ -103,7 +104,9 @@ class OuterRouterDelegate extends RouterDelegate<AppRoutePath>
         BlocProvider.of<ReplicationBloc>(ctx).add(const RplLoggedOut());
       }
     }
-    if (!kIsWeb && Platform.isAndroid) {
+    if (!kIsWeb &&
+        (Platform.isAndroid ||
+            (Platform.isIOS && AnrPreventionConfig.enableIosHomeWidgets))) {
       HomeWidgetService().update([]);
     }
     return const MaterialPage(child: StartScreen());

@@ -3,10 +3,9 @@
 class AnrPreventionConfig {
   // Feature flags for gradual rollout
   
-  /// Enable iOS home widget functionality (currently disabled)
+  /// Enable iOS home widget functionality
   /// Controls iOS widget background processing and WorkManager scheduling
-  /// Set to true when iOS widget implementation is ready for production
-  static const bool enableIosHomeWidgets = false;
+  static const bool enableIosHomeWidgets = true;
   
   
   /// Enable LazyBox optimization (already implemented and safe)

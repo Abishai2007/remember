@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 54;
+	objectVersion = 70;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -19,6 +19,9 @@
 		C7306C3E2AE56332002B8C3D /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7306C3D2AE56332002B8C3D /* ShareViewController.swift */; };
 		C7306C412AE56332002B8C3D /* MainInterface.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = C7306C3F2AE56332002B8C3D /* MainInterface.storyboard */; };
 		C7306C452AE56332002B8C3D /* ShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C7306C3B2AE56332002B8C3D /* ShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		C75F7C8C2F0A99D000346C25 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C75F7C8B2F0A99D000346C25 /* WidgetKit.framework */; };
+		C75F7C8E2F0A99D000346C25 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C75F7C8D2F0A99D000346C25 /* SwiftUI.framework */; };
+		C75F7C992F0A99D200346C25 /* StackWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C75F7C8A2F0A99D000346C25 /* StackWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		C777FA5F27C38E0100AA7FA0 /* AuthenticationServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C777FA5E27C38E0100AA7FA0 /* AuthenticationServices.framework */; };
 /* End PBXBuildFile section */
 
@@ -29,6 +32,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = C7306C3A2AE56332002B8C3D;
 			remoteInfo = ShareExtension;
+		};
+		C75F7C972F0A99D200346C25 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C75F7C892F0A99D000346C25;
+			remoteInfo = StackWidgetExtension;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -50,6 +60,7 @@
 			dstSubfolderSpec = 13;
 			files = (
 				C7306C452AE56332002B8C3D /* ShareExtension.appex in Embed Foundation Extensions */,
+				C75F7C992F0A99D200346C25 /* StackWidgetExtension.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -92,6 +103,10 @@
 		C7306C402AE56332002B8C3D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/MainInterface.storyboard; sourceTree = "<group>"; };
 		C7306C422AE56332002B8C3D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		C759F75D28A9133300304F20 /* ShareExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ShareExtension.entitlements; sourceTree = "<group>"; };
+		C75F7C8A2F0A99D000346C25 /* StackWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = StackWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		C75F7C8B2F0A99D000346C25 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		C75F7C8D2F0A99D000346C25 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		C75F7CBD2F0A9FB400346C25 /* StackWidgetExtensionRelease.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = StackWidgetExtensionRelease.entitlements; sourceTree = "<group>"; };
 		C777FA5E27C38E0100AA7FA0 /* AuthenticationServices.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AuthenticationServices.framework; path = System/Library/Frameworks/AuthenticationServices.framework; sourceTree = SDKROOT; };
 		C7D7BF7728A00CE4007AD061 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 		C7D7BF7A28A00CE4007AD061 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/MainInterface.storyboard; sourceTree = "<group>"; };
@@ -102,6 +117,20 @@
 		E96B4515B9A8F833CFC066C3 /* Pods_ShareExtension.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_ShareExtension.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		F03A5C6D6A2BDB6DAD318936 /* Pods-ShareExtension.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ShareExtension.debug.xcconfig"; path = "Target Support Files/Pods-ShareExtension/Pods-ShareExtension.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		C75F7C9D2F0A99D200346C25 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = C75F7C892F0A99D000346C25 /* StackWidgetExtension */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		C75F7C8F2F0A99D000346C25 /* StackWidget */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (C75F7C9D2F0A99D200346C25 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = StackWidget; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		97C146EB1CF9000F007C117D /* Frameworks */ = {
@@ -121,6 +150,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C75F7C872F0A99D000346C25 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C75F7C8E2F0A99D000346C25 /* SwiftUI.framework in Frameworks */,
+				C75F7C8C2F0A99D000346C25 /* WidgetKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -130,6 +168,8 @@
 				C777FA5E27C38E0100AA7FA0 /* AuthenticationServices.framework */,
 				481747F0475B37639A0F9BED /* Pods_Runner.framework */,
 				E96B4515B9A8F833CFC066C3 /* Pods_ShareExtension.framework */,
+				C75F7C8B2F0A99D000346C25 /* WidgetKit.framework */,
+				C75F7C8D2F0A99D000346C25 /* SwiftUI.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -164,11 +204,13 @@
 		97C146E51CF9000F007C117D = {
 			isa = PBXGroup;
 			children = (
+				C75F7CBD2F0A9FB400346C25 /* StackWidgetExtensionRelease.entitlements */,
 				9740EEB11CF90186004384FC /* Flutter */,
 				97C146F01CF9000F007C117D /* Runner */,
 				C72445C3276DCC6000CB93DC /* app */,
 				C7D7BF7628A00CE4007AD061 /* ShareExtension */,
 				C7306C3C2AE56332002B8C3D /* ShareExtension */,
+				C75F7C8F2F0A99D000346C25 /* StackWidget */,
 				97C146EF1CF9000F007C117D /* Products */,
 				49D521A60AB9A972B9DA2512 /* Pods */,
 				0C9B413A62F85C7827A2D242 /* Frameworks */,
@@ -180,6 +222,7 @@
 			children = (
 				97C146EE1CF9000F007C117D /* Runner.app */,
 				C7306C3B2AE56332002B8C3D /* ShareExtension.appex */,
+				C75F7C8A2F0A99D000346C25 /* StackWidgetExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -251,11 +294,11 @@
 			buildConfigurationList = 97C147051CF9000F007C117D /* Build configuration list for PBXNativeTarget "Runner" */;
 			buildPhases = (
 				4BB7BD9FCDFB192612E57376 /* [CP] Check Pods Manifest.lock */,
+				C7D7BF8028A00CE4007AD061 /* Embed Foundation Extensions */,
 				9740EEB61CF901F6004384FC /* Run Script */,
 				97C146EA1CF9000F007C117D /* Sources */,
 				97C146EB1CF9000F007C117D /* Frameworks */,
 				97C146EC1CF9000F007C117D /* Resources */,
-				C7D7BF8028A00CE4007AD061 /* Embed Foundation Extensions */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
 				89C5ED224A7B54274176813A /* [CP] Copy Pods Resources */,
@@ -264,6 +307,7 @@
 			);
 			dependencies = (
 				C7306C442AE56332002B8C3D /* PBXTargetDependency */,
+				C75F7C982F0A99D200346C25 /* PBXTargetDependency */,
 			);
 			name = Runner;
 			productName = Runner;
@@ -288,6 +332,26 @@
 			productReference = C7306C3B2AE56332002B8C3D /* ShareExtension.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		C75F7C892F0A99D000346C25 /* StackWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C75F7C9E2F0A99D200346C25 /* Build configuration list for PBXNativeTarget "StackWidgetExtension" */;
+			buildPhases = (
+				C75F7C862F0A99D000346C25 /* Sources */,
+				C75F7C872F0A99D000346C25 /* Frameworks */,
+				C75F7C882F0A99D000346C25 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				C75F7C8F2F0A99D000346C25 /* StackWidget */,
+			);
+			name = StackWidgetExtension;
+			productName = StackWidgetExtension;
+			productReference = C75F7C8A2F0A99D000346C25 /* StackWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -295,7 +359,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastSwiftUpdateCheck = 1500;
+				LastSwiftUpdateCheck = 2620;
 				LastUpgradeCheck = 1510;
 				ORGANIZATIONNAME = "";
 				TargetAttributes = {
@@ -305,6 +369,9 @@
 					};
 					C7306C3A2AE56332002B8C3D = {
 						CreatedOnToolsVersion = 15.0.1;
+					};
+					C75F7C892F0A99D000346C25 = {
+						CreatedOnToolsVersion = 26.2;
 					};
 				};
 			};
@@ -327,6 +394,7 @@
 			targets = (
 				97C146ED1CF9000F007C117D /* Runner */,
 				C7306C3A2AE56332002B8C3D /* ShareExtension */,
+				C75F7C892F0A99D000346C25 /* StackWidgetExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -349,6 +417,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				C7306C412AE56332002B8C3D /* MainInterface.storyboard in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C75F7C882F0A99D000346C25 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -423,9 +498,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -467,6 +546,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C75F7C862F0A99D000346C25 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -474,6 +560,11 @@
 			isa = PBXTargetDependency;
 			target = C7306C3A2AE56332002B8C3D /* ShareExtension */;
 			targetProxy = C7306C432AE56332002B8C3D /* PBXContainerItemProxy */;
+		};
+		C75F7C982F0A99D200346C25 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C75F7C892F0A99D000346C25 /* StackWidgetExtension */;
+			targetProxy = C75F7C972F0A99D200346C25 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -935,6 +1026,143 @@
 			};
 			name = Profile;
 		};
+		C75F7C9A2F0A99D200346C25 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_ENTITLEMENTS = StackWidgetExtension.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = GF98B4K284;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = StackWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = StackWidget;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = me.remem.app.StackWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		C75F7C9B2F0A99D200346C25 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_ENTITLEMENTS = StackWidgetExtensionRelease.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = GF98B4K284;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = StackWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = StackWidget;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = me.remem.app.StackWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = "Bitrise iOS app-store - (me.remem.app.StackWidget)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		C75F7C9C2F0A99D200346C25 /* Profile */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_ENTITLEMENTS = StackWidgetExtensionRelease.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Distribution";
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = GF98B4K284;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = StackWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = StackWidget;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = me.remem.app.StackWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Profile;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -964,6 +1192,16 @@
 				C7306C472AE56332002B8C3D /* Debug */,
 				C7306C482AE56332002B8C3D /* Release */,
 				C7306C492AE56332002B8C3D /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C75F7C9E2F0A99D200346C25 /* Build configuration list for PBXNativeTarget "StackWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C75F7C9A2F0A99D200346C25 /* Debug */,
+				C75F7C9B2F0A99D200346C25 /* Release */,
+				C75F7C9C2F0A99D200346C25 /* Profile */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

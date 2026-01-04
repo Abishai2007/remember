@@ -74,7 +74,7 @@ class HomeWidgetInitializer {
       _log.fine('Android HomeWidgetTask scheduled successfully');
     } else if (Platform.isIOS) {
       // Set up home widget App Group ID before WorkManager initialization
-      HomeWidget.setAppGroupId('me.remem.app');
+      HomeWidget.setAppGroupId('group.me.remem.app');
       await HomeWidgetTask.schedule(storagePath);
       _log.fine('iOS HomeWidgetTask scheduled successfully');
     } else {
