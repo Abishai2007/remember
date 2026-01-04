@@ -40,23 +40,25 @@ struct MediumVerseView: View {
                 // Topic prominent, reference secondary
                 if let topic = verse.topic, !topic.isEmpty {
                     Text(topic)
-                        .font(.title2)
-                        .fontWeight(.bold)
+                        .font(.title3)
+                        .fontWeight(.medium)
                         .foregroundColor(.white)
                         .multilineTextAlignment(.center)
                 }
                 Text(verse.reference)
                     .font(.headline)
+                    .fontWeight(.regular)
                     .foregroundColor(.white)
             } else {
                 // Reference prominent, topic secondary
                 Text(verse.reference)
-                    .font(.title2)
-                    .fontWeight(.bold)
+                    .font(.title3)
+                    .fontWeight(.medium)
                     .foregroundColor(.white)
                 if let topic = verse.topic, !topic.isEmpty {
                     Text(topic)
                         .font(.headline)
+                        .fontWeight(.regular)
                         .foregroundColor(.white)
                 }
             }
@@ -69,10 +71,10 @@ struct MediumVerseView: View {
         Text(verse.passage)
             .font(.subheadline)
             .foregroundColor(.white)
-            .multilineTextAlignment(.center)
+            .multilineTextAlignment(.leading)
             .lineLimit(8)
             .minimumScaleFactor(0.75)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             .padding(16)
     }
 

@@ -37,27 +37,27 @@ struct LargeVerseView: View {
 
             // Main content based on topicPreferred
             if entry.topicPreferred {
-                // Topic prominent, reference secondary
+                // Topic prominent (middle), reference secondary (bottom)
                 if let topic = verse.topic, !topic.isEmpty {
                     Text(topic)
-                        .font(.largeTitle)
-                        .fontWeight(.bold)
+                        .font(.title)
+                        .fontWeight(.medium)
                         .foregroundColor(.white)
                         .multilineTextAlignment(.center)
                 }
                 Text(verse.reference)
-                    .font(.title2)
-                    .foregroundColor(.white)
+                .font(.title2)
+                .foregroundColor(.white)
             } else {
-                // Reference prominent, topic secondary
+                // Reference prominent (middle), topic secondary (bottom)
                 Text(verse.reference)
-                    .font(.largeTitle)
-                    .fontWeight(.bold)
+                    .font(.title)
+                    .fontWeight(.medium)
                     .foregroundColor(.white)
                 if let topic = verse.topic, !topic.isEmpty {
                     Text(topic)
-                        .font(.title2)
-                        .foregroundColor(.white)
+                    .font(.title2)
+                    .foregroundColor(.white)
                 }
             }
         }
@@ -69,10 +69,10 @@ struct LargeVerseView: View {
         Text(verse.passage)
             .font(.body)
             .foregroundColor(.white)
-            .multilineTextAlignment(.center)
+            .multilineTextAlignment(.leading)
             .lineLimit(16)
             .minimumScaleFactor(0.8)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             .padding(16)
     }
 

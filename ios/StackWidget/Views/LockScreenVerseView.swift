@@ -27,25 +27,36 @@ struct LockScreenVerseView: View {
     }
 
     private func frontView(_ verse: VerseData) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(spacing: 2) {
+            // Source at top (smaller)
+            if let source = verse.source, !source.isEmpty {
+                Text(source)
+                    .font(.caption2)
+                    .opacity(0.7)
+            }
+
             if entry.topicPreferred {
                 // Topic prominent, reference secondary
                 if let topic = verse.topic, !topic.isEmpty {
                     Text(topic)
                         .font(.headline)
+                        .fontWeight(.medium)
                         .widgetAccentable()
                 }
                 Text(verse.reference)
                     .font(.caption2)
+                    .fontWeight(.regular)
                     .lineLimit(1)
             } else {
                 // Reference prominent, topic secondary
                 Text(verse.reference)
                     .font(.headline)
+                    .fontWeight(.medium)
                     .widgetAccentable()
                 if let topic = verse.topic, !topic.isEmpty {
                     Text(topic)
                         .font(.caption2)
+                        .fontWeight(.regular)
                         .lineLimit(1)
                 }
             }
@@ -55,7 +66,9 @@ struct LockScreenVerseView: View {
     private func backView(_ verse: VerseData) -> some View {
         Text(verse.passage)
             .font(.caption2)
+            .multilineTextAlignment(.leading)
             .lineLimit(3)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var emptyStateView: some View {

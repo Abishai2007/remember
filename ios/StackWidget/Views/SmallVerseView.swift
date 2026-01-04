@@ -62,18 +62,18 @@ struct SmallVerseView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(12)
+        .padding(8)
     }
 
     private func backView(_ verse: VerseData) -> some View {
         Text(verse.passage)
             .font(.caption2)
             .foregroundColor(.white)
-            .multilineTextAlignment(.center)
+            .multilineTextAlignment(.leading)
             .lineLimit(8)
             .minimumScaleFactor(0.8)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .padding(12)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .padding(8)
     }
 
     private var emptyStateView: some View {
@@ -82,6 +82,6 @@ struct SmallVerseView: View {
             .foregroundColor(.white)
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .padding(12)
+            .padding(8)
     }
 }
