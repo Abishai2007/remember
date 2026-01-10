@@ -1,0 +1,13 @@
+User-agent: *
+Crawl-delay: 10
+
+# SEO content
+Allow: /collections/
+Allow: /share/
+
+# Don't crawl app assets
+Disallow: /assets/
+Disallow: /main.dart.js
+Disallow: /flutter_service_worker.js
+
+Sitemap: https://web.remem.me/collections/sitemap.xml
