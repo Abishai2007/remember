@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui';
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +16,8 @@ class MockResponse extends Mock implements http.Response {}
 
 class MockUri extends Mock implements Uri {}
 
+class MockL10n extends Mock implements L10n {}
+
 class MockSettings extends Mock implements Settings {
   @override
   String? get(String key) {
@@ -29,22 +32,24 @@ void main() {
   late CollectionService service;
   late MockHttpClient mockHttpClient;
   late MockResponse mockResponse;
+  late MockSettings mockSettings;
+  late MockL10n mockL10n;
   // Updated testJson to reflect Batch without next/previous cursors
   final testJson = {
-    'count': 20, 
+    'count': 20,
     'results': []
   };
 
   setUpAll(() {
     registerFallbackValue(Uri.parse('https://example.com'));
     registerFallbackValue(MockResponse());
-    final mockSettings = MockSettings();
-    I.registerSingleton<Settings>(mockSettings);
   });
 
   setUp(() {
     mockHttpClient = MockHttpClient();
     mockResponse = MockResponse();
+    mockSettings = MockSettings();
+    mockL10n = MockL10n();
 
     when(() => mockResponse.statusCode).thenReturn(200);
     when(() => mockResponse.body).thenReturn(json.encode(testJson));
@@ -52,26 +57,27 @@ void main() {
     // Reset the singleton instance and dependency injection container
     CollectionService.resetInstance();
     I.reset(dispose: false);
-    final mockSettings = MockSettings();
     I.registerSingleton<Settings>(mockSettings);
+    I.registerSingleton<L10n>(mockL10n);
     I.registerSingleton<http.Client>(mockHttpClient);
+
+    // Default mock behaviors for AuthService.headers()
+    when(() => mockSettings.appVersion).thenReturn(null);
+    when(() => mockL10n.locale).thenReturn(const Locale('en', 'US'));
+
     service = CollectionService();
   });
 
-  tearDown() {
+  tearDown(() {
     CollectionService.resetInstance();
     I.reset(dispose: false);
-    if (!I.isRegistered<Settings>()) {
-      final mockSettings = MockSettings();
-      I.registerSingleton<Settings>(mockSettings);
-    }
-  }
+  });
 
   test('fetchCollections includes offset parameter in the request', () async {
     Uri? capturedUri;
     const testOffset = 0;
 
-    when(() => mockHttpClient.get(any())).thenAnswer((invocation) {
+    when(() => mockHttpClient.get(any(), headers: any(named: 'headers'))).thenAnswer((invocation) {
       capturedUri = invocation.positionalArguments.first as Uri;
       return Future.value(mockResponse);
     });
@@ -96,7 +102,7 @@ void main() {
 
   test('fetchCollections correctly parses results from response', () async {
     // Setup mock for this test, using the predefined testJson
-    when(() => mockHttpClient.get(any())).thenAnswer((_) => Future.value(mockResponse));
+    when(() => mockHttpClient.get(any(), headers: any(named: 'headers'))).thenAnswer((_) => Future.value(mockResponse));
 
     // Call the method
     final collections = await service.fetchCollections(const Query(), offset: 0);
@@ -108,7 +114,7 @@ void main() {
   // Test for fetchCollections to ensure it returns the correct structure
   test('fetchCollections returns correct structure', () async {
     // Setup mock for this test, using the predefined testJson
-    when(() => mockHttpClient.get(any())).thenAnswer((_) => Future.value(mockResponse));
+    when(() => mockHttpClient.get(any(), headers: any(named: 'headers'))).thenAnswer((_) => Future.value(mockResponse));
 
     final query = const Query(order: CollectionOrder.name);
 
@@ -264,7 +270,7 @@ void main() {
       await service.getMetadata([123]);
 
       expect(capturedHeaders, isNotNull);
-      expect(capturedHeaders!['Content-Type'], 'application/json');
+      expect(capturedHeaders!['content-type'], 'application/json; charset=utf-8');
     });
   });
 
@@ -273,7 +279,7 @@ void main() {
       final testResponse = MockResponse();
 
       when(() => testResponse.statusCode).thenReturn(204);
-      when(() => mockHttpClient.get(any())).thenAnswer((_) async => testResponse);
+      when(() => mockHttpClient.get(any(), headers: any(named: 'headers'))).thenAnswer((_) async => testResponse);
 
       final result = await service.fetchMetrics(123);
 
@@ -292,7 +298,7 @@ void main() {
 
       when(() => testResponse.statusCode).thenReturn(200);
       when(() => testResponse.body).thenReturn(json.encode(metricsJson));
-      when(() => mockHttpClient.get(any())).thenAnswer((_) async => testResponse);
+      when(() => mockHttpClient.get(any(), headers: any(named: 'headers'))).thenAnswer((_) async => testResponse);
 
       final result = await service.fetchMetrics(123);
 
@@ -320,7 +326,7 @@ void main() {
 
       when(() => testResponse.statusCode).thenReturn(200);
       when(() => testResponse.body).thenReturn(json.encode(metricsJson));
-      when(() => mockHttpClient.get(any())).thenAnswer((_) async => testResponse);
+      when(() => mockHttpClient.get(any(), headers: any(named: 'headers'))).thenAnswer((_) async => testResponse);
 
       final result = await service.fetchMetrics(123);
 
@@ -331,7 +337,7 @@ void main() {
     test('throws FetchException on non-200/204 status code', () async {
       final testResponse = MockResponse();
       when(() => testResponse.statusCode).thenReturn(404);
-      when(() => mockHttpClient.get(any())).thenAnswer((_) async => testResponse);
+      when(() => mockHttpClient.get(any(), headers: any(named: 'headers'))).thenAnswer((_) async => testResponse);
 
       expect(
         () => service.fetchMetrics(123),
@@ -344,7 +350,7 @@ void main() {
       final testResponse = MockResponse();
 
       when(() => testResponse.statusCode).thenReturn(204);
-      when(() => mockHttpClient.get(any())).thenAnswer((invocation) async {
+      when(() => mockHttpClient.get(any(), headers: any(named: 'headers'))).thenAnswer((invocation) async {
         capturedUri = invocation.positionalArguments.first as Uri;
         return testResponse;
       });
