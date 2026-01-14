@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
@@ -30,6 +31,18 @@ class CollectionService {
     _instance = null;
   }
 
+  /// Headers for RPL_SERVER requests (includes X-App-Version)
+  static Map<String, String> _headers() {
+    final headers = <String, String>{
+      HttpHeaders.contentTypeHeader: 'application/json; charset=utf-8',
+    };
+    final appVersion = I<Settings>().appVersion;
+    if (appVersion != null) {
+      headers['X-App-Version'] = appVersion;
+    }
+    return headers;
+  }
+
   Future<List<Collection>> fetchCollections(Query query,
       {offset = 0, Account? account}) async {
     final params = {
@@ -43,7 +56,7 @@ class CollectionService {
       params['imported_by'] = account.id.toString();
     }
     final uri = await replicationUri('/v1/collections/', params);
-    final response = await httpClient.get(uri);
+    final response = await httpClient.get(uri, headers: _headers());
     if (response.statusCode == 200) {
       final body = json.decode(response.body);
       return Batch.fromJson(body).results;
@@ -53,7 +66,7 @@ class CollectionService {
 
   Future<Collection> fetchCollection(int id) async {
     final uri = await replicationUri('/v1/collections/${id.toString()}/');
-    final response = await httpClient.get(uri).timeout(TimeoutConstants.networkTimeout);
+    final response = await httpClient.get(uri, headers: _headers()).timeout(TimeoutConstants.networkTimeout);
     if (response.statusCode == 200) {
       final body = json.decode(response.body);
       final collection = Collection.fromJson(body);
@@ -73,7 +86,7 @@ class CollectionService {
   /// Throws [FetchException] if the HTTP request fails.
   Future<MetricsResponse?> fetchMetrics(int id) async {
     final uri = await replicationUri('/v1/collections/${id.toString()}/metrics/');
-    final response = await httpClient.get(uri).timeout(TimeoutConstants.networkTimeout);
+    final response = await httpClient.get(uri, headers: _headers()).timeout(TimeoutConstants.networkTimeout);
 
     if (response.statusCode == 204) {
       // No subscribers - return null
@@ -116,7 +129,7 @@ class CollectionService {
     final uri = await replicationUri('/v1/collections/metadata/');
     final response = await httpClient.post(
       uri,
-      headers: {'Content-Type': 'application/json'},
+      headers: _headers(),
       body: json.encode({'deck_ids': deckIds}),
     ).timeout(TimeoutConstants.networkTimeout);
 

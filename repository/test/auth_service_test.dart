@@ -611,6 +611,49 @@ void main() {
         expect(refreshCallCount, 2,
             reason: 'A new 403 after previous refresh completed should trigger fresh refresh');
       });
+
+      test('429 from refresh endpoint blocks subsequent refresh attempts', () async {
+        int refreshCallCount = 0;
+
+        when(() => mockHttpClient.post(
+          any(),
+          body: any(named: 'body'),
+          headers: any(named: 'headers'),
+          encoding: any(named: 'encoding'),
+        )).thenAnswer((_) async {
+          refreshCallCount++;
+          return http.Response(
+            '{"detail": "throttled"}',
+            429,
+            headers: {'retry-after': '3600'},
+          );
+        });
+
+        // First call triggers refresh which gets 429
+        int callCount = 0;
+        Future<http.Response?> mockRequest(Map<String, String> headers) async {
+          callCount++;
+          if (callCount == 1) {
+            return http.Response('{"detail": "Token expired"}', 403);
+          }
+          return http.Response('{"data": "success"}', 200);
+        }
+
+        // First call: 403 -> refresh attempt -> 429 -> fail auth
+        await expectLater(
+          authService.call(mockRequest),
+          throwsA(isA<AuthSuspendedException>()),
+        );
+        expect(refreshCallCount, 1);
+
+        // Second call: should NOT trigger another refresh HTTP call (blocked)
+        callCount = 0;
+        await expectLater(
+          authService.call(mockRequest),
+          throwsA(isA<AuthSuspendedException>()),
+        );
+        expect(refreshCallCount, 1, reason: 'Refresh should be blocked, no new HTTP call');
+      });
     });
 
     group('call() - error handling', () {

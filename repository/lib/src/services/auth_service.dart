@@ -21,6 +21,7 @@ class AuthService {
 
   late AuthBloc _authBloc;
   Completer<String?>? _refreshCompleter;
+  static DateTime? _refreshBlockedUntil;
 
   factory AuthService() {
     _instance ??= AuthService._internal();
@@ -31,6 +32,7 @@ class AuthService {
   @visibleForTesting
   static void resetInstance() {
     _instance = null;
+    _refreshBlockedUntil = null;
   }
 
   /// Override kIsWeb for testing purposes only
@@ -174,6 +176,12 @@ class AuthService {
   }
 
   Future<String?> _refreshAccessToken() async {
+    // Check if refresh is blocked (e.g., from recent 429 throttle)
+    if (_refreshBlockedUntil != null && DateTime.now().isBefore(_refreshBlockedUntil!)) {
+      _log.fine('Token refresh blocked until $_refreshBlockedUntil');
+      return null;
+    }
+
     // If a refresh is already in progress, await its result
     if (_refreshCompleter != null) {
       _log.fine('Token refresh already in progress, awaiting result');
@@ -194,12 +202,20 @@ class AuthService {
       final httpClient = I<http.Client>();
       final response = await httpClient.post(uri, body: body, headers: headers());
       if (response.statusCode == 200) {
+        _refreshBlockedUntil = null;
         var accessToken = jsonDecode(response.body)['access'];
         refreshToken = jsonDecode(response.body)['refresh'];
         _authBloc.add(AuthTokenRefreshed(
             accessToken: accessToken, refreshToken: refreshToken));
         _refreshCompleter!.complete(accessToken);
         return accessToken;
+      } else if (response.statusCode == 429) {
+        final retryAfter = response.headers['retry-after'];
+        final seconds = int.tryParse(retryAfter ?? '') ?? 3600;
+        _refreshBlockedUntil = DateTime.now().add(Duration(seconds: seconds));
+        _log.warning('Token refresh throttled for $seconds seconds');
+        _refreshCompleter!.complete(null);
+        return null;
       } else {
         _refreshCompleter!.complete(null);
         return null;
