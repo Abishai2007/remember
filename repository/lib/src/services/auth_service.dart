@@ -13,7 +13,6 @@ import '../../repository.dart';
 typedef HttpCallback = Future<http.Response?> Function(Map<String, String>);
 
 class AuthService {
-  static AuthService? _instance;
   static final _log = Logger('AuthService');
   static const _maxRetries = 3;
   static const _baseDelayMs = 1000; // Base for exponential backoff (actual delays: 2s, 4s, 8s)
@@ -21,19 +20,7 @@ class AuthService {
 
   late AuthBloc _authBloc;
   Completer<String?>? _refreshCompleter;
-  static DateTime? _refreshBlockedUntil;
-
-  factory AuthService() {
-    _instance ??= AuthService._internal();
-    return _instance!;
-  }
-
-  /// Reset singleton instance for testing purposes only
-  @visibleForTesting
-  static void resetInstance() {
-    _instance = null;
-    _refreshBlockedUntil = null;
-  }
+  DateTime? _refreshBlockedUntil;
 
   /// Override kIsWeb for testing purposes only
   @visibleForTesting
@@ -41,7 +28,7 @@ class AuthService {
 
   bool get _isWeb => isWebOverride ?? kIsWeb;
 
-  AuthService._internal() {
+  AuthService() {
     _authBloc = I<AuthBloc>();
   }
 

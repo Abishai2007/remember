@@ -78,6 +78,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   Stream<AuthState> mapRevokedToState() async* {
+    if (I.isRegistered<AuthService>()) {
+      I.resetLazySingleton<AuthService>();
+    }
     settings.delete(Settings.ACCESS_TOKEN);
     settings.delete(Settings.REFRESH_TOKEN);
     settings.delete(Settings.USER_EMAIL);
