@@ -46,14 +46,14 @@ void main() {
       mockAuthBloc = MockAuthBloc();
       mockL10n = MockL10n();
 
-      // Reset singleton and GetIt - must await since reset() is async
-      AuthService.resetInstance();
+      // Reset GetIt to clear all registrations
       await I.reset();
 
       // Register mocks
       I.registerSingleton<Settings>(mockSettings);
       I.registerSingleton<AuthBloc>(mockAuthBloc);
       I.registerSingleton<L10n>(mockL10n);
+      I.registerLazySingleton<AuthService>(() => AuthService());
 
       // Default mock behaviors
       when(() => mockSettings.appVersion).thenReturn(null);
@@ -61,7 +61,6 @@ void main() {
     });
 
     tearDown(() async {
-      AuthService.resetInstance();
       await I.reset(dispose: false);
     });
 
@@ -122,7 +121,7 @@ void main() {
         // Ensure locale is mocked for headers() calls during retries
         when(() => mockL10n.locale).thenReturn(const Locale('en', 'US'));
 
-        authService = AuthService();
+        authService = I<AuthService>();
       });
 
       test('retries on 429 and returns success when retry succeeds', () {
@@ -365,7 +364,7 @@ void main() {
         // Register http.Client in GetIt (standard codebase pattern)
         I.registerSingleton<http.Client>(mockHttpClient);
 
-        authService = AuthService();
+        authService = I<AuthService>();
       });
 
       test('successful refresh dispatches AuthTokenRefreshed event with new tokens', () async {
@@ -611,6 +610,49 @@ void main() {
         expect(refreshCallCount, 2,
             reason: 'A new 403 after previous refresh completed should trigger fresh refresh');
       });
+
+      test('429 from refresh endpoint blocks subsequent refresh attempts', () async {
+        int refreshCallCount = 0;
+
+        when(() => mockHttpClient.post(
+          any(),
+          body: any(named: 'body'),
+          headers: any(named: 'headers'),
+          encoding: any(named: 'encoding'),
+        )).thenAnswer((_) async {
+          refreshCallCount++;
+          return http.Response(
+            '{"detail": "throttled"}',
+            429,
+            headers: {'retry-after': '3600'},
+          );
+        });
+
+        // First call triggers refresh which gets 429
+        int callCount = 0;
+        Future<http.Response?> mockRequest(Map<String, String> headers) async {
+          callCount++;
+          if (callCount == 1) {
+            return http.Response('{"detail": "Token expired"}', 403);
+          }
+          return http.Response('{"data": "success"}', 200);
+        }
+
+        // First call: 403 -> refresh attempt -> 429 -> fail auth
+        await expectLater(
+          authService.call(mockRequest),
+          throwsA(isA<AuthSuspendedException>()),
+        );
+        expect(refreshCallCount, 1);
+
+        // Second call: should NOT trigger another refresh HTTP call (blocked)
+        callCount = 0;
+        await expectLater(
+          authService.call(mockRequest),
+          throwsA(isA<AuthSuspendedException>()),
+        );
+        expect(refreshCallCount, 1, reason: 'Refresh should be blocked, no new HTTP call');
+      });
     });
 
     group('call() - error handling', () {
@@ -622,7 +664,7 @@ void main() {
         );
         when(() => mockL10n.t8(any())).thenReturn('Error message');
 
-        authService = AuthService();
+        authService = I<AuthService>();
       });
 
       test('throws MessageException on 500+ status', () async {
@@ -640,8 +682,8 @@ void main() {
         when(() => mockAuthBloc.state).thenReturn(const AccessLocal());
 
         // Need fresh instance with new state
-        AuthService.resetInstance();
-        authService = AuthService();
+        I.resetLazySingleton<AuthService>();
+        authService = I<AuthService>();
 
         Future<http.Response?> mockRequest(Map<String, String> headers) async {
           return http.Response('{}', 200);
@@ -693,7 +735,7 @@ void main() {
 
         I.registerSingleton<http.Client>(mockHttpClient);
 
-        authService = AuthService();
+        authService = I<AuthService>();
       });
 
       tearDown(() {
@@ -813,7 +855,7 @@ void main() {
           );
         });
 
-        authService = AuthService();
+        authService = I<AuthService>();
 
         int requestCount = 0;
         String? tokenUsed;
@@ -845,7 +887,7 @@ void main() {
           AccessRemote(accessToken: validToken, refreshToken: 'refresh_token'),
         );
 
-        authService = AuthService();
+        authService = I<AuthService>();
 
         String? tokenUsed;
         Future<http.Response?> mockRequest(Map<String, String> headers) async {
@@ -875,7 +917,7 @@ void main() {
           const AccessRemote(accessToken: malformedToken, refreshToken: 'refresh_token'),
         );
 
-        authService = AuthService();
+        authService = I<AuthService>();
 
         Future<http.Response?> mockRequest(Map<String, String> headers) async {
           return http.Response('{"data": "success"}', 200);
@@ -904,7 +946,7 @@ void main() {
           AccessRemote(accessToken: invalidToken, refreshToken: 'refresh_token'),
         );
 
-        authService = AuthService();
+        authService = I<AuthService>();
 
         Future<http.Response?> mockRequest(Map<String, String> headers) async {
           return http.Response('{"data": "success"}', 200);
@@ -933,7 +975,7 @@ void main() {
           AccessRemote(accessToken: noExpToken, refreshToken: 'refresh_token'),
         );
 
-        authService = AuthService();
+        authService = I<AuthService>();
 
         Future<http.Response?> mockRequest(Map<String, String> headers) async {
           return http.Response('{"data": "success"}', 200);
@@ -976,7 +1018,7 @@ void main() {
           );
         });
 
-        authService = AuthService();
+        authService = I<AuthService>();
 
         Future<http.Response?> mockRequest(Map<String, String> headers) async {
           return http.Response('{"data": "success"}', 200);
@@ -1011,7 +1053,7 @@ void main() {
           );
         });
 
-        authService = AuthService();
+        authService = I<AuthService>();
 
         Future<http.Response?> mockRequest(Map<String, String> headers) async {
           return http.Response('{"data": "success"}', 200);

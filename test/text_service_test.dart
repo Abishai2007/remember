@@ -71,6 +71,12 @@ void main() {
         final words = textService.splitText(text);
         expect(words, ['これ', 'は', 'テスト', 'です。']);
       });
+
+      test('should split on em dash', () {
+        const text = 'things—and more';
+        final words = textService.splitText(text);
+        expect(words, ['things—', 'and ', 'more']);
+      });
     });
 
     group('splitReference', () {

@@ -43,7 +43,7 @@ class CollectionService {
       params['imported_by'] = account.id.toString();
     }
     final uri = await replicationUri('/v1/collections/', params);
-    final response = await httpClient.get(uri);
+    final response = await httpClient.get(uri, headers: AuthService.headers());
     if (response.statusCode == 200) {
       final body = json.decode(response.body);
       return Batch.fromJson(body).results;
@@ -53,7 +53,7 @@ class CollectionService {
 
   Future<Collection> fetchCollection(int id) async {
     final uri = await replicationUri('/v1/collections/${id.toString()}/');
-    final response = await httpClient.get(uri).timeout(TimeoutConstants.networkTimeout);
+    final response = await httpClient.get(uri, headers: AuthService.headers()).timeout(TimeoutConstants.networkTimeout);
     if (response.statusCode == 200) {
       final body = json.decode(response.body);
       final collection = Collection.fromJson(body);
@@ -73,7 +73,7 @@ class CollectionService {
   /// Throws [FetchException] if the HTTP request fails.
   Future<MetricsResponse?> fetchMetrics(int id) async {
     final uri = await replicationUri('/v1/collections/${id.toString()}/metrics/');
-    final response = await httpClient.get(uri).timeout(TimeoutConstants.networkTimeout);
+    final response = await httpClient.get(uri, headers: AuthService.headers()).timeout(TimeoutConstants.networkTimeout);
 
     if (response.statusCode == 204) {
       // No subscribers - return null
@@ -116,7 +116,7 @@ class CollectionService {
     final uri = await replicationUri('/v1/collections/metadata/');
     final response = await httpClient.post(
       uri,
-      headers: {'Content-Type': 'application/json'},
+      headers: AuthService.headers(),
       body: json.encode({'deck_ids': deckIds}),
     ).timeout(TimeoutConstants.networkTimeout);
 

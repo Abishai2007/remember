@@ -7,11 +7,10 @@ import 'package:repository/repository.dart';
 abstract class EntitiesRepositoryHttp<T extends Entity>
     extends EntitiesRepository<T> {
   final String path;
-  late final AuthService authService;
+  AuthService get authService => I<AuthService>();
   late final HttpService httpService;
 
   EntitiesRepositoryHttp(this.path) {
-    authService = I<AuthService>();
     httpService = HttpService();
   }
 

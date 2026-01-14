@@ -37,7 +37,7 @@ class TextService {
   //static final delimiter = RegExp(r'(?<!^\p{P})\s+(?!\p{P}+(\s+|$))', unicode: true);
   @visibleForTesting
   static final wordDelimiterEn =
-      RegExp(r'(?<=[\p{Letter}\d].*\s+)(?=\S*[\p{Letter}\d])', unicode: true);
+      RegExp(r'(?<=[\p{Letter}\d].*(\s+|—))(?=\S*[\p{Letter}\d])', unicode: true);
   @visibleForTesting
   static final wordDelimiterZh = RegExp(
       r'(?<=[\u3400-\u4DBF\u4E00-\u9FFF\d].*\s*)(?=[\u3000-\u303F]*[\u3400-\u4DBF\u4E00-\u9FFF\d])',

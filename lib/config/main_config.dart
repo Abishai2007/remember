@@ -110,7 +110,7 @@ Future<void> registerServices() async {
   I.registerSingleton(MessageService());
   I.registerSingleton(BibleService());
   registerConnectionBlocs();
-  I.registerSingleton(AuthService());
+  I.registerLazySingleton<AuthService>(() => AuthService());
   I.registerSingleton(StartService());
   I.registerSingleton(CollectionService());
   I.registerSingleton(BoxManagerService());
