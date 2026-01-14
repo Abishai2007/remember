@@ -4,18 +4,13 @@ import 'package:app_core/app_core.dart';
 import 'package:bloc/bloc.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:equatable/equatable.dart';
-import 'package:flutter/foundation.dart';
 import 'package:remem_me/models/collections/collections.dart';
 import 'package:remem_me/models/status.dart';
 import 'package:remem_me/services/collection_service.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';
 
-import '../current_account/current_account.dart';
-import '../blocs.dart';
-
 part 'collections_event.dart';
-
 part 'collections_state.dart';
 
 class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
@@ -28,7 +23,7 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
     on<CollectionsEvent>(
         (event, emit) => emit.forEach(mapEventToState(event),
             onData: (CollectionsState result) => result),
-        transformer: debounce());
+        transformer: _eventTransformer());
     if (I.isRegistered<ConnectivityCubit>()) {
       _connectionSubscription = I<ConnectivityCubit>()
           .stream
@@ -42,14 +37,22 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
     }
   }
 
-  EventTransformer<CollectionsEvent> debounce<CollectionsEvent>() {
+  /// Event transformer that applies different strategies per event type:
+  /// - CollectionsInitiated (search): debounce 300ms (wait for typing to stop)
+  /// - CollectionsFetched (pagination): throttle 100ms (act immediately, ignore spam)
+  /// - SearchDisplayed: immediate (UI toggle)
+  EventTransformer<CollectionsEvent> _eventTransformer() {
     return (events, mapper) {
-      final debouncedEvents = events
-          .where((event) => event is! SearchDisplayed)
-          .debounceTime(const Duration(milliseconds: 500));
-      final notDebouncedEvents =
-          events.where((event) => event is SearchDisplayed);
-      return MergeStream([debouncedEvents, notDebouncedEvents]).flatMap(mapper);
+      final searchEvents = events
+          .where((event) => event is CollectionsInitiated)
+          .debounceTime(const Duration(milliseconds: 300));
+      final paginationEvents = events
+          .where((event) => event is CollectionsFetched)
+          .throttleTime(const Duration(milliseconds: 100));
+      final immediateEvents = events
+          .where((event) => event is SearchDisplayed);
+      return MergeStream([searchEvents, paginationEvents, immediateEvents])
+          .flatMap(mapper);
     };
   }
 
@@ -97,8 +100,7 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
   }
 
   Stream<CollectionsState> _mapCollectionsFetchedToState() async* {
-    debugPrint('_mapCollectionsFetchedToState: $state');
-    if (state.hasReachedMax) {
+    if (state.hasReachedMax || state.fetchStatus == Status.active) {
       yield state;
     } else {
       try {

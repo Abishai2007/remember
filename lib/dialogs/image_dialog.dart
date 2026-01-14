@@ -32,11 +32,6 @@ class _ImageDialogState extends State<ImageDialog> {
     super.initState();
     _scrollController.addListener(_onScroll);
     _photosBloc = context.read<PhotosBloc>();
-    _photosBloc.stream.listen((state) {
-      if (_scrollController.hasClients && state.fetchStatus == Status.none) {
-        _scrollController.jumpTo(0.0);
-      }
-    });
   }
 
   @override
@@ -76,6 +71,7 @@ class _ImageDialogState extends State<ImageDialog> {
               child: Text(L10n.of(context).t8('Photo.fetch.error'),
                   textAlign: TextAlign.center));
         case Status.done:
+        case Status.active: // Keep GridView visible during pagination
           if (state.photos.isEmpty) {
             return Container(
                 padding: EdgeInsets.symmetric(horizontal: 16.0),
