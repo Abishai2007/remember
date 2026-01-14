@@ -311,6 +311,38 @@ void main() {
         expect(bloc.state.hasReachedMax, false);
       },
     );
+
+    blocTest<CollectionsBloc, CollectionsState>(
+      'ignores CollectionsFetched when fetch is already in progress',
+      build: () {
+        // Service should NOT be called if guard works correctly
+        when(() => service.fetchCollections(any(), offset: any(named: 'offset')))
+            .thenAnswer((_) async {
+          fail('fetchCollections should not be called when Status.active');
+        });
+        return CollectionsBloc(
+          initialState: CollectionsState(
+            collections: testCollectionsPage1,
+            fetchStatus: Status.active, // Fetch already in progress
+            hasReachedMax: false,
+          ),
+        );
+      },
+      act: (bloc) => bloc.add(CollectionsFetched()),
+      wait: const Duration(milliseconds: 200), // wait for 100ms throttle + buffer
+      expect: () => [
+        // Should yield current state unchanged (guard triggered)
+        isA<CollectionsState>()
+            .having((s) => s.fetchStatus, 'fetchStatus', Status.active)
+            .having(
+                (s) => s.collections.length, 'collections.length', testLimit),
+      ],
+      verify: (bloc) {
+        // Verify service was never called
+        verifyNever(
+            () => service.fetchCollections(any(), offset: any(named: 'offset')));
+      },
+    );
   });
 
   group('CollectionsState.copyWith behavior', () {

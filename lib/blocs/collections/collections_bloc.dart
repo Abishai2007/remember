@@ -100,7 +100,7 @@ class CollectionsBloc extends Bloc<CollectionsEvent, CollectionsState> {
   }
 
   Stream<CollectionsState> _mapCollectionsFetchedToState() async* {
-    if (state.hasReachedMax) {
+    if (state.hasReachedMax || state.fetchStatus == Status.active) {
       yield state;
     } else {
       try {
