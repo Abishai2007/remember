@@ -131,5 +131,27 @@ void main() {
         },
       );
     });
+
+    group('AuthService reset on logout', () {
+      test('should reset AuthService lazySingleton on Revoked', () async {
+        // AuthService needs AuthBloc registered to construct
+        I.registerSingleton<AuthBloc>(authBloc);
+        // Register AuthService as lazySingleton (matching production config)
+        I.registerLazySingleton<AuthService>(() => AuthService());
+
+        // Get first instance
+        final authService1 = I<AuthService>();
+
+        // Trigger logout
+        authBloc.add(const Revoked());
+        await Future.delayed(const Duration(milliseconds: 100));
+
+        // Get instance after logout - should be different (fresh)
+        final authService2 = I<AuthService>();
+
+        expect(identical(authService1, authService2), isFalse,
+            reason: 'AuthService should be a new instance after logout');
+      });
+    });
   });
 }
