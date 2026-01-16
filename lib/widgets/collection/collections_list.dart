@@ -45,7 +45,8 @@ class _CollectionsListState extends State<CollectionsList> {
                           Text(L10n.of(ctx).t8('Collections.fetch.error')),
                           const SizedBox(height: 16),
                           IconButton(
-                            onPressed: () => _collectionsBloc.add(CollectionsInitiated(state.query)),
+                            onPressed: () => _collectionsBloc
+                                .add(CollectionsInitiated(state.query)),
                             icon: const Icon(Icons.refresh),
                           ),
                         ],
@@ -54,8 +55,7 @@ class _CollectionsListState extends State<CollectionsList> {
                         ? Text(L10n.of(ctx).t8('Collections.empty'))
                         : const CircularProgressIndicator());
           } else {
-            return SafeArea(
-                child: GridView.builder(
+            return GridView.builder(
               padding:
                   const EdgeInsets.symmetric(vertical: 8.0, horizontal: 4.0),
               gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
@@ -66,7 +66,9 @@ class _CollectionsListState extends State<CollectionsList> {
               itemBuilder: (BuildContext context, int index) {
                 return index >= state.collections.length
                     ? state.fetchStatus == Status.broken
-                        ? Center(child: Text(L10n.of(ctx).t8('Collections.fetch.error')))
+                        ? Center(
+                            child: Text(
+                                L10n.of(ctx).t8('Collections.fetch.error')))
                         : const BottomLoader()
                     : CollectionTile(state.collections[index]);
               },
@@ -74,7 +76,7 @@ class _CollectionsListState extends State<CollectionsList> {
                   ? state.collections.length
                   : state.collections.length + 1,
               controller: _scrollController,
-            ));
+            );
           }
         }));
   }
