@@ -314,15 +314,16 @@ class _NewScoresState extends State<NewScores> {
   Widget _buildWeekdayLabels(BuildContext ctx) {
     final locale = L10n.of(ctx).locale;
 
-    // Get localized weekday abbreviations using Intl package
-    // Start with Sunday (index 0) and get first letter of each day name
+    // Get localized weekday abbreviations using CLDR narrow format (EEEEE)
+    // This provides the shortest distinguishable form for each locale:
+    // - CJK: single unique characters (日月火水木金土)
+    // - Arabic/Hebrew: distinctive letters (ح ن ث ر خ ج س)
+    // - European: standard single letters (S M T W T F S)
     final weekdayLabels = List.generate(7, (index) {
       // Create a DateTime for a day in 2023 where January 1st was a Sunday
-      // Then add index to get subsequent days of the week
       final day = DateTime.utc(2023, 1, 1 + index);
-      // Format the day using E (abbreviated weekday) and take first letter
-      final dayName = DateFormat.E(locale.toLanguageTag()).format(day);
-      return dayName.substring(0, 1).toUpperCase();
+      // Use narrow format - CLDR's shortest distinguishable form per locale
+      return DateFormat('EEEEE', locale.toLanguageTag()).format(day);
     });
 
     return Row(
