@@ -215,14 +215,12 @@ class EditVerseScreenState
   }
 
   List<Widget> _referenceRows() {
-    String key = widget.account.langRef.languageCode == 'zh'
-        ? '${widget.account.langRef.languageCode}_${widget.account.langRef.scriptCode ?? 'Hant'}'
-        : widget.account.langRef.languageCode;
-    final referenceMap = {
-      ...REFERENCE_DEFAULTS,
-      'zh_Hans': REFERENCE_DEFAULTS['zh_CN'],
-      'zh_Hant': REFERENCE_DEFAULTS['zh_TW'],
-    };
+    final langRef = widget.account.langRef;
+    // Progressive fallback: try full locale, then lang_script, then lang code
+    final example = REFERENCE_DEFAULTS[langRef.toString()]
+        ?? REFERENCE_DEFAULTS['${langRef.languageCode}_${langRef.scriptCode}']
+        ?? REFERENCE_DEFAULTS[langRef.languageCode]
+        ?? REFERENCE_DEFAULTS['en']!;
     return [
       if ((I<Settings>().getBool(Settings.TIP_VERSE_FETCH) ?? true) &&
           (widget.shared == null && _query == null)) ...[
@@ -238,7 +236,7 @@ class EditVerseScreenState
       StringAutocomplete(
         l10nKey: 'Verse.reference',
         l10nKeySummary: L10n.of(context).t8('Verse.reference.summary',
-            [referenceMap[key] ?? referenceMap['en']!]),
+            [example]),
         optionsBuilder: _bookOptionBuilder,
         initialValue: widget.shared?.reference ?? widget.entity?.reference,
         fieldKey: _referenceKey,

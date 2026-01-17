@@ -14,8 +14,15 @@ class MockSettings extends Mock implements Settings {
 }
 
 class MockL10n extends Mock implements L10n {
+  String? lastReferenceExample;
+
   @override
-  String t8(String key, [List<String>? args]) => key;
+  String t8(String key, [List<String>? args]) {
+    if (key == 'Verse.reference.summary' && args != null && args.isNotEmpty) {
+      lastReferenceExample = args[0];
+    }
+    return key;
+  }
 }
 
 class MockBibleService extends Mock implements BibleService {}
@@ -79,6 +86,56 @@ void main() {
       ),
     );
   }
+
+  group('EditVerseScreen - Reference Example Localization', () {
+    testWidgets('Chinese locale shows Chinese reference example', (tester) async {
+      final account = Account.fromEntity(
+        AccountEntity(
+          'Test Account',
+          id: 1,
+          modified: 1000,
+          language: const Locale.fromSubtags(
+              languageCode: 'zh', scriptCode: 'Hans', countryCode: 'CN'),
+          langRef: const Locale.fromSubtags(
+              languageCode: 'zh', scriptCode: 'Hans', countryCode: 'CN'),
+        ),
+      );
+
+      await tester.pumpWidget(MaterialApp(
+        home: EditVerseScreen(
+          onSave: (context, entity) async {},
+          account: account,
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      expect(mockL10n.lastReferenceExample, equals('约一 3:16-18'),
+          reason: 'Chinese locale should show Chinese reference example');
+    });
+
+    testWidgets('English locale shows English reference example', (tester) async {
+      final account = Account.fromEntity(
+        AccountEntity(
+          'Test Account',
+          id: 1,
+          modified: 1000,
+          language: const Locale('en'),
+          langRef: const Locale('en'),
+        ),
+      );
+
+      await tester.pumpWidget(MaterialApp(
+        home: EditVerseScreen(
+          onSave: (context, entity) async {},
+          account: account,
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      expect(mockL10n.lastReferenceExample, equals('1Jn 3:16-18'),
+          reason: 'English locale should show English reference example');
+    });
+  });
 
   group('EditVerseScreen - Source Field Initialization', () {
     testWidgets('preserves null source when editing existing verse',
