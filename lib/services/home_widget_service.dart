@@ -49,9 +49,7 @@ class HomeWidgetService {
     final allVerses = await VerseService().fromEntities(verses);
 
     // Get sample text from BIBLE_DEFAULTS for the account language
-    final languageCode = account.language.toString();
-    final config = BIBLE_DEFAULTS[languageCode] ??
-                   BIBLE_DEFAULTS[account.language.languageCode];
+    final config = TextUtil.lookupByLocale(BIBLE_DEFAULTS, account.language, 'en');
     final emptyMessage = config?.sample ?? BIBLE_DEFAULTS['en']!.sample;
 
     // Store widget data for background updates

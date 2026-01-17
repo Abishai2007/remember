@@ -65,9 +65,9 @@ const REFERENCE_DEFAULTS = {
   'uk': '1Ів 3:16-18',
   'ur': 'یوحنا 3:16',
   'vi': '1Gi 3:16-18',
-  'zh_Hans_CN': '约一 3:16-18',  // Simplified Chinese / Mandarin
-  'zh_Hant_HK': '約一 3:16-18',  // Traditional Chinese / Cantonese
-  'zh_Hant_TW': '約一 3:16-18',  // Traditional Chinese / Mandarin
+  'zh_Hans_CN': '约一3：16-18',  // Simplified Chinese / Mandarin (full-width colon)
+  'zh_Hant_HK': '約一3：16-18',  // Traditional Chinese / Cantonese (full-width colon)
+  'zh_Hant_TW': '約一3：16-18',  // Traditional Chinese / Mandarin (full-width colon)
 };
 const BIBLE_DEFAULTS = {
   'af': LanguageConfig(bibleDefault: 'NLV', sample: 'Ek het u woord in my hart gebêre sodat ek nie teen U sou sondig nie.'),

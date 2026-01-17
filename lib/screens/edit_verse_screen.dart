@@ -215,12 +215,7 @@ class EditVerseScreenState
   }
 
   List<Widget> _referenceRows() {
-    final langRef = widget.account.langRef;
-    // Progressive fallback: try full locale, then lang_script, then lang code
-    final example = REFERENCE_DEFAULTS[langRef.toString()]
-        ?? REFERENCE_DEFAULTS['${langRef.languageCode}_${langRef.scriptCode}']
-        ?? REFERENCE_DEFAULTS[langRef.languageCode]
-        ?? REFERENCE_DEFAULTS['en']!;
+    final example = TextUtil.lookupByLocale(REFERENCE_DEFAULTS, widget.account.langRef, 'en')!;
     return [
       if ((I<Settings>().getBool(Settings.TIP_VERSE_FETCH) ?? true) &&
           (widget.shared == null && _query == null)) ...[
@@ -278,8 +273,7 @@ class EditVerseScreenState
                       widget.entity?.source ??
                       (widget.entity == null && widget.shared?.passage == null
                           ? widget.account.defaultSource ??
-                              BIBLE_DEFAULTS[
-                                  widget.account.language.languageCode]?.bibleDefault
+                              TextUtil.lookupByLocale(BIBLE_DEFAULTS, widget.account.language)?.bibleDefault
                           : null),
                   optionBuilder: _sourceOptionBuilder,
                   optionTooltip: L10n.of(context).t8('Bible.versions'),

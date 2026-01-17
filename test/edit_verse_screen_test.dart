@@ -109,7 +109,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(mockL10n.lastReferenceExample, equals('约一 3:16-18'),
+      expect(mockL10n.lastReferenceExample, equals('约一3：16-18'),
           reason: 'Chinese locale should show Chinese reference example');
     });
 
@@ -138,6 +138,46 @@ void main() {
   });
 
   group('EditVerseScreen - Source Field Initialization', () {
+    testWidgets('Chinese locale gets default source from BIBLE_DEFAULTS',
+        (tester) async {
+      // Chinese account with no explicit default source
+      final account = Account.fromEntity(
+        AccountEntity(
+          'Test Account',
+          id: 1,
+          modified: 1000,
+          language: const Locale.fromSubtags(
+              languageCode: 'zh', scriptCode: 'Hans', countryCode: 'CN'),
+          langRef: const Locale.fromSubtags(
+              languageCode: 'zh', scriptCode: 'Hans', countryCode: 'CN'),
+          defaultSource: null, // No explicit default
+        ),
+      );
+
+      await tester.pumpWidget(MaterialApp(
+        home: EditVerseScreen(
+          onSave: (context, entity) async {},
+          account: account,
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      // Find all TextFormFields and look for CNVS (Chinese default from BIBLE_DEFAULTS)
+      final textFormFields = find.byType(TextFormField);
+      final textFields = tester.widgetList<TextFormField>(textFormFields);
+
+      bool foundCnvsInField = false;
+      for (final field in textFields) {
+        if (field.initialValue == 'CNVS') {
+          foundCnvsInField = true;
+          break;
+        }
+      }
+
+      expect(foundCnvsInField, isTrue,
+          reason: 'Chinese locale should get CNVS as default source from BIBLE_DEFAULTS');
+    });
+
     testWidgets('preserves null source when editing existing verse',
         (tester) async {
       // Existing verse with null source
