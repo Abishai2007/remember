@@ -167,6 +167,20 @@ void main() {
       expect(VerseUtil.rank("ヨハ1 1:1", books), 77001001);
       expect(VerseUtil.rank("ヨハネの手紙一1:1", books), 77001001);
     });
+
+    test('parses Japanese reference with middle dot delimiter', () {
+      expect(VerseUtil.rank("マタイによる福音書28・1～10", books), 55028001);
+    });
+
+    test('parses Japanese reference with chapter word delimiter', () {
+      expect(VerseUtil.rank("マタイによる福音書28章16～20節", books), 55028016);
+    });
+
+    test('recognizes fullwidth tilde as range delimiter', () {
+      // ～ (U+FF5E fullwidth tilde) is commonly used in Japanese
+      expect(VerseUtil.hasRange("一ヨハ3・16～18", books), isTrue);
+      expect(VerseUtil.last("一ヨハ3・16～18", books), 18);
+    });
   });
 
   group('VerseUtil Chinese books', () {
