@@ -30,8 +30,8 @@ class FromEntitiesArgs {
 
 
 abstract class VerseUtil {
-  static const String delimiter = r'[:.,。：、．]';
-  static const String rangeDelimiter = r'[-〜一—至]';
+  static const String delimiter = r'[:.,。：、．・章]';
+  static const String rangeDelimiter = r'[-〜～一—至]';
   
   // Character class for verse subdivisions (Latin, Chinese, Japanese, Korean)
   static const String subdivisionChars = r'[a-zA-Z上中下甲乙丙丁戊己庚辛壬癸ァ-ヶぁ-ゖ가-힣ㄱ-ㅎ]';
