@@ -118,16 +118,8 @@ class _VoiceSelectorState extends State<VoiceSelector> {
   }
 
   String _getSampleText(Locale locale) {
-    // Try exact match first (e.g., zh_Hans_CN)
-    final exactMatch = BIBLE_DEFAULTS[locale.toString()];
-    if (exactMatch != null) return exactMatch.sample;
-
-    // Try language-only match (e.g., zh_Hans from zh_Hans_CN locale)
-    final langMatch = BIBLE_DEFAULTS[locale.languageCode];
-    if (langMatch != null) return langMatch.sample;
-
-    // Fallback to English
-    return BIBLE_DEFAULTS['en']!.sample;
+    return TextUtil.lookupByLocale(BIBLE_DEFAULTS, locale, 'en')?.sample
+        ?? BIBLE_DEFAULTS['en']!.sample;
   }
 
   @override

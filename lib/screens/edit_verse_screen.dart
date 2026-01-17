@@ -215,14 +215,7 @@ class EditVerseScreenState
   }
 
   List<Widget> _referenceRows() {
-    String key = widget.account.langRef.languageCode == 'zh'
-        ? '${widget.account.langRef.languageCode}_${widget.account.langRef.scriptCode ?? 'Hant'}'
-        : widget.account.langRef.languageCode;
-    final referenceMap = {
-      ...REFERENCE_DEFAULTS,
-      'zh_Hans': REFERENCE_DEFAULTS['zh_CN'],
-      'zh_Hant': REFERENCE_DEFAULTS['zh_TW'],
-    };
+    final example = TextUtil.lookupByLocale(REFERENCE_DEFAULTS, widget.account.langRef, 'en')!;
     return [
       if ((I<Settings>().getBool(Settings.TIP_VERSE_FETCH) ?? true) &&
           (widget.shared == null && _query == null)) ...[
@@ -238,7 +231,7 @@ class EditVerseScreenState
       StringAutocomplete(
         l10nKey: 'Verse.reference',
         l10nKeySummary: L10n.of(context).t8('Verse.reference.summary',
-            [referenceMap[key] ?? referenceMap['en']!]),
+            [example]),
         optionsBuilder: _bookOptionBuilder,
         initialValue: widget.shared?.reference ?? widget.entity?.reference,
         fieldKey: _referenceKey,
@@ -280,8 +273,7 @@ class EditVerseScreenState
                       widget.entity?.source ??
                       (widget.entity == null && widget.shared?.passage == null
                           ? widget.account.defaultSource ??
-                              BIBLE_DEFAULTS[
-                                  widget.account.language.languageCode]?.bibleDefault
+                              TextUtil.lookupByLocale(BIBLE_DEFAULTS, widget.account.language)?.bibleDefault
                           : null),
                   optionBuilder: _sourceOptionBuilder,
                   optionTooltip: L10n.of(context).t8('Bible.versions'),

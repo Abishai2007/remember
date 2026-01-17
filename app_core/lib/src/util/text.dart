@@ -82,6 +82,15 @@ class TextUtil {
     return a != null && a.languageCode == b.languageCode;
   }
 
+  /// Progressive locale lookup: tries full locale, then lang_script, then lang code.
+  /// Example: for zh_Hans_CN, tries 'zh_Hans_CN' -> 'zh_Hans' -> 'zh' -> defaultKey
+  static V? lookupByLocale<V>(Map<String, V> map, Locale locale, [String? defaultKey]) {
+    return map[locale.toString()]
+        ?? map['${locale.languageCode}_${locale.scriptCode}']
+        ?? map[locale.languageCode]
+        ?? (defaultKey != null ? map[defaultKey] : null);
+  }
+
   /// Strips Typogram formatting characters from text
   ///
   /// ```dart
