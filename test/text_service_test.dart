@@ -77,6 +77,18 @@ void main() {
         final words = textService.splitText(text);
         expect(words, ['things—', 'and ', 'more']);
       });
+
+      test('should not split on trailing em dash', () {
+        const text = 'things— and more';
+        final words = textService.splitText(text);
+        expect(words, ['things— ', 'and ', 'more']);
+      });
+
+      test('should not split on heading em dash', () {
+        const text = 'things —and more';
+        final words = textService.splitText(text);
+        expect(words, ['things ', '—and ', 'more']);
+      });
     });
 
     group('splitReference', () {
