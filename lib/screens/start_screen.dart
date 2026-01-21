@@ -41,6 +41,8 @@ class _StartScreenState extends State<StartScreen> {
         _signUp(state);
       } else if (state is EmailConfirmation) {
         _confirmEmail(state);
+      } else if (state is PasswordResetConfirmation) {
+        _confirmPasswordReset(state);
       } else if (state is ResetPasswordFeedback) {
         _resetPassword(state);
       } else if (state is StartInfo) {
@@ -126,7 +128,8 @@ class _StartScreenState extends State<StartScreen> {
           onSubmit: (credentials) {
             I<StartBloc>().add(SignedUp(
                 email: credentials['email']!,
-                password: credentials['password']!));
+                password: credentials['password']!,
+                passwordRepeat: credentials['passwordRepeat']));
           },
           onCancel: () {
             kIsWeb
@@ -143,16 +146,39 @@ class _StartScreenState extends State<StartScreen> {
         state: state,
         dialog: EmailConfirmationDialog(
           email: state.credentials['email']!,
+          titleL10nKey: 'User.register.title',        // Reuse form title
+          sendButtonL10nKey: 'User.register.submit',  // "Registrieren"/"Sign up"
           onEditEmail: () {
             // Go back to sign up form with current credentials
             I<StartBloc>().add(DialogDismissed(state.dialogId));
             I<StartBloc>().add(SignUpInitiated());
           },
-          onSendVerification: () {
+          onSend: () {
             // User confirmed - proceed with registration
             I<StartBloc>().add(EmailConfirmed(
                 email: state.credentials['email']!,
                 password: state.credentials['password']!));
+          },
+        ));
+  }
+
+  Future<void> _confirmPasswordReset(PasswordResetConfirmation state) {
+    return _showDialog(
+        context: context,
+        state: state,
+        dialog: EmailConfirmationDialog(
+          email: state.credentials['email']!,
+          titleL10nKey: 'User.resetPassword.title',        // "Neues Passwort setzen"/"Set a New Password"
+          sendButtonL10nKey: 'User.resetPassword.submit',  // "Speichern"/"Save"
+          onEditEmail: () {
+            // Go back to login form with email preserved
+            I<StartBloc>().add(DialogDismissed(state.dialogId));
+            I<StartBloc>().add(LogInInitiated());
+          },
+          onSend: () {
+            // User confirmed - proceed with sending reset email
+            I<StartBloc>().add(PasswordResetConfirmed(
+                email: state.credentials['email']!));
           },
         ));
   }
@@ -184,16 +210,27 @@ class _StartScreenState extends State<StartScreen> {
           state: state,
           dialog: EmailSentDialog(
             email: state.credentials['email']!,
-            onResend: () {
-              // Resend verification email
-              I<StartBloc>().add(EmailConfirmed(
-                  email: state.credentials['email']!,
-                  password: state.credentials['password']!));
-            },
+            titleL10nKey: 'User.register.sent.title',  // "E-Mail gesendet"/"Email sent"
             onChangeEmail: () {
               // Go back to sign up form
               I<StartBloc>().add(DialogDismissed(state.dialogId));
               I<StartBloc>().add(SignUpInitiated());
+            },
+          ));
+    }
+
+    // Special handling for password reset email sent
+    if (state.dialogId == 'reset-sent') {
+      return _showDialog(
+          context: context,
+          state: state,
+          dialog: EmailSentDialog(
+            email: state.credentials['email']!,
+            titleL10nKey: 'User.resetPassword.sent.title',  // "E-Mail gesendet"/"Email sent"
+            onChangeEmail: () {
+              // Go back to login form
+              I<StartBloc>().add(DialogDismissed(state.dialogId));
+              I<StartBloc>().add(LogInInitiated());
             },
           ));
     }

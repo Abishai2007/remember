@@ -128,3 +128,8 @@ class EmailConfirmation extends StartDialogState {
   const EmailConfirmation(super.credentials,
       {super.dialogId = 'email-confirmation'});
 }
+
+class PasswordResetConfirmation extends StartDialogState {
+  const PasswordResetConfirmation(super.credentials,
+      {super.dialogId = 'password-reset-confirmation'});
+}

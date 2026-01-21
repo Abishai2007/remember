@@ -152,9 +152,9 @@ class StartService {
       if ([200].contains(response.statusCode)) {
         return StartInfo(
           {'email': email},
-          dialogId: 'forgot-password-sent',
-          title: L10n.current.t8('User.resetPassword.title'),
-          message: AuthService.parseMessages(response)['messages']!.join('/n'),
+          dialogId: 'reset-sent',
+          title: L10n.current.t8('User.resetPassword.sent.title'),
+          message: L10n.current.t8('User.resetPassword.sent.summary'),
         );
       } else {
         var messages = {
