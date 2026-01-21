@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/dialogs/email_confirmation_dialog.dart';
+import 'package:remem_me/dialogs/email_sent_dialog.dart';
 import 'package:remem_me/widgets/start/basic_info.dart';
 import 'package:remem_me/widgets/user/user_form.dart';
 import 'package:remem_me/widgets/widgets.dart';
@@ -37,6 +39,8 @@ class _StartScreenState extends State<StartScreen> {
         _logIn(state as StartFeedback);
       } else if (state is SignUpFeedback) {
         _signUp(state);
+      } else if (state is EmailConfirmation) {
+        _confirmEmail(state);
       } else if (state is ResetPasswordFeedback) {
         _resetPassword(state);
       } else if (state is StartInfo) {
@@ -133,6 +137,26 @@ class _StartScreenState extends State<StartScreen> {
         )));
   }
 
+  Future<void> _confirmEmail(EmailConfirmation state) {
+    return _showDialog(
+        context: context,
+        state: state,
+        dialog: EmailConfirmationDialog(
+          email: state.credentials['email']!,
+          onEditEmail: () {
+            // Go back to sign up form with current credentials
+            I<StartBloc>().add(DialogDismissed(state.dialogId));
+            I<StartBloc>().add(SignUpInitiated());
+          },
+          onSendVerification: () {
+            // User confirmed - proceed with registration
+            I<StartBloc>().add(EmailConfirmed(
+                email: state.credentials['email']!,
+                password: state.credentials['password']!));
+          },
+        ));
+  }
+
   Future<void> _resetPassword(ResetPasswordFeedback state) {
     return _showDialog(
         context: context,
@@ -153,6 +177,28 @@ class _StartScreenState extends State<StartScreen> {
   }
 
   Future<void> _showInfo(StartInfo state) {
+    // Special handling for registration email sent
+    if (state.dialogId == 'register-sent') {
+      return _showDialog(
+          context: context,
+          state: state,
+          dialog: EmailSentDialog(
+            email: state.credentials['email']!,
+            onResend: () {
+              // Resend verification email
+              I<StartBloc>().add(EmailConfirmed(
+                  email: state.credentials['email']!,
+                  password: state.credentials['password']!));
+            },
+            onChangeEmail: () {
+              // Go back to sign up form
+              I<StartBloc>().add(DialogDismissed(state.dialogId));
+              I<StartBloc>().add(SignUpInitiated());
+            },
+          ));
+    }
+
+    // Default info dialog for other messages
     return _showDialog(
         context: context,
         state: state,

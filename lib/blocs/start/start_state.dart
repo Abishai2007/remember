@@ -123,3 +123,8 @@ class ResetPasswordSuccess extends StartState {
     return 'ResetPasswordSuccess { messages: $messages }';
   }
 }
+
+class EmailConfirmation extends StartDialogState {
+  const EmailConfirmation(super.credentials,
+      {super.dialogId = 'email-confirmation'});
+}

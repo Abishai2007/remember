@@ -149,7 +149,7 @@ class _EditAccountScreenState
             initialValue:
             (widget.entity?.langRef ?? L10n.of(ctx).locale).toString(),
             validator: Validators.compose([
-              Validators.error<String?>(errors['langRef'], _langRef.toString()),
+              Validators.error<String?>(errors['lang_ref'], _langRef.toString()),
               Validators.required<String?>(ctx)
             ]),
             onSaved: (value) =>
@@ -175,7 +175,9 @@ class _EditAccountScreenState
             l10nKeySummary: 'Account.dailyGoal.summary',
             iconData: Icons.flag,
             initialValue: widget.entity?.dailyGoal ?? 128,
-            validator: Validators.error<int?>(errors['dailyGoal'], _dailyGoal),
+            validator: Validators.compose([
+              Validators.error<int?>(errors['daily_goal'], _dailyGoal),
+            ]),
             onSaved: (value) => _dailyGoal = value),
         SizedBox(height: spacing),
         DropdownInput<double>(
@@ -186,7 +188,7 @@ class _EditAccountScreenState
             initialValue: widget.entity?.reviewFrequency ?? 2.0,
             validator: Validators.compose([
               Validators.error<double?>(
-                  errors['reviewFrequency'], _reviewFrequency),
+                  errors['review_frequency'], _reviewFrequency),
               Validators.required<double?>(ctx)
             ]),
             onSaved: (value) => _reviewFrequency = value),
@@ -196,8 +198,9 @@ class _EditAccountScreenState
             l10nKeySummary: 'Account.reviewLimit.summary',
             iconData: Icons.event_rounded,
             initialValue: widget.entity?.reviewLimit ?? 128,
-            validator:
-                Validators.error<int?>(errors['reviewLimit'], _reviewLimit),
+            validator: Validators.compose([
+              Validators.error<int?>(errors['review_limit'], _reviewLimit),
+            ]),
             onSaved: (value) => _reviewLimit = value),
         SizedBox(height: spacing),
         IntegerInput(
@@ -205,8 +208,9 @@ class _EditAccountScreenState
             l10nKeySummary: 'Account.reviewBatch.summary',
             iconData: Icons.library_add_check_outlined,
             initialValue: widget.entity?.reviewBatch ?? 5,
-            validator:
-                Validators.error<int?>(errors['reviewBatch'], _reviewBatch),
+            validator: Validators.compose([
+              Validators.error<int?>(errors['review_batch'], _reviewBatch),
+            ]),
             onSaved: (value) => _reviewBatch = value),
         SizedBox(height: spacing),
         IntegerInput(
@@ -214,8 +218,9 @@ class _EditAccountScreenState
             l10nKeySummary: 'Account.inverseLimit.summary',
             iconData: Icons.library_add_check_rounded,
             initialValue: widget.entity?.inverseLimit ?? 7,
-            validator:
-                Validators.error<int?>(errors['inverseLimit'], _inverseLimit),
+            validator: Validators.compose([
+              Validators.error<int?>(errors['inverse_limit'], _inverseLimit),
+            ]),
             onSaved: (value) => _inverseLimit = value),
         SizedBox(height: spacing),
         BoolToggle(

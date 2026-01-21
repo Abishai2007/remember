@@ -173,13 +173,14 @@ class _UserFormState extends State<UserForm> {
     return StringInput(
       l10nKey: 'User.passwordRepeat',
       iconData: Icons.replay_rounded,
+      initialValue: widget.initialValues['passwordRepeat'],
       obscureText: !_isPasswordVisible,
       validator: Validators.equal(
         ctx,
         _fieldKeyPassword,
         'User.password',
       ),
-      onSaved: (_) {},
+      onSaved: (value) => _credentials['passwordRepeat'] = value?.trim() ?? '',
       onFieldSubmitted: (_) => _submit(),
     );
   }
