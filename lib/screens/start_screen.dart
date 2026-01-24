@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/dialogs/email_confirmation_dialog.dart';
+import 'package:remem_me/dialogs/email_sent_dialog.dart';
 import 'package:remem_me/widgets/start/basic_info.dart';
 import 'package:remem_me/widgets/user/user_form.dart';
 import 'package:remem_me/widgets/widgets.dart';
@@ -37,6 +39,12 @@ class _StartScreenState extends State<StartScreen> {
         _logIn(state as StartFeedback);
       } else if (state is SignUpFeedback) {
         _signUp(state);
+      } else if (state is RegistrationConfirmation) {
+        _confirmRegistration(state);
+      } else if (state is PasswordResetEmailConfirmation) {
+        _confirmPasswordReset(state);
+      } else if (state is EmailSentInfo) {
+        _showEmailSent(state);
       } else if (state is ResetPasswordFeedback) {
         _resetPassword(state);
       } else if (state is StartInfo) {
@@ -74,11 +82,11 @@ class _StartScreenState extends State<StartScreen> {
                 Column(children: [
                   Expanded(
                       child: SafeArea(
-                        child: BasicInfo(
-                            onLogin: () => I<StartBloc>().add(LogInInitiated()),
-                            onRegister: () =>
-                                I<StartBloc>().add(SignUpInitiated())),
-                      )),
+                    child: BasicInfo(
+                        onLogin: () => I<StartBloc>().add(LogInInitiated()),
+                        onRegister: () =>
+                            I<StartBloc>().add(SignUpInitiated())),
+                  )),
                 ]),
                 if (state is StartInProgress) const LoadingIndicator(),
               ]));
@@ -122,7 +130,8 @@ class _StartScreenState extends State<StartScreen> {
           onSubmit: (credentials) {
             I<StartBloc>().add(SignedUp(
                 email: credentials['email']!,
-                password: credentials['password']!));
+                password: credentials['password']!,
+                passwordRepeat: credentials['passwordRepeat']));
           },
           onCancel: () {
             kIsWeb
@@ -131,6 +140,45 @@ class _StartScreenState extends State<StartScreen> {
             I<StartBloc>().add(DialogDismissed(state.dialogId));
           },
         )));
+  }
+
+  Future<void> _confirmRegistration(RegistrationConfirmation state) {
+    return _showDialog(
+        context: context,
+        state: state,
+        dialog: EmailConfirmationDialog(
+          email: state.credentials['email']!,
+          titleL10nKey: 'User.register.title',
+          onBack: () {
+            I<StartBloc>().add(DialogDismissed(state.dialogId));
+            I<StartBloc>().add(SignUpInitiated());
+          },
+          onConfirm: () {
+            I<StartBloc>().add(RegistrationConfirmed(
+                email: state.credentials['email']!,
+                password: state.credentials['password']!,
+                passwordRepeat: state.credentials['passwordRepeat']));
+          },
+        ));
+  }
+
+  Future<void> _confirmPasswordReset(
+      PasswordResetEmailConfirmation state) {
+    return _showDialog(
+        context: context,
+        state: state,
+        dialog: EmailConfirmationDialog(
+          email: state.credentials['email']!,
+          titleL10nKey: 'User.resetPassword.title',
+          onBack: () {
+            I<StartBloc>().add(DialogDismissed(state.dialogId));
+            I<StartBloc>().add(LogInInitiated());
+          },
+          onConfirm: () {
+            I<StartBloc>().add(
+                PasswordResetConfirmed(email: state.credentials['email']!));
+          },
+        ));
   }
 
   Future<void> _resetPassword(ResetPasswordFeedback state) {
@@ -152,7 +200,18 @@ class _StartScreenState extends State<StartScreen> {
         )));
   }
 
+  Future<void> _showEmailSent(EmailSentInfo state) {
+    return _showDialog(
+        context: context,
+        state: state,
+        dialog: EmailSentDialog(
+          email: state.credentials['email']!,
+          titleL10nKey: 'User.sent.title',
+        ));
+  }
+
   Future<void> _showInfo(StartInfo state) {
+    // Default info dialog for messages with title/message
     return _showDialog(
         context: context,
         state: state,
@@ -196,15 +255,6 @@ class _StartScreenState extends State<StartScreen> {
   void _closeAllDialogs() {
     for (var entry in _dialogContexts.entries) {
       if (entry.value.mounted) {
-        Navigator.of(entry.value).pop();
-      }
-    }
-    _dialogContexts.clear();
-  }
-
-  void _closeOtherDialogs(String dialogId) {
-    for (var entry in _dialogContexts.entries) {
-      if (entry.key != dialogId && entry.value.mounted) {
         Navigator.of(entry.value).pop();
       }
     }

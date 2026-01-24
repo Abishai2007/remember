@@ -6,7 +6,6 @@ import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/paths/paths.dart';
 import 'package:repository/repository.dart';
-import 'package:rxdart/rxdart.dart';
 
 import '../../services/start_service.dart';
 
@@ -47,7 +46,11 @@ class StartBloc extends Bloc<StartEvent, StartState> {
       } else if (event is SignUpInitiated) {
         yield* mapSignUpInitiatedToState(event);
       } else if (event is SignedUp) {
-        yield* mapRegisteredToState(event);
+        yield* mapSignedUpToState(event);
+      } else if (event is RegistrationConfirmed) {
+        yield* mapEmailConfirmedToState(event);
+      } else if (event is PasswordResetConfirmed) {
+        yield* mapPasswordResetConfirmedToState(event);
       } else if (event is Activated) {
         yield* mapActivatedToState(event);
       } else if (event is ActivateFailed) {
@@ -62,6 +65,13 @@ class StartBloc extends Bloc<StartEvent, StartState> {
 
   Stream<StartState> mapPasswordForgottenToState(
       PasswordForgotten event) async* {
+    // Show confirmation dialog before sending reset email
+    yield PasswordResetEmailConfirmation({'email': event.email});
+  }
+
+  Stream<StartState> mapPasswordResetConfirmedToState(
+      PasswordResetConfirmed event) async* {
+    // User confirmed - now send reset email
     yield const StartInProgress();
     yield await I<StartService>().forgotPassword(email: event.email);
   }
@@ -84,10 +94,20 @@ class StartBloc extends Bloc<StartEvent, StartState> {
     yield result;
   }
 
-  Stream<StartState> mapRegisteredToState(SignedUp event) async* {
+  Stream<StartState> mapSignedUpToState(SignedUp event) async* {
+    // Show email confirmation dialog before sending
+    yield RegistrationConfirmation({
+      'email': event.email,
+      'password': event.password,
+      'passwordRepeat': event.passwordRepeat ?? '',
+    });
+  }
+
+  Stream<StartState> mapEmailConfirmedToState(RegistrationConfirmed event) async* {
+    // User confirmed email - now proceed with registration
     yield const StartInProgress();
     yield await I<StartService>()
-        .register(email: event.email, password: event.password);
+        .register(email: event.email, password: event.password, passwordRepeat: event.passwordRepeat);
   }
 
   Stream<StartState> mapActivatedToState(Activated event) async* {
