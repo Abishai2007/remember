@@ -261,15 +261,6 @@ class _StartScreenState extends State<StartScreen> {
     _dialogContexts.clear();
   }
 
-  void _closeOtherDialogs(String dialogId) {
-    for (var entry in _dialogContexts.entries) {
-      if (entry.key != dialogId && entry.value.mounted) {
-        Navigator.of(entry.value).pop();
-      }
-    }
-    _dialogContexts.clear();
-  }
-
   @override
   void dispose() {
     _subscription.cancel();

@@ -201,7 +201,7 @@ class StartService {
         {'password': password},
         dialogId: 'reset-password-success',
         title: L10n.current.t8('User.resetPassword.title'),
-        message: AuthService.parseMessages(response)['messages']!.join('/n'),
+        message: AuthService.parseMessages(response)['messages']!.join('\n'),
       );
     } else {
       var messages = {
