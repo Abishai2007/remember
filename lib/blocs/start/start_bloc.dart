@@ -66,7 +66,7 @@ class StartBloc extends Bloc<StartEvent, StartState> {
   Stream<StartState> mapPasswordForgottenToState(
       PasswordForgotten event) async* {
     // Show confirmation dialog before sending reset email
-    yield PasswordResetEmailConfirmation({'email': event.email});
+    yield PasswordResetConfirmation({'email': event.email});
   }
 
   Stream<StartState> mapPasswordResetConfirmedToState(

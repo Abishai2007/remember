@@ -41,7 +41,7 @@ class _StartScreenState extends State<StartScreen> {
         _signUp(state);
       } else if (state is RegistrationConfirmation) {
         _confirmRegistration(state);
-      } else if (state is PasswordResetEmailConfirmation) {
+      } else if (state is PasswordResetConfirmation) {
         _confirmPasswordReset(state);
       } else if (state is EmailSentInfo) {
         _showEmailSent(state);
@@ -163,7 +163,7 @@ class _StartScreenState extends State<StartScreen> {
   }
 
   Future<void> _confirmPasswordReset(
-      PasswordResetEmailConfirmation state) {
+      PasswordResetConfirmation state) {
     return _showDialog(
         context: context,
         state: state,

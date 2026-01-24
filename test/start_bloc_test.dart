@@ -223,14 +223,14 @@ void main() {
         },
         expect: () => [
               LogInFeedback({}, messages: {}),
-              PasswordResetEmailConfirmation({'email': 'wrong'}),
+              PasswordResetConfirmation({'email': 'wrong'}),
               StartInProgress(),
               LogInFeedback({
                 'email': 'wrong'
               }, messages: {
                 'messages': ['not sent']
               }),
-              PasswordResetEmailConfirmation({'email': 'email'}),
+              PasswordResetConfirmation({'email': 'email'}),
               StartInProgress(),
               EmailSentInfo({'email': 'email'}),
               ResetPasswordFeedback({'email': 'email'},
