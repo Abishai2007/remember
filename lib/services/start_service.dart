@@ -23,10 +23,11 @@ class StartService {
   Future<StartState> register({
     required String email,
     required String password,
+    String? passwordRepeat,
   }) async {
     try {
       return await InitializationHelper.withRetry(
-        () => _performRegister(email, password),
+        () => _performRegister(email, password, passwordRepeat),
         'User registration',
         maxAttempts: 2,
         timeout: TimeoutConstants.longTimeout,
@@ -34,13 +35,13 @@ class StartService {
     } catch (e) {
       _log.warning('User registration failed: $e');
       return SignUpFeedback(
-        {'email': email, 'password': password},
+        {'email': email, 'password': password, 'passwordRepeat': passwordRepeat ?? ''},
         messages: {'messages': [L10n.current.t8('Connection.error.title')]},
       );
     }
   }
-  
-  Future<StartState> _performRegister(String email, String password) async {
+
+  Future<StartState> _performRegister(String email, String password, String? passwordRepeat) async {
     final credentials =
         jsonEncode({'email': email.toLowerCase(), 'password': password});
     final client = I<http.Client>();
@@ -50,11 +51,8 @@ class StartService {
           body: credentials,
           headers: AuthService.headers());
       if ([201].contains(response.statusCode)) {
-        return StartInfo(
-          {'email': email, 'password': password},
-          dialogId: 'register-sent',
-          title: L10n.current.t8('User.register.title'),
-          message: AuthService.parseMessages(response)['messages']!.join('/n'),
+        return EmailSentInfo(
+          {'email': email, 'password': password, 'passwordRepeat': passwordRepeat ?? ''},
         );
       } else {
         var messages = {
@@ -63,7 +61,7 @@ class StartService {
         if (response.statusCode < 500) {
           messages = AuthService.parseMessages(response);
         }
-        return SignUpFeedback({'email': email, 'password': password},
+        return SignUpFeedback({'email': email, 'password': password, 'passwordRepeat': passwordRepeat ?? ''},
             messages: messages);
       }
     } finally {
@@ -150,11 +148,8 @@ class StartService {
           body: credentials,
           headers: AuthService.headers());
       if ([200].contains(response.statusCode)) {
-        return StartInfo(
+        return EmailSentInfo(
           {'email': email},
-          dialogId: 'reset-sent',
-          title: L10n.current.t8('User.resetPassword.sent.title'),
-          message: L10n.current.t8('User.resetPassword.sent.summary'),
         );
       } else {
         var messages = {

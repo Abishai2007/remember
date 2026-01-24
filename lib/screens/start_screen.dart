@@ -39,10 +39,12 @@ class _StartScreenState extends State<StartScreen> {
         _logIn(state as StartFeedback);
       } else if (state is SignUpFeedback) {
         _signUp(state);
-      } else if (state is EmailConfirmation) {
-        _confirmEmail(state);
-      } else if (state is PasswordResetConfirmation) {
+      } else if (state is RegistrationConfirmation) {
+        _confirmRegistration(state);
+      } else if (state is PasswordResetEmailConfirmation) {
         _confirmPasswordReset(state);
+      } else if (state is EmailSentInfo) {
+        _showEmailSent(state);
       } else if (state is ResetPasswordFeedback) {
         _resetPassword(state);
       } else if (state is StartInfo) {
@@ -80,11 +82,11 @@ class _StartScreenState extends State<StartScreen> {
                 Column(children: [
                   Expanded(
                       child: SafeArea(
-                        child: BasicInfo(
-                            onLogin: () => I<StartBloc>().add(LogInInitiated()),
-                            onRegister: () =>
-                                I<StartBloc>().add(SignUpInitiated())),
-                      )),
+                    child: BasicInfo(
+                        onLogin: () => I<StartBloc>().add(LogInInitiated()),
+                        onRegister: () =>
+                            I<StartBloc>().add(SignUpInitiated())),
+                  )),
                 ]),
                 if (state is StartInProgress) const LoadingIndicator(),
               ]));
@@ -140,45 +142,41 @@ class _StartScreenState extends State<StartScreen> {
         )));
   }
 
-  Future<void> _confirmEmail(EmailConfirmation state) {
+  Future<void> _confirmRegistration(RegistrationConfirmation state) {
     return _showDialog(
         context: context,
         state: state,
         dialog: EmailConfirmationDialog(
           email: state.credentials['email']!,
-          titleL10nKey: 'User.register.title',        // Reuse form title
-          sendButtonL10nKey: 'User.register.submit',  // "Registrieren"/"Sign up"
-          onEditEmail: () {
-            // Go back to sign up form with current credentials
+          titleL10nKey: 'User.register.title',
+          onBack: () {
             I<StartBloc>().add(DialogDismissed(state.dialogId));
             I<StartBloc>().add(SignUpInitiated());
           },
-          onSend: () {
-            // User confirmed - proceed with registration
-            I<StartBloc>().add(EmailConfirmed(
+          onConfirm: () {
+            I<StartBloc>().add(RegistrationConfirmed(
                 email: state.credentials['email']!,
-                password: state.credentials['password']!));
+                password: state.credentials['password']!,
+                passwordRepeat: state.credentials['passwordRepeat']));
           },
         ));
   }
 
-  Future<void> _confirmPasswordReset(PasswordResetConfirmation state) {
+  Future<void> _confirmPasswordReset(
+      PasswordResetEmailConfirmation state) {
     return _showDialog(
         context: context,
         state: state,
         dialog: EmailConfirmationDialog(
           email: state.credentials['email']!,
-          titleL10nKey: 'User.resetPassword.title',        // "Neues Passwort setzen"/"Set a New Password"
-          sendButtonL10nKey: 'User.resetPassword.submit',  // "Speichern"/"Save"
-          onEditEmail: () {
-            // Go back to login form with email preserved
+          titleL10nKey: 'User.resetPassword.title',
+          onBack: () {
             I<StartBloc>().add(DialogDismissed(state.dialogId));
             I<StartBloc>().add(LogInInitiated());
           },
-          onSend: () {
-            // User confirmed - proceed with sending reset email
-            I<StartBloc>().add(PasswordResetConfirmed(
-                email: state.credentials['email']!));
+          onConfirm: () {
+            I<StartBloc>().add(
+                PasswordResetConfirmed(email: state.credentials['email']!));
           },
         ));
   }
@@ -202,40 +200,18 @@ class _StartScreenState extends State<StartScreen> {
         )));
   }
 
+  Future<void> _showEmailSent(EmailSentInfo state) {
+    return _showDialog(
+        context: context,
+        state: state,
+        dialog: EmailSentDialog(
+          email: state.credentials['email']!,
+          titleL10nKey: 'User.sent.title',
+        ));
+  }
+
   Future<void> _showInfo(StartInfo state) {
-    // Special handling for registration email sent
-    if (state.dialogId == 'register-sent') {
-      return _showDialog(
-          context: context,
-          state: state,
-          dialog: EmailSentDialog(
-            email: state.credentials['email']!,
-            titleL10nKey: 'User.register.sent.title',  // "E-Mail gesendet"/"Email sent"
-            onChangeEmail: () {
-              // Go back to sign up form
-              I<StartBloc>().add(DialogDismissed(state.dialogId));
-              I<StartBloc>().add(SignUpInitiated());
-            },
-          ));
-    }
-
-    // Special handling for password reset email sent
-    if (state.dialogId == 'reset-sent') {
-      return _showDialog(
-          context: context,
-          state: state,
-          dialog: EmailSentDialog(
-            email: state.credentials['email']!,
-            titleL10nKey: 'User.resetPassword.sent.title',  // "E-Mail gesendet"/"Email sent"
-            onChangeEmail: () {
-              // Go back to login form
-              I<StartBloc>().add(DialogDismissed(state.dialogId));
-              I<StartBloc>().add(LogInInitiated());
-            },
-          ));
-    }
-
-    // Default info dialog for other messages
+    // Default info dialog for messages with title/message
     return _showDialog(
         context: context,
         state: state,

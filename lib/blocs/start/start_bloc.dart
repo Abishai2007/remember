@@ -48,7 +48,7 @@ class StartBloc extends Bloc<StartEvent, StartState> {
         yield* mapSignUpInitiatedToState(event);
       } else if (event is SignedUp) {
         yield* mapSignedUpToState(event);
-      } else if (event is EmailConfirmed) {
+      } else if (event is RegistrationConfirmed) {
         yield* mapEmailConfirmedToState(event);
       } else if (event is PasswordResetConfirmed) {
         yield* mapPasswordResetConfirmedToState(event);
@@ -67,7 +67,7 @@ class StartBloc extends Bloc<StartEvent, StartState> {
   Stream<StartState> mapPasswordForgottenToState(
       PasswordForgotten event) async* {
     // Show confirmation dialog before sending reset email
-    yield PasswordResetConfirmation({'email': event.email});
+    yield PasswordResetEmailConfirmation({'email': event.email});
   }
 
   Stream<StartState> mapPasswordResetConfirmedToState(
@@ -97,18 +97,18 @@ class StartBloc extends Bloc<StartEvent, StartState> {
 
   Stream<StartState> mapSignedUpToState(SignedUp event) async* {
     // Show email confirmation dialog before sending
-    yield EmailConfirmation({
+    yield RegistrationConfirmation({
       'email': event.email,
       'password': event.password,
       'passwordRepeat': event.passwordRepeat ?? '',
     });
   }
 
-  Stream<StartState> mapEmailConfirmedToState(EmailConfirmed event) async* {
+  Stream<StartState> mapEmailConfirmedToState(RegistrationConfirmed event) async* {
     // User confirmed email - now proceed with registration
     yield const StartInProgress();
     yield await I<StartService>()
-        .register(email: event.email, password: event.password);
+        .register(email: event.email, password: event.password, passwordRepeat: event.passwordRepeat);
   }
 
   Stream<StartState> mapActivatedToState(Activated event) async* {

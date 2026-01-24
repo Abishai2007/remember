@@ -61,11 +61,8 @@ void main() {
         email: any(named: 'email'),
         password: 'correct')).thenAnswer((invocation) async {
       final email = invocation.namedArguments[#email] as String;
-      return StartInfo(
+      return EmailSentInfo(
         {'email': email, 'password': 'correct'},
-        dialogId: 'register-sent',
-        title: 'title',
-        message: 'message',
       );
     });
     when(() => startService.register(
@@ -99,8 +96,7 @@ void main() {
     });
     when(() => startService.forgotPassword(email: 'email'))
         .thenAnswer((invocation) async {
-      return StartInfo({'email': 'email'},
-          dialogId: 'dialog', title: 'title', message: 'sent');
+      return EmailSentInfo({'email': 'email'});
     });
     when(() => startService.forgotPassword(email: 'wrong'))
         .thenAnswer((invocation) async {
@@ -147,9 +143,11 @@ void main() {
         act: (bloc) {
           bloc.add(SignUpInitiated());
           bloc.add(SignedUp(email: 'email', password: 'error'));
+          bloc.add(RegistrationConfirmed(email: 'email', password: 'error'));
           bloc.add(DialogDismissed('sign-up'));
           bloc.add(SignUpInitiated());
           bloc.add(SignedUp(email: 'email', password: 'correct'));
+          bloc.add(RegistrationConfirmed(email: 'email', password: 'correct'));
           bloc.add(ActivateFailed());
           bloc.add(Activated());
           bloc.add(LogInInitiated());
@@ -160,6 +158,7 @@ void main() {
         },
         expect: () => [
               SignUpFeedback({}, messages: {}),
+              RegistrationConfirmation({'email': 'email', 'password': 'error', 'passwordRepeat': ''}),
               StartInProgress(),
               SignUpFeedback({
                 'email': 'email',
@@ -170,11 +169,9 @@ void main() {
               StartInitialState({'email': 'email', 'password': 'error'}),
               SignUpFeedback({'email': 'email', 'password': 'error'},
                   messages: {}),
+              RegistrationConfirmation({'email': 'email', 'password': 'correct', 'passwordRepeat': ''}),
               StartInProgress(),
-              StartInfo({'email': 'email', 'password': 'correct'},
-                  dialogId: 'register-sent',
-                  title: 'title',
-                  message: 'message'),
+              EmailSentInfo({'email': 'email', 'password': 'correct'}),
               StartInfo(
                 {'email': 'email', 'password': 'correct'},
                 dialogId: 'register-error',
@@ -217,22 +214,25 @@ void main() {
         act: (bloc) {
           bloc.add(LogInInitiated());
           bloc.add(PasswordForgotten(email: 'wrong'));
+          bloc.add(PasswordResetConfirmed(email: 'wrong'));
           bloc.add(PasswordForgotten(email: 'email'));
+          bloc.add(PasswordResetConfirmed(email: 'email'));
           bloc.add(ResetPasswordInitiated('uidb64', 'token'));
           bloc.add(PasswordSubmitted(password: 'wrong'));
           bloc.add(PasswordSubmitted(password: 'pw'));
         },
         expect: () => [
               LogInFeedback({}, messages: {}),
+              PasswordResetEmailConfirmation({'email': 'wrong'}),
               StartInProgress(),
               LogInFeedback({
                 'email': 'wrong'
               }, messages: {
                 'messages': ['not sent']
               }),
+              PasswordResetEmailConfirmation({'email': 'email'}),
               StartInProgress(),
-              StartInfo({'email': 'email'},
-                  dialogId: 'dialog', title: 'title', message: 'sent'),
+              EmailSentInfo({'email': 'email'}),
               ResetPasswordFeedback({'email': 'email'},
                   messages: {}, uidb64: 'uidb64', token: 'token'),
               StartInProgress(),

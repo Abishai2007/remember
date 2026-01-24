@@ -5,25 +5,13 @@ import 'package:app_core/app_core.dart';
 /// Redesigned for simpler UX without resend button
 class EmailSentDialog extends StatelessWidget {
   final String email;
-  final VoidCallback onChangeEmail;
-  final String titleL10nKey;  // e.g., 'User.register.sent.title'
+  final String titleL10nKey;
 
   const EmailSentDialog({
     super.key,
     required this.email,
-    required this.onChangeEmail,
     required this.titleL10nKey,
   });
-
-  String _getL10nKey(String suffix) {
-    // Derive prefix from title key (e.g., 'User.register.sent.title' -> 'User.register.sent')
-    final parts = titleL10nKey.split('.');
-    if (parts.length >= 2) {
-      parts.removeLast(); // Remove 'title'
-      return '${parts.join('.')}.$suffix';
-    }
-    return suffix;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +23,7 @@ class EmailSentDialog extends StatelessWidget {
         children: [
           Icon(Icons.mark_email_read_rounded, color: theme.colorScheme.primary),
           const SizedBox(width: 12),
-          Expanded(child: Text(l10n.t8(titleL10nKey))),  // "E-Mail gesendet"
+          Expanded(child: Text(l10n.t8(titleL10nKey))),
         ],
       ),
       content: SingleChildScrollView(
@@ -66,12 +54,12 @@ class EmailSentDialog extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             // Instructions
-            Text(_getL10nKey('instructions'),
+            Text(l10n.t8('User.sent.summary'),
                 style: theme.textTheme.titleSmall),
             const SizedBox(height: 12),
-            _InstructionStep(number: 1, text: l10n.t8(_getL10nKey('step1'))),
-            _InstructionStep(number: 2, text: l10n.t8(_getL10nKey('step2'))),
-            _InstructionStep(number: 3, text: l10n.t8(_getL10nKey('step3'))),
+            _InstructionStep(number: 1, text: l10n.t8('User.sent.step1')),
+            _InstructionStep(number: 2, text: l10n.t8('User.sent.step2')),
+            _InstructionStep(number: 3, text: l10n.t8('User.sent.step3')),
             const SizedBox(height: 16),
             // Wait notice
             Container(
@@ -87,7 +75,7 @@ class EmailSentDialog extends StatelessWidget {
                       color: theme.colorScheme.onSurfaceVariant),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(l10n.t8(_getL10nKey('wait')),
+                    child: Text(l10n.t8('User.sent.wait'),
                         style: theme.textTheme.bodySmall),
                   ),
                 ],
@@ -96,18 +84,6 @@ class EmailSentDialog extends StatelessWidget {
           ],
         ),
       ),
-      actionsAlignment: MainAxisAlignment.spaceBetween,
-      actions: [
-        TextButton(  // Change email (left)
-          onPressed: onChangeEmail,
-          child: Text(l10n.t8(_getL10nKey('changeEmail')).toUpperCase()),
-        ),
-        TextButton(  // OK button for dismissing (right) - TextButton, not FilledButton
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.t8('Button.ok').toUpperCase()),
-        ),
-        // NO RESEND BUTTON
-      ],
     );
   }
 }

@@ -102,17 +102,18 @@ class PasswordSubmitted extends StartEvent {
   String toString() => 'PasswordSubmitted { password: $password }';
 }
 
-class EmailConfirmed extends StartEvent {
+class RegistrationConfirmed extends StartEvent {
   final String email;
   final String password;
+  final String? passwordRepeat;
 
-  const EmailConfirmed({required this.email, required this.password});
-
-  @override
-  List<Object?> get props => [email, password];
+  const RegistrationConfirmed({required this.email, required this.password, this.passwordRepeat});
 
   @override
-  String toString() => 'EmailConfirmed { email: $email, password: $password }';
+  List<Object?> get props => [email, password, passwordRepeat];
+
+  @override
+  String toString() => 'EmailConfirmed { email: $email, password: $password, passwordRepeat: $passwordRepeat }';
 }
 
 class PasswordResetConfirmed extends StartEvent {

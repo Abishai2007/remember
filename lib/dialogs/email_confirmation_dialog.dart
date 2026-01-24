@@ -5,18 +5,16 @@ import 'package:app_core/app_core.dart';
 /// Redesigned for simpler UX with questions format
 class EmailConfirmationDialog extends StatelessWidget {
   final String email;
-  final VoidCallback onEditEmail;
-  final VoidCallback onSend;
-  final String titleL10nKey;      // e.g., 'User.register.title'
-  final String sendButtonL10nKey; // e.g., 'User.register.submit'
+  final VoidCallback onBack;
+  final VoidCallback onConfirm;
+  final String titleL10nKey; // e.g., 'User.register.title'
 
   const EmailConfirmationDialog({
     super.key,
     required this.email,
-    required this.onEditEmail,
-    required this.onSend,
+    required this.onBack,
+    required this.onConfirm,
     required this.titleL10nKey,
-    required this.sendButtonL10nKey,
   });
 
   @override
@@ -25,7 +23,7 @@ class EmailConfirmationDialog extends StatelessWidget {
     final theme = Theme.of(context);
 
     return AlertDialog(
-      title: Text(l10n.t8(titleL10nKey)),  // Reuse form title
+      title: Text(l10n.t8(titleL10nKey)), // Reuse form title
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -33,20 +31,21 @@ class EmailConfirmationDialog extends StatelessWidget {
           children: [
             // Email display (no summary text)
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: theme.colorScheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
                 children: [
-                  Icon(Icons.email_rounded, color: theme.colorScheme.primary),
-                  const SizedBox(width: 12),
+                  Icon(Icons.email_rounded, size: 20,
+                      color: theme.colorScheme.primary),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       email,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ),
@@ -54,52 +53,24 @@ class EmailConfirmationDialog extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
-            // Questions (no header, just bullets with em-dash)
-            _QuestionBullet(
-              text: l10n.t8('User.register.confirm.emailCorrect'),
-            ),
-            _QuestionBullet(
-              text: l10n.t8('User.register.confirm.inboxSpace'),
-            ),
+            Typogram(text: l10n.t8('User.email.confirm')),
           ],
         ),
       ),
-      actionsAlignment: MainAxisAlignment.spaceBetween,  // Spread buttons
+      actionsAlignment: MainAxisAlignment.spaceBetween, // Spread buttons
       actions: [
         TextButton(
-          onPressed: onEditEmail,
-          child: Text(l10n.t8('User.register.confirm.editEmail').toUpperCase()),
+          style: TextButton.styleFrom(
+              foregroundColor: theme.textTheme.bodySmall!.color),
+          onPressed: onBack,
+          child: Text(l10n.t8('Button.back').toUpperCase()),
         ),
-        TextButton(  // Use TextButton instead of FilledButton
-          onPressed: onSend,
-          child: Text(l10n.t8(sendButtonL10nKey).toUpperCase()),  // e.g., "REGISTRIEREN"
+        TextButton(
+          onPressed: onConfirm,
+          child: Text(
+              l10n.t8('Button.confirm').toUpperCase()),
         ),
       ],
-    );
-  }
-}
-
-class _QuestionBullet extends StatelessWidget {
-  final String text;
-
-  const _QuestionBullet({required this.text});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12.0),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('– ', style: TextStyle(fontSize: 16, height: 1.5)),
-          Expanded(
-            child: Text(
-              text,
-              style: const TextStyle(height: 1.5),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
