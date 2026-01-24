@@ -113,7 +113,7 @@ class RegistrationConfirmed extends StartEvent {
   List<Object?> get props => [email, password, passwordRepeat];
 
   @override
-  String toString() => 'EmailConfirmed { email: $email, password: $password, passwordRepeat: $passwordRepeat }';
+  String toString() => 'RegistrationConfirmed { email: $email, password: $password, passwordRepeat: $passwordRepeat }';
 }
 
 class PasswordResetConfirmed extends StartEvent {
