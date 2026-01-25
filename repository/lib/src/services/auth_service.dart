@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:http/http.dart' as http;
 import 'package:app_core/app_core.dart';
@@ -132,7 +133,7 @@ class AuthService {
     final expiration = _parseTokenExpiration(accessToken);
     if (expiration == null) return;
 
-    final timeUntilExpiry = expiration.difference(DateTime.now());
+    final timeUntilExpiry = expiration.difference(clock.now());
     if (timeUntilExpiry < const Duration(hours: _proactiveRefreshHours)) {
       _log.fine('Token expires in ${timeUntilExpiry.inMinutes}min, refreshing proactively');
       await _refreshAccessToken();
@@ -164,7 +165,7 @@ class AuthService {
 
   Future<String?> _refreshAccessToken() async {
     // Check if refresh is blocked (e.g., from recent 429 throttle)
-    if (_refreshBlockedUntil != null && DateTime.now().isBefore(_refreshBlockedUntil!)) {
+    if (_refreshBlockedUntil != null && clock.now().isBefore(_refreshBlockedUntil!)) {
       _log.fine('Token refresh blocked until $_refreshBlockedUntil');
       return null;
     }
@@ -199,7 +200,7 @@ class AuthService {
       } else if (response.statusCode == 429) {
         final retryAfter = response.headers['retry-after'];
         final seconds = int.tryParse(retryAfter ?? '') ?? 3600;
-        _refreshBlockedUntil = DateTime.now().add(Duration(seconds: seconds));
+        _refreshBlockedUntil = clock.now().add(Duration(seconds: seconds));
         _log.warning('Token refresh throttled for $seconds seconds');
         _refreshCompleter!.complete(null);
         return null;

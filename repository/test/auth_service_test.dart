@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui';
 
+import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -652,6 +653,71 @@ void main() {
           throwsA(isA<AuthSuspendedException>()),
         );
         expect(refreshCallCount, 1, reason: 'Refresh should be blocked, no new HTTP call');
+      });
+
+      test('throttle block expires after specified duration', () async {
+        final fixedTime = DateTime(2024, 1, 1, 12, 0);
+
+        await withClock(Clock.fixed(fixedTime), () async {
+          // First call triggers 429 with 60 second retry-after
+          when(() => mockHttpClient.post(
+            any(),
+            body: any(named: 'body'),
+            headers: any(named: 'headers'),
+            encoding: any(named: 'encoding'),
+          )).thenAnswer((_) async {
+            return http.Response(
+              '{"detail": "throttled"}',
+              429,
+              headers: {'retry-after': '60'},
+            );
+          });
+
+          int callCount = 0;
+          Future<http.Response?> mockRequest(Map<String, String> headers) async {
+            callCount++;
+            if (callCount == 1) {
+              return http.Response('{"detail": "Token expired"}', 403);
+            }
+            return http.Response('{"data": "success"}', 200);
+          }
+
+          // Trigger 429 to set block time
+          await expectLater(
+            authService.call(mockRequest),
+            throwsA(isA<AuthSuspendedException>()),
+          );
+        });
+
+        // Now test with time AFTER the block expires (61 seconds later)
+        final afterBlockTime = fixedTime.add(const Duration(seconds: 61));
+        await withClock(Clock.fixed(afterBlockTime), () async {
+          // Mock successful refresh now that block expired
+          when(() => mockHttpClient.post(
+            any(),
+            body: any(named: 'body'),
+            headers: any(named: 'headers'),
+            encoding: any(named: 'encoding'),
+          )).thenAnswer((_) async {
+            return http.Response(
+              '{"access": "new_token", "refresh": "new_refresh"}',
+              200,
+            );
+          });
+
+          int callCount = 0;
+          Future<http.Response?> mockRequest(Map<String, String> headers) async {
+            callCount++;
+            if (callCount == 1) {
+              return http.Response('{"detail": "Token expired"}', 403);
+            }
+            return http.Response('{"data": "success"}', 200);
+          }
+
+          // Should succeed - block has expired
+          final response = await authService.call(mockRequest);
+          expect(response.statusCode, 200);
+        });
       });
     });
 
