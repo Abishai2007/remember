@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:logging/logging.dart';
+import 'package:remem_me/dialogs/bible_version_bottom_sheet.dart';
 import 'package:remem_me/models/bibles/bibles.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/bible_service.dart';
@@ -54,11 +55,17 @@ class EditVerseScreenState
   BibleQuery? _query;
   var _includeNumbers = false;
 
+  // Language state for Bible version bottom sheet
+  late Locale _bibleLanguage;
+  late Locale _refLanguage;
+
   EditVerseScreenState();
 
   @override
   void initState() {
     super.initState();
+    _bibleLanguage = widget.account.language;
+    _refLanguage = widget.account.langRef;
     setState(() {
       _includeNumbers = I<Settings>().getBool(Settings.INCLUDE_NUMBERS) ?? true;
       //errors = {'reference': ['not recognized']};
@@ -141,7 +148,6 @@ class EditVerseScreenState
                           valueListenable: settings.listenable(keys: [
                             Settings.TIP_VERSE_FETCH,
                             Settings.TIP_VERSE_FORMAT,
-                            Settings.TIP_VERSE_LANGUAGE
                           ]),
                           builder: (context, bx, wdg) {
                             return SafeArea(
@@ -249,19 +255,8 @@ class EditVerseScreenState
   }
 
   List<Widget> _sourceAndTopicRows() {
-    final passageValue = _passageKey.currentState?.value;
     return [
-      if ((I<Settings>().getBool(Settings.TIP_VERSE_LANGUAGE) ?? true) &&
-          (passageValue == null || passageValue.isEmpty)) ...[
-        TipRow(Tip(
-          l10nKey: 'Tip.verse.language',
-          icon: Icon(Icons.language_rounded,
-              color: Theme.of(context).disabledColor),
-          settingKey: Settings.TIP_VERSE_LANGUAGE,
-        )),
-        SizedBox(height: 8.0)
-      ] else
-        SizedBox(height: spacing),
+      SizedBox(height: spacing),
       Row(
         children: [
           SizedBox(
@@ -273,10 +268,13 @@ class EditVerseScreenState
                       widget.entity?.source ??
                       (widget.entity == null && widget.shared?.passage == null
                           ? widget.account.defaultSource ??
-                              TextUtil.lookupByLocale(BIBLE_DEFAULTS, widget.account.language)?.bibleDefault
+                              TextUtil.lookupByLocale(BIBLE_DEFAULTS, _bibleLanguage)?.bibleDefault
                           : null),
-                  optionBuilder: _sourceOptionBuilder,
-                  optionTooltip: L10n.of(context).t8('Bible.versions'),
+                  actionButton: IconButton(
+                    icon: const Icon(Icons.unfold_more),
+                    tooltip: L10n.of(context).t8('Bible.versions'),
+                    onPressed: () => _showBibleVersionBottomSheet(context),
+                  ),
                   validator: Validators.maxLength(context, 250),
                   onSaved: (value) => _source = value?.trim())),
           SizedBox(width: spacing),
@@ -385,19 +383,41 @@ class EditVerseScreenState
             RegExp(r'^' + entry.key + r'$').hasMatch(value.text.toLowerCase()))
         .map((entry) => '${entry.value.name!} ');
   }
-}
 
-OptionBuilder _sourceOptionBuilder = (BuildContext context) {
-  if (BibleService().versions != null) {
-    final sortedVersions = BibleService().versions!.entries.toList()
-      ..sort((a, b) => a.value.name!.compareTo(b.value.name!));
-    return sortedVersions
-        .map((entry) => PopupMenuItem<String>(
-              value: entry.key,
-              child: Text(entry.value.name!),
-            ))
-        .toList();
-  } else {
-    return [];
+  void _showBibleVersionBottomSheet(BuildContext ctx) {
+    showBibleVersionBottomSheet(
+      context: ctx,
+      initialLanguage: _bibleLanguage,
+      initialLangRef: _refLanguage,
+      initialVersion: _sourceKey.currentState?.value,
+      onVersionSelected: _onVersionSelected,
+      onLanguagesChanged: _onLanguagesChanged,
+    );
   }
-};
+
+  void _onVersionSelected(String version) {
+    _sourceKey.currentState!.didChange(version);
+    _createQuery();
+  }
+
+  Future<void> _onLanguagesChanged(Locale language, Locale langRef) async {
+    // Update local state
+    setState(() {
+      _bibleLanguage = language;
+      _refLanguage = langRef;
+    });
+
+    // Capture context-dependent objects before async gap
+    final accountsRepository = RepositoryProvider.of<AccountsRepository>(context);
+    final accountsBloc = BlocProvider.of<AccountsBloc>(context);
+
+    // Persist to account
+    final account = widget.account.copyWith(language: language, langRef: langRef);
+    await accountsRepository.update(account);
+    await I<CurrentAccount>().setEntity(account);
+    accountsBloc.add(EntitiesUpdated<AccountEntity>([account], persist: false));
+
+    // Recreate query with new settings
+    _createQuery();
+  }
+}
