@@ -173,7 +173,7 @@ void main() {
       expect(find.byIcon(Icons.language_rounded), findsNothing);
     });
 
-    testWidgets('form mode uses full labels with icons',
+    testWidgets('form mode uses short labels with icon on first field only',
         (tester) async {
       await tester.pumpWidget(createTestWidget(
         onLanguageChanged: (_) {},
@@ -182,13 +182,13 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      // Form mode should use 'Account.langRef' and 'Account.language' labels
-      expect(find.text('Account.langRef'), findsOneWidget);
-      expect(find.text('Account.language'), findsOneWidget);
+      // Form mode uses same short labels as dense mode
+      expect(find.text('Verse.references'), findsOneWidget);
+      expect(find.text('Verse.passages'), findsOneWidget);
 
-      // Form mode should have icons
-      expect(find.byIcon(Icons.translate_rounded), findsOneWidget);
+      // Form mode has globe icon on first field only
       expect(find.byIcon(Icons.language_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.translate_rounded), findsNothing);
     });
   });
 

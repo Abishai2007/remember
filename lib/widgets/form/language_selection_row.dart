@@ -116,7 +116,7 @@ class LanguageSelectionRow extends StatelessWidget {
     );
   }
 
-  /// Full form styling with icons and helper text
+  /// Full form styling — icon on first field only for width
   Widget _buildFormRow(BuildContext context) {
     final t8 = L10n.of(context).t8;
     return Row(
@@ -126,8 +126,9 @@ class LanguageSelectionRow extends StatelessWidget {
           child: DropdownButtonFormField<String>(
             key: ValueKey('langRef_$langRef'),
             decoration: DefaultInputDecoration(
-              iconData: Icons.translate_rounded,
-              labelText: t8('Account.langRef'),
+              iconData: Icons.language_rounded,
+              labelText: t8('Verse.references'),
+              helperText: '',
             ),
             initialValue: langRef,
             isExpanded: true,
@@ -145,8 +146,8 @@ class LanguageSelectionRow extends StatelessWidget {
           child: DropdownButtonFormField<String>(
             key: ValueKey('language_$language'),
             decoration: DefaultInputDecoration(
-              iconData: Icons.language_rounded,
-              labelText: t8('Account.language'),
+              labelText: t8('Verse.passages'),
+              helperText: '',
             ),
             initialValue: language,
             isExpanded: true,
