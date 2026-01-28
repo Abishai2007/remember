@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/models/bibles/bibles.dart';
 import 'package:remem_me/services/bible_service.dart';
+import 'package:remem_me/dialogs/searchable_bottom_sheet.dart';
 
 import '../util/build_context.dart';
 
@@ -156,166 +157,90 @@ class _BibleVersionBottomSheetState extends State<BibleVersionBottomSheet> {
       _scrollToSelected();
     }
 
-    return DraggableScrollableSheet(
-      initialChildSize: 0.7,
-      minChildSize: 0.5,
-      maxChildSize: 0.9,
-      expand: false,
-      builder: (context, scrollController) {
-        return Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).scaffoldBackgroundColor,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+    return SearchableBottomSheet(
+      title: t8('Bible.select'),
+      searchHint: t8('Button.search'),
+      emptyMessage: t8('Setting.speech.voice.noResults'),
+      isLoading: _isLoading,
+      isEmpty: filteredVersions.isEmpty,
+      headerContent: _buildLanguageSelectors(context),
+      onSearchChanged: (value) => setState(() {
+        _searchQuery = value;
+        _hasScrolledToSelected = false; // Allow re-scroll after search clear
+      }),
+      listBuilder: (scrollController) => ListView.builder(
+        controller: _scrollController,
+        itemCount: filteredVersions.length,
+        itemBuilder: (context, index) {
+          final entry = filteredVersions[index];
+          final isSelected = entry.key == _selectedVersion;
+          return ListTile(
+            title: Text(entry.value.name!),
+            subtitle: Text(entry.key,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                )),
+            trailing: isSelected ? const Icon(Icons.check) : null,
+            selected: isSelected,
+            onTap: () {
+              widget.onVersionSelected(entry.key);
+              Navigator.pop(context);
+            },
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildLanguageSelectors(BuildContext context) {
+    final t8 = L10n.of(context).t8;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: DropdownButtonFormField<String>(
+              key: ValueKey('langRef_$_langRef'),
+              decoration: InputDecoration(
+                labelText: t8('Verse.references'),
+                isDense: true,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              // ignore: deprecated_member_use
+              value: _langRef,
+              isExpanded: true,
+              items: _buildLangRefItems(context).entries
+                  .map((e) => DropdownMenuItem(value: e.key, child: Text(e.value, overflow: TextOverflow.ellipsis)))
+                  .toList(),
+              onChanged: (value) => _onRefLanguageChanged(value!),
+            ),
           ),
-          child: Column(
-            children: [
-              // Header with drag handle
-              Container(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Column(
-                  children: [
-                    // Drag handle
-                    Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: Colors.grey[300],
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    // Title and close button
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              t8('Bible.select'),
-                              style: Theme.of(context).textTheme.titleLarge,
-                            ),
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.close),
-                            onPressed: () => Navigator.pop(context),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+          const SizedBox(width: 12),
+          Expanded(
+            child: DropdownButtonFormField<String>(
+              key: ValueKey('language_$_language'),
+              decoration: InputDecoration(
+                labelText: t8('Verse.passages'),
+                isDense: true,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
                 ),
               ),
-              const Divider(height: 1),
-
-              // Language selectors row
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: DropdownButtonFormField<String>(
-                        key: ValueKey('langRef_$_langRef'),
-                        decoration: InputDecoration(
-                          labelText: t8('Verse.references'),
-                          isDense: true,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
-                        // ignore: deprecated_member_use
-                        value: _langRef,
-                        isExpanded: true,
-                        items: _buildLangRefItems(context).entries
-                            .map((e) => DropdownMenuItem(value: e.key, child: Text(e.value, overflow: TextOverflow.ellipsis)))
-                            .toList(),
-                        onChanged: (value) => _onRefLanguageChanged(value!),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: DropdownButtonFormField<String>(
-                        key: ValueKey('language_$_language'),
-                        decoration: InputDecoration(
-                          labelText: t8('Verse.passages'),
-                          isDense: true,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
-                        // ignore: deprecated_member_use
-                        value: _language,
-                        isExpanded: true,
-                        items: _buildLanguageItems(context).entries
-                            .map((e) => DropdownMenuItem(value: e.key, child: Text(e.value, overflow: TextOverflow.ellipsis)))
-                            .toList(),
-                        onChanged: (value) => _onBibleLanguageChanged(value!),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              // Search field
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                child: TextField(
-                  decoration: InputDecoration(
-                    hintText: t8('Button.search'),
-                    prefixIcon: const Icon(Icons.search),
-                    isDense: true,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    filled: true,
-                  ),
-                  onChanged: (value) => setState(() {
-                    _searchQuery = value;
-                    _hasScrolledToSelected = false; // Allow re-scroll after search clear
-                  }),
-                ),
-              ),
-
-              // Version list
-              Expanded(
-                child: _isLoading
-                    ? const Center(child: CircularProgressIndicator())
-                    : filteredVersions.isEmpty
-                        ? Center(
-                            child: Text(
-                              t8('Setting.speech.voice.noResults'),
-                              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                color: Colors.grey,
-                              ),
-                            ),
-                          )
-                        : ListView.builder(
-                            controller: _scrollController,
-                            itemCount: filteredVersions.length,
-                            itemBuilder: (context, index) {
-                              final entry = filteredVersions[index];
-                              final isSelected = entry.key == _selectedVersion;
-                              return ListTile(
-                                title: Text(entry.value.name!),
-                                subtitle: Text(entry.key,
-                                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                    )),
-                                trailing: isSelected ? const Icon(Icons.check) : null,
-                                selected: isSelected,
-                                onTap: () {
-                                  widget.onVersionSelected(entry.key);
-                                  Navigator.pop(context);
-                                },
-                              );
-                            },
-                          ),
-              ),
-            ],
+              // ignore: deprecated_member_use
+              value: _language,
+              isExpanded: true,
+              items: _buildLanguageItems(context).entries
+                  .map((e) => DropdownMenuItem(value: e.key, child: Text(e.value, overflow: TextOverflow.ellipsis)))
+                  .toList(),
+              onChanged: (value) => _onBibleLanguageChanged(value!),
+            ),
           ),
-        );
-      },
+        ],
+      ),
     );
   }
 }
