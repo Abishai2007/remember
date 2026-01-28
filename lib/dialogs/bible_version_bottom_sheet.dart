@@ -75,9 +75,9 @@ class _BibleVersionBottomSheetState extends State<BibleVersionBottomSheet> {
     if (index > 0) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (_scrollController?.hasClients == true) {
-          // Approximate item height ~56px (ListTile default)
+          // Approximate item height ~72px (two-line ListTile)
           _scrollController!.animateTo(
-            index * 56.0,
+            index * 72.0,
             duration: const Duration(milliseconds: 300),
             curve: Curves.easeOut,
           );

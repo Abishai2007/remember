@@ -139,7 +139,7 @@ class _VoiceSelectorState extends State<VoiceSelector> {
           _searchQuery = value;
           // Auto-expand all groups when searching
           if (value.isNotEmpty) {
-            _expandedLocales.addAll(filteredVoices.keys);
+            _expandedLocales.addAll(_filteredVoices.keys);
           }
         });
       },

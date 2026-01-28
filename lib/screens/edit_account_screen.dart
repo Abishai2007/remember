@@ -158,6 +158,25 @@ class _EditAccountScreenState
             _language = TextUtil.toLocale(value);
           },
         ),
+        if (errors['lang_ref'] != null || errors['language'] != null)
+          Padding(
+            padding: const EdgeInsets.only(left: 40, top: 4),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                [
+                  if (errors['lang_ref'] != null)
+                    errors['lang_ref']!.join('\n'),
+                  if (errors['language'] != null)
+                    errors['language']!.join('\n'),
+                ].join('\n'),
+                style: TextStyle(
+                  color: Theme.of(ctx).colorScheme.error,
+                  fontSize: 12,
+                ),
+              ),
+            ),
+          ),
         SizedBox(height: spacing),
         IntegerInput(
             l10nKey: 'Account.dailyGoal.title',
