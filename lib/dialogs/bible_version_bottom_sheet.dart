@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:remem_me/models/bibles/bibles.dart';
 import 'package:remem_me/services/bible_service.dart';
 import 'package:remem_me/dialogs/searchable_bottom_sheet.dart';
-
-import '../util/build_context.dart';
+import 'package:remem_me/widgets/form/language_selection_row.dart';
 
 /// Bottom sheet for selecting Bible versions with language configuration.
 ///
@@ -127,26 +126,6 @@ class _BibleVersionBottomSheetState extends State<BibleVersionBottomSheet> {
     );
   }
 
-  /// Build reference language map, ensuring current value is included
-  Map<String, String> _buildLangRefItems(BuildContext context) {
-    final items = langRefMap(context);
-    // Add current value if not in the standard list
-    if (!items.containsKey(_langRef)) {
-      items[_langRef] = localeNameOf(context, _langRef);
-    }
-    return items;
-  }
-
-  /// Build Bible language map, ensuring current value is included
-  Map<String, String> _buildLanguageItems(BuildContext context) {
-    final items = languageMap(context);
-    // Add current value if not in the standard list
-    if (!items.containsKey(_language)) {
-      items[_language] = localeNameOf(context, _language);
-    }
-    return items;
-  }
-
   @override
   Widget build(BuildContext context) {
     final t8 = L10n.of(context).t8;
@@ -163,7 +142,13 @@ class _BibleVersionBottomSheetState extends State<BibleVersionBottomSheet> {
       emptyMessage: t8('Setting.speech.voice.noResults'),
       isLoading: _isLoading,
       isEmpty: filteredVersions.isEmpty,
-      headerContent: _buildLanguageSelectors(context),
+      headerContent: LanguageSelectionRow(
+        language: _language,
+        langRef: _langRef,
+        onLanguageChanged: _onBibleLanguageChanged,
+        onLangRefChanged: _onRefLanguageChanged,
+        dense: true,
+      ),
       onSearchChanged: (value) => setState(() {
         _searchQuery = value;
         _hasScrolledToSelected = false; // Allow re-scroll after search clear
@@ -192,57 +177,6 @@ class _BibleVersionBottomSheetState extends State<BibleVersionBottomSheet> {
     );
   }
 
-  Widget _buildLanguageSelectors(BuildContext context) {
-    final t8 = L10n.of(context).t8;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: DropdownButtonFormField<String>(
-              key: ValueKey('langRef_$_langRef'),
-              decoration: InputDecoration(
-                labelText: t8('Verse.references'),
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-              // ignore: deprecated_member_use
-              value: _langRef,
-              isExpanded: true,
-              items: _buildLangRefItems(context).entries
-                  .map((e) => DropdownMenuItem(value: e.key, child: Text(e.value, overflow: TextOverflow.ellipsis)))
-                  .toList(),
-              onChanged: (value) => _onRefLanguageChanged(value!),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: DropdownButtonFormField<String>(
-              key: ValueKey('language_$_language'),
-              decoration: InputDecoration(
-                labelText: t8('Verse.passages'),
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-              // ignore: deprecated_member_use
-              value: _language,
-              isExpanded: true,
-              items: _buildLanguageItems(context).entries
-                  .map((e) => DropdownMenuItem(value: e.key, child: Text(e.value, overflow: TextOverflow.ellipsis)))
-                  .toList(),
-              onChanged: (value) => _onBibleLanguageChanged(value!),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 /// Show Bible version selector bottom sheet

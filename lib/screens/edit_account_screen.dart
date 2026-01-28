@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository/repository.dart';
 
-import '../util/util.dart';
 import '../widgets/form/form.dart';
 
 class EditAccountScreen extends EntityForm<AccountEntity> {
@@ -31,14 +30,17 @@ class _EditAccountScreenState
   Canon? _canon;
   FontType? _fontType;
 
-  Map<String, String>? _langRefMap;
-  Map<String, String>? _languageMap;
+  String? _langRefString;
+  String? _languageString;
   Map<double, String>? _frequencyMap;
   Map<Canon, String>? _canonMap;
 
   @override
   void didChangeDependencies() {
     _options();
+    // Initialize language values from entity or system locale
+    _langRef ??= widget.entity?.langRef ?? L10n.of(context).locale;
+    _language ??= widget.entity?.language ?? L10n.of(context).locale;
     super.didChangeDependencies();
   }
 
@@ -142,33 +144,20 @@ class _EditAccountScreenState
             ]),
             onSaved: (value) => _name = value),
         SizedBox(height: spacing),
-        DropdownInput<String?>(
-            l10nKey: 'Account.langRef',
-            iconData: Icons.translate_rounded,
-            items: _langRefMap!,
-            initialValue:
-            (widget.entity?.langRef ?? L10n.of(ctx).locale).toString(),
-            validator: Validators.compose([
-              Validators.error<String?>(errors['lang_ref'], _langRef.toString()),
-              Validators.required<String?>(ctx)
-            ]),
-            onSaved: (value) =>
-            _langRef = value != null ? TextUtil.toLocale(value) : null),
-        SizedBox(height: spacing),
-        DropdownInput<String?>(
-            l10nKey: 'Account.language',
-            iconData: Icons.language_rounded,
-            items: _languageMap!,
-            initialValue:
-                (widget.entity?.language ?? L10n.of(ctx).locale).toString(),
-            // eg. 'en_US'
-            validator: Validators.compose([
-              Validators.error<String?>(
-                  errors['language'], _language.toString()),
-              Validators.required<String?>(ctx)
-            ]),
-            onSaved: (value) =>
-                _language = value != null ? TextUtil.toLocale(value) : null),
+        LanguageSelectionRow(
+          langRef: _langRefString ??
+              (widget.entity?.langRef ?? L10n.of(ctx).locale).toString(),
+          language: _languageString ??
+              (widget.entity?.language ?? L10n.of(ctx).locale).toString(),
+          onLangRefChanged: (value) {
+            setState(() => _langRefString = value);
+            _langRef = TextUtil.toLocale(value);
+          },
+          onLanguageChanged: (value) {
+            setState(() => _languageString = value);
+            _language = TextUtil.toLocale(value);
+          },
+        ),
         SizedBox(height: spacing),
         IntegerInput(
             l10nKey: 'Account.dailyGoal.title',
@@ -272,9 +261,6 @@ class _EditAccountScreenState
   }
 
   void _options() {
-    _langRefMap = langRefMap(context, includingCurrentLocales: true);
-    _languageMap = languageMap(context, includingCurrentLocales: true);
-
     _frequencyMap = {
       1.25: L10n.of(context).t8('Frequency.veryOften'),
       1.5: L10n.of(context).t8('Frequency.often'),
