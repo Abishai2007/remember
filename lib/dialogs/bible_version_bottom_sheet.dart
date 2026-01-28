@@ -38,7 +38,7 @@ class _BibleVersionBottomSheetState extends State<BibleVersionBottomSheet> {
   String _searchQuery = '';
   bool _isLoading = false;
   bool _hasScrolledToSelected = false;
-  final ScrollController _scrollController = ScrollController();
+  ScrollController? _scrollController;
 
   @override
   void initState() {
@@ -48,11 +48,6 @@ class _BibleVersionBottomSheetState extends State<BibleVersionBottomSheet> {
     _selectedVersion = widget.initialVersion;
   }
 
-  @override
-  void dispose() {
-    _scrollController.dispose();
-    super.dispose();
-  }
 
   List<MapEntry<String, BibleVersion>> get _filteredVersions {
     final versions = I<BibleService>().versions;
@@ -79,9 +74,9 @@ class _BibleVersionBottomSheetState extends State<BibleVersionBottomSheet> {
     final index = versions.indexWhere((e) => e.key == _selectedVersion);
     if (index > 0) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (_scrollController.hasClients) {
+        if (_scrollController?.hasClients == true) {
           // Approximate item height ~56px (ListTile default)
-          _scrollController.animateTo(
+          _scrollController!.animateTo(
             index * 56.0,
             duration: const Duration(milliseconds: 300),
             curve: Curves.easeOut,
@@ -153,27 +148,30 @@ class _BibleVersionBottomSheetState extends State<BibleVersionBottomSheet> {
         _searchQuery = value;
         _hasScrolledToSelected = false; // Allow re-scroll after search clear
       }),
-      listBuilder: (scrollController) => ListView.builder(
-        controller: _scrollController,
-        itemCount: filteredVersions.length,
-        itemBuilder: (context, index) {
-          final entry = filteredVersions[index];
-          final isSelected = entry.key == _selectedVersion;
-          return ListTile(
-            title: Text(entry.value.name!),
-            subtitle: Text(entry.key,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                )),
-            trailing: isSelected ? const Icon(Icons.check) : null,
-            selected: isSelected,
-            onTap: () {
-              widget.onVersionSelected(entry.key);
-              Navigator.pop(context);
-            },
-          );
-        },
-      ),
+      listBuilder: (scrollController) {
+        _scrollController = scrollController;
+        return ListView.builder(
+          controller: scrollController,
+          itemCount: filteredVersions.length,
+          itemBuilder: (context, index) {
+            final entry = filteredVersions[index];
+            final isSelected = entry.key == _selectedVersion;
+            return ListTile(
+              title: Text(entry.value.name!),
+              subtitle: Text(entry.key,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  )),
+              trailing: isSelected ? const Icon(Icons.check) : null,
+              selected: isSelected,
+              onTap: () {
+                widget.onVersionSelected(entry.key);
+                Navigator.pop(context);
+              },
+            );
+          },
+        );
+      },
     );
   }
 

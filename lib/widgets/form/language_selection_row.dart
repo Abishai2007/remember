@@ -130,6 +130,7 @@ class LanguageSelectionRow extends StatelessWidget {
               labelText: t8('Account.langRef'),
             ),
             initialValue: langRef,
+            isExpanded: true,
             items: _buildLangRefItems(context)
                 .entries
                 .map((e) => DropdownMenuItem(
@@ -148,6 +149,7 @@ class LanguageSelectionRow extends StatelessWidget {
               labelText: t8('Account.language'),
             ),
             initialValue: language,
+            isExpanded: true,
             items: _buildLanguageItems(context)
                 .entries
                 .map((e) => DropdownMenuItem(
