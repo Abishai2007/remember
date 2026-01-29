@@ -145,6 +145,7 @@ class _EditAccountScreenState
             onSaved: (value) => _name = value),
         SizedBox(height: spacing),
         LanguageSelectionRow(
+          helperText: L10n.of(ctx).t8('Account.language'),
           langRef: _langRefString ??
               (widget.entity?.langRef ?? L10n.of(ctx).locale).toString(),
           language: _languageString ??

@@ -25,6 +25,9 @@ class LanguageSelectionRow extends StatelessWidget {
   /// When false, uses full form styling with labels and helper text.
   final bool dense;
 
+  /// Optional helper text displayed below the first dropdown in form mode.
+  final String? helperText;
+
   const LanguageSelectionRow({
     super.key,
     required this.language,
@@ -32,6 +35,7 @@ class LanguageSelectionRow extends StatelessWidget {
     required this.onLanguageChanged,
     required this.onLangRefChanged,
     this.dense = false,
+    this.helperText,
   });
 
   /// Build reference language map, ensuring current value is included
@@ -69,12 +73,6 @@ class LanguageSelectionRow extends StatelessWidget {
               key: ValueKey('langRef_$langRef'),
               decoration: InputDecoration(
                 labelText: t8('Verse.references'),
-                isDense: true,
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
               ),
               initialValue: langRef,
               isExpanded: true,
@@ -93,12 +91,6 @@ class LanguageSelectionRow extends StatelessWidget {
               key: ValueKey('language_$language'),
               decoration: InputDecoration(
                 labelText: t8('Verse.passages'),
-                isDense: true,
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
               ),
               initialValue: language,
               isExpanded: true,
@@ -119,47 +111,62 @@ class LanguageSelectionRow extends StatelessWidget {
   /// Full form styling — icon on first field only for width
   Widget _buildFormRow(BuildContext context) {
     final t8 = L10n.of(context).t8;
-    return Row(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: DropdownButtonFormField<String>(
-            key: ValueKey('langRef_$langRef'),
-            decoration: DefaultInputDecoration(
-              iconData: Icons.language_rounded,
-              labelText: t8('Verse.references'),
-              helperText: '',
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: DropdownButtonFormField<String>(
+                key: ValueKey('langRef_$langRef'),
+                decoration: DefaultInputDecoration(
+                  iconData: Icons.language_rounded,
+                  labelText: t8('Verse.references'),
+                ),
+                initialValue: langRef,
+                isExpanded: true,
+                items: _buildLangRefItems(context)
+                    .entries
+                    .map((e) => DropdownMenuItem(
+                        value: e.key,
+                        child:
+                            Text(e.value, overflow: TextOverflow.ellipsis)))
+                    .toList(),
+                onChanged: (value) => onLangRefChanged(value!),
+              ),
             ),
-            initialValue: langRef,
-            isExpanded: true,
-            items: _buildLangRefItems(context)
-                .entries
-                .map((e) => DropdownMenuItem(
-                    value: e.key,
-                    child: Text(e.value, overflow: TextOverflow.ellipsis)))
-                .toList(),
-            onChanged: (value) => onLangRefChanged(value!),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: DropdownButtonFormField<String>(
-            key: ValueKey('language_$language'),
-            decoration: DefaultInputDecoration(
-              labelText: t8('Verse.passages'),
-              helperText: '',
+            const SizedBox(width: 12),
+            Expanded(
+              child: DropdownButtonFormField<String>(
+                key: ValueKey('language_$language'),
+                decoration: DefaultInputDecoration(
+                  labelText: t8('Verse.passages'),
+                ),
+                initialValue: language,
+                isExpanded: true,
+                items: _buildLanguageItems(context)
+                    .entries
+                    .map((e) => DropdownMenuItem(
+                        value: e.key,
+                        child:
+                            Text(e.value, overflow: TextOverflow.ellipsis)))
+                    .toList(),
+                onChanged: (value) => onLanguageChanged(value!),
+              ),
             ),
-            initialValue: language,
-            isExpanded: true,
-            items: _buildLanguageItems(context)
-                .entries
-                .map((e) => DropdownMenuItem(
-                    value: e.key,
-                    child: Text(e.value, overflow: TextOverflow.ellipsis)))
-                .toList(),
-            onChanged: (value) => onLanguageChanged(value!),
-          ),
+          ],
         ),
+        if (helperText != null && helperText!.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(left: 12, top: 4),
+            child: Text(
+              helperText!,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).hintColor,
+                  ),
+            ),
+          ),
       ],
     );
   }

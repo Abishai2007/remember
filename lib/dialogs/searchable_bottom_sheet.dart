@@ -54,7 +54,7 @@ class SearchableBottomSheet extends StatelessWidget {
     this.onSearchChanged,
     this.isLoading = false,
     this.isEmpty = false,
-    this.initialChildSize = 0.7,
+    this.initialChildSize = 0.85,
     this.minChildSize = 0.5,
     this.maxChildSize = 0.9,
   });
@@ -138,13 +138,9 @@ class SearchableBottomSheet extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: TextField(
         decoration: InputDecoration(
+          isDense: false,
           hintText: searchHint,
           prefixIcon: const Icon(Icons.search),
-          isDense: true,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
-          filled: true,
         ),
         onChanged: onSearchChanged,
       ),
