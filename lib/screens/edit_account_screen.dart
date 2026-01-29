@@ -146,6 +146,10 @@ class _EditAccountScreenState
         SizedBox(height: spacing),
         LanguageSelectionRow(
           helperText: L10n.of(ctx).t8('Account.language'),
+          errorText: [
+            if (errors['lang_ref'] != null) errors['lang_ref']!.join('\n'),
+            if (errors['language'] != null) errors['language']!.join('\n'),
+          ].join('\n'),
           langRef: _langRefString ??
               (widget.entity?.langRef ?? L10n.of(ctx).locale).toString(),
           language: _languageString ??
@@ -159,25 +163,6 @@ class _EditAccountScreenState
             _language = TextUtil.toLocale(value);
           },
         ),
-        if (errors['lang_ref'] != null || errors['language'] != null)
-          Padding(
-            padding: const EdgeInsets.only(left: 40, top: 4),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                [
-                  if (errors['lang_ref'] != null)
-                    errors['lang_ref']!.join('\n'),
-                  if (errors['language'] != null)
-                    errors['language']!.join('\n'),
-                ].join('\n'),
-                style: TextStyle(
-                  color: Theme.of(ctx).colorScheme.error,
-                  fontSize: 12,
-                ),
-              ),
-            ),
-          ),
         SizedBox(height: spacing),
         IntegerInput(
             l10nKey: 'Account.dailyGoal.title',
@@ -186,6 +171,7 @@ class _EditAccountScreenState
             initialValue: widget.entity?.dailyGoal ?? 128,
             validator: Validators.compose([
               Validators.error<int?>(errors['daily_goal'], _dailyGoal),
+              Validators.maximum(ctx, MAX_INT_SERVER),
             ]),
             onSaved: (value) => _dailyGoal = value),
         SizedBox(height: spacing),
@@ -209,6 +195,7 @@ class _EditAccountScreenState
             initialValue: widget.entity?.reviewLimit ?? 128,
             validator: Validators.compose([
               Validators.error<int?>(errors['review_limit'], _reviewLimit),
+              Validators.maximum(ctx, MAX_INT_SERVER),
             ]),
             onSaved: (value) => _reviewLimit = value),
         SizedBox(height: spacing),
@@ -219,6 +206,7 @@ class _EditAccountScreenState
             initialValue: widget.entity?.reviewBatch ?? 5,
             validator: Validators.compose([
               Validators.error<int?>(errors['review_batch'], _reviewBatch),
+              Validators.maximum(ctx, MAX_INT_SERVER),
             ]),
             onSaved: (value) => _reviewBatch = value),
         SizedBox(height: spacing),
@@ -229,6 +217,7 @@ class _EditAccountScreenState
             initialValue: widget.entity?.inverseLimit ?? 7,
             validator: Validators.compose([
               Validators.error<int?>(errors['inverse_limit'], _inverseLimit),
+              Validators.maximum(ctx, MAX_INT_SERVER),
             ]),
             onSaved: (value) => _inverseLimit = value),
         SizedBox(height: spacing),

@@ -28,6 +28,9 @@ class LanguageSelectionRow extends StatelessWidget {
   /// Optional helper text displayed below the first dropdown in form mode.
   final String? helperText;
 
+  /// Optional error text displayed instead of [helperText] when set.
+  final String? errorText;
+
   const LanguageSelectionRow({
     super.key,
     required this.language,
@@ -36,6 +39,7 @@ class LanguageSelectionRow extends StatelessWidget {
     required this.onLangRefChanged,
     this.dense = false,
     this.helperText,
+    this.errorText,
   });
 
   /// Build reference language map, ensuring current value is included
@@ -157,7 +161,17 @@ class LanguageSelectionRow extends StatelessWidget {
             ),
           ],
         ),
-        if (helperText != null && helperText!.isNotEmpty)
+        if (errorText != null && errorText!.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(left: 12, top: 4),
+            child: Text(
+              errorText!,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+            ),
+          )
+        else if (helperText != null && helperText!.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(left: 12, top: 4),
             child: Text(
