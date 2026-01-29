@@ -99,7 +99,6 @@ class _BibleVersionBottomSheetState extends State<BibleVersionBottomSheet> {
 
     setState(() {
       _isLoading = false;
-      _selectedVersion = null; // Clear selection when language changes
       _hasScrolledToSelected = false;
     });
 
