@@ -381,7 +381,7 @@ class EditVerseScreenState
     return widget.account.books.entries
         .where((entry) =>
             RegExp(r'^' + entry.key + r'$').hasMatch(value.text.toLowerCase()))
-        .map((entry) => '${entry.value.name!} ');
+        .map((entry) => '${entry.value.name} ');
   }
 
   void _showBibleVersionBottomSheet(BuildContext ctx) {

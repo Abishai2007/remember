@@ -54,12 +54,12 @@ class _BibleVersionBottomSheetState extends State<BibleVersionBottomSheet> {
     if (versions == null) return [];
 
     var entries = versions.entries.toList()
-      ..sort((a, b) => a.value.name!.compareTo(b.value.name!));
+      ..sort((a, b) => a.value.name.compareTo(b.value.name));
 
     if (_searchQuery.isNotEmpty) {
       final query = _searchQuery.toLowerCase();
       entries = entries.where((e) =>
-        e.value.name!.toLowerCase().contains(query) ||
+        e.value.name.toLowerCase().contains(query) ||
         e.key.toLowerCase().contains(query)
       ).toList();
     }
@@ -156,7 +156,7 @@ class _BibleVersionBottomSheetState extends State<BibleVersionBottomSheet> {
             final entry = filteredVersions[index];
             final isSelected = entry.key == _selectedVersion;
             return ListTile(
-              title: Text(entry.value.name!),
+              title: Text(entry.value.name),
               subtitle: Text(entry.key,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
