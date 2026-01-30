@@ -1,6 +1,5 @@
 import 'package:app_core/app_core.dart';
 import 'package:collection/collection.dart';
-import 'package:diacritic/diacritic.dart';
 import 'package:flutter/material.dart';
 
 import '../../util/build_context.dart';
@@ -49,9 +48,8 @@ class LanguageSelectionRow extends StatelessWidget {
     final items = Map<String, String>.from(langRefMap(context, includingCurrentLocales: true));
     if (!items.containsKey(langRef)) {
       items[langRef] = localeNameOf(context, langRef);
-      return Map.fromEntries(items.entries.sortedBy((e) => removeDiacritics(e.value)));
     }
-    return items;
+    return Map.fromEntries(items.entries.sorted((a, b) => TextUtil.compareDiacriticInsensitive(a.value, b.value)));
   }
 
   /// Build Bible language map, ensuring current value is included
@@ -59,12 +57,11 @@ class LanguageSelectionRow extends StatelessWidget {
     final items = Map<String, String>.from(languageMap(context, includingCurrentLocales: true));
     if (!items.containsKey(language)) {
       items[language] = localeNameOf(context, language);
-      final ot = items.remove('ot');
-      final sorted = Map.fromEntries(items.entries.sortedBy((e) => removeDiacritics(e.value)));
-      if (ot != null) sorted['ot'] = ot;
-      return sorted;
     }
-    return items;
+    final ot = items.remove('ot');
+    final sorted = Map.fromEntries(items.entries.sorted((a, b) => TextUtil.compareDiacriticInsensitive(a.value, b.value)));
+    if (ot != null) sorted['ot'] = ot;
+    return sorted;
   }
 
   @override

@@ -1,5 +1,4 @@
 import 'package:app_core/app_core.dart';
-import 'package:diacritic/diacritic.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/models/bibles/bibles.dart';
 import 'package:remem_me/services/bible_service.dart';
@@ -55,7 +54,7 @@ class _BibleVersionBottomSheetState extends State<BibleVersionBottomSheet> {
     if (versions == null) return [];
 
     var entries = versions.entries.toList()
-      ..sort((a, b) => removeDiacritics(a.value.name).compareTo(removeDiacritics(b.value.name)));
+      ..sort((a, b) => TextUtil.compareDiacriticInsensitive(a.value.name, b.value.name));
 
     if (_searchQuery.isNotEmpty) {
       final query = _searchQuery.toLowerCase();

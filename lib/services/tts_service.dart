@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:app_core/app_core.dart';
 import 'package:collection/collection.dart';
-import 'package:diacritic/diacritic.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
@@ -235,8 +234,8 @@ class TtsService {
                     features: item['features'] as String?,          // Capture features (contains notInstalled flag)
                   ))
               .sorted((a, b) {
-                final cmp = removeDiacritics(a.idiom).compareTo(removeDiacritics(b.idiom));
-                return cmp != 0 ? cmp : removeDiacritics(a.name).compareTo(removeDiacritics(b.name));
+                final cmp = TextUtil.compareDiacriticInsensitive(a.idiom, b.idiom);
+                return cmp != 0 ? cmp : TextUtil.compareDiacriticInsensitive(a.name, b.name);
               })
               .toList();
 
