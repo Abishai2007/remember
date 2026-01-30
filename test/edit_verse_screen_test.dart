@@ -8,12 +8,9 @@ import 'package:remem_me/screens/edit_verse_screen.dart';
 import 'package:remem_me/services/bible_service.dart';
 import 'package:repository/repository.dart';
 
-class MockSettings extends Mock implements Settings {
-  @override
-  int get deviceId => 1;
-}
+import 'shared_mocks.dart';
 
-class MockL10n extends Mock implements L10n {
+class _MockL10n extends Mock implements L10n {
   String? lastReferenceExample;
 
   @override
@@ -25,22 +22,22 @@ class MockL10n extends Mock implements L10n {
   }
 }
 
-class MockBibleService extends Mock implements BibleService {}
+class _MockBibleService extends Mock implements BibleService {}
 
-class MockBox extends Mock implements Box<String> {}
+class _MockBox extends Mock implements Box<String> {}
 
 void main() {
   late MockSettings mockSettings;
-  late MockL10n mockL10n;
-  late MockBibleService mockBibleService;
-  late MockBox mockBox;
+  late _MockL10n mockL10n;
+  late _MockBibleService mockBibleService;
+  late _MockBox mockBox;
 
   setUpAll(() {
     registerFallbackValue(const Locale('en'));
   });
 
   setUp(() {
-    mockBox = MockBox();
+    mockBox = _MockBox();
 
     mockSettings = MockSettings();
     when(() => mockSettings.getBool(any())).thenReturn(true);
@@ -48,10 +45,10 @@ void main() {
         .thenReturn(ValueNotifier(mockBox));
     I.registerSingleton<Settings>(mockSettings);
 
-    mockL10n = MockL10n();
+    mockL10n = _MockL10n();
     I.registerSingleton<L10n>(mockL10n);
 
-    mockBibleService = MockBibleService();
+    mockBibleService = _MockBibleService();
     when(() => mockBibleService.init(any(), checksApi: any(named: 'checksApi')))
         .thenAnswer((_) async {});
     when(() => mockBibleService.query(any(), any(), any()))
@@ -78,10 +75,10 @@ void main() {
         defaultSource: defaultSource,
       ),
     );
+    registerMockCurrentAccount(account);
     return MaterialApp(
       home: EditVerseScreen(
         onSave: (context, entity) async {},
-        account: account,
         verse: verse,
       ),
     );
@@ -100,11 +97,11 @@ void main() {
               languageCode: 'zh', scriptCode: 'Hans', countryCode: 'CN'),
         ),
       );
+      registerMockCurrentAccount(account);
 
       await tester.pumpWidget(MaterialApp(
         home: EditVerseScreen(
           onSave: (context, entity) async {},
-          account: account,
         ),
       ));
       await tester.pumpAndSettle();
@@ -123,11 +120,11 @@ void main() {
           langRef: const Locale('en'),
         ),
       );
+      registerMockCurrentAccount(account);
 
       await tester.pumpWidget(MaterialApp(
         home: EditVerseScreen(
           onSave: (context, entity) async {},
-          account: account,
         ),
       ));
       await tester.pumpAndSettle();
@@ -153,11 +150,11 @@ void main() {
           defaultSource: null, // No explicit default
         ),
       );
+      registerMockCurrentAccount(account);
 
       await tester.pumpWidget(MaterialApp(
         home: EditVerseScreen(
           onSave: (context, entity) async {},
-          account: account,
         ),
       ));
       await tester.pumpAndSettle();

@@ -154,7 +154,6 @@ class HomeNavigator extends InnerNavigator {
       builder: (ctx, state) => state != null
           ? EditVerseScreen(
               key: ValueKey(data),
-              account: state,
               onSave: (ctx, created) async {
                 var account = state;
                 final accountsBloc = BlocProvider.of<AccountsBloc>(ctx);
@@ -187,7 +186,6 @@ class HomeNavigator extends InnerNavigator {
             prev is FlashcardRun && next is! FlashcardRun,
         builder: (ctx, state) => state is FlashcardRun
             ? EditVerseScreen(
-                account: I<CurrentAccount>().state!,
                 onSave: (ctx, updated) async {
                   // Mark subscription verse as customized to prevent overwrite on sync
                   await I<SubscriptionService>().onUserEdit(updated);

@@ -19,13 +19,11 @@ import '../util/build_context.dart';
 import '../widgets/widgets.dart';
 
 class EditVerseScreen extends EntityForm<VerseEntity> {
-  final Account account;
   final Scripture? shared;
 
   EditVerseScreen(
       {super.key,
       required super.onSave,
-      required this.account,
       Verse? verse,
       String? sharedData})
       : shared = (sharedData != null ? Scripture(sharedData) : null),
@@ -64,14 +62,14 @@ class EditVerseScreenState
   @override
   void initState() {
     super.initState();
-    _bibleLanguage = widget.account.language;
-    _refLanguage = widget.account.langRef;
+    _bibleLanguage = I<CurrentAccount>().language;
+    _refLanguage = I<CurrentAccount>().langRef;
     setState(() {
       _includeNumbers = I<Settings>().getBool(Settings.INCLUDE_NUMBERS) ?? true;
       //errors = {'reference': ['not recognized']};
     });
     I<BibleService>()
-        .init(widget.account.language, checksApi: true)
+        .init(I<CurrentAccount>().language, checksApi: true)
         .then((_) => _createQuery());
   }
 
@@ -204,7 +202,7 @@ class EditVerseScreenState
         source: _source,
         image: _image,
         level: _level ?? -1,
-        accountId: widget.account.id,
+        accountId: I<CurrentAccount>().id,
         tags: tags);
   }
 
@@ -221,7 +219,7 @@ class EditVerseScreenState
   }
 
   List<Widget> _referenceRows() {
-    final example = TextUtil.lookupByLocale(REFERENCE_DEFAULTS, widget.account.langRef, 'en')!;
+    final example = TextUtil.lookupByLocale(REFERENCE_DEFAULTS, I<CurrentAccount>().langRef, 'en')!;
     return [
       if ((I<Settings>().getBool(Settings.TIP_VERSE_FETCH) ?? true) &&
           (widget.shared == null && _query == null)) ...[
@@ -241,7 +239,7 @@ class EditVerseScreenState
         optionsBuilder: _bookOptionBuilder,
         initialValue: widget.shared?.reference ?? widget.entity?.reference,
         fieldKey: _referenceKey,
-        textDirection: widget.account.langRefDirection,
+        textDirection: I<CurrentAccount>().langRefDirection,
         autofocus: widget.entity == null && widget.shared?.reference == null,
         autovalidateMode: AutovalidateMode.onUserInteraction,
         validator: Validators.compose([
@@ -267,7 +265,7 @@ class EditVerseScreenState
                   initialValue: widget.shared?.source ??
                       widget.entity?.source ??
                       (widget.entity == null && widget.shared?.passage == null
-                          ? widget.account.defaultSource ??
+                          ? I<CurrentAccount>().defaultSource ??
                               TextUtil.lookupByLocale(BIBLE_DEFAULTS, _bibleLanguage)?.bibleDefault
                           : null),
                   actionButton: IconButton(
@@ -318,10 +316,7 @@ class EditVerseScreenState
 
   List<Widget> _passageRows() {
     final currentValue = _passageKey.currentState?.value;
-    var font = widget.account.fontType.name;
-    if (widget.account.language.languageCode == 'he' && font == FontType.Serif.name) {
-      font += 'Hebrew';
-    }
+    final font = I<CurrentAccount>().font;
     return [
       if ((I<Settings>().getBool(Settings.TIP_VERSE_FORMAT) ?? true) &&
           (currentValue is String && currentValue.isNotEmpty)) ...[
@@ -339,7 +334,7 @@ class EditVerseScreenState
           maxLines: null,
           minLines: 3,
           l10nKey: 'Verse.passage',
-          textDirection: widget.account.languageDirection,
+          textDirection: I<CurrentAccount>().languageDirection,
           initialValue: widget.shared?.passage ?? widget.entity?.passage,
           fontFamily: font,
           fontFamilyFallback: AppTheme.fallbackFor(font),
@@ -370,7 +365,7 @@ class EditVerseScreenState
     if (_referenceKey.currentState!.value != null &&
         _sourceKey.currentState!.value != null) {
       final query = await I<BibleService>().query(_sourceKey.currentState!.value,
-          _referenceKey.currentState!.value, widget.account.books);
+          _referenceKey.currentState!.value, I<CurrentAccount>().books);
       setState(() {
         _query = query;
       });
@@ -378,7 +373,7 @@ class EditVerseScreenState
   }
 
   FutureOr<Iterable<String>> _bookOptionBuilder(TextEditingValue value) {
-    return widget.account.books.entries
+    return I<CurrentAccount>().books.entries
         .where((entry) =>
             RegExp(r'^' + entry.key + r'$').hasMatch(value.text.toLowerCase()))
         .map((entry) => '${entry.value.name} ');
@@ -412,7 +407,7 @@ class EditVerseScreenState
     final accountsBloc = BlocProvider.of<AccountsBloc>(context);
 
     // Persist to account
-    final account = widget.account.copyWith(language: language, langRef: langRef);
+    final account = I<CurrentAccount>().state!.copyWith(language: language, langRef: langRef);
     await accountsRepository.update(account);
     await I<CurrentAccount>().setEntity(account);
     accountsBloc.add(EntitiesUpdated<AccountEntity>([account], persist: false));
