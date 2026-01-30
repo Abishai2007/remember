@@ -412,6 +412,8 @@ class EditVerseScreenState
     await I<CurrentAccount>().setEntity(account);
     accountsBloc.add(EntitiesUpdated<AccountEntity>([account], persist: false));
 
+    if (!mounted) return;
+
     // Recreate query with new settings
     _createQuery();
   }

@@ -97,6 +97,8 @@ class _BibleVersionBottomSheetState extends State<BibleVersionBottomSheet> {
     // Reload Bible versions for new language
     await I<BibleService>().init(TextUtil.toLocale(newLanguage), checksApi: false);
 
+    if (!mounted) return;
+
     setState(() {
       _isLoading = false;
       _hasScrolledToSelected = false;

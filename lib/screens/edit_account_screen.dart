@@ -30,8 +30,7 @@ class _EditAccountScreenState
   Canon? _canon;
   FontType? _fontType;
 
-  String? _langRefString;
-  String? _languageString;
+
   Map<double, String>? _frequencyMap;
   Map<Canon, String>? _canonMap;
 
@@ -150,17 +149,13 @@ class _EditAccountScreenState
             if (errors['lang_ref'] != null) errors['lang_ref']!.join('\n'),
             if (errors['language'] != null) errors['language']!.join('\n'),
           ].join('\n'),
-          langRef: _langRefString ??
-              (widget.entity?.langRef ?? L10n.of(ctx).locale).toString(),
-          language: _languageString ??
-              (widget.entity?.language ?? L10n.of(ctx).locale).toString(),
+          langRef: _langRef.toString(),
+          language: _language.toString(),
           onLangRefChanged: (value) {
-            setState(() => _langRefString = value);
-            _langRef = TextUtil.toLocale(value);
+            setState(() => _langRef = TextUtil.toLocale(value));
           },
           onLanguageChanged: (value) {
-            setState(() => _languageString = value);
-            _language = TextUtil.toLocale(value);
+            setState(() => _language = TextUtil.toLocale(value));
           },
         ),
         SizedBox(height: spacing),
