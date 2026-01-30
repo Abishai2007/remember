@@ -137,8 +137,8 @@ class SearchableBottomSheet extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: TextField(
+        textAlignVertical: TextAlignVertical.center,
         decoration: InputDecoration(
-          isDense: false,
           hintText: searchHint,
           prefixIcon: const Icon(Icons.search),
         ),
