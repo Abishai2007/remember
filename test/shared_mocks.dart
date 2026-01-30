@@ -5,6 +5,7 @@ import 'package:app_core/app_core.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/audio_player_factory.dart';
 import 'package:repository/repository.dart';
 
@@ -43,6 +44,25 @@ class MockCurrentAccount extends Mock implements CurrentAccount {
 
   @override
   Locale get language => const Locale('en'); // Add language implementation to fix the null error
+}
+
+/// Fully configurable mock — no hardcoded overrides, so [when()] stubs work.
+class ConfigurableMockCurrentAccount extends Mock implements CurrentAccount {}
+
+/// Registers a [CurrentAccount] mock configured from [account].
+ConfigurableMockCurrentAccount registerMockCurrentAccount(Account account) {
+  final mock = ConfigurableMockCurrentAccount();
+  when(() => mock.state).thenReturn(account);
+  when(() => mock.language).thenReturn(account.language);
+  when(() => mock.langRef).thenReturn(account.langRef);
+  when(() => mock.languageDirection).thenReturn(account.languageDirection);
+  when(() => mock.langRefDirection).thenReturn(account.langRefDirection);
+  when(() => mock.id).thenReturn(account.id);
+  when(() => mock.books).thenReturn(account.books);
+  when(() => mock.defaultSource).thenReturn(account.defaultSource);
+  when(() => mock.font).thenReturn(account.fontType.name);
+  I.registerSingleton<CurrentAccount>(mock);
+  return mock;
 }
 
 // Mock AudioPlayer

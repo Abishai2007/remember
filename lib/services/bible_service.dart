@@ -145,8 +145,8 @@ class BibleService {
     return {
       for (var entry in json['versions'].entries)
         entry.key: BibleVersion(
-          entry.value['name'],
-          entry.value['tag'],
+          entry.value['name'] ?? '',
+          entry.value['tag'] ?? '',
           sites[entry.value['site']],
           books[entry.value['books']],
         )
