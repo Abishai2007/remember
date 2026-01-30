@@ -234,9 +234,10 @@ class TtsService {
                     networkRequired: _parseBool(item['network_required']), // Capture for UI metadata (Online/Offline badge)
                     features: item['features'] as String?,          // Capture features (contains notInstalled flag)
                   ))
-              .sorted((a, b) => removeDiacritics(a.idiom).compareTo(removeDiacritics(b.idiom)) != 0
-                  ? removeDiacritics(a.idiom).compareTo(removeDiacritics(b.idiom))
-                  : removeDiacritics(a.name).compareTo(removeDiacritics(b.name)))
+              .sorted((a, b) {
+                final cmp = removeDiacritics(a.idiom).compareTo(removeDiacritics(b.idiom));
+                return cmp != 0 ? cmp : removeDiacritics(a.name).compareTo(removeDiacritics(b.name));
+              })
               .toList();
 
           final filteredCount = totalCount - _voices.length;

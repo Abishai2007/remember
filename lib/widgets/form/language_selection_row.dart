@@ -46,7 +46,7 @@ class LanguageSelectionRow extends StatelessWidget {
 
   /// Build reference language map, ensuring current value is included
   Map<String, String> _buildLangRefItems(BuildContext context) {
-    final items = Map<String, String>.from(langRefMap(context));
+    final items = Map<String, String>.from(langRefMap(context, includingCurrentLocales: true));
     if (!items.containsKey(langRef)) {
       items[langRef] = localeNameOf(context, langRef);
       return Map.fromEntries(items.entries.sortedBy((e) => removeDiacritics(e.value)));
@@ -56,7 +56,7 @@ class LanguageSelectionRow extends StatelessWidget {
 
   /// Build Bible language map, ensuring current value is included
   Map<String, String> _buildLanguageItems(BuildContext context) {
-    final items = Map<String, String>.from(languageMap(context));
+    final items = Map<String, String>.from(languageMap(context, includingCurrentLocales: true));
     if (!items.containsKey(language)) {
       items[language] = localeNameOf(context, language);
       final ot = items.remove('ot');
