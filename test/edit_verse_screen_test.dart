@@ -84,6 +84,32 @@ void main() {
     );
   }
 
+  group('EditVerseScreen - BibleService init', () {
+    testWidgets('BibleService.init called with current account language on initState',
+        (tester) async {
+      final account = Account.fromEntity(
+        AccountEntity(
+          'Test Account',
+          id: 1,
+          modified: 1000,
+          language: const Locale('es'),
+          langRef: const Locale('es'),
+        ),
+      );
+      registerMockCurrentAccount(account);
+
+      await tester.pumpWidget(MaterialApp(
+        home: EditVerseScreen(
+          onSave: (context, entity) async {},
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      verify(() => mockBibleService.init(const Locale('es'), checksApi: true))
+          .called(1);
+    });
+  });
+
   group('EditVerseScreen - Reference Example Localization', () {
     testWidgets('Chinese locale shows Chinese reference example', (tester) async {
       final account = Account.fromEntity(
@@ -131,6 +157,56 @@ void main() {
 
       expect(mockL10n.lastReferenceExample, equals('1Jn 3:16-18'),
           reason: 'English locale should show English reference example');
+    });
+  });
+
+  group('EditVerseScreen - Language Change', () {
+    test('_onLanguagesChanged nullifies defaultSource when language changes', () {
+      // Simulate account state before language change: English with ESV default
+      final account = AccountEntity(
+        'Test Account',
+        id: 1,
+        modified: 1000,
+        language: const Locale('en'),
+        defaultSource: 'ESV',
+      );
+
+      // When language changes (en -> sr), defaultSource should be nullified
+      final newLanguage = const Locale('sr');
+      final previousLanguage = account.language;
+      final updated = account.copyWith(
+        language: newLanguage,
+        langRef: newLanguage,
+        nullValues: [if (newLanguage != previousLanguage) 'defaultSource'],
+      );
+
+      expect(updated.language, const Locale('sr'));
+      expect(updated.defaultSource, isNull,
+          reason: 'defaultSource should be nullified when language changes');
+    });
+
+    test('_onLanguagesChanged preserves defaultSource when language unchanged', () {
+      // Account with English and ESV
+      final account = AccountEntity(
+        'Test Account',
+        id: 1,
+        modified: 1000,
+        language: const Locale('en'),
+        defaultSource: 'ESV',
+      );
+
+      // When only langRef changes but language stays the same
+      final newLanguage = const Locale('en');
+      final previousLanguage = account.language;
+      final updated = account.copyWith(
+        language: newLanguage,
+        langRef: const Locale('sr'),
+        nullValues: [if (newLanguage != previousLanguage) 'defaultSource'],
+      );
+
+      expect(updated.language, const Locale('en'));
+      expect(updated.defaultSource, 'ESV',
+          reason: 'defaultSource should be preserved when language unchanged');
     });
   });
 

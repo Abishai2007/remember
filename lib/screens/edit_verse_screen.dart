@@ -407,7 +407,12 @@ class EditVerseScreenState
     final accountsBloc = BlocProvider.of<AccountsBloc>(context);
 
     // Persist to account
-    final account = I<CurrentAccount>().state!.copyWith(language: language, langRef: langRef);
+    final previousLanguage = I<CurrentAccount>().language;
+    final account = I<CurrentAccount>().state!.copyWith(
+      language: language,
+      langRef: langRef,
+      nullValues: [if (language != previousLanguage) 'defaultSource'],
+    );
     await accountsRepository.update(account);
     await I<CurrentAccount>().setEntity(account);
     accountsBloc.add(EntitiesUpdated<AccountEntity>([account], persist: false));
