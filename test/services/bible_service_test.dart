@@ -460,6 +460,19 @@ void main() {
     expect(invalidBookQuery, isNull);
   });
 
+  test('query returns null when versions are not initialized', () async {
+    final bibleService = await setupBibleService();
+    // Do NOT call init() — explicitly clear versions to simulate uninitialized state
+    bibleService.versions = null;
+
+    final testBooks = {
+      'Genesis': Book('GEN', 1, 'Genesis', 'Genesis', 'g(n|en?|enesis)'),
+    };
+
+    final result = await bibleService.query('TST', 'Genesis 1:1', testBooks);
+    expect(result, isNull);
+  });
+
   group('BibleService single-chapter book tests', () {
     late BibleService bibleService;
     late Map<String, Book> testBooks;

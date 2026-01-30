@@ -159,7 +159,7 @@ class AppTheme {
     // default: ColorScheme.surfaceContainerHighest
     prefixIconColor: AppColorScheme.light.outline,
     suffixIconColor: AppColorScheme.light.outline,
-    border: InputBorder.none,
+    border: underlineInputBorder,
   );
 
   static final inputDecorationDark = InputDecorationTheme(
@@ -168,13 +168,18 @@ class AppTheme {
     // fillColor default: ColorScheme.surfaceContainerHighest
     prefixIconColor: AppColorScheme.dark.outline,
     suffixIconColor: AppColorScheme.dark.outline,
-    border: InputBorder.none,
+    border: underlineInputBorder,
   );
 
   static const inputDecorationTwilight = InputDecorationTheme(
     hintStyle: TextStyle(color: Colors.white70),
     fillColor: Colors.transparent,
-    border: InputBorder.none,
+    border: underlineInputBorder,
+  );
+
+  static const underlineInputBorder = UnderlineInputBorder(
+    borderRadius: BorderRadius.all(Radius.circular(4)),
+    borderSide: BorderSide.none,
   );
 
   /// Font fallback chain using system fonts for comprehensive 46-language support

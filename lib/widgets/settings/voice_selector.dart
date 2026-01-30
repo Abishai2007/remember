@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:remem_me/services/tts_service.dart';
 import 'package:remem_me/util/build_context.dart';
+import 'package:remem_me/dialogs/searchable_bottom_sheet.dart';
 import 'package:repository/repository.dart';
 
 /// Bottom sheet for selecting TTS voices
@@ -127,167 +128,91 @@ class _VoiceSelectorState extends State<VoiceSelector> {
     final t8 = L10n.of(context).t8;
     final filteredVoices = _filteredVoices;
 
-    return DraggableScrollableSheet(
-      initialChildSize: 0.7,
-      minChildSize: 0.5,
+    return SearchableBottomSheet(
+      title: t8('Setting.speech.voice.select'),
+      searchHint: t8('Setting.speech.voice.search'),
+      emptyMessage: t8('Setting.speech.voice.noResults'),
+      isEmpty: filteredVoices.isEmpty,
       maxChildSize: 0.95,
-      expand: false,
-      builder: (context, scrollController) {
-        return Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).scaffoldBackgroundColor,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-          ),
-          child: Column(
-            children: [
-              // Header with drag handle
-              Container(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Column(
-                  children: [
-                    // Drag handle
-                    Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: Colors.grey[300],
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    // Title and close button
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              t8('Setting.speech.voice.select'),
-                              style: Theme.of(context).textTheme.titleLarge,
-                            ),
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.close),
-                            onPressed: () => Navigator.pop(context),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Divider(height: 1),
+      onSearchChanged: (value) {
+        setState(() {
+          _searchQuery = value;
+          // Auto-expand all groups when searching
+          if (value.isNotEmpty) {
+            _expandedLocales.addAll(_filteredVoices.keys);
+          }
+        });
+      },
+      listBuilder: (scrollController) => RadioGroup<Voice>(
+        groupValue: _selectedVoice,
+        onChanged: (Voice? value) {
+          if (value != null) {
+            setState(() => _selectedVoice = value);
+            widget.onVoiceSelected(value);
+          }
+        },
+        child: ListView.builder(
+          controller: scrollController,
+          itemCount: filteredVoices.length,
+          itemBuilder: (context, index) {
+            final entry = filteredVoices.entries.elementAt(index);
+            final locale = entry.key;
+            final voices = entry.value;
+            final isExpanded = _expandedLocales.contains(locale);
 
-              // Search bar
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: TextField(
-                  decoration: InputDecoration(
-                    hintText: t8('Setting.speech.voice.search'),
-                    prefixIcon: const Icon(Icons.search),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Locale header
+                InkWell(
+                  onTap: () => _toggleLocale(locale),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
                     ),
-                    filled: true,
-                  ),
-                  onChanged: (value) {
-                    setState(() {
-                      _searchQuery = value;
-                      // Auto-expand all groups when searching
-                      if (value.isNotEmpty) {
-                        _expandedLocales.addAll(filteredVoices.keys);
-                      }
-                    });
-                  },
-                ),
-              ),
-
-              // Voice list
-              Expanded(
-                child: filteredVoices.isEmpty
-                    ? Center(
-                        child: Text(
-                          t8('Setting.speech.voice.noResults'),
-                          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    child: Row(
+                      children: [
+                        Icon(
+                          isExpanded
+                              ? Icons.expand_more
+                              : Icons.chevron_right,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            localeNameOf(context, locale),
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                          ),
+                        ),
+                        Text(
+                          '${voices.length}',
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodySmall
+                              ?.copyWith(
                                 color: Colors.grey,
                               ),
                         ),
-                      )
-                    : RadioGroup<Voice>(
-                        groupValue: _selectedVoice,
-                        onChanged: (Voice? value) {
-                          if (value != null) {
-                            setState(() => _selectedVoice = value);
-                            widget.onVoiceSelected(value);
-                          }
-                        },
-                        child: ListView.builder(
-                          controller: scrollController,
-                          itemCount: filteredVoices.length,
-                          itemBuilder: (context, index) {
-                          final entry = filteredVoices.entries.elementAt(index);
-                          final locale = entry.key;
-                          final voices = entry.value;
-                          final isExpanded = _expandedLocales.contains(locale);
-
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // Locale header
-                              InkWell(
-                                onTap: () => _toggleLocale(locale),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 12,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        isExpanded
-                                            ? Icons.expand_more
-                                            : Icons.chevron_right,
-                                        size: 20,
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Text(
-                                          localeNameOf(context, locale),
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleMedium
-                                              ?.copyWith(
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                        ),
-                                      ),
-                                      Text(
-                                        '${voices.length}',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodySmall
-                                            ?.copyWith(
-                                              color: Colors.grey,
-                                            ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-
-                              // Voice items with intrinsic labels
-                              if (isExpanded)
-                                ...voices.map((voice) => _buildVoiceItem(voice)),
-                            ],
-                          );
-                        },
-                      ),
+                      ],
                     ),
-              ),
-            ],
-          ),
-        );
-      },
+                  ),
+                ),
+
+                // Voice items with intrinsic labels
+                if (isExpanded)
+                  ...voices.map((voice) => _buildVoiceItem(voice)),
+              ],
+            );
+          },
+        ),
+      ),
     );
   }
 
