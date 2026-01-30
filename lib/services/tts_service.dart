@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:app_core/app_core.dart';
 import 'package:collection/collection.dart';
+import 'package:diacritic/diacritic.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
@@ -233,9 +234,9 @@ class TtsService {
                     networkRequired: _parseBool(item['network_required']), // Capture for UI metadata (Online/Offline badge)
                     features: item['features'] as String?,          // Capture features (contains notInstalled flag)
                   ))
-              .sorted((a, b) => a.idiom.compareTo(b.idiom) != 0
-                  ? a.idiom.compareTo(b.idiom)
-                  : a.name.compareTo(b.name))
+              .sorted((a, b) => removeDiacritics(a.idiom).compareTo(removeDiacritics(b.idiom)) != 0
+                  ? removeDiacritics(a.idiom).compareTo(removeDiacritics(b.idiom))
+                  : removeDiacritics(a.name).compareTo(removeDiacritics(b.name)))
               .toList();
 
           final filteredCount = totalCount - _voices.length;

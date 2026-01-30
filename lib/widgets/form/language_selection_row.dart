@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:collection/collection.dart';
+import 'package:diacritic/diacritic.dart';
 import 'package:flutter/material.dart';
 
 import '../../util/build_context.dart';
@@ -48,7 +49,7 @@ class LanguageSelectionRow extends StatelessWidget {
     final items = Map<String, String>.from(langRefMap(context));
     if (!items.containsKey(langRef)) {
       items[langRef] = localeNameOf(context, langRef);
-      return Map.fromEntries(items.entries.sortedBy((e) => e.value));
+      return Map.fromEntries(items.entries.sortedBy((e) => removeDiacritics(e.value)));
     }
     return items;
   }
@@ -59,7 +60,7 @@ class LanguageSelectionRow extends StatelessWidget {
     if (!items.containsKey(language)) {
       items[language] = localeNameOf(context, language);
       final ot = items.remove('ot');
-      final sorted = Map.fromEntries(items.entries.sortedBy((e) => e.value));
+      final sorted = Map.fromEntries(items.entries.sortedBy((e) => removeDiacritics(e.value)));
       if (ot != null) sorted['ot'] = ot;
       return sorted;
     }

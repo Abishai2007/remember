@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:collection/collection.dart' show IterableExtension;
+import 'package:diacritic/diacritic.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:app_core/app_core.dart';
@@ -209,7 +210,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
 
   @override
   Future<List<AccountEntity>> toSorted(Iterable<AccountEntity> entities) async {
-    return entities.toSet().sortedBy((it) => it.name);
+    return entities.toSet().sortedBy((it) => removeDiacritics(it.name));
   }
 
   @override

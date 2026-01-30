@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:collection/collection.dart';
+import 'package:diacritic/diacritic.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
@@ -93,5 +94,5 @@ void _addSystemLocale(BuildContext ctx, Set<String> locales) {
 Map<String, String> _mapLocales(BuildContext ctx, Set<String> locales) {
   return Map.fromEntries(locales
       .map((locale) => MapEntry(locale, localeNameOf(ctx, locale)))
-      .sortedBy((a) => a.value));
+      .sortedBy((a) => removeDiacritics(a.value)));
 }

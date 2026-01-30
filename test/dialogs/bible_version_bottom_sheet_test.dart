@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:diacritic/diacritic.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -316,7 +317,8 @@ void main() {
       expect(titles.length, greaterThanOrEqualTo(3));
 
       // Verify they are in alphabetical order
-      final sortedTitles = List<String>.from(titles)..sort();
+      final sortedTitles = List<String>.from(titles)
+        ..sort((a, b) => removeDiacritics(a).compareTo(removeDiacritics(b)));
       expect(titles, orderedEquals(sortedTitles));
     });
   });
