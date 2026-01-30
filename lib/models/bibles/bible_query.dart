@@ -54,7 +54,8 @@ class BibleQuery {
     
     BibleVersion? version = versions[versionKey];
     
-    if (version != null && book.key != null && book.key!.isNotEmpty && chapter > 0) {
+    if (version != null && version.site != null && version.books != null &&
+        book.key != null && book.key!.isNotEmpty && chapter > 0) {
       return BibleQuery(
         versionKey,
         version,
@@ -134,7 +135,7 @@ class BibleQuery {
             ? last + 1
             : last;
     return text
-        .replaceAll('%(tag)s', versionKey ?? version.tag!)
+        .replaceAll('%(tag)s', versionKey ?? version.tag)
         .replaceAll('%(book)s', version.books![bookKey]!)
         .replaceAll('%(chap)d', chapter.toString())
         .replaceAll('%(start)d', start.toString())

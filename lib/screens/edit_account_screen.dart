@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository/repository.dart';
 
-import '../util/util.dart';
 import '../widgets/form/form.dart';
 
 class EditAccountScreen extends EntityForm<AccountEntity> {
@@ -31,14 +30,16 @@ class _EditAccountScreenState
   Canon? _canon;
   FontType? _fontType;
 
-  Map<String, String>? _langRefMap;
-  Map<String, String>? _languageMap;
+
   Map<double, String>? _frequencyMap;
   Map<Canon, String>? _canonMap;
 
   @override
   void didChangeDependencies() {
     _options();
+    // Initialize language values from entity or system locale
+    _langRef ??= widget.entity?.langRef ?? L10n.of(context).locale;
+    _language ??= widget.entity?.language ?? L10n.of(context).locale;
     super.didChangeDependencies();
   }
 
@@ -142,33 +143,21 @@ class _EditAccountScreenState
             ]),
             onSaved: (value) => _name = value),
         SizedBox(height: spacing),
-        DropdownInput<String?>(
-            l10nKey: 'Account.langRef',
-            iconData: Icons.translate_rounded,
-            items: _langRefMap!,
-            initialValue:
-            (widget.entity?.langRef ?? L10n.of(ctx).locale).toString(),
-            validator: Validators.compose([
-              Validators.error<String?>(errors['lang_ref'], _langRef.toString()),
-              Validators.required<String?>(ctx)
-            ]),
-            onSaved: (value) =>
-            _langRef = value != null ? TextUtil.toLocale(value) : null),
-        SizedBox(height: spacing),
-        DropdownInput<String?>(
-            l10nKey: 'Account.language',
-            iconData: Icons.language_rounded,
-            items: _languageMap!,
-            initialValue:
-                (widget.entity?.language ?? L10n.of(ctx).locale).toString(),
-            // eg. 'en_US'
-            validator: Validators.compose([
-              Validators.error<String?>(
-                  errors['language'], _language.toString()),
-              Validators.required<String?>(ctx)
-            ]),
-            onSaved: (value) =>
-                _language = value != null ? TextUtil.toLocale(value) : null),
+        LanguageSelectionRow(
+          helperText: L10n.of(ctx).t8('Account.language'),
+          errorText: [
+            if (errors['lang_ref'] != null) errors['lang_ref']!.join('\n'),
+            if (errors['language'] != null) errors['language']!.join('\n'),
+          ].join('\n'),
+          langRef: _langRef.toString(),
+          language: _language.toString(),
+          onLangRefChanged: (value) {
+            setState(() => _langRef = TextUtil.toLocale(value));
+          },
+          onLanguageChanged: (value) {
+            setState(() => _language = TextUtil.toLocale(value));
+          },
+        ),
         SizedBox(height: spacing),
         IntegerInput(
             l10nKey: 'Account.dailyGoal.title',
@@ -177,6 +166,7 @@ class _EditAccountScreenState
             initialValue: widget.entity?.dailyGoal ?? 128,
             validator: Validators.compose([
               Validators.error<int?>(errors['daily_goal'], _dailyGoal),
+              Validators.maximum(ctx, MAX_INT_SERVER),
             ]),
             onSaved: (value) => _dailyGoal = value),
         SizedBox(height: spacing),
@@ -200,6 +190,7 @@ class _EditAccountScreenState
             initialValue: widget.entity?.reviewLimit ?? 128,
             validator: Validators.compose([
               Validators.error<int?>(errors['review_limit'], _reviewLimit),
+              Validators.maximum(ctx, MAX_INT_SERVER),
             ]),
             onSaved: (value) => _reviewLimit = value),
         SizedBox(height: spacing),
@@ -210,6 +201,7 @@ class _EditAccountScreenState
             initialValue: widget.entity?.reviewBatch ?? 5,
             validator: Validators.compose([
               Validators.error<int?>(errors['review_batch'], _reviewBatch),
+              Validators.maximum(ctx, MAX_INT_SERVER),
             ]),
             onSaved: (value) => _reviewBatch = value),
         SizedBox(height: spacing),
@@ -220,6 +212,7 @@ class _EditAccountScreenState
             initialValue: widget.entity?.inverseLimit ?? 7,
             validator: Validators.compose([
               Validators.error<int?>(errors['inverse_limit'], _inverseLimit),
+              Validators.maximum(ctx, MAX_INT_SERVER),
             ]),
             onSaved: (value) => _inverseLimit = value),
         SizedBox(height: spacing),
@@ -272,9 +265,6 @@ class _EditAccountScreenState
   }
 
   void _options() {
-    _langRefMap = langRefMap(context, includingCurrentLocales: true);
-    _languageMap = languageMap(context, includingCurrentLocales: true);
-
     _frequencyMap = {
       1.25: L10n.of(context).t8('Frequency.veryOften'),
       1.5: L10n.of(context).t8('Frequency.often'),
