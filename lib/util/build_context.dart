@@ -45,7 +45,7 @@ String localeNameOf(BuildContext ctx, String locale) {
 }
 
 Map<String, String> languageMap(BuildContext ctx,
-    {bool includingCurrentLocales = false}) {
+    {bool includingCurrentLocales = false, required String selectedKey}) {
   final locales = BIBLE_DEFAULTS.keys.toSet();
   if (includingCurrentLocales) {
     _addSystemLocale(ctx, locales);
@@ -54,18 +54,18 @@ Map<String, String> languageMap(BuildContext ctx,
     locales.removeWhere((locale) => locale.startsWith('zh'));
     locales.add('zh');
   }
-  final result = _mapLocales(ctx, locales);
-  result.addEntries([MapEntry('ot', L10n.of(ctx).t8('Locale.ot'))]);
-  return result;
+  locales.add(selectedKey);
+  return _mapLocales(ctx, locales);
 }
 
 Map<String, String> langRefMap(BuildContext ctx,
-    {bool includingCurrentLocales = false}) {
+    {bool includingCurrentLocales = false, required String selectedKey}) {
   final locales = REFERENCE_DEFAULTS.keys.toSet();
   if (includingCurrentLocales) {
     _addSystemLocale(ctx, locales);
     locales.add(I<CurrentAccount>().langRef.toString());
   }
+  locales.add(selectedKey);
   return _mapLocales(ctx, locales);
 }
 
@@ -93,5 +93,5 @@ void _addSystemLocale(BuildContext ctx, Set<String> locales) {
 Map<String, String> _mapLocales(BuildContext ctx, Set<String> locales) {
   return Map.fromEntries(locales
       .map((locale) => MapEntry(locale, localeNameOf(ctx, locale)))
-      .sortedBy((a) => a.value));
+      .sorted((a, b) => TextUtil.compareDiacriticInsensitive(a.value, b.value)));
 }

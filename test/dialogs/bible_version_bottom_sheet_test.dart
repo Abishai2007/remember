@@ -316,7 +316,8 @@ void main() {
       expect(titles.length, greaterThanOrEqualTo(3));
 
       // Verify they are in alphabetical order
-      final sortedTitles = List<String>.from(titles)..sort();
+      final sortedTitles = List<String>.from(titles)
+        ..sort(TextUtil.compareDiacriticInsensitive);
       expect(titles, orderedEquals(sortedTitles));
     });
   });

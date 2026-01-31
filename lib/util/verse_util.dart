@@ -2,7 +2,6 @@ import 'dart:math';
 import 'dart:ui';
 
 import 'package:app_core/app_core.dart';
-import 'package:collection/collection.dart' show IterableExtension;
 import 'package:repository/repository.dart';
 
 import '../models/book.dart';
@@ -222,7 +221,7 @@ abstract class VerseUtil {
   static int Function(Verse, Verse) _compare(VerseOrder order) {
     switch (order) {
       case VerseOrder.ALPHABET:
-        return (a, b) => a.reference.compareTo(b.reference);
+        return (a, b) => TextUtil.compareDiacriticInsensitive(a.reference, b.reference);
       case VerseOrder.CANON:
         return (a, b) => (a.rank ?? 0).compareTo(b.rank ?? 0);
       case VerseOrder.TOPIC:
@@ -268,7 +267,7 @@ abstract class VerseUtil {
       }
       // fall through and compare alphabetically
     }
-    return a.compareTo(b);
+    return TextUtil.compareDiacriticInsensitive(a, b);
   }
 
   /// Efficiently processes verses for widget display by truncating passages 

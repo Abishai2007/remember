@@ -209,7 +209,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
 
   @override
   Future<List<AccountEntity>> toSorted(Iterable<AccountEntity> entities) async {
-    return entities.toSet().sortedBy((it) => it.name);
+    return entities.toSet().sorted((a, b) => TextUtil.compareDiacriticInsensitive(a.name, b.name));
   }
 
   @override

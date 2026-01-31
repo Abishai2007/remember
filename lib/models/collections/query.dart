@@ -4,19 +4,19 @@ import 'collections.dart';
 
 class Query extends Equatable {
   final String? search;
-  final String? language;
+  final String language;
   final bool importedOnly;
   final CollectionOrder order;
 
   const Query({
     this.search,
-    this.language,
+    this.language = 'en',
     this.importedOnly = false,
     this.order = CollectionOrder.featured,
   });
 
   @override
-  List<Object?> get props => [search, language, importedOnly, order];
+  List<Object?> get props => [search, language, importedOnly, order]; // search is nullable
 
   @override
   String toString() =>

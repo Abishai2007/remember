@@ -28,7 +28,7 @@ class LanguageSelector extends StatelessWidget {
               BlocProvider.of<CollectionsBloc>(ctx).add(
                   CollectionsInitiated(state.query.copyWith(language: value)));
             },
-            items: languageMap(ctx).entries.map<DropdownMenuItem<String>>((entry) {
+            items: languageMap(ctx, selectedKey: state.query.language).entries.map<DropdownMenuItem<String>>((entry) {
               return DropdownMenuItem<String>(
                 value: entry.key,
                 child: Text(

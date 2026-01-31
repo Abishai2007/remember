@@ -1,3 +1,5 @@
+export 'package:diacritic/diacritic.dart' show removeDiacritics;
+
 export 'color.dart';
 export 'const.dart';
 export 'date.dart';

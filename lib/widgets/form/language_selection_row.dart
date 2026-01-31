@@ -43,22 +43,12 @@ class LanguageSelectionRow extends StatelessWidget {
   });
 
   /// Build reference language map, ensuring current value is included
-  Map<String, String> _buildLangRefItems(BuildContext context) {
-    final items = Map<String, String>.from(langRefMap(context));
-    if (!items.containsKey(langRef)) {
-      items[langRef] = localeNameOf(context, langRef);
-    }
-    return items;
-  }
+  Map<String, String> _buildLangRefItems(BuildContext context) =>
+      langRefMap(context, includingCurrentLocales: true, selectedKey: langRef);
 
   /// Build Bible language map, ensuring current value is included
-  Map<String, String> _buildLanguageItems(BuildContext context) {
-    final items = Map<String, String>.from(languageMap(context));
-    if (!items.containsKey(language)) {
-      items[language] = localeNameOf(context, language);
-    }
-    return items;
-  }
+  Map<String, String> _buildLanguageItems(BuildContext context) =>
+      languageMap(context, includingCurrentLocales: true, selectedKey: language);
 
   @override
   Widget build(BuildContext context) {

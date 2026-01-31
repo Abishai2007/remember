@@ -1,7 +1,9 @@
 import 'dart:ui';
 
-import 'const.dart';
 import 'package:collection/collection.dart';
+import 'package:diacritic/diacritic.dart';
+
+import 'const.dart';
 
 class TextUtil {
   static final appLocales = APP_LOCALES.map((code) => TextUtil.toLocale(code));
@@ -9,6 +11,9 @@ class TextUtil {
       REFERENCE_DEFAULTS.keys.map((code) => TextUtil.toLocale(code));
   static final bibleLocales =
       BIBLE_DEFAULTS.keys.map((code) => TextUtil.toLocale(code));
+
+  static int compareDiacriticInsensitive(String a, String b) =>
+      removeDiacritics(a).toLowerCase().compareTo(removeDiacritics(b).toLowerCase());
 
   static Locale toLocale(String code) {
     final segments = code.split(RegExp(r'[-_]#?'));

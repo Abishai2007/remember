@@ -44,6 +44,9 @@ class MockCurrentAccount extends Mock implements CurrentAccount {
 
   @override
   Locale get language => const Locale('en'); // Add language implementation to fix the null error
+
+  @override
+  Locale get langRef => const Locale('en');
 }
 
 /// Fully configurable mock — no hardcoded overrides, so [when()] stubs work.

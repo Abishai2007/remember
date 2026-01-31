@@ -54,7 +54,7 @@ class _BibleVersionBottomSheetState extends State<BibleVersionBottomSheet> {
     if (versions == null) return [];
 
     var entries = versions.entries.toList()
-      ..sort((a, b) => a.value.name.compareTo(b.value.name));
+      ..sort((a, b) => TextUtil.compareDiacriticInsensitive(a.value.name, b.value.name));
 
     if (_searchQuery.isNotEmpty) {
       final query = _searchQuery.toLowerCase();

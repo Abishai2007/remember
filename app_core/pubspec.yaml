@@ -17,6 +17,7 @@ dependencies:
   logging: ^1.2.0
   rxdart: ^0.28.0
   collection: ^1.18.0
+  diacritic: ^0.1.4
 flutter:
   uses-material-design: true
 
