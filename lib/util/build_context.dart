@@ -55,9 +55,7 @@ Map<String, String> languageMap(BuildContext ctx,
     locales.add('zh');
   }
   locales.add(selectedKey);
-  final result = _mapLocales(ctx, locales);
-  result.addEntries([MapEntry('ot', L10n.of(ctx).t8('Locale.ot'))]);
-  return result;
+  return _mapLocales(ctx, locales);
 }
 
 Map<String, String> langRefMap(BuildContext ctx,
