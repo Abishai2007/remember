@@ -1122,15 +1122,7 @@ void main() {
         }
 
         // Should complete successfully despite proactive refresh failure
-        // Use runZonedGuarded to handle the orphaned completer error future
-        // (_refreshAccessToken's completeError path creates an unlistened future)
-        http.Response? response;
-        Object? zoneError;
-        await runZonedGuarded(() async {
-          response = await authService.call(mockRequest);
-        }, (e, _) {
-          zoneError = e;
-        });
+        final response = await authService.call(mockRequest);
         expect(response?.statusCode, 200);
       });
 
@@ -1156,10 +1148,7 @@ void main() {
         }
 
         // Should complete successfully despite proactive refresh failure
-        http.Response? response;
-        await runZonedGuarded(() async {
-          response = await authService.call(mockRequest);
-        }, (e, _) {});
+        final response = await authService.call(mockRequest);
         expect(response?.statusCode, 200);
       });
 
@@ -1289,15 +1278,12 @@ void main() {
         }
 
         // Both should complete successfully despite proactive refresh failure
-        List<http.Response>? responses;
-        await runZonedGuarded(() async {
-          responses = await Future.wait([
-            authService.call(mockRequest),
-            authService.call(mockRequest),
-          ]);
-        }, (e, _) {});
-        expect(responses?[0].statusCode, 200);
-        expect(responses?[1].statusCode, 200);
+        final responses = await Future.wait([
+          authService.call(mockRequest),
+          authService.call(mockRequest),
+        ]);
+        expect(responses[0].statusCode, 200);
+        expect(responses[1].statusCode, 200);
       });
 
       test('expired token triggers proactive refresh attempt', () async {

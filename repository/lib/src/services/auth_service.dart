@@ -142,6 +142,8 @@ class AuthService {
         _log.fine('Proactive refresh failed (will retry on 403): $e');
       } on http.ClientException catch (e) {
         _log.fine('Proactive refresh failed (will retry on 403): $e');
+      } catch (e) {
+        _log.fine('Proactive refresh failed (will retry on 403): $e');
       }
     }
   }
@@ -186,6 +188,8 @@ class AuthService {
 
     // Create completer to coordinate concurrent callers
     _refreshCompleter = Completer<String?>();
+    // Prevent unhandled async error when no concurrent caller awaits the future
+    _refreshCompleter!.future.ignore();
 
     try {
       var refreshToken = (_authBloc.state as AccessRemote).refreshToken;
@@ -215,7 +219,7 @@ class AuthService {
         return null;
       }
     } catch (e) {
-      // Use completeError so concurrent callers see the error, rethrow for direct caller
+      // completeError delivers to concurrent callers; rethrow delivers to direct caller
       _refreshCompleter!.completeError(e);
       rethrow;
     } finally {
