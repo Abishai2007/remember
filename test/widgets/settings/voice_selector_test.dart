@@ -100,6 +100,41 @@ void main() {
       expect(find.text('1'), findsWidgets); // en-GB, es-ES, es-MX each have 1
     });
 
+    testWidgets('sorts locale groups by display name, not locale code',
+        (tester) async {
+      // Voices whose locale codes sort differently than display names:
+      // Code order: de, fr-FR, zh-CN
+      // Display name order: Chinese (CN), French (FR), German
+      final unsortedVoices = [
+        const Voice(name: 'de-voice', idiom: 'de'),
+        const Voice(name: 'fr-voice', idiom: 'fr-FR'),
+        const Voice(name: 'zh-voice', idiom: 'zh-CN'),
+      ];
+
+      await tester.pumpWidget(createTestWidget(
+        availableVoices: unsortedVoices,
+        onVoiceSelected: (_) {},
+      ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Show Sheet'));
+      await tester.pumpAndSettle();
+
+      // Find locale group header texts (bold titleMedium Text widgets)
+      final headerFinder = find.byWidgetPredicate((widget) =>
+        widget is Text &&
+        widget.style?.fontWeight == FontWeight.bold,
+      );
+      final headers = tester.widgetList<Text>(headerFinder)
+          .map((t) => t.data)
+          .toList();
+
+      // Should be sorted by display name, not by locale code
+      expect(headers.length, 3);
+      expect(headers[0], contains('Chinese'));
+      expect(headers[1], contains('French'));
+      expect(headers[2], contains('German'));
+    });
+
     testWidgets('displays voice count for each locale group',
         (tester) async {
       await tester.pumpWidget(createTestWidget(

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:app_core/app_core.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:remem_me/services/tts_service.dart';
@@ -65,13 +66,20 @@ class _VoiceSelectorState extends State<VoiceSelector> {
     super.dispose();
   }
 
-  /// Group voices by locale (idiom)
+  /// Group voices by locale (idiom), sorted by display name
   Map<String, List<Voice>> get _groupedVoices {
     final groups = <String, List<Voice>>{};
     for (final voice in widget.availableVoices) {
       groups.putIfAbsent(voice.idiom, () => []).add(voice);
     }
-    return groups;
+    return Map.fromEntries(
+      groups.entries.sorted((a, b) =>
+        TextUtil.compareDiacriticInsensitive(
+          localeNameOf(context, a.key),
+          localeNameOf(context, b.key),
+        ),
+      ),
+    );
   }
 
   /// Filter voices based on search query
