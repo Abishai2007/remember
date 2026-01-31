@@ -1,5 +1,4 @@
 import 'package:app_core/app_core.dart';
-import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 
 import '../../util/build_context.dart';
@@ -44,25 +43,12 @@ class LanguageSelectionRow extends StatelessWidget {
   });
 
   /// Build reference language map, ensuring current value is included
-  Map<String, String> _buildLangRefItems(BuildContext context) {
-    final items = langRefMap(context, includingCurrentLocales: true);
-    if (items.containsKey(langRef)) return items;   // RETURN
-    final all = Map<String, String>.from(items);
-    all[langRef] = localeNameOf(context, langRef);
-    return Map.fromEntries(all.entries.sorted((a, b) => TextUtil.compareDiacriticInsensitive(a.value, b.value)));
-  }
+  Map<String, String> _buildLangRefItems(BuildContext context) =>
+      langRefMap(context, includingCurrentLocales: true, selectedKey: langRef);
 
   /// Build Bible language map, ensuring current value is included
-  Map<String, String> _buildLanguageItems(BuildContext context) {
-    final items = languageMap(context, includingCurrentLocales: true);
-    if (items.containsKey(language)) return items;   // RETURN
-    final all = Map<String, String>.from(items);
-    all[language] = localeNameOf(context, language);
-    final ot = all.remove('ot');
-    final sorted = Map.fromEntries(all.entries.sorted((a, b) => TextUtil.compareDiacriticInsensitive(a.value, b.value)));
-    if (ot != null) sorted['ot'] = ot;
-    return sorted;
-  }
+  Map<String, String> _buildLanguageItems(BuildContext context) =>
+      languageMap(context, includingCurrentLocales: true, selectedKey: language);
 
   @override
   Widget build(BuildContext context) {

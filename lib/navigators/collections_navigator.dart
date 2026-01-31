@@ -63,9 +63,8 @@ class CollectionsNavigator extends InnerNavigator {
       create: (ctx) {
         return CollectionsBloc() // todo: reuse an instance?
           ..add(CollectionsInitiated(Query(
-              language: I<CurrentAccount>().state?.language != null
-                  ? I<CurrentAccount>().state?.language.languageCode
-                  : L10n.current.locale
+              language: I<CurrentAccount>().state?.language.languageCode
+                  ?? L10n.current.locale
                       .languageCode))); // todo: improve for Chinese
       },
       child: const CollectionsScreen());
