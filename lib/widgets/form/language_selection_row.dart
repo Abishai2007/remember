@@ -45,21 +45,21 @@ class LanguageSelectionRow extends StatelessWidget {
 
   /// Build reference language map, ensuring current value is included
   Map<String, String> _buildLangRefItems(BuildContext context) {
-    final items = Map<String, String>.from(langRefMap(context, includingCurrentLocales: true));
-    if (!items.containsKey(langRef)) {
-      items[langRef] = localeNameOf(context, langRef);
-    }
-    return Map.fromEntries(items.entries.sorted((a, b) => TextUtil.compareDiacriticInsensitive(a.value, b.value)));
+    final items = langRefMap(context, includingCurrentLocales: true);
+    if (items.containsKey(langRef)) return items;   // RETURN
+    final all = Map<String, String>.from(items);
+    all[langRef] = localeNameOf(context, langRef);
+    return Map.fromEntries(all.entries.sorted((a, b) => TextUtil.compareDiacriticInsensitive(a.value, b.value)));
   }
 
   /// Build Bible language map, ensuring current value is included
   Map<String, String> _buildLanguageItems(BuildContext context) {
-    final items = Map<String, String>.from(languageMap(context, includingCurrentLocales: true));
-    if (!items.containsKey(language)) {
-      items[language] = localeNameOf(context, language);
-    }
-    final ot = items.remove('ot');
-    final sorted = Map.fromEntries(items.entries.sorted((a, b) => TextUtil.compareDiacriticInsensitive(a.value, b.value)));
+    final items = languageMap(context, includingCurrentLocales: true);
+    if (items.containsKey(language)) return items;   // RETURN
+    final all = Map<String, String>.from(items);
+    all[language] = localeNameOf(context, language);
+    final ot = all.remove('ot');
+    final sorted = Map.fromEntries(all.entries.sorted((a, b) => TextUtil.compareDiacriticInsensitive(a.value, b.value)));
     if (ot != null) sorted['ot'] = ot;
     return sorted;
   }
