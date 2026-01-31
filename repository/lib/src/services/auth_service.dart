@@ -136,7 +136,13 @@ class AuthService {
     final timeUntilExpiry = expiration.difference(clock.now());
     if (timeUntilExpiry < const Duration(hours: _proactiveRefreshHours)) {
       _log.fine('Token expires in ${timeUntilExpiry.inMinutes}min, refreshing proactively');
-      await _refreshAccessToken();
+      try {
+        await _refreshAccessToken();
+      } on SocketException catch (e) {
+        _log.fine('Proactive refresh failed (will retry on 403): $e');
+      } on http.ClientException catch (e) {
+        _log.fine('Proactive refresh failed (will retry on 403): $e');
+      }
     }
   }
 
