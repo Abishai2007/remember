@@ -88,4 +88,125 @@ void main() {
       });
     });
   });
+
+  group('stripMarkup', () {
+    test('removes bold markers', () {
+      expect(TextUtil.stripMarkup('*bold*'), 'bold');
+    });
+
+    test('removes underline markers', () {
+      expect(TextUtil.stripMarkup('_underline_'), 'underline');
+    });
+
+    test('removes italic markers', () {
+      expect(TextUtil.stripMarkup('#italic#'), 'italic');
+    });
+
+    test('removes strikethrough markers', () {
+      expect(TextUtil.stripMarkup('~strike~'), 'strike');
+    });
+
+    test('removes small text markers (verse numbers)', () {
+      expect(TextUtil.stripMarkup('[3]'), '3');
+    });
+
+    test('removes quote markers with > ', () {
+      expect(TextUtil.stripMarkup('> quote'), 'quote');
+    });
+
+    test('removes quote markers with | ', () {
+      expect(TextUtil.stripMarkup('| quote'), 'quote');
+    });
+
+    test('preserves escaped characters', () {
+      expect(TextUtil.stripMarkup(r'\*not bold\*'), '*not bold*');
+    });
+
+    test('handles mixed formatting', () {
+      expect(TextUtil.stripMarkup('*bold* and _underline_ and #italic#'),
+          'bold and underline and italic');
+    });
+
+    test('handles adjacent markers', () {
+      expect(TextUtil.stripMarkup('*bold*_underline_'), 'boldunderline');
+    });
+
+    test('empty string returns empty', () {
+      expect(TextUtil.stripMarkup(''), '');
+    });
+
+    test('text with no markup passes through unchanged', () {
+      expect(TextUtil.stripMarkup('plain text'), 'plain text');
+    });
+  });
+
+  group('removeVowels', () {
+    test('removes Hebrew niqqud', () {
+      expect(TextUtil.removeVowels('שָׁלוֹם'), 'שלום');
+    });
+
+    test('text without niqqud unchanged', () {
+      expect(TextUtil.removeVowels('שלום'), 'שלום');
+    });
+
+    test('mixed Hebrew/Latin text only removes Hebrew marks', () {
+      expect(TextUtil.removeVowels('שָׁלוֹם hello'), 'שלום hello');
+    });
+
+    test('empty string', () {
+      expect(TextUtil.removeVowels(''), '');
+    });
+  });
+
+  group('removeGreekDiacritics', () {
+    test('removes monotonic accents', () {
+      expect(TextUtil.removeGreekDiacritics('καλημέρα'), 'καλημερα');
+    });
+
+    test('removes polytonic/breathing marks', () {
+      expect(TextUtil.removeGreekDiacritics('ἐγνώκαμεν'), 'εγνωκαμεν');
+    });
+
+    test('removes uppercase monotonic accents', () {
+      expect(TextUtil.removeGreekDiacritics('Ά'), 'Α');
+      expect(TextUtil.removeGreekDiacritics('Έ'), 'Ε');
+      expect(TextUtil.removeGreekDiacritics('Ώ'), 'Ω');
+    });
+
+    test('handles iota subscript range', () {
+      // U+1F80 = alpha with smooth breathing and iota subscript
+      expect(TextUtil.removeGreekDiacritics('\u1F80'), 'α');
+      expect(TextUtil.removeGreekDiacritics('\u1FA0'), 'ω');
+    });
+
+    test('handles rho with breathing marks', () {
+      // U+1FE4 = rho with smooth breathing, U+1FE5 = rho with rough breathing
+      expect(TextUtil.removeGreekDiacritics('\u1FE4'), 'ρ');
+      expect(TextUtil.removeGreekDiacritics('\u1FE5'), 'ρ');
+    });
+
+    test('mixed Greek/Latin text', () {
+      expect(TextUtil.removeGreekDiacritics('hello καλημέρα world'),
+          'hello καλημερα world');
+    });
+
+    test('text without diacritics unchanged', () {
+      expect(TextUtil.removeGreekDiacritics('αβγδ'), 'αβγδ');
+    });
+  });
+
+  group('compareDiacriticInsensitive', () {
+    test('café vs cafe are equal', () {
+      expect(TextUtil.compareDiacriticInsensitive('café', 'cafe'), 0);
+    });
+
+    test('case insensitive comparison', () {
+      expect(TextUtil.compareDiacriticInsensitive('ABC', 'abc'), 0);
+    });
+
+    test('ordering preserved for non-equal strings', () {
+      final result = TextUtil.compareDiacriticInsensitive('apple', 'banana');
+      expect(result, lessThan(0));
+    });
+  });
 }
