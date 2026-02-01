@@ -6,6 +6,7 @@ import 'package:logging/logging.dart';
 import 'package:remem_me/blocs/verses/verses_event.dart';
 import 'package:remem_me/services/verse_service.dart';
 import 'package:repository/repository.dart';
+import 'package:rxdart/rxdart.dart';
 
 import '../../models/verse.dart';
 import '../blocs.dart';
@@ -19,21 +20,23 @@ class VersesBloc extends EntitiesBloc<VerseEntity, Verse> {
           const InitialEntitiesState<VerseEntity>()})
       : super(initialState: initialState) {
     subscribeToAccountSelected();
-    accountModifiedSubscription = I
-        .get<CurrentAccount>()
-        .stream
-        .distinct((prev, next) {
-          final isEqual =
-              (prev?.id != next?.id || // account selected is handled elsewhere
-                  prev?.canon == next?.canon &&
-                      prev?.langRef == next?.langRef &&
-                      prev?.reviewFrequency == next?.reviewFrequency &&
-                      prev?.reviewLimit == next?.reviewLimit);
-          if (!isEqual) _log.fine('Account modified. prev: $prev, next: $next');
-          return isEqual;
+    final currentAccount = I.get<CurrentAccount>();
+    accountModifiedSubscription = currentAccount.stream
+        .startWith(currentAccount.state)
+        .pairwise()
+        .where((pair) {
+          final prev = pair.first;
+          final next = pair.last;
+          if (prev == null || prev.id != next?.id) return false;
+          return prev.canon != next?.canon ||
+              prev.langRef != next?.langRef ||
+              prev.reviewFrequency != next?.reviewFrequency ||
+              prev.reviewLimit != next?.reviewLimit;
         })
-        .skip(1) // distinct always emits first event
-        .listen((_) => add(AccountModified()));
+        .listen((pair) {
+          _log.fine('Account modified. prev: ${pair.first}, next: ${pair.last}');
+          add(AccountModified());
+        });
   }
 
   @override
