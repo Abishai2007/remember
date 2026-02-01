@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:app_core/app_core.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -73,6 +75,10 @@ void main() {
       versesBloc = VersesBloc();
     });
 
+    tearDown(() async {
+      await versesBloc.close();
+    });
+
     blocTest<VersesBloc, EntitiesState<VerseEntity>>(
       'emits updated [VersesLoadSuccess] when AccountModified is added',
       build: () {
@@ -120,5 +126,145 @@ void main() {
         ),
       ],
     );
+
+    group('account modification subscription', () {
+      late CurrentAccount currentAccount;
+      late MockSettings settings;
+      late MockVersesRepository versesRepository;
+
+      Account account1({Locale langRef = const Locale('en')}) =>
+          Account('test', id: 1, modified: 0, langRef: langRef, books: const {});
+
+      Account account2({Locale langRef = const Locale('en')}) =>
+          Account('test', id: 2, modified: 0, langRef: langRef, books: const {});
+
+      setUp(() {
+        currentAccount = I<CurrentAccount>();
+        settings = I<Settings>() as MockSettings;
+        versesRepository =
+            I<EntitiesRepository<VerseEntity>>() as MockVersesRepository;
+        when(() => settings.put(any(), any())).thenAnswer((_) async {});
+        when(() => versesRepository.readList(accountId: any(named: 'accountId')))
+            .thenAnswer((_) async => []);
+      });
+
+      /// Pumps the event loop to let bloc process async events
+      /// (stream delivery, compute isolates, sequential event handling).
+      Future<void> pumpEventQueue() async {
+        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
+      }
+
+      blocTest<VersesBloc, EntitiesState<VerseEntity>>(
+        'langRef change on same account triggers AccountModified',
+        setUp: () {
+          currentAccount.setAccount(account1(langRef: const Locale('en')));
+        },
+        build: () => VersesBloc(
+            initialState: EntitiesLoadSuccess<Verse>(testVerses)),
+        act: (bloc) async {
+          currentAccount.setAccount(account1(langRef: const Locale('fr')));
+          await pumpEventQueue();
+        },
+        expect: () => [
+          EntitiesLoadSuccess<Verse>(testVerses, true),
+          isA<EntitiesLoadSuccess<Verse>>(),
+        ],
+      );
+
+      blocTest<VersesBloc, EntitiesState<VerseEntity>>(
+        'langRef change after account id change still triggers AccountModified',
+        setUp: () {
+          currentAccount.setAccount(account1());
+          when(() => versesRepository.readList(accountId: 2))
+              .thenAnswer((_) async => testVerses
+                  .map((v) => VerseEntity(v.reference, v.passage,
+                      id: v.id, modified: v.modified, accountId: 2))
+                  .toList());
+        },
+        build: () => VersesBloc(
+            initialState: EntitiesLoadSuccess<Verse>(testVerses)),
+        act: (bloc) async {
+          currentAccount.setAccount(account2(langRef: const Locale('en')));
+          await pumpEventQueue();
+          currentAccount.setAccount(account2(langRef: const Locale('fr')));
+          await pumpEventQueue();
+        },
+        expect: () => [
+          // Account id change triggers EntitiesLoaded → load in progress
+          isA<EntitiesLoadInProgress<VerseEntity>>(),
+          // Then load success from readList
+          isA<EntitiesLoadSuccess<Verse>>(),
+          // langRef change triggers AccountModified → isUpdating: true
+          isA<EntitiesLoadSuccess<Verse>>()
+              .having((s) => s.isUpdating, 'isUpdating', true),
+          // Then refreshed success
+          isA<EntitiesLoadSuccess<Verse>>()
+              .having((s) => s.isUpdating, 'isUpdating', false),
+        ],
+      );
+
+      blocTest<VersesBloc, EntitiesState<VerseEntity>>(
+        'distinct gets stuck after id change suppression',
+        setUp: () {
+          currentAccount.setAccount(account1(langRef: const Locale('en')));
+          when(() => versesRepository.readList(accountId: 2))
+              .thenAnswer((_) async => testVerses
+                  .map((v) => VerseEntity(v.reference, v.passage,
+                      id: v.id, modified: v.modified, accountId: 2))
+                  .toList());
+        },
+        build: () => VersesBloc(
+            initialState: EntitiesLoadSuccess<Verse>(testVerses)),
+        act: (bloc) async {
+          // 1st emission: same-id field change. Old code: skip(1) consumes,
+          // distinct remembers account1_fr. New code: pairwise detects change.
+          currentAccount.setAccount(account1(langRef: const Locale('fr')));
+          await pumpEventQueue();
+          // 2nd emission: id change. Old code: distinct compares account1_fr
+          // vs account2_en → different ids → suppressed, still remembers
+          // account1_fr. New code: pairwise filters (different ids).
+          currentAccount.setAccount(account2(langRef: const Locale('en')));
+          await pumpEventQueue();
+          // 3rd emission: same-id field change on account2. Old code: distinct
+          // compares account1_fr vs account2_fr → different ids → STUCK,
+          // suppressed forever. New code: pairwise sees [account2_en,
+          // account2_fr] → same id, different langRef → fires.
+          currentAccount.setAccount(account2(langRef: const Locale('fr')));
+          await pumpEventQueue();
+        },
+        expect: () => [
+          // langRef change on account1 → AccountModified
+          isA<EntitiesLoadSuccess<Verse>>()
+              .having((s) => s.isUpdating, 'isUpdating', true),
+          isA<EntitiesLoadSuccess<Verse>>()
+              .having((s) => s.isUpdating, 'isUpdating', false),
+          // id change → EntitiesLoaded via selected()
+          isA<EntitiesLoadInProgress<VerseEntity>>(),
+          isA<EntitiesLoadSuccess<Verse>>(),
+          // langRef change on account2 → AccountModified
+          // (old distinct code: STUCK — never fires)
+          isA<EntitiesLoadSuccess<Verse>>()
+              .having((s) => s.isUpdating, 'isUpdating', true),
+          isA<EntitiesLoadSuccess<Verse>>()
+              .having((s) => s.isUpdating, 'isUpdating', false),
+        ],
+      );
+
+      blocTest<VersesBloc, EntitiesState<VerseEntity>>(
+        'unchanged fields do not trigger AccountModified',
+        setUp: () {
+          currentAccount.setAccount(account1(langRef: const Locale('en')));
+        },
+        build: () => VersesBloc(
+            initialState: EntitiesLoadSuccess<Verse>(testVerses)),
+        act: (bloc) async {
+          currentAccount.setAccount(account1(langRef: const Locale('en')));
+          await pumpEventQueue();
+        },
+        expect: () => [],
+      );
+    });
   });
 }
