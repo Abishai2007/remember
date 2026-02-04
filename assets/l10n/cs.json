@@ -420,5 +420,12 @@
   "Voice.quality.low": "Nízký",
   "Voice.quality.normal": "Normální",
   "Voice.quality.premium": "Prémiový",
-  "Voice.quality.veryLow": "Velmi nízký"
+  "Voice.quality.veryLow": "Velmi nízký",
+  "Button.close": "Zavřít",
+  "Note.add": "Přidat poznámku",
+  "Note.empty": "Zatím žádná poznámka",
+  "Note.hint": "Přidejte své myšlenky, úvahy nebo odkazy...",
+  "Note.linkCannotOpen": "Nelze otevřít odkaz: #1",
+  "Note.title": "Poznámka",
+  "Verse.note": "Poznámka"
 }

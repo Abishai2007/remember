@@ -420,5 +420,12 @@
   "Voice.quality.low": "Низький",
   "Voice.quality.normal": "Звичайний",
   "Voice.quality.premium": "Преміум",
-  "Voice.quality.veryLow": "Дуже низький"
+  "Voice.quality.veryLow": "Дуже низький",
+  "Button.close": "Закрити",
+  "Note.add": "Додати нотатку",
+  "Note.empty": "Поки що немає нотаток",
+  "Note.hint": "Додайте свої думки, роздуми або посилання...",
+  "Note.linkCannotOpen": "Неможливо відкрити посилання: #1",
+  "Note.title": "Нотатка",
+  "Verse.note": "Нотатка"
 }

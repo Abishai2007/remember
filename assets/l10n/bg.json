@@ -420,5 +420,12 @@
   "Voice.quality.low": "Нисък",
   "Voice.quality.normal": "Нормален",
   "Voice.quality.premium": "Премиум",
-  "Voice.quality.veryLow": "Много нисък"
+  "Voice.quality.veryLow": "Много нисък",
+  "Button.close": "Затвори",
+  "Note.add": "Добави бележка",
+  "Note.empty": "Все още няма бележка",
+  "Note.hint": "Добавете вашите мисли, размишления или връзки...",
+  "Note.linkCannotOpen": "Не може да се отвори връзката: #1",
+  "Note.title": "Бележка",
+  "Verse.note": "Бележка"
 }

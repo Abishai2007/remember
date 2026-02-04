@@ -420,5 +420,12 @@
   "Voice.quality.low": "Låg",
   "Voice.quality.normal": "Normal",
   "Voice.quality.premium": "Premium",
-  "Voice.quality.veryLow": "Mycket låg"
+  "Voice.quality.veryLow": "Mycket låg",
+  "Button.close": "Stäng",
+  "Note.add": "Lägg till anteckning",
+  "Note.empty": "Ingen anteckning ännu",
+  "Note.hint": "Lägg till dina tankar, reflektioner eller länkar...",
+  "Note.linkCannotOpen": "Kan inte öppna länken: #1",
+  "Note.title": "Anteckning",
+  "Verse.note": "Anteckning"
 }

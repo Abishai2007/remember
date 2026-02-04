@@ -420,5 +420,12 @@
   "Voice.quality.low": "Laag",
   "Voice.quality.normal": "Normaal",
   "Voice.quality.premium": "Premium",
-  "Voice.quality.veryLow": "Zeer laag"
+  "Voice.quality.veryLow": "Zeer laag",
+  "Button.close": "Sluiten",
+  "Note.add": "Notitie toevoegen",
+  "Note.empty": "Nog geen notitie",
+  "Note.hint": "Voeg uw gedachten, overpeinzingen of links toe...",
+  "Note.linkCannotOpen": "Kan link niet openen: #1",
+  "Note.title": "Notitie",
+  "Verse.note": "Notitie"
 }

@@ -420,5 +420,12 @@
   "Voice.quality.low": "Низкий",
   "Voice.quality.normal": "Обычный",
   "Voice.quality.premium": "Премиум",
-  "Voice.quality.veryLow": "Очень низкий"
+  "Voice.quality.veryLow": "Очень низкий",
+  "Button.close": "Закрыть",
+  "Note.add": "Добавить заметку",
+  "Note.empty": "Пока нет заметок",
+  "Note.hint": "Добавьте свои мысли, размышления или ссылки...",
+  "Note.linkCannotOpen": "Не удается открыть ссылку: #1",
+  "Note.title": "Заметка",
+  "Verse.note": "Заметка"
 }

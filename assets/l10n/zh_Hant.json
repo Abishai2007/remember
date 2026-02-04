@@ -420,5 +420,12 @@
   "Voice.quality.low": "低",
   "Voice.quality.normal": "正常",
   "Voice.quality.premium": "高級",
-  "Voice.quality.veryLow": "非常低"
+  "Voice.quality.veryLow": "非常低",
+  "Button.close": "關閉",
+  "Note.add": "新增筆記",
+  "Note.empty": "還沒有筆記",
+  "Note.hint": "新增您的想法、思考或連結...",
+  "Note.linkCannotOpen": "無法開啟連結: #1",
+  "Note.title": "筆記",
+  "Verse.note": "筆記"
 }

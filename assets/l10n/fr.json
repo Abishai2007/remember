@@ -420,5 +420,12 @@
   "Voice.quality.low": "Faible",
   "Voice.quality.normal": "Normal",
   "Voice.quality.premium": "Premium",
-  "Voice.quality.veryLow": "Très faible"
+  "Voice.quality.veryLow": "Très faible",
+  "Button.close": "Fermer",
+  "Note.add": "Ajouter une note",
+  "Note.empty": "Pas encore de note",
+  "Note.hint": "Ajoutez vos pensées, réflexions ou liens...",
+  "Note.linkCannotOpen": "Impossible d'ouvrir le lien : #1",
+  "Note.title": "Note",
+  "Verse.note": "Note"
 }

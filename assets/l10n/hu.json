@@ -420,5 +420,12 @@
   "Voice.quality.low": "Alacsony",
   "Voice.quality.normal": "Normál",
   "Voice.quality.premium": "Prémium",
-  "Voice.quality.veryLow": "Nagyon alacsony"
+  "Voice.quality.veryLow": "Nagyon alacsony",
+  "Button.close": "Bezárás",
+  "Note.add": "Jegyzet hozzáadása",
+  "Note.empty": "Még nincs jegyzet",
+  "Note.hint": "Adja hozzá gondolatait, elmélkedéseit vagy hivatkozásait...",
+  "Note.linkCannotOpen": "Nem lehet megnyitni a hivatkozást: #1",
+  "Note.title": "Jegyzet",
+  "Verse.note": "Jegyzet"
 }

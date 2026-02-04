@@ -420,5 +420,12 @@
   "Voice.quality.low": "Scăzut",
   "Voice.quality.normal": "Normal",
   "Voice.quality.premium": "Premium",
-  "Voice.quality.veryLow": "Foarte scăzut"
+  "Voice.quality.veryLow": "Foarte scăzut",
+  "Button.close": "Închide",
+  "Note.add": "Adaugă notă",
+  "Note.empty": "Încă nu există nicio notă",
+  "Note.hint": "Adaugă gândurile, reflecțiile sau linkurile tale...",
+  "Note.linkCannotOpen": "Nu se poate deschide linkul: #1",
+  "Note.title": "Notă",
+  "Verse.note": "Notă"
 }

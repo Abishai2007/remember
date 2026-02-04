@@ -420,5 +420,12 @@
   "Voice.quality.low": "低",
   "Voice.quality.normal": "通常",
   "Voice.quality.premium": "プレミアム",
-  "Voice.quality.veryLow": "非常に低い"
+  "Voice.quality.veryLow": "非常に低い",
+  "Button.close": "閉じる",
+  "Note.add": "メモを追加",
+  "Note.empty": "まだメモがありません",
+  "Note.hint": "考え、振り返り、リンクを追加...",
+  "Note.linkCannotOpen": "リンクを開けません: #1",
+  "Note.title": "メモ",
+  "Verse.note": "メモ"
 }

@@ -420,5 +420,12 @@
   "Voice.quality.low": "Lav",
   "Voice.quality.normal": "Normal",
   "Voice.quality.premium": "Premium",
-  "Voice.quality.veryLow": "Meget lav"
+  "Voice.quality.veryLow": "Meget lav",
+  "Button.close": "Lukk",
+  "Note.add": "Legg til notat",
+  "Note.empty": "Ingen notater ennå",
+  "Note.hint": "Legg til dine tanker, refleksjoner eller lenker...",
+  "Note.linkCannotOpen": "Kan ikke åpne lenken: #1",
+  "Note.title": "Notat",
+  "Verse.note": "Notat"
 }
