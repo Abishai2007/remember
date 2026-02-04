@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../../models/font_type.dart';
@@ -12,6 +13,7 @@ import 'text_format_style.dart';
 /// - Strikethrough: `~text~`
 /// - Small, especially for verse numbers: `[text]`
 /// - Reference (a bit smaller, font family Sans, weight medium): `{text}`
+/// - Link: `<url>` or `<url|text>` - clickable link, requires onLinkTap callback
 /// - Bullet: `- text` or `•text` or `-text` or `• text` (subsequent lines that start with '- ', '-', '• ' or '•' are new bullet points; other lines are continuations of the previous bullet point; empty lines end the list)
 /// - Quote: `> text` or `| text` or `|text` or `>text` (subsequent lines are included in the quote; an empty line ends it; leading whitespace is removed)
 /// - Paragraph breaks: Use a blank line (two consecutive newlines) to start a new paragraph
@@ -25,6 +27,7 @@ class Typogram extends StatelessWidget {
   final int? maxLines;
   final TextOverflow overflow;
   final double? lastLineOpacity;
+  final void Function(String url)? onLinkTap;
 
   Typogram({
     super.key,
@@ -35,6 +38,7 @@ class Typogram extends StatelessWidget {
     this.maxLines,
     this.overflow = TextOverflow.clip,
     this.lastLineOpacity,
+    this.onLinkTap,
   });
 
   // Constants for prefix lengths and spacing
@@ -247,7 +251,7 @@ class Typogram extends StatelessWidget {
   };
 
   // Special characters that need to be tracked
-  static const _formatChars = {'_', '*', '#', '~', '[', ']', '\\', '>', '-', '•', '|', '{', '}'};
+  static const _formatChars = {'_', '*', '#', '~', '[', ']', '\\', '>', '-', '•', '|', '{', '}', '<'};
 
   /// Renders a multi-line block with last-line opacity animation support.
   ///
@@ -485,8 +489,50 @@ class Typogram extends StatelessWidget {
             spans,
             baseStyle
           );
+        } else if (char == '<') {
+          // Check for Slack-style link: <url|text> or <url>
+          int closingAngle = text.indexOf('>', pos + 1);
+          if (closingAngle != -1) {
+            final linkContent = text.substring(pos + 1, closingAngle);
+            final pipeIndex = linkContent.indexOf('|');
+
+            _addCurrentTextSpan(currentText, spans, baseStyle, _globalStyleStack);
+
+            if (pipeIndex != -1) {
+              // <url|text> format
+              final url = linkContent.substring(0, pipeIndex);
+              final displayText = linkContent.substring(pipeIndex + 1);
+
+              spans.add(TextSpan(
+                text: displayText,
+                style: baseStyle.copyWith(
+                  color: Colors.blue,
+                  decoration: TextDecoration.underline,
+                  decorationColor: Colors.blue,
+                ),
+                recognizer: onLinkTap != null
+                    ? (TapGestureRecognizer()..onTap = () => onLinkTap!(url))
+                    : null,
+              ));
+            } else {
+              // <url> format - display URL itself
+              spans.add(TextSpan(
+                text: linkContent,
+                style: baseStyle.copyWith(
+                  color: Colors.blue,
+                  decoration: TextDecoration.underline,
+                  decorationColor: Colors.blue,
+                ),
+                recognizer: onLinkTap != null
+                    ? (TapGestureRecognizer()..onTap = () => onLinkTap!(linkContent))
+                    : null,
+              ));
+            }
+            pos = closingAngle + 1;
+            continue;
+          }
         } else if (char == '[') {
-          // Small text which should NOT follow the "continue until end" rule
+          // Small text handling
           int closingBracket = text.indexOf(']', pos + 1);
           if (closingBracket != -1) {
             // It's small text - handle as a complete unit that MUST have closing bracket

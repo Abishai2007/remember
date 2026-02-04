@@ -17,7 +17,7 @@ import '../services/bible_service.dart';
 import '../util/util.dart';
 
 // This is the type used by the popup menu.
-enum FlashcardMenuAction { edit, study, share, shareStop, tags, bible, help }
+enum FlashcardMenuAction { edit, study, share, shareStop, tags, note, bible, help }
 
 /// Extension to provide menu item information
 extension FlashcardMenuInfo on FlashcardMenuAction {
@@ -35,6 +35,8 @@ extension FlashcardMenuInfo on FlashcardMenuAction {
         return Icons.block;
       case FlashcardMenuAction.tags:
         return Icons.label_rounded;
+      case FlashcardMenuAction.note:
+        return Icons.note_alt_outlined;
       case FlashcardMenuAction.bible:
         return Icons.menu_book_rounded;
       case FlashcardMenuAction.help:
@@ -45,19 +47,21 @@ extension FlashcardMenuInfo on FlashcardMenuAction {
   String getTooltip(BuildContext context) {
     switch (this) {
       case FlashcardMenuAction.edit:
-        return L10n.of(context).t8('Tooltip.edit');
+        return L10n.of(context).t8('Button.edit');
       case FlashcardMenuAction.study:
-        return L10n.of(context).t8('Tooltip.study');
+        return L10n.of(context).t8('Study.title');
       case FlashcardMenuAction.share:
-        return L10n.of(context).t8('Tooltip.share');
+        return L10n.of(context).t8('Verse.share.title');
       case FlashcardMenuAction.shareStop:
-        return L10n.of(context).t8('Tooltip.shareStop');
+        return L10n.of(context).t8('Verse.shareStop.title');
       case FlashcardMenuAction.tags:
-        return L10n.of(context).t8('Tooltip.tags');
+        return L10n.of(context).t8('Tags.title');
+      case FlashcardMenuAction.note:
+        return L10n.of(context).t8('Verse.note');
       case FlashcardMenuAction.bible:
-        return L10n.of(context).t8('Tooltip.bible');
+        return L10n.of(context).t8('Verse.bible');
       case FlashcardMenuAction.help:
-        return L10n.of(context).t8('Tooltip.help');
+        return L10n.of(context).t8('Documentation.title');
     }
   }
 }
@@ -182,6 +186,7 @@ class FlashcardScreen extends StatelessWidget {
             FlashcardMenuAction.study,
             if (onEdit != null) FlashcardMenuAction.edit,
             if (onEdit != null) FlashcardMenuAction.tags,
+            if (onEdit != null) FlashcardMenuAction.note,
             FlashcardMenuAction.share,
             if (onShareStop != null && run.verse.shared != null)
               FlashcardMenuAction.shareStop,
@@ -201,9 +206,10 @@ class FlashcardScreen extends StatelessWidget {
 
             // Add dividers between logical groups
             if (i > 0) {
-              // Add divider after edit/tags group
+              // Add divider after edit/tags/note group
               if (action == FlashcardMenuAction.share &&
-                  availableActions[i - 1] == FlashcardMenuAction.tags) {
+                  (availableActions[i - 1] == FlashcardMenuAction.tags ||
+                   availableActions[i - 1] == FlashcardMenuAction.note)) {
                 menuItems.add(const PopupMenuDivider());
               }
               // Add divider before help
@@ -266,6 +272,8 @@ class FlashcardScreen extends StatelessWidget {
         return L10n.of(ctx).t8('Verse.shareStop.title');
       case FlashcardMenuAction.tags:
         return L10n.of(ctx).t8('Tags.title');
+      case FlashcardMenuAction.note:
+        return L10n.of(ctx).t8('Note.title');
       case FlashcardMenuAction.bible:
         return L10n.of(ctx).t8('Verse.bible');
       case FlashcardMenuAction.help:
@@ -287,6 +295,8 @@ class FlashcardScreen extends StatelessWidget {
         return onShareStop!(run.verse);
       case FlashcardMenuAction.tags:
         return _tags(ctx, run.verse);
+      case FlashcardMenuAction.note:
+        return _note(ctx, run.verse);
       case FlashcardMenuAction.bible:
         return _bible(ctx, run.verse);
       case FlashcardMenuAction.help:
@@ -315,6 +325,23 @@ class FlashcardScreen extends StatelessWidget {
       I<UndoBloc>().add(UndoAdded([
         Undo(EntityAction.update, [verse])
       ]));
+    }
+  }
+
+  Future _note(BuildContext ctx, Verse verse) async {
+    final flashcardBloc = BlocProvider.of<FlashcardBloc>(ctx);
+    final updatedVerse = await showModalBottomSheet<Verse>(
+      context: ctx,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (context) => NoteBottomSheet(verse: verse),
+    );
+    if (updatedVerse != null) {
+      flashcardBloc.add(FlashcardVerseUpdated(updatedVerse));
+      I<VersesBloc>().add(EntitiesUpdated([updatedVerse], persist: true));
+      I<UndoBloc>().add(UndoAdded([Undo(EntityAction.update, [verse])]));
     }
   }
 

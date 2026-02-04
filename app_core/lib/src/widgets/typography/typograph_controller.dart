@@ -13,6 +13,7 @@ import 'text_format_style.dart';
 /// - Underline: Use underscores (_underline_)
 /// - Strikethrough: Use tildes (~strikethrough~)
 /// - Small text: Use square brackets [small text]
+/// - Link: Use angle brackets <url> or <url|text>
 /// - Quote: Begin line with > or |
 /// - Bullet list: Begin line with - or •
 /// - Escape formatting: Use backslash (\*)
@@ -60,7 +61,7 @@ class TypographController extends TextEditingController {
   List<TextSpan> _buildFormattedTextSpans(
       String text, TextStyle baseStyle, BuildContext context) {
     // Special characters that need to be tracked
-    const formatChars = {'_', '*', '#', '~', '[', ']', '\\', '>', '-', '•', '|', '{', '}'};
+    const formatChars = {'_', '*', '#', '~', '[', ']', '\\', '>', '-', '•', '|', '{', '}', '<'};
 
     // Result spans
     List<TextSpan> spans = [];
@@ -233,6 +234,17 @@ class TypographController extends TextEditingController {
         markerPositions,
         context
       );
+    } else if (char == '<') {
+      newPos = _handleLink(
+        text,
+        pos,
+        currentText,
+        spans,
+        baseStyle,
+        styleStack,
+        markerPositions,
+        context
+      );
     } else if (char == '[') {
       newPos = _handleSmallText(
         text,
@@ -279,6 +291,92 @@ class TypographController extends TextEditingController {
     }
 
     return newPos;
+  }
+
+  int _handleLink(
+    String text,
+    int pos,
+    StringBuffer currentText,
+    List<TextSpan> spans,
+    TextStyle baseStyle,
+    List<TextFormatStyle> styleStack,
+    List<int> markerPositions,
+    BuildContext context,
+  ) {
+    // Find end of line
+    int endOfLine = text.indexOf('\n', pos);
+    if (endOfLine == -1) endOfLine = text.length;
+
+    // Look for closing angle bracket
+    int closingAngle = text.indexOf('>', pos + 1);
+
+    if (closingAngle != -1 && closingAngle < endOfLine) {
+      final linkContent = text.substring(pos + 1, closingAngle);
+      final pipeIndex = linkContent.indexOf('|');
+
+      _addCurrentTextSpan(currentText, spans, baseStyle, styleStack, markerPositions);
+      markerPositions.add(pos);
+
+      // Add opening <
+      spans.add(TextSpan(
+        text: '<',
+        style: _getDimmedStyle(baseStyle, context),
+      ));
+
+      if (pipeIndex != -1) {
+        // <url|text> format
+        final url = linkContent.substring(0, pipeIndex);
+        final displayText = linkContent.substring(pipeIndex + 1);
+
+        // URL part (dimmed)
+        spans.add(TextSpan(
+          text: url,
+          style: baseStyle.copyWith(
+            color: baseStyle.color?.withValues(alpha: 0.5) ?? Colors.grey.withValues(alpha: 0.5),
+            fontSize: baseStyle.fontSize != null ? baseStyle.fontSize! * 0.9 : 12.0,
+          ),
+        ));
+
+        // Pipe separator (dimmed)
+        spans.add(TextSpan(
+          text: '|',
+          style: _getDimmedStyle(baseStyle, context),
+        ));
+
+        // Display text (blue, underlined)
+        spans.add(TextSpan(
+          text: displayText,
+          style: baseStyle.copyWith(
+            color: Colors.blue,
+            decoration: TextDecoration.underline,
+            decorationColor: Colors.blue,
+          ),
+        ));
+      } else {
+        // <url> format - show URL in blue
+        spans.add(TextSpan(
+          text: linkContent,
+          style: baseStyle.copyWith(
+            color: Colors.blue,
+            decoration: TextDecoration.underline,
+            decorationColor: Colors.blue,
+          ),
+        ));
+      }
+
+      // Add closing >
+      markerPositions.add(closingAngle);
+      spans.add(TextSpan(
+        text: '>',
+        style: _getDimmedStyle(baseStyle, context),
+      ));
+
+      return closingAngle + 1;
+    } else {
+      // No closing angle, treat as regular text
+      currentText.write('<');
+      return pos + 1;
+    }
   }
 
   int _handleSmallText(
@@ -588,6 +686,50 @@ class TypographController extends TextEditingController {
     return pos + 1; // Just skip the marker
   }
 
+  /// Helper method to format selected text as a link <url|text>
+  void _formatAsLink() {
+    final selection = value.selection;
+    if (selection.isCollapsed) return;
+
+    final selectedText = value.text.substring(selection.start, selection.end);
+    final formattedText = '<url|$selectedText>';
+
+    final newText = value.text.replaceRange(selection.start, selection.end, formattedText);
+
+    // Position cursor at 'url' to make it easy to replace
+    final urlStart = selection.start + 1; // After '<'
+    final urlEnd = urlStart + 3; // Select 'url'
+
+    value = TextEditingValue(
+      text: newText,
+      selection: TextSelection(baseOffset: urlStart, extentOffset: urlEnd),
+    );
+  }
+
+  /// Helper method to insert a link template at cursor position
+  void _insertLink() {
+    final TextEditingValue currentValue = value;
+    final TextSelection selection = currentValue.selection;
+    final int offset = selection.baseOffset;
+
+    const linkTemplate = '<url|text>';
+
+    final String newText = currentValue.text.replaceRange(
+      selection.start,
+      selection.end,
+      linkTemplate,
+    );
+
+    // Position cursor at 'url' to make it easy to replace
+    final urlStart = offset + 1; // After '<'
+    final urlEnd = urlStart + 3; // Select 'url'
+
+    value = TextEditingValue(
+      text: newText,
+      selection: TextSelection(baseOffset: urlStart, extentOffset: urlEnd),
+    );
+  }
+
   /// Helper method to format selected text with a specific style marker
   void formatSelection(String marker) {
     // Get the current selection
@@ -701,6 +843,22 @@ class TypographController extends TextEditingController {
       ),
     ]);
 
+    // Link option - always visible, after text formats and insertion options
+    menuItems.add(
+      ContextMenuButtonItem(
+        // Link - Using link icon character
+        label: '🔗',  // Link emoji
+        onPressed: () {
+          if (hasSelection) {
+            value = textEditingValue;
+            _formatAsLink();
+          } else {
+            _insertLink();
+          }
+        },
+      ),
+    );
+
     // Add standard copy/paste options after our custom options
     menuItems.addAll(editableTextState.contextMenuButtonItems);
 
@@ -752,7 +910,7 @@ class TypographController extends TextEditingController {
   /// Show a dialog to insert an escaped symbol
   void _showEscapeSymbolDialog(BuildContext context) {
     // Special characters that can be escaped
-    const formatChars = {'_', '*', '#', '~', '[', ']', '\\', '>', '-', '•', '|', '{', '}'};
+    const formatChars = {'_', '*', '#', '~', '[', ']', '\\', '>', '-', '•', '|', '{', '}', '<'};
 
     showDialog(
       context: context,

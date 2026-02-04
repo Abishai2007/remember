@@ -28,6 +28,8 @@ class VerseEntity extends Subscribable {
   final Map<int, String?> tags;
   @HiveField(16)
   final LocalDate? shared;
+  @HiveField(13)
+  final String? note;
 
   VerseEntity(this.reference, this.passage,
       {this.source,
@@ -38,6 +40,7 @@ class VerseEntity extends Subscribable {
       this.level = -1,
       this.tags = const {},
       this.shared,
+      this.note,
       super.originId,
       super.originRefreshed,
       super.accountId,
@@ -58,6 +61,7 @@ class VerseEntity extends Subscribable {
     int? level,
     Map<int, String?>? tags,
     LocalDate? shared,
+    String? note,
     int? originId,
     int? originRefreshed,
     int? accountId,
@@ -78,6 +82,7 @@ class VerseEntity extends Subscribable {
       level: level ?? this.level,
       tags: tags ?? this.tags,
       shared: shared ??  (nullValues.contains('shared') ? null : this.shared),
+      note: note ?? (nullValues.contains('note') ? null : this.note),
       originId: originId ?? (nullValues.contains('originId') ? null : this.originId),
       originRefreshed: originRefreshed ?? (nullValues.contains('originRefreshed') ? null : this.originRefreshed),
       accountId: accountId ?? this.accountId,
@@ -101,14 +106,15 @@ class VerseEntity extends Subscribable {
         review,
         level,
         tags,
-        shared
+        shared,
+        note
       ];
 
   @override
   String toString() {
     return 'Verse {  reference: $reference, source: $source, topic: $topic, image: $image, '
         'passage: ${passage.length > 10 ? passage.replaceRange(10, passage.length, '…') : passage}, '
-        'commit: $commit, review: $review, level: $level, tags: $tags, shared: $shared, '
+        'commit: $commit, review: $review, level: $level, tags: $tags, shared: $shared, note: $note, '
         'account: $accountId, id: $id, modified: $modified, '
         'modifiedBy: $modifiedBy, deleted: $deleted }';
   }
@@ -127,6 +133,7 @@ class VerseEntity extends Subscribable {
       'level': level,
       'tags': tags.keys.toList(),
       'shared': shared?.formatIso(),
+      'note': note,
     });
     return map;
   }
@@ -151,6 +158,7 @@ class VerseEntity extends Subscribable {
       shared: json['shared'] != null
           ? LocalDate.parse(json['shared'] as String)
           : null,
+      note: json['note'] as String?,
       originId: json['origin'] as int?,
       originRefreshed: json['origin_refreshed'] as int?,
       accountId: json['account'] as int?,
