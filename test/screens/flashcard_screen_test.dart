@@ -408,4 +408,303 @@ void main() {
       verify(() => mockFlashcardBloc.add(FlashcardImported())).called(1);
     });
   });
+
+  group('FlashcardScreen note menu', () {
+    testWidgets('displays note menu item', (tester) async {
+      final state = MockFlashcardRun();
+      when(() => state.verse).thenReturn(testVerse);
+      when(() => state.verses).thenReturn([testVerse]);
+      when(() => state.index).thenReturn(0);
+      when(() => state.box).thenReturn(VerseBox.ALL);
+      when(() => state.inverse).thenReturn(false);
+      when(() => state.reverse).thenReturn(false);
+      when(() => state.previous).thenReturn(null);
+      when(() => state.revealLines).thenReturn(0);
+      when(() => state.countForgotten).thenReturn(0);
+      when(() => state.countRemembered).thenReturn(0);
+      when(() => state.visible).thenReturn(true);
+      when(() => state.flipping).thenReturn(false);
+      when(() => state.discrete).thenReturn(false);
+      when(() => state.quizzing).thenReturn(true);
+
+      when(() => mockFlashcardBloc.state).thenReturn(state);
+      mockFlashcardStreamController.add(state);
+
+      await tester.pumpWidget(buildWidget(onEdit: (_) {}));
+      await tester.pumpAndSettle();
+
+      // Open the popup menu and wait for FutureBuilder
+      await tester.tap(find.byIcon(Icons.more_vert_rounded));
+      await tester.pump(); // Start showing menu
+      await tester.pump(); // Let FutureBuilder process
+      await tester.pumpAndSettle(); // Complete all animations
+
+      // Verify note menu item exists
+      expect(find.text('Note.title'), findsOneWidget);
+    });
+
+    testWidgets('note menu item has correct icon', (tester) async {
+      final state = MockFlashcardRun();
+      when(() => state.verse).thenReturn(testVerse);
+      when(() => state.verses).thenReturn([testVerse]);
+      when(() => state.index).thenReturn(0);
+      when(() => state.box).thenReturn(VerseBox.ALL);
+      when(() => state.inverse).thenReturn(false);
+      when(() => state.reverse).thenReturn(false);
+      when(() => state.previous).thenReturn(null);
+      when(() => state.revealLines).thenReturn(0);
+      when(() => state.countForgotten).thenReturn(0);
+      when(() => state.countRemembered).thenReturn(0);
+      when(() => state.visible).thenReturn(true);
+      when(() => state.flipping).thenReturn(false);
+      when(() => state.discrete).thenReturn(false);
+      when(() => state.quizzing).thenReturn(true);
+
+      when(() => mockFlashcardBloc.state).thenReturn(state);
+      mockFlashcardStreamController.add(state);
+
+      await tester.pumpWidget(buildWidget(onEdit: (_) {}));
+      await tester.pumpAndSettle();
+
+      // Open the popup menu and wait for FutureBuilder
+      await tester.tap(find.byIcon(Icons.more_vert_rounded));
+      await tester.pump(); // Start showing menu
+      await tester.pump(); // Let FutureBuilder process
+      await tester.pumpAndSettle(); // Complete all animations
+
+      // Verify the note icon exists in the popup menu
+      expect(find.byIcon(Icons.note_alt_outlined), findsOneWidget);
+    });
+
+    testWidgets('opens NoteBottomSheet when note tapped', (tester) async {
+      final state = MockFlashcardRun();
+      when(() => state.verse).thenReturn(testVerse);
+      when(() => state.verses).thenReturn([testVerse]);
+      when(() => state.index).thenReturn(0);
+      when(() => state.box).thenReturn(VerseBox.ALL);
+      when(() => state.inverse).thenReturn(false);
+      when(() => state.reverse).thenReturn(false);
+      when(() => state.previous).thenReturn(null);
+      when(() => state.revealLines).thenReturn(0);
+      when(() => state.countForgotten).thenReturn(0);
+      when(() => state.countRemembered).thenReturn(0);
+      when(() => state.visible).thenReturn(true);
+      when(() => state.flipping).thenReturn(false);
+      when(() => state.discrete).thenReturn(false);
+      when(() => state.quizzing).thenReturn(true);
+
+      when(() => mockFlashcardBloc.state).thenReturn(state);
+      mockFlashcardStreamController.add(state);
+
+      await tester.pumpWidget(buildWidget(onEdit: (_) {}));
+      await tester.pumpAndSettle();
+
+      // Open the popup menu and wait for FutureBuilder
+      await tester.tap(find.byIcon(Icons.more_vert_rounded));
+      await tester.pump(); // Start showing menu
+      await tester.pump(); // Let FutureBuilder process
+      await tester.pumpAndSettle(); // Complete all animations
+
+      // Tap note menu item
+      await tester.tap(find.text('Note.title'));
+      await tester.pumpAndSettle();
+
+      // Verify NoteBottomSheet is displayed
+      expect(find.byType(DraggableScrollableSheet), findsOneWidget);
+      expect(find.text('Note.title'), findsOneWidget);
+    });
+
+    testWidgets('updates verse after note saved', (tester) async {
+      final state = MockFlashcardRun();
+      when(() => state.verse).thenReturn(testVerse);
+      when(() => state.verses).thenReturn([testVerse]);
+      when(() => state.index).thenReturn(0);
+      when(() => state.box).thenReturn(VerseBox.ALL);
+      when(() => state.inverse).thenReturn(false);
+      when(() => state.reverse).thenReturn(false);
+      when(() => state.previous).thenReturn(null);
+      when(() => state.revealLines).thenReturn(0);
+      when(() => state.countForgotten).thenReturn(0);
+      when(() => state.countRemembered).thenReturn(0);
+      when(() => state.visible).thenReturn(true);
+      when(() => state.flipping).thenReturn(false);
+      when(() => state.discrete).thenReturn(false);
+      when(() => state.quizzing).thenReturn(true);
+
+      when(() => mockFlashcardBloc.state).thenReturn(state);
+      mockFlashcardStreamController.add(state);
+
+      await tester.pumpWidget(buildWidget(onEdit: (_) {}));
+      await tester.pumpAndSettle();
+
+      // Open the popup menu and wait for FutureBuilder
+      await tester.tap(find.byIcon(Icons.more_vert_rounded));
+      await tester.pump(); // Start showing menu
+      await tester.pump(); // Let FutureBuilder process
+      await tester.pumpAndSettle(); // Complete all animations
+
+      // Tap note menu item
+      await tester.tap(find.text('Note.title'));
+      await tester.pumpAndSettle();
+
+      // Enter note text
+      await tester.enterText(find.byType(TextField), 'New flashcard note');
+      await tester.pumpAndSettle();
+
+      // Save the note
+      await tester.tap(find.byIcon(Icons.save_rounded));
+      await tester.pumpAndSettle();
+
+      // Close the bottom sheet
+      await tester.tap(find.byIcon(Icons.close_rounded));
+      await tester.pumpAndSettle();
+
+      // Verify FlashcardVerseUpdated event was dispatched
+      verify(() => mockFlashcardBloc.add(any(that: isA<FlashcardVerseUpdated>())))
+          .called(1);
+    });
+
+    testWidgets('dispatches FlashcardVerseUpdated event', (tester) async {
+      final state = MockFlashcardRun();
+      when(() => state.verse).thenReturn(testVerse);
+      when(() => state.verses).thenReturn([testVerse]);
+      when(() => state.index).thenReturn(0);
+      when(() => state.box).thenReturn(VerseBox.ALL);
+      when(() => state.inverse).thenReturn(false);
+      when(() => state.reverse).thenReturn(false);
+      when(() => state.previous).thenReturn(null);
+      when(() => state.revealLines).thenReturn(0);
+      when(() => state.countForgotten).thenReturn(0);
+      when(() => state.countRemembered).thenReturn(0);
+      when(() => state.visible).thenReturn(true);
+      when(() => state.flipping).thenReturn(false);
+      when(() => state.discrete).thenReturn(false);
+      when(() => state.quizzing).thenReturn(true);
+
+      when(() => mockFlashcardBloc.state).thenReturn(state);
+      mockFlashcardStreamController.add(state);
+
+      await tester.pumpWidget(buildWidget(onEdit: (_) {}));
+      await tester.pumpAndSettle();
+
+      // Open popup menu and wait for FutureBuilder
+      await tester.tap(find.byIcon(Icons.more_vert_rounded));
+      await tester.pump(); // Start showing menu
+      await tester.pump(); // Let FutureBuilder process
+      await tester.pumpAndSettle(); // Complete all animations
+
+      await tester.tap(find.text('Note.title'));
+      await tester.pumpAndSettle();
+
+      // Add note and save
+      await tester.enterText(find.byType(TextField), 'Test note');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.save_rounded));
+      await tester.pumpAndSettle();
+
+      // Close
+      await tester.tap(find.byIcon(Icons.close_rounded));
+      await tester.pumpAndSettle();
+
+      // Verify the event has updated verse with note
+      final captured = verify(
+        () => mockFlashcardBloc.add(captureAny(that: isA<FlashcardVerseUpdated>())),
+      ).captured;
+
+      expect(captured.length, 1);
+      final event = captured.first as FlashcardVerseUpdated;
+      expect(event.verse.note, 'Test note');
+    });
+
+    testWidgets('dispatches EntitiesUpdated with persist:true', (tester) async {
+      final state = MockFlashcardRun();
+      when(() => state.verse).thenReturn(testVerse);
+      when(() => state.verses).thenReturn([testVerse]);
+      when(() => state.index).thenReturn(0);
+      when(() => state.box).thenReturn(VerseBox.ALL);
+      when(() => state.inverse).thenReturn(false);
+      when(() => state.reverse).thenReturn(false);
+      when(() => state.previous).thenReturn(null);
+      when(() => state.revealLines).thenReturn(0);
+      when(() => state.countForgotten).thenReturn(0);
+      when(() => state.countRemembered).thenReturn(0);
+      when(() => state.visible).thenReturn(true);
+      when(() => state.flipping).thenReturn(false);
+      when(() => state.discrete).thenReturn(false);
+      when(() => state.quizzing).thenReturn(true);
+
+      when(() => mockFlashcardBloc.state).thenReturn(state);
+      mockFlashcardStreamController.add(state);
+
+      await tester.pumpWidget(buildWidget(onEdit: (_) {}));
+      await tester.pumpAndSettle();
+
+      // Open popup menu and wait for FutureBuilder
+      await tester.tap(find.byIcon(Icons.more_vert_rounded));
+      await tester.pump(); // Start showing menu
+      await tester.pump(); // Let FutureBuilder process
+      await tester.pumpAndSettle(); // Complete all animations
+
+      await tester.tap(find.text('Note.title'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Persisted note');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.save_rounded));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.close_rounded));
+      await tester.pumpAndSettle();
+
+      // Verify EntitiesUpdated was dispatched with persist: true
+      final captured = verify(
+        () => mockVersesBloc.add(captureAny(that: isA<EntitiesUpdated>())),
+      ).captured;
+
+      expect(captured.length, 1);
+      final event = captured.first as EntitiesUpdated;
+      expect(event.persist, true);
+    });
+
+    testWidgets('adds undo action after note update', (tester) async {
+      final state = MockFlashcardRun();
+      when(() => state.verse).thenReturn(testVerse);
+      when(() => state.verses).thenReturn([testVerse]);
+      when(() => state.index).thenReturn(0);
+      when(() => state.box).thenReturn(VerseBox.ALL);
+      when(() => state.inverse).thenReturn(false);
+      when(() => state.reverse).thenReturn(false);
+      when(() => state.previous).thenReturn(null);
+      when(() => state.revealLines).thenReturn(0);
+      when(() => state.countForgotten).thenReturn(0);
+      when(() => state.countRemembered).thenReturn(0);
+      when(() => state.visible).thenReturn(true);
+      when(() => state.flipping).thenReturn(false);
+      when(() => state.discrete).thenReturn(false);
+      when(() => state.quizzing).thenReturn(true);
+
+      when(() => mockFlashcardBloc.state).thenReturn(state);
+      mockFlashcardStreamController.add(state);
+
+      await tester.pumpWidget(buildWidget(onEdit: (_) {}));
+      await tester.pumpAndSettle();
+
+      // Open popup menu and wait for FutureBuilder
+      await tester.tap(find.byIcon(Icons.more_vert_rounded));
+      await tester.pump(); // Start showing menu
+      await tester.pump(); // Let FutureBuilder process
+      await tester.pumpAndSettle(); // Complete all animations
+
+      await tester.tap(find.text('Note.title'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Undoable note');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.save_rounded));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.close_rounded));
+      await tester.pumpAndSettle();
+
+      // Verify UndoAdded event was dispatched
+      verify(() => mockUndoBloc.add(any(that: isA<UndoAdded>())))
+          .called(1);
+    });
+  });
 }
