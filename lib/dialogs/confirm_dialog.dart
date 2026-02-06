@@ -44,7 +44,8 @@ class ConfirmDialog {
                   TextButton(
                       style: TextButton.styleFrom(
                           foregroundColor:
-                              Theme.of(ctx).textTheme.bodySmall!.color),
+                              Theme.of(ctx).textTheme.bodySmall!.color,
+                          padding: const EdgeInsets.all(16.0)),
                       onPressed: () {
                         Navigator.of(ctx).pop(false);
                       },
@@ -52,8 +53,11 @@ class ConfirmDialog {
                           Text(L10n.of(ctx).t8('Button.cancel').toUpperCase())),
                   TextButton(
                       style: confirmColor != null
-                          ? TextButton.styleFrom(foregroundColor: confirmColor)
-                          : null,
+                          ? TextButton.styleFrom(
+                              foregroundColor: confirmColor,
+                              padding: const EdgeInsets.all(16.0))
+                          : TextButton.styleFrom(
+                              padding: const EdgeInsets.all(16.0)),
                       onPressed: () {
                         onConfirm?.call();
                         Navigator.of(ctx).pop(true);
