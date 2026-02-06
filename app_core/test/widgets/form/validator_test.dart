@@ -72,6 +72,39 @@ void main() {
       final validator = Validators.email(ctx);
       expect(validator('  invalid  '), isNotNull);
     });
+
+    test('returns error for apostrophe in domain', () {
+      final validator = Validators.email(ctx);
+      // Apostrophes are NOT valid in domain names (even with IDN)
+      expect(validator('user@g\'mail.com'), isNotNull);
+      expect(validator('kim12242023@g\'mail.com'), isNotNull);
+      expect(validator('test@domain\'s.com'), isNotNull);
+    });
+
+    test('allows apostrophe in local part', () {
+      final validator = Validators.email(ctx);
+      // Apostrophes ARE valid in the local part (before @)
+      expect(validator('john.o\'hara@example.com'), isNull);
+      expect(validator('o\'brien@test.com'), isNull);
+    });
+
+    test('returns error for other invalid domain characters', () {
+      final validator = Validators.email(ctx);
+      expect(validator('user@test domain.com'), isNotNull); // space
+      expect(validator('user@test"domain.com'), isNotNull); // quote
+      expect(validator('user@test<domain.com'), isNotNull); // bracket
+      expect(validator('user@test[domain].com'), isNotNull); // brackets
+      expect(validator('user@test,domain.com'), isNotNull); // comma
+      expect(validator('user@test;domain.com'), isNotNull); // semicolon
+    });
+
+    test('allows UTF-8 international emails', () {
+      final validator = Validators.email(ctx);
+      // UTF-8 characters are allowed in both local and domain parts
+      expect(validator('josé@example.com'), isNull);
+      expect(validator('user@münchen.de'), isNull);
+      expect(validator('김철수@example.com'), isNull);
+    });
   });
 
   group('url validator', () {

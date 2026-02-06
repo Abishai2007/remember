@@ -4,8 +4,12 @@ import 'package:app_core/app_core.dart';
 typedef Validator<T> = String? Function(T item);
 
 abstract class Validators {
-  static final _emailPattern = RegExp(
-      r'^(([^<>()\[\]\.,;:\s@\"]+(\.[^<>()\[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})');
+  // Basic email structure: something@something.something
+  static final _emailBasicPattern = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
+
+  // Invalid characters in email domain (including apostrophes)
+  // Domains must follow DNS rules even for internationalized emails (IDN/Punycode)
+  static final _domainInvalidChars = RegExp(r'''[\s<>()[\]\\,;:@"']''');
 
   static final _urlPattern = RegExp(
     r'https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)');
@@ -18,9 +22,32 @@ abstract class Validators {
   static Validator<String?> email(BuildContext ctx) => (String? val) {
     final trimmed = val?.trim();
     if (trimmed == null || trimmed.isEmpty) return null;
-    return _emailPattern.hasMatch(trimmed)
-        ? null
-        : L10n.of(ctx).t8('Validator.email');
+
+    // Basic structure check
+    if (!_emailBasicPattern.hasMatch(trimmed)) {
+      return L10n.of(ctx).t8('Validator.email');
+    }
+
+    // Extract domain and validate
+    final parts = trimmed.split('@');
+    if (parts.length != 2) {
+      return L10n.of(ctx).t8('Validator.email');
+    }
+
+    final domain = parts[1];
+
+    // Check for invalid characters in domain (including apostrophes)
+    // This rejects emails like user@g'mail.com while allowing UTF-8 domains
+    if (_domainInvalidChars.hasMatch(domain)) {
+      return L10n.of(ctx).t8('Validator.email');
+    }
+
+    // Domain must have at least one dot
+    if (!domain.contains('.')) {
+      return L10n.of(ctx).t8('Validator.email');
+    }
+
+    return null;
   };
 
   static Validator<String?> url(BuildContext ctx) => (String? val) {
