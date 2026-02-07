@@ -100,9 +100,7 @@ class _NoteBottomSheetState extends State<NoteBottomSheet> {
         }
       } else {
         // No scheme detected - add https:// prefix
-        if (!processedUrl.startsWith('http://') && !processedUrl.startsWith('https://')) {
-          processedUrl = 'https://$processedUrl';
-        }
+        processedUrl = 'https://$processedUrl';
       }
 
       final uri = Uri.parse(processedUrl);

@@ -39,6 +39,7 @@ class FileExportService {
       v.level.toString(),
       v.tags.values.join('; '),
       v.image ?? '',
+      v.note ?? '',
     ];
   }
 
@@ -53,6 +54,7 @@ class FileExportService {
       L10n.current.t8('Verse.level'),
       L10n.current.t8('Tags.title'),
       L10n.current.t8('Verse.image'),
+      L10n.current.t8('Verse.note'),
     ];
   }
 }

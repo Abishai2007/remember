@@ -221,6 +221,9 @@ class Typogram extends StatelessWidget {
   // Single global style stack to maintain formatting across the entire text
   final List<TextFormatStyle> _globalStyleStack = [];
 
+  // Track recognizers so they can be disposed on each rebuild
+  final List<TapGestureRecognizer> _recognizers = [];
+
   // Style transformation map
   static final _styleTransformations = {
     TextFormatStyle.bold: (TextStyle style) =>
@@ -457,7 +460,16 @@ class Typogram extends StatelessWidget {
     );
   }
 
+  TapGestureRecognizer _createTapRecognizer(String url) {
+    final recognizer = TapGestureRecognizer()..onTap = () => onLinkTap!(url);
+    _recognizers.add(recognizer);
+    return recognizer;
+  }
+
   List<TextSpan> _parseFormattedText(String text, TextStyle baseStyle, BuildContext context) {
+    for (final r in _recognizers) { r.dispose(); }
+    _recognizers.clear();
+
     final linkColor = Theme.of(context).colorScheme.tertiary;
 
     // Result spans
@@ -520,9 +532,7 @@ class Typogram extends StatelessWidget {
                   decoration: TextDecoration.underline,
                   decorationColor: linkColor,
                 ),
-                recognizer: onLinkTap != null
-                    ? (TapGestureRecognizer()..onTap = () => onLinkTap!(url))
-                    : null,
+                recognizer: onLinkTap != null ? _createTapRecognizer(url) : null,
               ));
             } else {
               // <url> format - display URL itself
@@ -533,9 +543,7 @@ class Typogram extends StatelessWidget {
                   decoration: TextDecoration.underline,
                   decorationColor: linkColor,
                 ),
-                recognizer: onLinkTap != null
-                    ? (TapGestureRecognizer()..onTap = () => onLinkTap!(linkContent))
-                    : null,
+                recognizer: onLinkTap != null ? _createTapRecognizer(linkContent) : null,
               ));
             }
             pos = closingAngle + 1;
