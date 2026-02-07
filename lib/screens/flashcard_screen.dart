@@ -340,7 +340,6 @@ class FlashcardScreen extends StatelessWidget {
     );
     if (updatedVerse != null) {
       flashcardBloc.add(FlashcardVerseUpdated(updatedVerse));
-      I<VersesBloc>().add(EntitiesUpdated([updatedVerse], persist: true));
       I<UndoBloc>().add(UndoAdded([Undo(EntityAction.update, [verse])]));
     }
   }

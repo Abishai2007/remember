@@ -152,6 +152,7 @@ void main() {
 
     // Register NavigationCubit
     I.registerLazySingleton<NavigationCubit>(() => mockNavigationCubit);
+    I.registerSingleton<TextFocus>(TextFocus());
 
     // Set up default behavior for mocks
     when(() => mockVerseService.title(any())).thenReturn('Test Title');
@@ -202,26 +203,35 @@ void main() {
     );
   }
 
+  MockFlashcardRun createRunState({
+    Verse? verse,
+    FlashcardRun? previous,
+  }) {
+    final v = verse ?? testVerse;
+    final state = MockFlashcardRun();
+    when(() => state.verse).thenReturn(v);
+    when(() => state.verses).thenReturn([v]);
+    when(() => state.index).thenReturn(0);
+    when(() => state.box).thenReturn(VerseBox.ALL);
+    when(() => state.inverse).thenReturn(false);
+    when(() => state.reverse).thenReturn(false);
+    when(() => state.previous).thenReturn(previous);
+    when(() => state.revealLines).thenReturn(0);
+    when(() => state.countForgotten).thenReturn(0);
+    when(() => state.countRemembered).thenReturn(0);
+    when(() => state.visible).thenReturn(true);
+    when(() => state.flipping).thenReturn(false);
+    when(() => state.discrete).thenReturn(false);
+    when(() => state.quizzing).thenReturn(true);
+    return state;
+  }
+
   group('FlashcardScreen rendering', () {
     testWidgets('renders correctly with FlashcardRun state', (tester) async {
-      final state = MockFlashcardRun();
-      when(() => state.verse).thenReturn(testVerse);
-      when(() => state.verses).thenReturn([testVerse]);
-      when(() => state.index).thenReturn(0);
-      when(() => state.box).thenReturn(VerseBox.ALL);
-      when(() => state.inverse).thenReturn(false);
-      when(() => state.reverse).thenReturn(false);
-      when(() => state.previous).thenReturn(null);
-      when(() => state.revealLines).thenReturn(0);
-      when(() => state.countForgotten).thenReturn(0);
-      when(() => state.countRemembered).thenReturn(0);
-      when(() => state.visible).thenReturn(true);
-      when(() => state.flipping).thenReturn(false);
-      when(() => state.discrete).thenReturn(false);
-      when(() => state.quizzing).thenReturn(true);
+      final state = createRunState();
 
       when(() => mockFlashcardBloc.state).thenReturn(state);
-      
+
       // Add initial state to the stream
       mockFlashcardStreamController.add(state);
 
@@ -235,24 +245,10 @@ void main() {
     });
 
     testWidgets('renders correctly with ShareVerse', (tester) async {
-      final state = MockFlashcardRun();
-      when(() => state.verse).thenReturn(testShareVerse);
-      when(() => state.verses).thenReturn([testShareVerse]);
-      when(() => state.index).thenReturn(0);
-      when(() => state.box).thenReturn(VerseBox.ALL);
-      when(() => state.inverse).thenReturn(false);
-      when(() => state.reverse).thenReturn(false);
-      when(() => state.previous).thenReturn(null);
-      when(() => state.revealLines).thenReturn(0);
-      when(() => state.countForgotten).thenReturn(0);
-      when(() => state.countRemembered).thenReturn(0);
-      when(() => state.visible).thenReturn(true);
-      when(() => state.flipping).thenReturn(false);
-      when(() => state.discrete).thenReturn(false);
-      when(() => state.quizzing).thenReturn(true);
+      final state = createRunState(verse: testShareVerse);
 
       when(() => mockFlashcardBloc.state).thenReturn(state);
-      
+
       // Add initial state to the stream
       mockFlashcardStreamController.add(state);
 
@@ -271,21 +267,7 @@ void main() {
         onStudyCalled = true;
       }
 
-      final state = MockFlashcardRun();
-      when(() => state.verse).thenReturn(testVerse);
-      when(() => state.verses).thenReturn([testVerse]);
-      when(() => state.index).thenReturn(0);
-      when(() => state.box).thenReturn(VerseBox.ALL);
-      when(() => state.inverse).thenReturn(false);
-      when(() => state.reverse).thenReturn(false);
-      when(() => state.previous).thenReturn(null);
-      when(() => state.revealLines).thenReturn(0);
-      when(() => state.countForgotten).thenReturn(0);
-      when(() => state.countRemembered).thenReturn(0);
-      when(() => state.visible).thenReturn(true);
-      when(() => state.flipping).thenReturn(false);
-      when(() => state.discrete).thenReturn(false);
-      when(() => state.quizzing).thenReturn(true);
+      final state = createRunState();
 
       when(() => mockFlashcardBloc.state).thenReturn(state);
 
@@ -309,21 +291,7 @@ void main() {
         onShareCalled = true;
       }
 
-      final state = MockFlashcardRun();
-      when(() => state.verse).thenReturn(testVerse);
-      when(() => state.verses).thenReturn([testVerse]);
-      when(() => state.index).thenReturn(0);
-      when(() => state.box).thenReturn(VerseBox.ALL);
-      when(() => state.inverse).thenReturn(false);
-      when(() => state.reverse).thenReturn(false);
-      when(() => state.previous).thenReturn(null);
-      when(() => state.revealLines).thenReturn(0);
-      when(() => state.countForgotten).thenReturn(0);
-      when(() => state.countRemembered).thenReturn(0);
-      when(() => state.visible).thenReturn(true);
-      when(() => state.flipping).thenReturn(false);
-      when(() => state.discrete).thenReturn(false);
-      when(() => state.quizzing).thenReturn(true);
+      final state = createRunState();
 
       when(() => mockFlashcardBloc.state).thenReturn(state);
 
@@ -356,21 +324,7 @@ void main() {
       final previousState = MockFlashcardRun(); // Create a mock for previous state
       when(() => previousState.flipping).thenReturn(false); // Mock flipping for previous state too
 
-      final state = MockFlashcardRun();
-      when(() => state.verse).thenReturn(testVerse);
-      when(() => state.verses).thenReturn([testVerse]);
-      when(() => state.index).thenReturn(0);
-      when(() => state.box).thenReturn(VerseBox.ALL);
-      when(() => state.inverse).thenReturn(false);
-      when(() => state.reverse).thenReturn(false);
-      when(() => state.previous).thenReturn(previousState);
-      when(() => state.revealLines).thenReturn(0);
-      when(() => state.countForgotten).thenReturn(0);
-      when(() => state.countRemembered).thenReturn(0);
-      when(() => state.visible).thenReturn(true);
-      when(() => state.flipping).thenReturn(false);
-      when(() => state.discrete).thenReturn(false);
-      when(() => state.quizzing).thenReturn(true);
+      final state = createRunState(previous: previousState);
 
       when(() => mockHomeFlashcardBloc.state).thenReturn(state);
 
@@ -381,21 +335,7 @@ void main() {
 
     testWidgets('calls FlashcardImported when import button is tapped',
         (tester) async {
-      final state = MockFlashcardRun();
-      when(() => state.verse).thenReturn(testShareVerse);
-      when(() => state.verses).thenReturn([testShareVerse]);
-      when(() => state.index).thenReturn(0);
-      when(() => state.box).thenReturn(VerseBox.ALL);
-      when(() => state.inverse).thenReturn(false);
-      when(() => state.reverse).thenReturn(false);
-      when(() => state.previous).thenReturn(null);
-      when(() => state.revealLines).thenReturn(0);
-      when(() => state.countForgotten).thenReturn(0);
-      when(() => state.countRemembered).thenReturn(0);
-      when(() => state.visible).thenReturn(true);
-      when(() => state.flipping).thenReturn(false);
-      when(() => state.discrete).thenReturn(false);
-      when(() => state.quizzing).thenReturn(true);
+      final state = createRunState(verse: testShareVerse);
 
       when(() => mockFlashcardBloc.state).thenReturn(state);
 
@@ -411,21 +351,7 @@ void main() {
 
   group('FlashcardScreen note menu', () {
     testWidgets('displays note menu item', (tester) async {
-      final state = MockFlashcardRun();
-      when(() => state.verse).thenReturn(testVerse);
-      when(() => state.verses).thenReturn([testVerse]);
-      when(() => state.index).thenReturn(0);
-      when(() => state.box).thenReturn(VerseBox.ALL);
-      when(() => state.inverse).thenReturn(false);
-      when(() => state.reverse).thenReturn(false);
-      when(() => state.previous).thenReturn(null);
-      when(() => state.revealLines).thenReturn(0);
-      when(() => state.countForgotten).thenReturn(0);
-      when(() => state.countRemembered).thenReturn(0);
-      when(() => state.visible).thenReturn(true);
-      when(() => state.flipping).thenReturn(false);
-      when(() => state.discrete).thenReturn(false);
-      when(() => state.quizzing).thenReturn(true);
+      final state = createRunState();
 
       when(() => mockFlashcardBloc.state).thenReturn(state);
       mockFlashcardStreamController.add(state);
@@ -444,21 +370,7 @@ void main() {
     });
 
     testWidgets('note menu item has correct icon', (tester) async {
-      final state = MockFlashcardRun();
-      when(() => state.verse).thenReturn(testVerse);
-      when(() => state.verses).thenReturn([testVerse]);
-      when(() => state.index).thenReturn(0);
-      when(() => state.box).thenReturn(VerseBox.ALL);
-      when(() => state.inverse).thenReturn(false);
-      when(() => state.reverse).thenReturn(false);
-      when(() => state.previous).thenReturn(null);
-      when(() => state.revealLines).thenReturn(0);
-      when(() => state.countForgotten).thenReturn(0);
-      when(() => state.countRemembered).thenReturn(0);
-      when(() => state.visible).thenReturn(true);
-      when(() => state.flipping).thenReturn(false);
-      when(() => state.discrete).thenReturn(false);
-      when(() => state.quizzing).thenReturn(true);
+      final state = createRunState();
 
       when(() => mockFlashcardBloc.state).thenReturn(state);
       mockFlashcardStreamController.add(state);
@@ -477,21 +389,7 @@ void main() {
     });
 
     testWidgets('opens NoteBottomSheet when note tapped', (tester) async {
-      final state = MockFlashcardRun();
-      when(() => state.verse).thenReturn(testVerse);
-      when(() => state.verses).thenReturn([testVerse]);
-      when(() => state.index).thenReturn(0);
-      when(() => state.box).thenReturn(VerseBox.ALL);
-      when(() => state.inverse).thenReturn(false);
-      when(() => state.reverse).thenReturn(false);
-      when(() => state.previous).thenReturn(null);
-      when(() => state.revealLines).thenReturn(0);
-      when(() => state.countForgotten).thenReturn(0);
-      when(() => state.countRemembered).thenReturn(0);
-      when(() => state.visible).thenReturn(true);
-      when(() => state.flipping).thenReturn(false);
-      when(() => state.discrete).thenReturn(false);
-      when(() => state.quizzing).thenReturn(true);
+      final state = createRunState();
 
       when(() => mockFlashcardBloc.state).thenReturn(state);
       mockFlashcardStreamController.add(state);
@@ -515,21 +413,7 @@ void main() {
     });
 
     testWidgets('updates verse after note saved', (tester) async {
-      final state = MockFlashcardRun();
-      when(() => state.verse).thenReturn(testVerse);
-      when(() => state.verses).thenReturn([testVerse]);
-      when(() => state.index).thenReturn(0);
-      when(() => state.box).thenReturn(VerseBox.ALL);
-      when(() => state.inverse).thenReturn(false);
-      when(() => state.reverse).thenReturn(false);
-      when(() => state.previous).thenReturn(null);
-      when(() => state.revealLines).thenReturn(0);
-      when(() => state.countForgotten).thenReturn(0);
-      when(() => state.countRemembered).thenReturn(0);
-      when(() => state.visible).thenReturn(true);
-      when(() => state.flipping).thenReturn(false);
-      when(() => state.discrete).thenReturn(false);
-      when(() => state.quizzing).thenReturn(true);
+      final state = createRunState();
 
       when(() => mockFlashcardBloc.state).thenReturn(state);
       mockFlashcardStreamController.add(state);
@@ -565,21 +449,7 @@ void main() {
     });
 
     testWidgets('dispatches FlashcardVerseUpdated event', (tester) async {
-      final state = MockFlashcardRun();
-      when(() => state.verse).thenReturn(testVerse);
-      when(() => state.verses).thenReturn([testVerse]);
-      when(() => state.index).thenReturn(0);
-      when(() => state.box).thenReturn(VerseBox.ALL);
-      when(() => state.inverse).thenReturn(false);
-      when(() => state.reverse).thenReturn(false);
-      when(() => state.previous).thenReturn(null);
-      when(() => state.revealLines).thenReturn(0);
-      when(() => state.countForgotten).thenReturn(0);
-      when(() => state.countRemembered).thenReturn(0);
-      when(() => state.visible).thenReturn(true);
-      when(() => state.flipping).thenReturn(false);
-      when(() => state.discrete).thenReturn(false);
-      when(() => state.quizzing).thenReturn(true);
+      final state = createRunState();
 
       when(() => mockFlashcardBloc.state).thenReturn(state);
       mockFlashcardStreamController.add(state);
@@ -616,70 +486,8 @@ void main() {
       expect(event.verse.note, 'Test note');
     });
 
-    testWidgets('dispatches EntitiesUpdated with persist:true', (tester) async {
-      final state = MockFlashcardRun();
-      when(() => state.verse).thenReturn(testVerse);
-      when(() => state.verses).thenReturn([testVerse]);
-      when(() => state.index).thenReturn(0);
-      when(() => state.box).thenReturn(VerseBox.ALL);
-      when(() => state.inverse).thenReturn(false);
-      when(() => state.reverse).thenReturn(false);
-      when(() => state.previous).thenReturn(null);
-      when(() => state.revealLines).thenReturn(0);
-      when(() => state.countForgotten).thenReturn(0);
-      when(() => state.countRemembered).thenReturn(0);
-      when(() => state.visible).thenReturn(true);
-      when(() => state.flipping).thenReturn(false);
-      when(() => state.discrete).thenReturn(false);
-      when(() => state.quizzing).thenReturn(true);
-
-      when(() => mockFlashcardBloc.state).thenReturn(state);
-      mockFlashcardStreamController.add(state);
-
-      await tester.pumpWidget(buildWidget(onEdit: (_) {}));
-      await tester.pumpAndSettle();
-
-      // Open popup menu and wait for FutureBuilder
-      await tester.tap(find.byIcon(Icons.more_vert_rounded));
-      await tester.pump(); // Start showing menu
-      await tester.pump(); // Let FutureBuilder process
-      await tester.pumpAndSettle(); // Complete all animations
-
-      await tester.tap(find.text('Note.title'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), 'Persisted note');
-      await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(Icons.save_rounded));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(Icons.close_rounded));
-      await tester.pumpAndSettle();
-
-      // Verify EntitiesUpdated was dispatched with persist: true
-      final captured = verify(
-        () => mockVersesBloc.add(captureAny(that: isA<EntitiesUpdated>())),
-      ).captured;
-
-      expect(captured.length, 1);
-      final event = captured.first as EntitiesUpdated;
-      expect(event.persist, true);
-    });
-
     testWidgets('adds undo action after note update', (tester) async {
-      final state = MockFlashcardRun();
-      when(() => state.verse).thenReturn(testVerse);
-      when(() => state.verses).thenReturn([testVerse]);
-      when(() => state.index).thenReturn(0);
-      when(() => state.box).thenReturn(VerseBox.ALL);
-      when(() => state.inverse).thenReturn(false);
-      when(() => state.reverse).thenReturn(false);
-      when(() => state.previous).thenReturn(null);
-      when(() => state.revealLines).thenReturn(0);
-      when(() => state.countForgotten).thenReturn(0);
-      when(() => state.countRemembered).thenReturn(0);
-      when(() => state.visible).thenReturn(true);
-      when(() => state.flipping).thenReturn(false);
-      when(() => state.discrete).thenReturn(false);
-      when(() => state.quizzing).thenReturn(true);
+      final state = createRunState();
 
       when(() => mockFlashcardBloc.state).thenReturn(state);
       mockFlashcardStreamController.add(state);

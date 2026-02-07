@@ -15,6 +15,8 @@ class MockUrlLauncherPlatform extends Mock
     with MockPlatformInterfaceMixin
     implements UrlLauncherPlatform {}
 
+class MockVersesBloc extends Mock implements VersesBloc {}
+
 void main() {
   late MockSettings mockSettings;
   late MockL10n mockL10n;
@@ -36,6 +38,8 @@ void main() {
     I.registerSingleton<Settings>(mockSettings);
     I.registerSingleton<L10n>(mockL10n);
     I.registerSingleton<CurrentAccount>(mockCurrentAccount);
+    I.registerSingleton<VersesBloc>(MockVersesBloc());
+    I.registerSingleton<TextFocus>(TextFocus());
 
     // Set up URL launcher platform override
     UrlLauncherPlatform.instance = mockUrlLauncher;
@@ -97,8 +101,8 @@ void main() {
 
       // Should start in edit mode with TextField (not empty state view)
       expect(find.byType(TextField), findsOneWidget);
-      // Verify save button exists
-      expect(find.text('BUTTON.SAVE'), findsOneWidget);
+      // Verify save button (save icon) exists
+      expect(find.byIcon(Icons.save_rounded), findsOneWidget);
     });
 
     testWidgets('displays existing note in view mode', (tester) async {
@@ -135,8 +139,8 @@ void main() {
       expect(find.byType(Typogram), findsOneWidget);
       expect(find.byType(TextField), findsNothing);
 
-      // Tap edit button (find by text within FilledButton)
-      await tester.tap(find.text('BUTTON.EDIT'));
+      // Tap edit button (edit icon)
+      await tester.tap(find.byIcon(Icons.edit_rounded));
       await tester.pumpAndSettle();
 
       // Now in edit mode
@@ -171,28 +175,30 @@ void main() {
       expect(find.byType(DraggableScrollableSheet), findsOneWidget);
     });
 
-    testWidgets('displays bottom button bar in view mode', (tester) async {
+    testWidgets('displays header icon buttons in view mode', (tester) async {
       await tester.pumpWidget(createTestWidget(verse: testVerseWithNote));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Show Note Sheet'));
       await tester.pumpAndSettle();
 
-      // Verify only edit button exists in view mode (no cancel button)
-      expect(find.text('BUTTON.EDIT'), findsOneWidget);
-      expect(find.text('BUTTON.CANCEL'), findsNothing);
+      // Verify edit and close buttons exist in view mode (no save)
+      expect(find.byIcon(Icons.edit_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.close_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.save_rounded), findsNothing);
     });
 
-    testWidgets('displays bottom button bar in edit mode', (tester) async {
+    testWidgets('displays header icon buttons in edit mode', (tester) async {
       await tester.pumpWidget(createTestWidget(verse: testVerse));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Show Note Sheet'));
       await tester.pumpAndSettle();
 
-      // Should be in edit mode with bottom buttons
-      expect(find.text('BUTTON.CANCEL'), findsOneWidget);
-      expect(find.text('BUTTON.SAVE'), findsOneWidget);
+      // Should be in edit mode with save and close (cancel) buttons
+      expect(find.byIcon(Icons.save_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.close_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.edit_rounded), findsNothing);
     });
   });
 
@@ -208,8 +214,8 @@ void main() {
       await tester.enterText(find.byType(TextField), 'New note content');
       await tester.pumpAndSettle();
 
-      // Tap save button
-      await tester.tap(find.text('BUTTON.SAVE'));
+      // Tap save button (save icon)
+      await tester.tap(find.byIcon(Icons.save_rounded));
       await tester.pumpAndSettle();
 
       // Should switch to view mode with Typogram
@@ -225,15 +231,15 @@ void main() {
       await tester.pumpAndSettle();
 
       // Switch to edit mode
-      await tester.tap(find.text('BUTTON.EDIT'));
+      await tester.tap(find.byIcon(Icons.edit_rounded));
       await tester.pumpAndSettle();
 
       // Modify text
       await tester.enterText(find.byType(TextField), 'Modified text');
       await tester.pumpAndSettle();
 
-      // Cancel edit via bottom button
-      await tester.tap(find.text('BUTTON.CANCEL'));
+      // Cancel edit via close button (cancel uses close icon in edit mode)
+      await tester.tap(find.byIcon(Icons.close_rounded));
       await tester.pumpAndSettle();
 
       // Should switch back to view mode with original note
@@ -242,32 +248,30 @@ void main() {
       expect(typogram.text, testVerseWithNote.note);
     });
 
-    testWidgets('header close button dismisses sheet without saving in edit mode', (tester) async {
-      Verse? resultVerse;
-
-      await tester.pumpWidget(createTestWidget(
-        verse: testVerseWithNote,
-        onResult: (result) => resultVerse = result,
-      ));
+    testWidgets('cancel button returns to view mode without saving', (tester) async {
+      await tester.pumpWidget(createTestWidget(verse: testVerseWithNote));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Show Note Sheet'));
       await tester.pumpAndSettle();
 
       // Switch to edit mode
-      await tester.tap(find.text('BUTTON.EDIT'));
+      await tester.tap(find.byIcon(Icons.edit_rounded));
       await tester.pumpAndSettle();
 
       // Modify text but don't save
       await tester.enterText(find.byType(TextField), 'Modified text');
       await tester.pumpAndSettle();
 
-      // Close via header button - should dismiss without saving
+      // Cancel via close button in edit mode - should return to view mode without saving
       await tester.tap(find.byIcon(Icons.close_rounded));
       await tester.pumpAndSettle();
 
-      // Verify null is returned (no saved changes)
-      expect(resultVerse, isNull);
+      // Should be back in view mode with original note
+      expect(find.byType(Typogram), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+      final typogram = tester.widget<Typogram>(find.byType(Typogram));
+      expect(typogram.text, testVerseWithNote.note);
     });
 
     testWidgets('closes and returns updated verse', (tester) async {
@@ -287,10 +291,10 @@ void main() {
       await tester.pumpAndSettle();
 
       // Save
-      await tester.tap(find.text('BUTTON.SAVE'));
+      await tester.tap(find.byIcon(Icons.save_rounded));
       await tester.pumpAndSettle();
 
-      // Close via header close button (icon button)
+      // Close via close button
       await tester.tap(find.byIcon(Icons.close_rounded));
       await tester.pumpAndSettle();
 
@@ -307,7 +311,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Switch to edit mode
-      await tester.tap(find.text('BUTTON.EDIT'));
+      await tester.tap(find.byIcon(Icons.edit_rounded));
       await tester.pumpAndSettle();
 
       // Allow focus request to process
@@ -344,6 +348,29 @@ void main() {
       final textField = tester.widget<TextField>(find.byType(TextField));
       expect(textField.controller, isA<TypographController>());
       expect(textField.contextMenuBuilder, isNotNull);
+    });
+
+    testWidgets('rejects note exceeding 10000 characters', (tester) async {
+      await tester.pumpWidget(createTestWidget(verse: testVerse));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Show Note Sheet'));
+      await tester.pumpAndSettle();
+
+      // Enter text exceeding 10000 chars
+      final longText = 'a' * 10001;
+      await tester.enterText(find.byType(TextField), longText);
+      await tester.pumpAndSettle();
+
+      // Tap save
+      await tester.tap(find.byIcon(Icons.save_rounded));
+      await tester.pumpAndSettle();
+
+      // Should remain in edit mode (validation failed)
+      expect(find.byType(TextField), findsOneWidget);
+      expect(find.byIcon(Icons.save_rounded), findsOneWidget);
+      // Validation error should be shown
+      expect(find.text('Validator.maxLength'), findsOneWidget);
     });
   });
 
