@@ -165,7 +165,7 @@
   "Error.general": "An error occurred",
   "Note.add": "Add note",
   "Note.empty": "No note yet",
-  "Note.hint": "Add your thoughts, reflections, or links...",
+  "Note.hint": "Thoughts, reflections, links...",
   "Note.linkCannotOpen": "Cannot open link: #1",
   "Note.title": "Note",
   "Error.network": "Network error",

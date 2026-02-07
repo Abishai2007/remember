@@ -426,7 +426,7 @@
   "Button.close": "Stäng",
   "Note.add": "Lägg till anteckning",
   "Note.empty": "Ingen anteckning ännu",
-  "Note.hint": "Lägg till dina tankar, reflektioner eller länkar...",
+  "Note.hint": "Tankar, reflektioner, länkar...",
   "Note.linkCannotOpen": "Kan inte öppna länken: #1",
   "Note.title": "Anteckning",
   "Verse.note": "Anteckning"

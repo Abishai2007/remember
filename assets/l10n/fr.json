@@ -426,7 +426,7 @@
   "Button.close": "Fermer",
   "Note.add": "Ajouter une note",
   "Note.empty": "Pas encore de note",
-  "Note.hint": "Ajoutez vos pensées, réflexions ou liens...",
+  "Note.hint": "Pensées, réflexions, liens...",
   "Note.linkCannotOpen": "Impossible d'ouvrir le lien : #1",
   "Note.title": "Note",
   "Verse.note": "Note"

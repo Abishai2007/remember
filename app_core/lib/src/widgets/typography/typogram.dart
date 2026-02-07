@@ -4,6 +4,39 @@ import 'package:flutter/material.dart';
 import '../../models/font_type.dart';
 import 'text_format.dart';
 
+// Constants for prefix lengths and spacing
+const _bulletPrefixLength = 2; // Length of both '- ' and '• ' prefixes
+const _quotePrefixLength = 2;  // Length of both '> ' and '| ' prefixes
+
+// Paragraph spacing constants
+const _paragraphBreakSpace = 12.0;
+const _bulletListBreakSpace = 8.0;
+const _quoteBreakSpace = 4.0;
+const _lineBreakSpace = 0.0;
+
+// Style transformation map
+final _styleTransformations = {
+  TextFormatStyle.bold: (TextStyle style) =>
+      style.copyWith(fontWeight: FontWeight.bold),
+  TextFormatStyle.italic: (TextStyle style) =>
+      style.copyWith(fontStyle: FontStyle.italic),
+  TextFormatStyle.underline: (TextStyle style) =>
+      style.copyWith(decoration: TextDecoration.underline),
+  TextFormatStyle.strikethrough: (TextStyle style) =>
+      style.copyWith(decoration: TextDecoration.lineThrough),
+  TextFormatStyle.small: (TextStyle style) =>
+      style.copyWith(fontSize: style.fontSize != null ? style.fontSize! * 0.8 : 12.0),
+  TextFormatStyle.quote: (TextStyle style) =>
+      style.copyWith(color: style.color?.withValues(alpha: 0.64) ?? Colors.grey.withValues(alpha: 0.64)),
+  TextFormatStyle.bullet: (TextStyle style) => style, // No special styling for bullet text itself
+  TextFormatStyle.reference: (TextStyle style) =>
+      style.copyWith(
+        fontFamily: FontType.Sans.name, // Sans font family
+        fontSize: style.fontSize != null ? style.fontSize! * 0.92 : 13.0, // A bit smaller
+        fontWeight: FontWeight.w500, // Medium
+      ),
+};
+
 /// Widget that renders user formatted text
 ///
 /// Formatting rules:
@@ -19,7 +52,7 @@ import 'text_format.dart';
 /// - Paragraph breaks: Use a blank line (two consecutive newlines) to start a new paragraph
 /// For escaping special characters, use `\` before the character.
 /// Nested formatting is supported, e.g., `*bold #italic# text*`
-class Typogram extends StatelessWidget {
+class Typogram extends StatefulWidget {
   final String text;
   final TextStyle? style;
   final Color? quoteColor;
@@ -30,7 +63,7 @@ class Typogram extends StatelessWidget {
   final void Function(String url)? onLinkTap;
   final bool linksEnabled;
 
-  Typogram({
+  const Typogram({
     super.key,
     required this.text,
     this.style,
@@ -43,29 +76,39 @@ class Typogram extends StatelessWidget {
     this.linksEnabled = false,
   });
 
-  // Constants for prefix lengths and spacing
-  static const _bulletPrefixLength = 2; // Length of both '- ' and '• ' prefixes
-  static const _quotePrefixLength = 2;  // Length of both '> ' and '| ' prefixes
+  @override
+  State<Typogram> createState() => _TypogramState();
+}
 
-  // Paragraph spacing constants
-  static const _paragraphBreakSpace = 12.0;
-  static const _bulletListBreakSpace = 8.0;
-  static const _quoteBreakSpace = 4.0;
-  static const _lineBreakSpace = 0.0;
+class _TypogramState extends State<Typogram> {
+  // Single global style stack to maintain formatting across the entire text
+  final List<TextFormatStyle> _globalStyleStack = [];
+
+  // Track recognizers so they can be disposed
+  final List<TapGestureRecognizer> _recognizers = [];
+
+  @override
+  void dispose() {
+    for (final r in _recognizers) { r.dispose(); }
+    _recognizers.clear();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final defaultStyle = Theme.of(context).textTheme.bodyMedium ?? const TextStyle();
-    final baseStyle = style ?? defaultStyle;
+    final baseStyle = widget.style ?? defaultStyle;
 
     // Process text with formatting
     List<Widget> content = [];
 
-    // Clear the global style stack at the beginning of each build
+    // Clear state at the beginning of each build
     _globalStyleStack.clear();
+    for (final r in _recognizers) { r.dispose(); }
+    _recognizers.clear();
 
     // Split text by lines to handle bullets and quotes
-    final lines = text.split('\n');
+    final lines = widget.text.split('\n');
 
     // --- Last Line Opacity Animation ---
     // When lastLineOpacity is provided, we track line indices to apply opacity
@@ -79,14 +122,14 @@ class Typogram extends StatelessWidget {
     //   - Line N: rendered separately with opacity wrapper (currently revealing)
     //
     // See _renderBlockWithAnimation() for implementation details.
-    final lastLineIndex = lastLineOpacity != null
+    final lastLineIndex = widget.lastLineOpacity != null
         ? lines.lastIndexWhere((line) => line.trim().isNotEmpty)
         : -1;
 
     int i = 0;
     while (i < lines.length) {
       final line = lines[i];
-      
+
       // Check for bulleted list (both '- ', '-', '• ' and '•')
       if (_hasBulletPrefix(line)) {
         // Check if we're starting a new bullet list
@@ -114,7 +157,7 @@ class Typogram extends StatelessWidget {
           }
           j++;
         }
-        
+
         // Add paragraph break before a bullet list if not already at the start
         if (isBulletListStart && content.isNotEmpty) {
           // Check if we already have a paragraph break
@@ -163,7 +206,7 @@ class Typogram extends StatelessWidget {
 
           j++;
         }
-        
+
         // Add paragraph break before a quote only if it follows an empty line
         // Otherwise, it continues within the current paragraph/bullet point
         final isNewParagraph = i > 0 && lines[i-1].trim().isEmpty;
@@ -198,7 +241,7 @@ class Typogram extends StatelessWidget {
           final textWidget = _parseText(line, baseStyle, context);
           // Wrap with opacity if this is the last line
           if (i == lastLineIndex) {
-            content.add(Opacity(opacity: lastLineOpacity!, child: textWidget));
+            content.add(Opacity(opacity: widget.lastLineOpacity!, child: textWidget));
           } else {
             content.add(textWidget);
           }
@@ -217,36 +260,6 @@ class Typogram extends StatelessWidget {
       children: content,
     );
   }
-
-  // Single global style stack to maintain formatting across the entire text
-  final List<TextFormatStyle> _globalStyleStack = [];
-
-  // Track recognizers so they can be disposed on each rebuild
-  final List<TapGestureRecognizer> _recognizers = [];
-
-  // Style transformation map
-  static final _styleTransformations = {
-    TextFormatStyle.bold: (TextStyle style) =>
-        style.copyWith(fontWeight: FontWeight.bold),
-    TextFormatStyle.italic: (TextStyle style) =>
-        style.copyWith(fontStyle: FontStyle.italic),
-    TextFormatStyle.underline: (TextStyle style) =>
-        style.copyWith(decoration: TextDecoration.underline),
-    TextFormatStyle.strikethrough: (TextStyle style) =>
-        style.copyWith(decoration: TextDecoration.lineThrough),
-    TextFormatStyle.small: (TextStyle style) =>
-        style.copyWith(fontSize: style.fontSize != null ? style.fontSize! * 0.8 : 12.0),
-    TextFormatStyle.quote: (TextStyle style) =>
-        style.copyWith(color: style.color?.withValues(alpha: 0.64) ?? Colors.grey.withValues(alpha: 0.64)),
-    TextFormatStyle.bullet: (TextStyle style) => style, // No special styling for bullet text itself
-    TextFormatStyle.reference: (TextStyle style) =>
-        style.copyWith(
-          fontFamily: FontType.Sans.name, // Sans font family
-          fontSize: style.fontSize != null ? style.fontSize! * 0.92 : 13.0, // A bit smaller
-          fontWeight: FontWeight.w500, // Medium
-        ),
-  };
-
 
   /// Renders a multi-line block with last-line opacity animation support.
   ///
@@ -278,19 +291,19 @@ class Typogram extends StatelessWidget {
     // Check if revealing the last line of this multi-line block
     if (lineCount > 1 &&
         currentLineIndex + lineCount - 1 == lastLineIdx &&
-        lastLineOpacity != null) {
+        widget.lastLineOpacity != null) {
       // Mode 1: Split - render lines 1..(N-1) unified + last line separate
       final visibleLines = lines.sublist(0, lineCount - 1);
       widgets.add(buildUnified(visibleLines.join('\n')));
 
       final lastLine = lines.last;
-      widgets.add(Opacity(opacity: lastLineOpacity!, child: buildContinuation(lastLine)));
+      widgets.add(Opacity(opacity: widget.lastLineOpacity!, child: buildContinuation(lastLine)));
 
     } else if (lineCount == 1 &&
                currentLineIndex == lastLineIdx &&
-               lastLineOpacity != null) {
+               widget.lastLineOpacity != null) {
       // Mode 2: Wrap - single line being revealed
-      widgets.add(Opacity(opacity: lastLineOpacity!, child: buildUnified(lines.join('\n'))));
+      widgets.add(Opacity(opacity: widget.lastLineOpacity!, child: buildUnified(lines.join('\n'))));
 
     } else {
       // Mode 3: Normal - all visible or not being revealed
@@ -360,7 +373,7 @@ class Typogram extends StatelessWidget {
 
   // Build a single quote line (with vertical bar decoration)
   Widget _buildQuoteLine(String text, TextStyle baseStyle, BuildContext context) {
-    final color = quoteColor ?? baseStyle.color?.withValues(alpha: 0.64) ?? Colors.grey.withValues(alpha: 0.64);
+    final color = widget.quoteColor ?? baseStyle.color?.withValues(alpha: 0.64) ?? Colors.grey.withValues(alpha: 0.64);
 
     return IntrinsicHeight(
       child: Row(
@@ -387,7 +400,7 @@ class Typogram extends StatelessWidget {
 
   // Build a quote (multi-line unified block)
   Widget _buildQuote(String text, TextStyle baseStyle, BuildContext context) {
-    final color = quoteColor ?? baseStyle.color?.withValues(alpha: 0.64) ?? Colors.grey.withValues(alpha: 0.64);
+    final color = widget.quoteColor ?? baseStyle.color?.withValues(alpha: 0.64) ?? Colors.grey.withValues(alpha: 0.64);
 
     // Split the text back into lines to preserve formatting
     final List<String> lines = text.split('\n');
@@ -443,23 +456,20 @@ class Typogram extends StatelessWidget {
     // Wrap RichText in a SizedBox.expand to make it take full width
     return RichText(
       text: TextSpan(children: spans),
-      textAlign: textAlign,
-      maxLines: maxLines,
-      overflow: overflow,
+      textAlign: widget.textAlign,
+      maxLines: widget.maxLines,
+      overflow: widget.overflow,
       textScaler: textScaler, // Apply the textScaler from MediaQuery
     );
   }
 
   TapGestureRecognizer _createTapRecognizer(String url) {
-    final recognizer = TapGestureRecognizer()..onTap = () => onLinkTap!(url);
+    final recognizer = TapGestureRecognizer()..onTap = () => widget.onLinkTap!(url);
     _recognizers.add(recognizer);
     return recognizer;
   }
 
   List<TextSpan> _parseFormattedText(String text, TextStyle baseStyle, BuildContext context) {
-    for (final r in _recognizers) { r.dispose(); }
-    _recognizers.clear();
-
     final linkColor = Theme.of(context).colorScheme.tertiary;
 
     // Result spans
@@ -496,7 +506,7 @@ class Typogram extends StatelessWidget {
             baseStyle
           );
         } else if (char == '<') {
-          if (!linksEnabled) {
+          if (!widget.linksEnabled) {
             currentText.write(char);
             pos++;
             continue;
@@ -507,10 +517,12 @@ class Typogram extends StatelessWidget {
             spans.add(TextSpan(
               text: link.displayText,
               style: linkDisplayTextStyle(baseStyle, linkColor),
-              recognizer: onLinkTap != null ? _createTapRecognizer(link.url) : null,
+              recognizer: widget.onLinkTap != null ? _createTapRecognizer(link.url) : null,
             ));
             pos = link.closingAngleIndex + 1;
             continue;
+          } else {
+            currentText.write(char);
           }
         } else if (char == '[') {
           // Small text handling

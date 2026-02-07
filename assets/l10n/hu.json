@@ -426,7 +426,7 @@
   "Button.close": "Bezárás",
   "Note.add": "Jegyzet hozzáadása",
   "Note.empty": "Még nincs jegyzet",
-  "Note.hint": "Adja hozzá gondolatait, elmélkedéseit vagy hivatkozásait...",
+  "Note.hint": "Gondolatok, elmélkedések, hivatkozások...",
   "Note.linkCannotOpen": "Nem lehet megnyitni a hivatkozást: #1",
   "Note.title": "Jegyzet",
   "Verse.note": "Jegyzet"
