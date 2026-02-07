@@ -2,7 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../../models/font_type.dart';
-import 'text_format_style.dart';
+import 'text_format.dart';
 
 /// Widget that renders user formatted text
 ///
@@ -247,16 +247,6 @@ class Typogram extends StatelessWidget {
         ),
   };
 
-  // Format marker to style mapping
-  static final _formatMap = {
-    '_': TextFormatStyle.underline,
-    '*': TextFormatStyle.bold,
-    '#': TextFormatStyle.italic,
-    '~': TextFormatStyle.strikethrough,
-  };
-
-  // Special characters that need to be tracked
-  static const _formatChars = {'_', '*', '#', '~', '[', ']', '\\', '>', '-', '•', '|', '{', '}', '<'};
 
   /// Renders a multi-line block with last-line opacity animation support.
   ///
@@ -485,68 +475,41 @@ class Typogram extends StatelessWidget {
       final char = text[pos];
 
       // Handle escape character
-      if (char == '\\' && pos + 1 < text.length && _formatChars.contains(text[pos + 1])) {
+      if (char == '\\' && pos + 1 < text.length && textFormatChars.contains(text[pos + 1])) {
         currentText.write(text[pos + 1]);
         pos += 2;
         continue;
       }
 
       // Handle format markers
-      if (_formatChars.contains(char)) {
+      if (textFormatChars.contains(char)) {
         // Check if it's a standard format marker
-        if (_formatMap.containsKey(char)) {
+        if (textFormatMap.containsKey(char)) {
           _handleFormatMarker(
             text,
             pos,
             char,
-            _formatMap[char]!,
+            textFormatMap[char]!,
             _globalStyleStack,
             currentText,
             spans,
             baseStyle
           );
         } else if (char == '<') {
-          // When links are disabled, treat '<' as regular text
           if (!linksEnabled) {
             currentText.write(char);
             pos++;
             continue;
           }
-          // Check for Slack-style link: <url|text> or <url>
-          int closingAngle = text.indexOf('>', pos + 1);
-          if (closingAngle != -1) {
-            final linkContent = text.substring(pos + 1, closingAngle);
-            final pipeIndex = linkContent.indexOf('|');
-
+          final link = ParsedLink.tryParse(text, pos);
+          if (link != null) {
             _addCurrentTextSpan(currentText, spans, baseStyle, _globalStyleStack);
-
-            if (pipeIndex != -1) {
-              // <url|text> format
-              final url = linkContent.substring(0, pipeIndex);
-              final displayText = linkContent.substring(pipeIndex + 1);
-
-              spans.add(TextSpan(
-                text: displayText,
-                style: baseStyle.copyWith(
-                  color: linkColor,
-                  decoration: TextDecoration.underline,
-                  decorationColor: linkColor,
-                ),
-                recognizer: onLinkTap != null ? _createTapRecognizer(url) : null,
-              ));
-            } else {
-              // <url> format - display URL itself
-              spans.add(TextSpan(
-                text: linkContent,
-                style: baseStyle.copyWith(
-                  color: linkColor,
-                  decoration: TextDecoration.underline,
-                  decorationColor: linkColor,
-                ),
-                recognizer: onLinkTap != null ? _createTapRecognizer(linkContent) : null,
-              ));
-            }
-            pos = closingAngle + 1;
+            spans.add(TextSpan(
+              text: link.displayText,
+              style: linkDisplayTextStyle(baseStyle, linkColor),
+              recognizer: onLinkTap != null ? _createTapRecognizer(link.url) : null,
+            ));
+            pos = link.closingAngleIndex + 1;
             continue;
           }
         } else if (char == '[') {

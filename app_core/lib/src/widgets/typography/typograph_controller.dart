@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../l10n.dart';
 import '../../models/font_type.dart';
-import 'text_format_style.dart';
+import 'text_format.dart';
 
 /// Custom TextEditingController that applies Typogram formatting
 /// within the text field while keeping the special characters dimmed.
@@ -62,9 +62,6 @@ class TypographController extends TextEditingController {
   // Parse text and apply formatting similar to Typogram
   List<TextSpan> _buildFormattedTextSpans(
       String text, TextStyle baseStyle, BuildContext context) {
-    // Special characters that need to be tracked
-    const formatChars = {'_', '*', '#', '~', '[', ']', '\\', '>', '-', '•', '|', '{', '}', '<'};
-
     // Result spans
     List<TextSpan> spans = [];
 
@@ -85,7 +82,6 @@ class TypographController extends TextEditingController {
       currentText,
       styleStack,
       markerPositions,
-      formatChars,
     );
 
     return spans;
@@ -99,7 +95,6 @@ class TypographController extends TextEditingController {
     StringBuffer currentText,
     List<TextFormatStyle> styleStack,
     List<int> markerPositions,
-    Set<String> formatChars,
   ) {
     int pos = 0;
 
@@ -111,7 +106,6 @@ class TypographController extends TextEditingController {
         char,
         text,
         pos,
-        formatChars,
         currentText,
         spans,
         baseStyle,
@@ -123,12 +117,11 @@ class TypographController extends TextEditingController {
         continue;
       }
 
-      if (formatChars.contains(char)) {
+      if (textFormatChars.contains(char)) {
         pos = _processFormatChar(
           char,
           text,
           pos,
-          formatChars,
           currentText,
           spans,
           baseStyle,
@@ -154,7 +147,6 @@ class TypographController extends TextEditingController {
     String char,
     String text,
     int pos,
-    Set<String> formatChars,
     StringBuffer currentText,
     List<TextSpan> spans,
     TextStyle baseStyle,
@@ -165,7 +157,7 @@ class TypographController extends TextEditingController {
     // Handle escape character
     if (char == '\\' &&
         pos + 1 < text.length &&
-        formatChars.contains(text[pos + 1])) {
+        textFormatChars.contains(text[pos + 1])) {
       // Add any text accumulated so far
       _addCurrentTextSpan(
           currentText, spans, baseStyle, styleStack, markerPositions);
@@ -191,7 +183,6 @@ class TypographController extends TextEditingController {
     String char,
     String text,
     int pos,
-    Set<String> formatChars,
     StringBuffer currentText,
     List<TextSpan> spans,
     TextStyle baseStyle,
@@ -204,25 +195,9 @@ class TypographController extends TextEditingController {
     // Check if the character is at the beginning of a line (for quote and bullet)
     bool isAtLineStart = pos == 0 || text[pos - 1] == '\n';
 
-    // Potential format marker
-    if (char == '_') {
+    if (textFormatMap.containsKey(char)) {
       markerPositions.add(pos);
-      _handleFormatMarker(text, pos, '_', TextFormatStyle.underline,
-          styleStack, currentText, spans, baseStyle, markerPositions);
-      newPos++;
-    } else if (char == '*') {
-      markerPositions.add(pos);
-      _handleFormatMarker(text, pos, '*', TextFormatStyle.bold, styleStack,
-          currentText, spans, baseStyle, markerPositions);
-      newPos++;
-    } else if (char == '#') {
-      markerPositions.add(pos);
-      _handleFormatMarker(text, pos, '#', TextFormatStyle.italic,
-          styleStack, currentText, spans, baseStyle, markerPositions);
-      newPos++;
-    } else if (char == '~') {
-      markerPositions.add(pos);
-      _handleFormatMarker(text, pos, '~', TextFormatStyle.strikethrough,
+      _handleFormatMarker(text, pos, char, textFormatMap[char]!,
           styleStack, currentText, spans, baseStyle, markerPositions);
       newPos++;
     } else if (char == '{') {
@@ -305,84 +280,42 @@ class TypographController extends TextEditingController {
     List<int> markerPositions,
     BuildContext context,
   ) {
-    // When links are disabled, treat '<' as regular text
     if (!linksEnabled) {
       currentText.write('<');
       return pos + 1;
     }
 
-    // Find end of line
     int endOfLine = text.indexOf('\n', pos);
     if (endOfLine == -1) endOfLine = text.length;
 
-    // Look for closing angle bracket
-    int closingAngle = text.indexOf('>', pos + 1);
-
-    if (closingAngle != -1 && closingAngle < endOfLine) {
-      final linkContent = text.substring(pos + 1, closingAngle);
-      final pipeIndex = linkContent.indexOf('|');
+    final link = ParsedLink.tryParse(text, pos, endBoundary: endOfLine);
+    if (link != null) {
       final linkColor = Theme.of(context).colorScheme.tertiary;
-
       _addCurrentTextSpan(currentText, spans, baseStyle, styleStack, markerPositions);
       markerPositions.add(pos);
 
-      // Add opening <
-      spans.add(TextSpan(
-        text: '<',
-        style: _getDimmedStyle(baseStyle, context),
-      ));
+      spans.add(TextSpan(text: '<', style: _getDimmedStyle(baseStyle, context)));
 
-      if (pipeIndex != -1) {
-        // <url|text> format
-        final url = linkContent.substring(0, pipeIndex);
-        final displayText = linkContent.substring(pipeIndex + 1);
-
-        // URL part (dimmed)
+      if (link.hasPipe) {
         spans.add(TextSpan(
-          text: url,
+          text: link.url,
           style: baseStyle.copyWith(
             color: baseStyle.color?.withValues(alpha: 0.5) ?? Colors.grey.withValues(alpha: 0.5),
             fontSize: baseStyle.fontSize != null ? baseStyle.fontSize! * 0.9 : 12.0,
           ),
         ));
-
-        // Pipe separator (dimmed)
-        spans.add(TextSpan(
-          text: '|',
-          style: _getDimmedStyle(baseStyle, context),
-        ));
-
-        // Display text (themed, underlined)
-        spans.add(TextSpan(
-          text: displayText,
-          style: baseStyle.copyWith(
-            color: linkColor,
-            decoration: TextDecoration.underline,
-            decorationColor: linkColor,
-          ),
-        ));
-      } else {
-        // <url> format - show URL themed
-        spans.add(TextSpan(
-          text: linkContent,
-          style: baseStyle.copyWith(
-            color: linkColor,
-            decoration: TextDecoration.underline,
-            decorationColor: linkColor,
-          ),
-        ));
+        spans.add(TextSpan(text: '|', style: _getDimmedStyle(baseStyle, context)));
       }
 
-      // Add closing >
-      markerPositions.add(closingAngle);
       spans.add(TextSpan(
-        text: '>',
-        style: _getDimmedStyle(baseStyle, context),
+        text: link.displayText,
+        style: linkDisplayTextStyle(baseStyle, linkColor),
       ));
 
-      return closingAngle + 1;
+      markerPositions.add(link.closingAngleIndex);
+      spans.add(TextSpan(text: '>', style: _getDimmedStyle(baseStyle, context)));
+      return link.closingAngleIndex + 1;
     } else {
-      // No closing angle, treat as regular text
       currentText.write('<');
       return pos + 1;
     }
@@ -923,9 +856,6 @@ class TypographController extends TextEditingController {
 
   /// Show a dialog to insert an escaped symbol
   void _showEscapeSymbolDialog(BuildContext context) {
-    // Special characters that can be escaped
-    const formatChars = {'_', '*', '#', '~', '[', ']', '\\', '>', '-', '•', '|', '{', '}', '<'};
-
     showDialog(
       context: context,
       builder: (BuildContext dialogContext) {
@@ -934,7 +864,7 @@ class TypographController extends TextEditingController {
           content: Wrap(
             spacing: 8.0,
             runSpacing: 8.0,
-            children: formatChars.map((char) {
+            children: textFormatChars.map((char) {
               return InkWell(
                 onTap: () {
                   _insertAtCursor('\\$char');
