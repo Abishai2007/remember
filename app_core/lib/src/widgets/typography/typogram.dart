@@ -28,6 +28,7 @@ class Typogram extends StatelessWidget {
   final TextOverflow overflow;
   final double? lastLineOpacity;
   final void Function(String url)? onLinkTap;
+  final bool linksEnabled;
 
   Typogram({
     super.key,
@@ -39,6 +40,7 @@ class Typogram extends StatelessWidget {
     this.overflow = TextOverflow.clip,
     this.lastLineOpacity,
     this.onLinkTap,
+    this.linksEnabled = false,
   });
 
   // Constants for prefix lengths and spacing
@@ -456,6 +458,8 @@ class Typogram extends StatelessWidget {
   }
 
   List<TextSpan> _parseFormattedText(String text, TextStyle baseStyle, BuildContext context) {
+    final linkColor = Theme.of(context).colorScheme.tertiary;
+
     // Result spans
     List<TextSpan> spans = [];
 
@@ -490,6 +494,12 @@ class Typogram extends StatelessWidget {
             baseStyle
           );
         } else if (char == '<') {
+          // When links are disabled, treat '<' as regular text
+          if (!linksEnabled) {
+            currentText.write(char);
+            pos++;
+            continue;
+          }
           // Check for Slack-style link: <url|text> or <url>
           int closingAngle = text.indexOf('>', pos + 1);
           if (closingAngle != -1) {
@@ -506,9 +516,9 @@ class Typogram extends StatelessWidget {
               spans.add(TextSpan(
                 text: displayText,
                 style: baseStyle.copyWith(
-                  color: Colors.blue,
+                  color: linkColor,
                   decoration: TextDecoration.underline,
-                  decorationColor: Colors.blue,
+                  decorationColor: linkColor,
                 ),
                 recognizer: onLinkTap != null
                     ? (TapGestureRecognizer()..onTap = () => onLinkTap!(url))
@@ -519,9 +529,9 @@ class Typogram extends StatelessWidget {
               spans.add(TextSpan(
                 text: linkContent,
                 style: baseStyle.copyWith(
-                  color: Colors.blue,
+                  color: linkColor,
                   decoration: TextDecoration.underline,
-                  decorationColor: Colors.blue,
+                  decorationColor: linkColor,
                 ),
                 recognizer: onLinkTap != null
                     ? (TapGestureRecognizer()..onTap = () => onLinkTap!(linkContent))

@@ -28,7 +28,7 @@ class VerseEntity extends Subscribable {
   final Map<int, String?> tags;
   @HiveField(16)
   final LocalDate? shared;
-  @HiveField(13)
+  @HiveField(17)
   final String? note;
 
   VerseEntity(this.reference, this.passage,

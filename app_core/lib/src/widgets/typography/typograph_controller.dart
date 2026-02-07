@@ -20,11 +20,13 @@ import 'text_format_style.dart';
 class TypographController extends TextEditingController {
   final String? fontFamily;
   final List<String>? fontFamilyFallback;
+  final bool linksEnabled;
 
   TypographController({
     String text = '',
     this.fontFamily,
     this.fontFamilyFallback,
+    this.linksEnabled = false,
   }) : super(text: text);
 
   // Store last context for cases where we need it
@@ -303,6 +305,12 @@ class TypographController extends TextEditingController {
     List<int> markerPositions,
     BuildContext context,
   ) {
+    // When links are disabled, treat '<' as regular text
+    if (!linksEnabled) {
+      currentText.write('<');
+      return pos + 1;
+    }
+
     // Find end of line
     int endOfLine = text.indexOf('\n', pos);
     if (endOfLine == -1) endOfLine = text.length;
@@ -313,6 +321,7 @@ class TypographController extends TextEditingController {
     if (closingAngle != -1 && closingAngle < endOfLine) {
       final linkContent = text.substring(pos + 1, closingAngle);
       final pipeIndex = linkContent.indexOf('|');
+      final linkColor = Theme.of(context).colorScheme.tertiary;
 
       _addCurrentTextSpan(currentText, spans, baseStyle, styleStack, markerPositions);
       markerPositions.add(pos);
@@ -343,23 +352,23 @@ class TypographController extends TextEditingController {
           style: _getDimmedStyle(baseStyle, context),
         ));
 
-        // Display text (blue, underlined)
+        // Display text (themed, underlined)
         spans.add(TextSpan(
           text: displayText,
           style: baseStyle.copyWith(
-            color: Colors.blue,
+            color: linkColor,
             decoration: TextDecoration.underline,
-            decorationColor: Colors.blue,
+            decorationColor: linkColor,
           ),
         ));
       } else {
-        // <url> format - show URL in blue
+        // <url> format - show URL themed
         spans.add(TextSpan(
           text: linkContent,
           style: baseStyle.copyWith(
-            color: Colors.blue,
+            color: linkColor,
             decoration: TextDecoration.underline,
-            decorationColor: Colors.blue,
+            decorationColor: linkColor,
           ),
         ));
       }
@@ -846,21 +855,23 @@ class TypographController extends TextEditingController {
       ),
     ]);
 
-    // Link option - always visible, after text formats and insertion options
-    menuItems.add(
-      ContextMenuButtonItem(
-        // Link - Using link icon character
-        label: '↗',  // Link emoji
-        onPressed: () {
-          if (hasSelection) {
-            value = textEditingValue;
-            _formatAsLink();
-          } else {
-            _insertLink();
-          }
-        },
-      ),
-    );
+    // Link option - only when links are enabled
+    if (linksEnabled) {
+      menuItems.add(
+        ContextMenuButtonItem(
+          // Link - Using link icon character
+          label: '↗',  // Link emoji
+          onPressed: () {
+            if (hasSelection) {
+              value = textEditingValue;
+              _formatAsLink();
+            } else {
+              _insertLink();
+            }
+          },
+        ),
+      );
+    }
 
     // Add standard copy/paste options after our custom options
     menuItems.addAll(editableTextState.contextMenuButtonItems);

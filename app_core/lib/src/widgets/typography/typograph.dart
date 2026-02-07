@@ -25,6 +25,7 @@ class Typograph extends StatefulWidget {
   final void Function(String)? onFieldSubmitted;
   final String? fontFamily;
   final List<String>? fontFamilyFallback;
+  final bool linksEnabled;
 
   const Typograph({
     super.key,
@@ -45,6 +46,7 @@ class Typograph extends StatefulWidget {
     this.onFieldSubmitted,
     this.fontFamily,
     this.fontFamilyFallback,
+    this.linksEnabled = false,
   });
 
   @override
@@ -63,6 +65,7 @@ class _TypographState extends State<Typograph> {
           text: widget.initialValue ?? '',
           fontFamily: widget.fontFamily,
           fontFamilyFallback: widget.fontFamilyFallback,
+          linksEnabled: widget.linksEnabled,
         );
     _formatter = TypographFormatter(_controller);
   }
