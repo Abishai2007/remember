@@ -332,6 +332,8 @@
   "Tip.verse.select": "Tryck på ett märke för att välja en vers",
   "Tip.verses.recover": "För hjälp med att återställa verser eller registrera, skriv till support@remem.me",
   "Typogram.escapeSymbol.title": "Infoga undflytt symbol",
+  "Typogram.link.urlPlaceholder": "url",
+  "Typogram.link.textPlaceholder": "text",
   "User.deleted": "Användaren är borttagen",
   "User.accessExpired.summary": "Er session har gått ut.",
   "User.accessIssue.summary": "Det finns ett problem med er åtkomst.",

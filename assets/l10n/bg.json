@@ -332,6 +332,8 @@
   "Tip.verse.select": "Докоснете значка, за да изберете стих",
   "Tip.verses.recover": "За помощ при възстановяване на стихове или регистрация, пишете на support@remem.me",
   "Typogram.escapeSymbol.title": "Вмъкване на екраниран символ",
+  "Typogram.link.urlPlaceholder": "url",
+  "Typogram.link.textPlaceholder": "текст",
   "User.deleted": "Изтрит потребител",
   "User.accessExpired.summary": "Вашата сесия е изтекла.",
   "User.accessIssue.summary": "Има проблем с Вашия достъп.",

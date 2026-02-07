@@ -332,6 +332,8 @@
   "Tip.verse.select": "آیت منتخب کرنے کے لیے بیج پر ٹیپ کریں",
   "Tip.verses.recover": "آیات کی بازیابی یا رجسٹریشن میں مدد کے لیے support@remem.me پر لکھیں",
   "Typogram.escapeSymbol.title": "ایسکیپ شدہ علامت داخل کریں",
+  "Typogram.link.urlPlaceholder": "url",
+  "Typogram.link.textPlaceholder": "متن",
   "User.deleted": "صارف کو حذف کردیا گیا",
   "User.accessExpired.summary": "آپ کا سیشن ختم ہو گیا ہے۔",
   "User.accessIssue.summary": "آپ کی رسائی میں کوئی مسئلہ ہے۔",

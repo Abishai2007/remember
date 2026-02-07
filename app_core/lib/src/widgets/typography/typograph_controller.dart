@@ -692,13 +692,14 @@ class TypographController extends TextEditingController {
     if (selection.isCollapsed) return;
 
     final selectedText = value.text.substring(selection.start, selection.end);
-    final formattedText = '<url|$selectedText>';
+    final urlPlaceholder = L10n.current.t8('Typogram.link.urlPlaceholder');
+    final formattedText = '<$urlPlaceholder|$selectedText>';
 
     final newText = value.text.replaceRange(selection.start, selection.end, formattedText);
 
-    // Position cursor at 'url' to make it easy to replace
+    // Position cursor at url placeholder to make it easy to replace
     final urlStart = selection.start + 1; // After '<'
-    final urlEnd = urlStart + 3; // Select 'url'
+    final urlEnd = urlStart + urlPlaceholder.length; // Select url placeholder
 
     value = TextEditingValue(
       text: newText,
@@ -712,7 +713,9 @@ class TypographController extends TextEditingController {
     final TextSelection selection = currentValue.selection;
     final int offset = selection.baseOffset;
 
-    const linkTemplate = '<url|text>';
+    final urlPlaceholder = L10n.current.t8('Typogram.link.urlPlaceholder');
+    final textPlaceholder = L10n.current.t8('Typogram.link.textPlaceholder');
+    final linkTemplate = '<$urlPlaceholder|$textPlaceholder>';
 
     final String newText = currentValue.text.replaceRange(
       selection.start,
@@ -720,9 +723,9 @@ class TypographController extends TextEditingController {
       linkTemplate,
     );
 
-    // Position cursor at 'url' to make it easy to replace
+    // Position cursor at url placeholder to make it easy to replace
     final urlStart = offset + 1; // After '<'
-    final urlEnd = urlStart + 3; // Select 'url'
+    final urlEnd = urlStart + urlPlaceholder.length; // Select url placeholder
 
     value = TextEditingValue(
       text: newText,
@@ -847,7 +850,7 @@ class TypographController extends TextEditingController {
     menuItems.add(
       ContextMenuButtonItem(
         // Link - Using link icon character
-        label: '🔗',  // Link emoji
+        label: '↗',  // Link emoji
         onPressed: () {
           if (hasSelection) {
             value = textEditingValue;

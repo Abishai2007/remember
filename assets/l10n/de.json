@@ -338,6 +338,8 @@
   "Tip.verse.select": "Auf Plakette tippen, um Vers auszuwählen",
   "Tip.verses.recover": "Für Hilfe beim Wiederherstellen von Versen oder Registrieren an support@remem.me schreiben",
   "Typogram.escapeSymbol.title": "Geschütztes Symbol einfügen",
+  "Typogram.link.urlPlaceholder": "url",
+  "Typogram.link.textPlaceholder": "Text",
   "User.accessExpired.summary": "Ihre Sitzung ist abgelaufen.",
   "User.accessIssue.summary": "Es gibt ein Problem mit Ihrem Zugang.",
   "User.deleted": "Benutzer gelöscht",

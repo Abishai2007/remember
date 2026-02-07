@@ -332,6 +332,8 @@
   "Tip.verse.select": "Tocar insignia para seleccionar versículo",
   "Tip.verses.recover": "Para obtener ayuda para recuperar versos o registrarse, escribir a support@remem.me",
   "Typogram.escapeSymbol.title": "Insertar símbolo con escape",
+  "Typogram.link.urlPlaceholder": "url",
+  "Typogram.link.textPlaceholder": "texto",
   "User.accessExpired.summary": "Su sesión ha expirado.",
   "User.accessIssue.summary": "Hay un problema con su acceso.",
   "User.deleted": "Usuario eliminado",

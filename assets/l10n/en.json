@@ -339,6 +339,8 @@
   "Tip.verses.recover": "For help restoring verses or registering, write to support@remem.me",
   "Verse.note": "Note",
   "Typogram.escapeSymbol.title": "Insert escaped symbol",
+  "Typogram.link.urlPlaceholder": "url",
+  "Typogram.link.textPlaceholder": "text",
   "User.accessIssue.summary": "There is an issue with your access.",
   "User.accessExpired.summary": "Your session has expired.",
   "User.deleted": "User deleted",

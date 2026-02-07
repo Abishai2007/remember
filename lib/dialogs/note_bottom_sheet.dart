@@ -66,6 +66,14 @@ class _NoteBottomSheetState extends State<NoteBottomSheet> {
     });
   }
 
+  void _cancelEdit() {
+    // Reset controller to original note
+    _controller.text = (_updatedVerse ?? widget.verse).note ?? '';
+    setState(() {
+      _isEditing = false;
+    });
+  }
+
   void _handleLinkTap(String url) async {
     try {
       String processedUrl = url.trim();
@@ -144,25 +152,11 @@ class _NoteBottomSheetState extends State<NoteBottomSheet> {
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
-              // Header with title and actions (matches EditVerseScreen pattern)
+              // Header with title and close button
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Row(
                   children: [
-                    // Leading button (left side)
-                    if (_isEditing) ...[
-                      IconButton(
-                        icon: const Icon(Icons.save_rounded),
-                        onPressed: _save,
-                        tooltip: t8('Button.save'),
-                      ),
-                    ] else ...[
-                      IconButton(
-                        icon: const Icon(Icons.edit_rounded),
-                        onPressed: _switchToEdit,
-                        tooltip: t8('Button.edit'),
-                      ),
-                    ],
                     // Title (left-aligned, takes remaining space)
                     Expanded(
                       child: Text(
@@ -170,26 +164,12 @@ class _NoteBottomSheetState extends State<NoteBottomSheet> {
                         style: theme.textTheme.titleLarge,
                       ),
                     ),
-                    // Trailing button (right side)
-                    if (_isEditing) ...[
-                      IconButton(
-                        icon: const Icon(Icons.close_rounded),
-                        onPressed: () {
-                          // Reset controller to original note
-                          _controller.text = (_updatedVerse ?? widget.verse).note ?? '';
-                          setState(() {
-                            _isEditing = false;
-                          });
-                        },
-                        tooltip: t8('Button.cancel'),
-                      ),
-                    ] else ...[
-                      IconButton(
-                        icon: const Icon(Icons.close_rounded),
-                        onPressed: () => Navigator.pop(context, _updatedVerse),
-                        tooltip: t8('Button.close'),
-                      ),
-                    ],
+                    // Close button - always dismisses the sheet
+                    IconButton(
+                      icon: const Icon(Icons.close_rounded),
+                      onPressed: () => Navigator.pop(context, _updatedVerse),
+                      tooltip: t8('Button.close'),
+                    ),
                   ],
                 ),
               ),
@@ -199,6 +179,49 @@ class _NoteBottomSheetState extends State<NoteBottomSheet> {
                 child: _isEditing
                     ? _buildEditView(scrollController, theme, t8)
                     : _buildDisplayView(scrollController, theme, t8),
+              ),
+              // Bottom action bar
+              SafeArea(
+                top: false,
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      top: BorderSide(
+                        color: theme.colorScheme.outlineVariant,
+                        width: 1,
+                      ),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      // Secondary action (left) - only visible in edit mode
+                      if (_isEditing)
+                        TextButton(
+                          style: TextButton.styleFrom(
+                            foregroundColor: theme.textTheme.bodySmall!.color,
+                            padding: const EdgeInsets.all(16.0),
+                          ),
+                          onPressed: _cancelEdit,
+                          child: Text(
+                            t8('Button.cancel').toUpperCase(),
+                          ),
+                        )
+                      else
+                        const SizedBox.shrink(), // Empty space in view mode
+                      // Primary action (right)
+                      FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                        ),
+                        icon: Icon(_isEditing ? Icons.save_rounded : Icons.edit_rounded),
+                        label: Text(_isEditing ? t8('Button.save').toUpperCase() : t8('Button.edit').toUpperCase()),
+                        onPressed: _isEditing ? _save : _switchToEdit,
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),

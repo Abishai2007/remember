@@ -332,6 +332,8 @@
   "Tip.verse.select": "Érintse meg a jelvényt a vers kiválasztásához",
   "Tip.verses.recover": "Versek helyreállításához vagy regisztrációhoz segítségért írni a support@remem.me címre",
   "Typogram.escapeSymbol.title": "Escape szimbólum beszúrása",
+  "Typogram.link.urlPlaceholder": "url",
+  "Typogram.link.textPlaceholder": "szöveg",
   "User.deleted": "Felhasználó törölve",
   "User.accessExpired.summary": "A munkamenete lejárt.",
   "User.accessIssue.summary": "Probléma van a hozzáférésével.",

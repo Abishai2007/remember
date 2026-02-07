@@ -332,6 +332,8 @@
   "Tip.verse.select": "Stuknij odznakę, aby wybrać werset",
   "Tip.verses.recover": "Aby uzyskać pomoc w odzyskiwaniu wersetów lub rejestracji, napisać na support@remem.me",
   "Typogram.escapeSymbol.title": "Wstaw symbol z ukośnikiem",
+  "Typogram.link.urlPlaceholder": "url",
+  "Typogram.link.textPlaceholder": "tekst",
   "User.deleted": "Użytkownik usunięty",
   "User.accessExpired.summary": "Pana/Pani sesja wygasła.",
   "User.accessIssue.summary": "Wystąpił problem z Pana/Pani dostępem.",

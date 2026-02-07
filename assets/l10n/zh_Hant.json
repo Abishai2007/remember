@@ -332,6 +332,8 @@
   "Tip.verse.select": "點擊徽章選擇詩句",
   "Tip.verses.recover": "如需幫助恢復經文或註冊，請寫信至support@remem.me",
   "Typogram.escapeSymbol.title": "插入轉義符號",
+  "Typogram.link.urlPlaceholder": "url",
+  "Typogram.link.textPlaceholder": "文字",
   "User.deleted": "用戶刪除",
   "User.accessExpired.summary": "您的工作階段已過期。",
   "User.accessIssue.summary": "您的存取存在問題。",

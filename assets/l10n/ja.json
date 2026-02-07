@@ -332,6 +332,8 @@
   "Tip.verse.select": "聖句を選択するにはアイコン(左)をタップ",
   "Tip.verses.recover": "聖句データの復元や登録時のサポートが必要な場合は、support@remem.meまでご連絡ください",
   "Typogram.escapeSymbol.title": "エスケープされた記号を挿入",
+  "Typogram.link.urlPlaceholder": "url",
+  "Typogram.link.textPlaceholder": "テキスト",
   "User.deleted": "ユーザーが削除されました",
   "User.accessExpired.summary": "セッションの有効期限が切れました。",
   "User.accessIssue.summary": "アクセスに問題があります。",

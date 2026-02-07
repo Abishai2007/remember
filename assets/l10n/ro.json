@@ -332,6 +332,8 @@
   "Tip.verse.select": "Atingeți insigna pentru a selecta un verset",
   "Tip.verses.recover": "Pentru ajutor la recuperarea versetelor sau înregistrare, scrieți la support@remem.me",
   "Typogram.escapeSymbol.title": "Introduceți simbolul escapate",
+  "Typogram.link.urlPlaceholder": "url",
+  "Typogram.link.textPlaceholder": "text",
   "User.deleted": "Utilizator șters",
   "User.accessExpired.summary": "Sesiunea dumneavoastră a expirat.",
   "User.accessIssue.summary": "Există o problemă cu accesul dumneavoastră.",
