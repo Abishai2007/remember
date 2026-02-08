@@ -236,7 +236,7 @@ class _NoteBottomSheetState extends State<NoteBottomSheet> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
-              Icons.note_alt_outlined,
+              Icons.note_outlined,
               size: 48,
               color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
             ),

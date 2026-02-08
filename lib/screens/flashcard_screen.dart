@@ -36,7 +36,7 @@ extension FlashcardMenuInfo on FlashcardMenuAction {
       case FlashcardMenuAction.tags:
         return Icons.label_rounded;
       case FlashcardMenuAction.note:
-        return Icons.note_alt_outlined;
+        return Icons.note_outlined;
       case FlashcardMenuAction.bible:
         return Icons.menu_book_rounded;
       case FlashcardMenuAction.help:
@@ -111,7 +111,7 @@ class FlashcardScreen extends StatelessWidget {
             getMenu: _menu,
           ),
           drawer: drawer,
-          body: const _FlashcardBody(),
+          body: _FlashcardBody(noteEnabled: onEdit != null),
         );
       },
     );
@@ -444,7 +444,9 @@ class _FlashcardAppBar extends StatelessWidget implements PreferredSizeWidget {
 /// Body builder with independent BlocSelector subscription
 /// Uses _BodyData to filter out toolbar-only changes (reverse, flipping)
 class _FlashcardBody extends StatelessWidget {
-  const _FlashcardBody();
+  final bool noteEnabled;
+
+  const _FlashcardBody({required this.noteEnabled});
 
   @override
   Widget build(BuildContext context) {
@@ -457,6 +459,7 @@ class _FlashcardBody extends StatelessWidget {
         return FlashcardController(
           bloc: BlocProvider.of<FlashcardBloc>(ctx),
           state: data.state as FlashcardRun,
+          noteEnabled: noteEnabled,
         );
       },
     );
