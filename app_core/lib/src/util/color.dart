@@ -79,33 +79,33 @@ class AppColor {
 
 class AppColorScheme {
   // Generate tonal palettes for container colors (light theme)
-  static late final _lightPrimaryPalette = ColorScheme.fromSeed(
+  static final _lightPrimaryPalette = ColorScheme.fromSeed(
     seedColor: AppColor.dark,
     brightness: Brightness.light,
   );
 
-  static late final _lightSecondaryPalette = ColorScheme.fromSeed(
+  static final _lightSecondaryPalette = ColorScheme.fromSeed(
     seedColor: FlatDark.amber,
     brightness: Brightness.light,
   );
 
-  static late final _lightTertiaryPalette = ColorScheme.fromSeed(
+  static final _lightTertiaryPalette = ColorScheme.fromSeed(
     seedColor: FlatDark.indigo,
     brightness: Brightness.light,
   );
 
   // Generate tonal palettes for container colors (dark theme)
-  static late final _darkPrimaryPalette = ColorScheme.fromSeed(
+  static final _darkPrimaryPalette = ColorScheme.fromSeed(
     seedColor: AppColor.light,
     brightness: Brightness.dark,
   );
 
-  static late final _darkSecondaryPalette = ColorScheme.fromSeed(
+  static final _darkSecondaryPalette = ColorScheme.fromSeed(
     seedColor: Flat.amber,
     brightness: Brightness.dark,
   );
 
-  static late final _darkTertiaryPalette = ColorScheme.fromSeed(
+  static final _darkTertiaryPalette = ColorScheme.fromSeed(
     seedColor: Flat.blue,
     brightness: Brightness.dark,
   );

@@ -8,4 +8,4 @@ export 'postpone_dialog.dart';
 export 'transcription_dialog.dart';
 export 'confirm_dialog.dart';
 export 'bible_version_bottom_sheet.dart';
-
+export 'note_bottom_sheet.dart';

@@ -332,6 +332,8 @@
   "Tip.verse.select": "Trykk på et merke for å velge et vers",
   "Tip.verses.recover": "For hjelp med å gjenopprette vers eller registrere, skriv til support@remem.me",
   "Typogram.escapeSymbol.title": "Sett inn escapede symboler",
+  "Typogram.link.urlPlaceholder": "url",
+  "Typogram.link.textPlaceholder": "tekst",
   "User.deleted": "Bruker slettet",
   "User.accessExpired.summary": "Økten din har utløpt.",
   "User.accessIssue.summary": "Det er et problem med tilgangen din.",
@@ -420,5 +422,13 @@
   "Voice.quality.low": "Lav",
   "Voice.quality.normal": "Normal",
   "Voice.quality.premium": "Premium",
-  "Voice.quality.veryLow": "Meget lav"
+  "Voice.quality.veryLow": "Meget lav",
+  "Button.close": "Lukk",
+  "Note.add": "Legg til notat",
+  "Note.delete": "Slett notat",
+  "Note.empty": "Ingen notater ennå",
+  "Note.hint": "Tanker, refleksjoner, lenker...",
+  "Note.linkCannotOpen": "Kan ikke åpne lenken: #1",
+  "Note.title": "Notat",
+  "Verse.note": "Notat"
 }

@@ -1,13 +1,11 @@
 import 'dart:math' show min, max;
 
 import 'package:app_core/app_core.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:remem_me/services/score_service.dart';
 import 'package:repository/repository.dart';
-import 'package:repository/src/util/score_util.dart';
 
 import '../../blocs/blocs.dart';
 import '../widgets.dart';
@@ -428,15 +426,15 @@ class _NewScoresState extends State<NewScores> {
     Color backgroundColor;
 
     if (!isInActiveRange) {
-      backgroundColor = cellBaseColor.withOpacity(0.3);
-      textColor = Theme.of(ctx).colorScheme.onSurface.withOpacity(0.4);
+      backgroundColor = cellBaseColor.withValues(alpha: 0.3);
+      textColor = Theme.of(ctx).colorScheme.onSurface.withValues(alpha: 0.4);
     } else if (hasReachedGoal) {
       backgroundColor = Color.alphaBlend(
-          Theme.of(ctx).colorScheme.secondary.withOpacity(0.2), cellBaseColor);
+          Theme.of(ctx).colorScheme.secondary.withValues(alpha: 0.2), cellBaseColor);
       textColor = Theme.of(ctx).colorScheme.onSurface;
     } else if (hasScore) {
       backgroundColor = Color.alphaBlend(
-          Theme.of(ctx).colorScheme.tertiary.withOpacity(0.2), cellBaseColor);
+          Theme.of(ctx).colorScheme.tertiary.withValues(alpha: 0.2), cellBaseColor);
       textColor = Theme.of(ctx).colorScheme.onSurface;
     } else {
       backgroundColor = cellBaseColor;
@@ -486,7 +484,7 @@ class _NewScoresState extends State<NewScores> {
                 "–", // em dash to indicate no score
                 style: Theme.of(ctx).textTheme.bodySmall!.copyWith(
                     fontSize: 10,
-                    color: Theme.of(ctx).colorScheme.onSurface.withOpacity(0.5),
+                    color: Theme.of(ctx).colorScheme.onSurface.withValues(alpha: 0.5),
                     height: 1),
               ),
             const SizedBox.shrink(),
@@ -740,7 +738,7 @@ class _NewScoresState extends State<NewScores> {
                   style: Theme.of(ctx).textTheme.bodySmall,
                 ),
                 Text(
-                  '${totalScore}/${goal}',
+                  '$totalScore/$goal',
                   style: Theme.of(ctx).textTheme.bodySmall!.copyWith(
                         fontWeight: FontWeight.bold,
                         color: isAchieved
@@ -758,7 +756,7 @@ class _NewScoresState extends State<NewScores> {
                   height: 8,
                   width: constraints.maxWidth,
                   decoration: BoxDecoration(
-                    color: Theme.of(ctx).colorScheme.surfaceVariant,
+                    color: Theme.of(ctx).colorScheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -788,7 +786,7 @@ class _NewScoresState extends State<NewScores> {
     return Container(
       height: 36,
       decoration: BoxDecoration(
-        color: Theme.of(ctx).colorScheme.surfaceVariant.withOpacity(0.5),
+        color: Theme.of(ctx).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Stack(

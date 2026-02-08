@@ -152,7 +152,7 @@ class _VerseTags extends StatelessWidget {
 
     final theme = Theme.of(context);
     final tagColor = theme.brightness == Brightness.light
-        ? theme.colorScheme.outlineVariant.withOpacity(0.5)
+        ? theme.colorScheme.outlineVariant.withValues(alpha: 0.5)
         : theme.colorScheme.outlineVariant;
 
     return Padding(

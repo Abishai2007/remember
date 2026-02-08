@@ -230,11 +230,11 @@ void registerRepositoriesWeb() {
 }
 
 void registerRepositoriesMobile() {
-  Timer? _debounceTimer;
+  Timer? debounceTimer;
 
   onUpdate() {
-    _debounceTimer?.cancel();
-    _debounceTimer = Timer(TimeoutConstants.replicationDebounce, () {
+    debounceTimer?.cancel();
+    debounceTimer = Timer(TimeoutConstants.replicationDebounce, () {
       I<ReplicationBloc>().add(RplQueued());
     });
   }
@@ -263,14 +263,18 @@ void registerReplicators() {
 }
 
 void unregisterDependingOnAuth() {
-  if (I.isRegistered<EntitiesRepository<AccountEntity>>())
+  if (I.isRegistered<EntitiesRepository<AccountEntity>>()) {
     I.unregister<EntitiesRepository<AccountEntity>>();
-  if (I.isRegistered<EntitiesRepository<VerseEntity>>())
+  }
+  if (I.isRegistered<EntitiesRepository<VerseEntity>>()) {
     I.unregister<EntitiesRepository<VerseEntity>>();
-  if (I.isRegistered<EntitiesRepository<TagEntity>>())
+  }
+  if (I.isRegistered<EntitiesRepository<TagEntity>>()) {
     I.unregister<EntitiesRepository<TagEntity>>();
-  if (I.isRegistered<EntitiesRepository<ScoreEntity>>())
+  }
+  if (I.isRegistered<EntitiesRepository<ScoreEntity>>()) {
     I.unregister<EntitiesRepository<ScoreEntity>>();
+  }
 }
 
 void setupLog() {

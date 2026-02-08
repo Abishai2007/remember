@@ -38,11 +38,11 @@ class PuzzleControl extends StudyControl<Puzzle> {
                   color: Colors.transparent,
                   child: InkWell(
                       highlightColor: i == state.choice!.solution
-                          ? FlatDark.amber.withOpacity(0.5)
-                          : FlatDark.indigo.withOpacity(0.5),
+                          ? FlatDark.amber.withValues(alpha: 0.5)
+                          : FlatDark.indigo.withValues(alpha: 0.5),
                       splashColor: i == state.choice!.solution
-                          ? Flat.amber.withOpacity(0.5)
-                          : Flat.indigo.withOpacity(0.5),
+                          ? Flat.amber.withValues(alpha: 0.5)
+                          : Flat.indigo.withValues(alpha: 0.5),
                       onTap: () {
                         final isCorrect = i == state.choice!.solution;
                         if (isCorrect) {

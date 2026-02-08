@@ -332,6 +332,8 @@
   "Tip.verse.select": "點擊徽章選擇詩句",
   "Tip.verses.recover": "如需幫助恢復經文或註冊，請寫信至support@remem.me",
   "Typogram.escapeSymbol.title": "插入轉義符號",
+  "Typogram.link.urlPlaceholder": "url",
+  "Typogram.link.textPlaceholder": "文字",
   "User.deleted": "用戶刪除",
   "User.accessExpired.summary": "您的工作階段已過期。",
   "User.accessIssue.summary": "您的存取存在問題。",
@@ -420,5 +422,13 @@
   "Voice.quality.low": "低",
   "Voice.quality.normal": "正常",
   "Voice.quality.premium": "高級",
-  "Voice.quality.veryLow": "非常低"
+  "Voice.quality.veryLow": "非常低",
+  "Button.close": "關閉",
+  "Note.add": "新增筆記",
+  "Note.delete": "刪除筆記",
+  "Note.empty": "還沒有筆記",
+  "Note.hint": "想法、思考、連結...",
+  "Note.linkCannotOpen": "無法開啟連結: #1",
+  "Note.title": "筆記",
+  "Verse.note": "筆記"
 }

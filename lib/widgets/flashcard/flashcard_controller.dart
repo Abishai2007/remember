@@ -9,11 +9,13 @@ import 'flashcard.dart';
 class FlashcardController extends StatefulWidget {
   final FlashcardBloc bloc;
   final FlashcardRun state;
+  final bool noteEnabled;
 
   const FlashcardController({
     super.key,
     required this.bloc,
     required this.state,
+    this.noteEnabled = false,
   });
 
   @override
@@ -51,6 +53,7 @@ class _FlashcardControllerState extends State<FlashcardController> {
                     child: _FlashcardToolbar(
                       animatorKey: _animatorKey,
                       bloc: widget.bloc,
+                      noteEnabled: widget.noteEnabled,
                     ),
                   ),
                   Expanded(
@@ -89,6 +92,7 @@ class _ToolbarData extends FlashcardStateSelector<_ToolbarData> {
     final run = state as FlashcardRun;
     return [
       run.verse.id,
+      run.verse.note,
       run.index,
       run.reverse,
       run.flipping,
@@ -106,10 +110,12 @@ class _ToolbarData extends FlashcardStateSelector<_ToolbarData> {
 class _FlashcardToolbar extends StatelessWidget {
   final GlobalKey<FlashcardAnimatorState> animatorKey;
   final FlashcardBloc bloc;
+  final bool noteEnabled;
 
   const _FlashcardToolbar({
     required this.animatorKey,
     required this.bloc,
+    required this.noteEnabled,
   });
 
   @override
@@ -127,14 +133,20 @@ class _FlashcardToolbar extends StatelessWidget {
           return FlipToolbar(
             animatorKey: animatorKey,
             bloc: bloc,
+            noteEnabled: noteEnabled,
           );
         } else if (state.box == VerseBox.NEW) {
-          return CommitToolbar(animatorKey: animatorKey, bloc: bloc);
+          return CommitToolbar(
+            animatorKey: animatorKey,
+            bloc: bloc,
+            noteEnabled: noteEnabled,
+          );
         } else {
           return ReviewToolbar(
             animatorKey: animatorKey,
             bloc: bloc,
             run: state,
+            noteEnabled: noteEnabled,
           );
         }
       },

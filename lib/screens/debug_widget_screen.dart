@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../debug_widget_background.dart';
 
 class DebugWidgetScreen extends StatelessWidget {
-  const DebugWidgetScreen({Key? key}) : super(key: key);
+  const DebugWidgetScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

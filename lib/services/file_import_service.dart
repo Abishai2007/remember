@@ -97,6 +97,7 @@ class FileImportService {
       level: row.length < 7 || row[6].isEmpty ? -1 : int.parse(row[6]),
       tags: row.length < 8 ? {} : _decodeTags(row[7], newTags),
       image: row.length < 9 || row[8].isEmpty ? null : row[8],
+      note: row.length < 10 || row[9].isEmpty ? null : row[9],
       accountId: I<CurrentAccount>().id,
     );
   }

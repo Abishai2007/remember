@@ -313,6 +313,108 @@ void main() {
       expect(findRichText('Dark mode text'), findsOneWidget);
     });
 
+    testWidgets('link syntax renders as raw text when onLinkTap is null', (WidgetTester tester) async {
+      // Arrange - default onLinkTap is null
+      const text = 'Visit <https://example.com|click here> for info';
+
+      // Act
+      await tester.pumpWidget(buildTestWidget(text));
+      await tester.pump();
+
+      // Assert - raw syntax should be visible as plain text
+      expect(findRichText('<https://example.com', exact: false), findsOneWidget);
+      expect(findRichText('click here>', exact: false), findsOneWidget);
+    });
+
+    testWidgets('link syntax renders as styled link when onLinkTap is provided', (WidgetTester tester) async {
+      // Arrange
+      const text = 'Visit <https://example.com|click here> for info';
+      String? tappedUrl;
+
+      // Act
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(
+            brightness: Brightness.light,
+            textTheme: const TextTheme(
+              bodyMedium: TextStyle(fontSize: 16.0, color: Colors.black),
+            ),
+          ),
+          home: Scaffold(
+            body: Center(
+              child: Typogram(
+                text: text,
+                onLinkTap: (url) => tappedUrl = url,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      // Assert - display text "click here" should be styled as a link
+      // Link color comes from theme's tertiary color
+      final theme = Theme.of(tester.element(find.byType(Typogram)));
+      final linkColor = theme.colorScheme.tertiary;
+      final linkMatcher = predicate<TextStyle>((style) =>
+        style.color == linkColor &&
+        style.decoration == TextDecoration.underline
+      );
+
+      expect(await hasStyleAt(tester, linkMatcher, 'click here'), isTrue);
+      // Raw URL should NOT be visible
+      expect(findRichText('<https://example.com', exact: false), findsNothing);
+    });
+
+    testWidgets('bare link renders as styled link when onLinkTap is provided', (WidgetTester tester) async {
+      // Arrange
+      const text = 'Visit <https://example.com> now';
+
+      // Act
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(
+            brightness: Brightness.light,
+            textTheme: const TextTheme(
+              bodyMedium: TextStyle(fontSize: 16.0, color: Colors.black),
+            ),
+          ),
+          home: Scaffold(
+            body: Center(
+              child: Typogram(
+                text: text,
+                onLinkTap: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      // Assert - URL should be styled as a link
+      // Link color comes from theme's tertiary color
+      final theme = Theme.of(tester.element(find.byType(Typogram)));
+      final linkColor = theme.colorScheme.tertiary;
+      final linkMatcher = predicate<TextStyle>((style) =>
+        style.color == linkColor &&
+        style.decoration == TextDecoration.underline
+      );
+
+      expect(await hasStyleAt(tester, linkMatcher, 'https://example.com'), isTrue);
+    });
+
+    testWidgets('bare link renders as raw text when onLinkTap is null', (WidgetTester tester) async {
+      // Arrange - default onLinkTap is null
+      const text = 'Visit <https://example.com> now';
+
+      // Act
+      await tester.pumpWidget(buildTestWidget(text));
+      await tester.pump();
+
+      // Assert - raw angle brackets should be visible as plain text
+      expect(findRichText('<https://example.com>', exact: false), findsOneWidget);
+    });
+
     testWidgets('renders bold text across line break correctly', (WidgetTester tester) async {
       // Arrange
       const text = 'This is *bold text that\nspans multiple lines* with proper formatting';

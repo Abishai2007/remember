@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../l10n.dart';
 import '../../models/font_type.dart';
-import 'text_format_style.dart';
+import 'text_format.dart';
 
 /// Custom TextEditingController that applies Typogram formatting
 /// within the text field while keeping the special characters dimmed.
@@ -13,17 +13,20 @@ import 'text_format_style.dart';
 /// - Underline: Use underscores (_underline_)
 /// - Strikethrough: Use tildes (~strikethrough~)
 /// - Small text: Use square brackets [small text]
+/// - Link: Use angle brackets <url> or <url|text>
 /// - Quote: Begin line with > or |
 /// - Bullet list: Begin line with - or •
 /// - Escape formatting: Use backslash (\*)
 class TypographController extends TextEditingController {
   final String? fontFamily;
   final List<String>? fontFamilyFallback;
+  final bool linksIncluded;
 
   TypographController({
     String text = '',
     this.fontFamily,
     this.fontFamilyFallback,
+    this.linksIncluded = false,
   }) : super(text: text);
 
   // Store last context for cases where we need it
@@ -59,9 +62,6 @@ class TypographController extends TextEditingController {
   // Parse text and apply formatting similar to Typogram
   List<TextSpan> _buildFormattedTextSpans(
       String text, TextStyle baseStyle, BuildContext context) {
-    // Special characters that need to be tracked
-    const formatChars = {'_', '*', '#', '~', '[', ']', '\\', '>', '-', '•', '|', '{', '}'};
-
     // Result spans
     List<TextSpan> spans = [];
 
@@ -82,7 +82,6 @@ class TypographController extends TextEditingController {
       currentText,
       styleStack,
       markerPositions,
-      formatChars,
     );
 
     return spans;
@@ -96,7 +95,6 @@ class TypographController extends TextEditingController {
     StringBuffer currentText,
     List<TextFormatStyle> styleStack,
     List<int> markerPositions,
-    Set<String> formatChars,
   ) {
     int pos = 0;
 
@@ -108,7 +106,6 @@ class TypographController extends TextEditingController {
         char,
         text,
         pos,
-        formatChars,
         currentText,
         spans,
         baseStyle,
@@ -120,12 +117,11 @@ class TypographController extends TextEditingController {
         continue;
       }
 
-      if (formatChars.contains(char)) {
+      if (textFormatChars.contains(char)) {
         pos = _processFormatChar(
           char,
           text,
           pos,
-          formatChars,
           currentText,
           spans,
           baseStyle,
@@ -151,7 +147,6 @@ class TypographController extends TextEditingController {
     String char,
     String text,
     int pos,
-    Set<String> formatChars,
     StringBuffer currentText,
     List<TextSpan> spans,
     TextStyle baseStyle,
@@ -162,7 +157,7 @@ class TypographController extends TextEditingController {
     // Handle escape character
     if (char == '\\' &&
         pos + 1 < text.length &&
-        formatChars.contains(text[pos + 1])) {
+        textFormatChars.contains(text[pos + 1])) {
       // Add any text accumulated so far
       _addCurrentTextSpan(
           currentText, spans, baseStyle, styleStack, markerPositions);
@@ -188,7 +183,6 @@ class TypographController extends TextEditingController {
     String char,
     String text,
     int pos,
-    Set<String> formatChars,
     StringBuffer currentText,
     List<TextSpan> spans,
     TextStyle baseStyle,
@@ -201,29 +195,24 @@ class TypographController extends TextEditingController {
     // Check if the character is at the beginning of a line (for quote and bullet)
     bool isAtLineStart = pos == 0 || text[pos - 1] == '\n';
 
-    // Potential format marker
-    if (char == '_') {
+    if (textFormatMap.containsKey(char)) {
       markerPositions.add(pos);
-      _handleFormatMarker(text, pos, '_', TextFormatStyle.underline,
-          styleStack, currentText, spans, baseStyle, markerPositions);
-      newPos++;
-    } else if (char == '*') {
-      markerPositions.add(pos);
-      _handleFormatMarker(text, pos, '*', TextFormatStyle.bold, styleStack,
-          currentText, spans, baseStyle, markerPositions);
-      newPos++;
-    } else if (char == '#') {
-      markerPositions.add(pos);
-      _handleFormatMarker(text, pos, '#', TextFormatStyle.italic,
-          styleStack, currentText, spans, baseStyle, markerPositions);
-      newPos++;
-    } else if (char == '~') {
-      markerPositions.add(pos);
-      _handleFormatMarker(text, pos, '~', TextFormatStyle.strikethrough,
+      _handleFormatMarker(text, pos, char, textFormatMap[char]!,
           styleStack, currentText, spans, baseStyle, markerPositions);
       newPos++;
     } else if (char == '{') {
       newPos = _handleReferenceText(
+        text,
+        pos,
+        currentText,
+        spans,
+        baseStyle,
+        styleStack,
+        markerPositions,
+        context
+      );
+    } else if (char == '<') {
+      newPos = _handleLink(
         text,
         pos,
         currentText,
@@ -279,6 +268,57 @@ class TypographController extends TextEditingController {
     }
 
     return newPos;
+  }
+
+  int _handleLink(
+    String text,
+    int pos,
+    StringBuffer currentText,
+    List<TextSpan> spans,
+    TextStyle baseStyle,
+    List<TextFormatStyle> styleStack,
+    List<int> markerPositions,
+    BuildContext context,
+  ) {
+    if (!linksIncluded) {
+      currentText.write('<');
+      return pos + 1;
+    }
+
+    int endOfLine = text.indexOf('\n', pos);
+    if (endOfLine == -1) endOfLine = text.length;
+
+    final link = ParsedLink.tryParse(text, pos, endBoundary: endOfLine);
+    if (link != null) {
+      final linkColor = Theme.of(context).colorScheme.tertiary;
+      _addCurrentTextSpan(currentText, spans, baseStyle, styleStack, markerPositions);
+      markerPositions.add(pos);
+
+      spans.add(TextSpan(text: '<', style: _getDimmedStyle(baseStyle, context)));
+
+      if (link.hasPipe) {
+        spans.add(TextSpan(
+          text: link.url,
+          style: baseStyle.copyWith(
+            color: baseStyle.color?.withValues(alpha: 0.5) ?? Colors.grey.withValues(alpha: 0.5),
+            fontSize: baseStyle.fontSize != null ? baseStyle.fontSize! * 0.9 : 12.0,
+          ),
+        ));
+        spans.add(TextSpan(text: '|', style: _getDimmedStyle(baseStyle, context)));
+      }
+
+      spans.add(TextSpan(
+        text: link.displayText,
+        style: linkDisplayTextStyle(baseStyle, linkColor),
+      ));
+
+      markerPositions.add(link.closingAngleIndex);
+      spans.add(TextSpan(text: '>', style: _getDimmedStyle(baseStyle, context)));
+      return link.closingAngleIndex + 1;
+    } else {
+      currentText.write('<');
+      return pos + 1;
+    }
   }
 
   int _handleSmallText(
@@ -588,6 +628,53 @@ class TypographController extends TextEditingController {
     return pos + 1; // Just skip the marker
   }
 
+  /// Helper method to format selected text as a link <url|text>
+  void _formatAsLink() {
+    final selection = value.selection;
+    if (selection.isCollapsed) return;
+
+    final selectedText = value.text.substring(selection.start, selection.end);
+    final urlPlaceholder = L10n.current.t8('Typogram.link.urlPlaceholder');
+    final formattedText = '<$urlPlaceholder|$selectedText>';
+
+    final newText = value.text.replaceRange(selection.start, selection.end, formattedText);
+
+    // Position cursor at url placeholder to make it easy to replace
+    final urlStart = selection.start + 1; // After '<'
+    final urlEnd = urlStart + urlPlaceholder.length; // Select url placeholder
+
+    value = TextEditingValue(
+      text: newText,
+      selection: TextSelection(baseOffset: urlStart, extentOffset: urlEnd),
+    );
+  }
+
+  /// Helper method to insert a link template at cursor position
+  void _insertLink() {
+    final TextEditingValue currentValue = value;
+    final TextSelection selection = currentValue.selection;
+    final int offset = selection.baseOffset;
+
+    final urlPlaceholder = L10n.current.t8('Typogram.link.urlPlaceholder');
+    final textPlaceholder = L10n.current.t8('Typogram.link.textPlaceholder');
+    final linkTemplate = '<$urlPlaceholder|$textPlaceholder>';
+
+    final String newText = currentValue.text.replaceRange(
+      selection.start,
+      selection.end,
+      linkTemplate,
+    );
+
+    // Position cursor at url placeholder to make it easy to replace
+    final urlStart = offset + 1; // After '<'
+    final urlEnd = urlStart + urlPlaceholder.length; // Select url placeholder
+
+    value = TextEditingValue(
+      text: newText,
+      selection: TextSelection(baseOffset: urlStart, extentOffset: urlEnd),
+    );
+  }
+
   /// Helper method to format selected text with a specific style marker
   void formatSelection(String marker) {
     // Get the current selection
@@ -694,12 +781,33 @@ class TypographController extends TextEditingController {
         label: '❝',  // Opening double quote (more recognizable than |)
         onPressed: () => _insertAtCursor('|'),
       ),
+    ]);
+
+    // Link option - only when links are enabled
+    if (linksIncluded) {
+      menuItems.add(
+        ContextMenuButtonItem(
+          // Link - Using link icon character
+          label: '↗',  // Link emoji
+          onPressed: () {
+            if (hasSelection) {
+              value = textEditingValue;
+              _formatAsLink();
+            } else {
+              _insertLink();
+            }
+          },
+        ),
+      );
+    }
+
+    menuItems.add(
       ContextMenuButtonItem(
         // Escape symbol
         label: '#*-',
         onPressed: () => _showEscapeSymbolDialog(context),
       ),
-    ]);
+    );
 
     // Add standard copy/paste options after our custom options
     menuItems.addAll(editableTextState.contextMenuButtonItems);
@@ -751,9 +859,6 @@ class TypographController extends TextEditingController {
 
   /// Show a dialog to insert an escaped symbol
   void _showEscapeSymbolDialog(BuildContext context) {
-    // Special characters that can be escaped
-    const formatChars = {'_', '*', '#', '~', '[', ']', '\\', '>', '-', '•', '|', '{', '}'};
-
     showDialog(
       context: context,
       builder: (BuildContext dialogContext) {
@@ -762,7 +867,7 @@ class TypographController extends TextEditingController {
           content: Wrap(
             spacing: 8.0,
             runSpacing: 8.0,
-            children: formatChars.map((char) {
+            children: textFormatChars.map((char) {
               return InkWell(
                 onTap: () {
                   _insertAtCursor('\\$char');

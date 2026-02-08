@@ -61,11 +61,14 @@ class EmailConfirmationDialog extends StatelessWidget {
       actions: [
         TextButton(
           style: TextButton.styleFrom(
-              foregroundColor: theme.textTheme.bodySmall!.color),
+              foregroundColor: theme.textTheme.bodySmall!.color,
+              padding: const EdgeInsets.all(16.0)),
           onPressed: onBack,
           child: Text(l10n.t8('Button.back').toUpperCase()),
         ),
         TextButton(
+          style: TextButton.styleFrom(
+              padding: const EdgeInsets.all(16.0)),
           onPressed: onConfirm,
           child: Text(
               l10n.t8('Button.confirm').toUpperCase()),

@@ -34,7 +34,7 @@ class UnknownMetricWidget extends StatelessWidget {
                   Text(
                     L10n.of(context).t8('Collection.metricsUnknownSubtitle'),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSecondaryContainer.withOpacity(0.8),
+                          color: Theme.of(context).colorScheme.onSecondaryContainer.withValues(alpha: 0.8),
                         ),
                   ),
                 ],

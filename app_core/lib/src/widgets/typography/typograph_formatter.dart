@@ -266,7 +266,7 @@ class TypographFormatter extends TextInputFormatter {
               final afterChar = newValue.text.substring(insertedCharPos + 1);
 
               return TextEditingValue(
-                text: beforeChar + ' ' + afterChar,
+                text: '$beforeChar $afterChar',
                 selection: TextSelection.collapsed(offset: insertedCharPos + 2),
               );
             }

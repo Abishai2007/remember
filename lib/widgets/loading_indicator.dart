@@ -6,7 +6,7 @@ class LoadingIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext ctx) {
     return Container(
-        color: Theme.of(ctx).colorScheme.surface.withOpacity(0.5),
+        color: Theme.of(ctx).colorScheme.surface.withValues(alpha: 0.5),
         child: const Center(
           child: CircularProgressIndicator(),
         ));

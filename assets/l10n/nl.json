@@ -332,6 +332,8 @@
   "Tip.verse.select": "Tik op een badge om een vers te selecteren",
   "Tip.verses.recover": "Voor hulp bij het herstellen van verzen of registreren, schrijven naar support@remem.me",
   "Typogram.escapeSymbol.title": "Voeg escaped symbool in",
+  "Typogram.link.urlPlaceholder": "url",
+  "Typogram.link.textPlaceholder": "tekst",
   "User.accessExpired.summary": "Uw sessie is verlopen.",
   "User.accessIssue.summary": "Er is een probleem met uw toegang.",
   "User.deleted": "Gebruiker verwijderd",
@@ -420,5 +422,13 @@
   "Voice.quality.low": "Laag",
   "Voice.quality.normal": "Normaal",
   "Voice.quality.premium": "Premium",
-  "Voice.quality.veryLow": "Zeer laag"
+  "Voice.quality.veryLow": "Zeer laag",
+  "Button.close": "Sluiten",
+  "Note.add": "Notitie toevoegen",
+  "Note.delete": "Notitie verwijderen",
+  "Note.empty": "Nog geen notitie",
+  "Note.hint": "Gedachten, overpeinzingen, links...",
+  "Note.linkCannotOpen": "Kan link niet openen: #1",
+  "Note.title": "Notitie",
+  "Verse.note": "Notitie"
 }

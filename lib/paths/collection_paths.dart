@@ -64,8 +64,8 @@ class CollectionMetricsPath extends CollectionDetailPath {
     super.parent,
   });
 
-  CollectionMetricsPath.fromUri(Uri uri, {super.parent})
-      : super.fromUri(uri);
+  CollectionMetricsPath.fromUri(super.uri, {super.parent})
+      : super.fromUri();
 
   static bool matches(Uri uri) {
     return CollectionDetailPath.matches(uri) &&

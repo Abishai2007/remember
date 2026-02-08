@@ -332,6 +332,8 @@
   "Tip.verse.select": "Tryck på ett märke för att välja en vers",
   "Tip.verses.recover": "För hjälp med att återställa verser eller registrera, skriv till support@remem.me",
   "Typogram.escapeSymbol.title": "Infoga undflytt symbol",
+  "Typogram.link.urlPlaceholder": "url",
+  "Typogram.link.textPlaceholder": "text",
   "User.deleted": "Användaren är borttagen",
   "User.accessExpired.summary": "Er session har gått ut.",
   "User.accessIssue.summary": "Det finns ett problem med er åtkomst.",
@@ -420,5 +422,13 @@
   "Voice.quality.low": "Låg",
   "Voice.quality.normal": "Normal",
   "Voice.quality.premium": "Premium",
-  "Voice.quality.veryLow": "Mycket låg"
+  "Voice.quality.veryLow": "Mycket låg",
+  "Button.close": "Stäng",
+  "Note.add": "Lägg till anteckning",
+  "Note.delete": "Ta bort anteckning",
+  "Note.empty": "Ingen anteckning ännu",
+  "Note.hint": "Tankar, reflektioner, länkar...",
+  "Note.linkCannotOpen": "Kan inte öppna länken: #1",
+  "Note.title": "Anteckning",
+  "Verse.note": "Anteckning"
 }

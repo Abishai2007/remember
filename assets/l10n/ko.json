@@ -332,6 +332,8 @@
   "Tip.verse.select": "구절을 선택하려면 배지를 누르세요",
   "Tip.verses.recover": "구절 복구 또는 등록에 대한 도움이 필요하면 support@remem.me로 문의하기",
   "Typogram.escapeSymbol.title": "이스케이프된 기호 삽입",
+  "Typogram.link.urlPlaceholder": "url",
+  "Typogram.link.textPlaceholder": "텍스트",
   "User.deleted": "사용자 삭제됨",
   "User.accessExpired.summary": "세션이 만료되었습니다.",
   "User.accessIssue.summary": "접근에 문제가 있습니다.",
@@ -420,5 +422,13 @@
   "Voice.quality.low": "낮음",
   "Voice.quality.normal": "보통",
   "Voice.quality.premium": "프리미엄",
-  "Voice.quality.veryLow": "매우 낮음"
+  "Voice.quality.veryLow": "매우 낮음",
+  "Button.close": "닫기",
+  "Note.add": "메모 추가",
+  "Note.delete": "메모 삭제",
+  "Note.empty": "아직 메모가 없습니다",
+  "Note.hint": "생각, 묵상, 링크...",
+  "Note.linkCannotOpen": "링크를 열 수 없습니다: #1",
+  "Note.title": "메모",
+  "Verse.note": "메모"
 }

@@ -332,6 +332,8 @@
   "Tip.verse.select": "聖句を選択するにはアイコン(左)をタップ",
   "Tip.verses.recover": "聖句データの復元や登録時のサポートが必要な場合は、support@remem.meまでご連絡ください",
   "Typogram.escapeSymbol.title": "エスケープされた記号を挿入",
+  "Typogram.link.urlPlaceholder": "url",
+  "Typogram.link.textPlaceholder": "テキスト",
   "User.deleted": "ユーザーが削除されました",
   "User.accessExpired.summary": "セッションの有効期限が切れました。",
   "User.accessIssue.summary": "アクセスに問題があります。",
@@ -420,5 +422,13 @@
   "Voice.quality.low": "低",
   "Voice.quality.normal": "通常",
   "Voice.quality.premium": "プレミアム",
-  "Voice.quality.veryLow": "非常に低い"
+  "Voice.quality.veryLow": "非常に低い",
+  "Button.close": "閉じる",
+  "Note.add": "メモを追加",
+  "Note.delete": "メモを削除",
+  "Note.empty": "まだメモがありません",
+  "Note.hint": "考え、振り返り、リンク...",
+  "Note.linkCannotOpen": "リンクを開けません: #1",
+  "Note.title": "メモ",
+  "Verse.note": "メモ"
 }

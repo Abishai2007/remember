@@ -332,6 +332,8 @@
   "Tip.verse.select": "Докоснете значка, за да изберете стих",
   "Tip.verses.recover": "За помощ при възстановяване на стихове или регистрация, пишете на support@remem.me",
   "Typogram.escapeSymbol.title": "Вмъкване на екраниран символ",
+  "Typogram.link.urlPlaceholder": "url",
+  "Typogram.link.textPlaceholder": "текст",
   "User.deleted": "Изтрит потребител",
   "User.accessExpired.summary": "Вашата сесия е изтекла.",
   "User.accessIssue.summary": "Има проблем с Вашия достъп.",
@@ -420,5 +422,13 @@
   "Voice.quality.low": "Нисък",
   "Voice.quality.normal": "Нормален",
   "Voice.quality.premium": "Премиум",
-  "Voice.quality.veryLow": "Много нисък"
+  "Voice.quality.veryLow": "Много нисък",
+  "Button.close": "Затвори",
+  "Note.add": "Добави бележка",
+  "Note.delete": "Изтриване на бележката",
+  "Note.empty": "Все още няма бележка",
+  "Note.hint": "Мисли, размишления, връзки...",
+  "Note.linkCannotOpen": "Не може да се отвори връзката: #1",
+  "Note.title": "Бележка",
+  "Verse.note": "Бележка"
 }
