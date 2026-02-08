@@ -425,7 +425,7 @@
   "Voice.quality.veryLow": "Много нисък",
   "Button.close": "Затвори",
   "Note.add": "Добави бележка",
-  "Note.deleteConfirm": "Изтриване на бележката",
+  "Note.delete": "Изтриване на бележката",
   "Note.empty": "Все още няма бележка",
   "Note.hint": "Мисли, размишления, връзки...",
   "Note.linkCannotOpen": "Не може да се отвори връзката: #1",

@@ -425,7 +425,7 @@
   "Voice.quality.veryLow": "Дуже низький",
   "Button.close": "Закрити",
   "Note.add": "Додати нотатку",
-  "Note.deleteConfirm": "Видалити нотатку",
+  "Note.delete": "Видалити нотатку",
   "Note.empty": "Поки що немає нотаток",
   "Note.hint": "Думки, роздуми, посилання...",
   "Note.linkCannotOpen": "Неможливо відкрити посилання: #1",

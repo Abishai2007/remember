@@ -425,7 +425,7 @@
   "Voice.quality.veryLow": "Muy bajo",
   "Button.close": "Cerrar",
   "Note.add": "Añadir nota",
-  "Note.deleteConfirm": "Eliminar nota",
+  "Note.delete": "Eliminar nota",
   "Note.empty": "Aún no hay notas",
   "Note.hint": "Pensamientos, reflexiones, enlaces...",
   "Note.linkCannotOpen": "No se puede abrir el enlace: #1",

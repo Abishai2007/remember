@@ -84,7 +84,7 @@ class _NoteBottomSheetState extends State<NoteBottomSheet> {
 
   void _delete() async {
     final confirmed = await ConfirmDialog(
-      titleL10nKey: 'Note.deleteConfirm',
+      titleL10nKey: 'Note.delete',
       confirmL10nKey: 'Button.delete',
       confirmColor: Theme.of(context).colorScheme.error,
     ).show(context);

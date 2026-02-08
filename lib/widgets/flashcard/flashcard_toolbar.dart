@@ -10,6 +10,24 @@ import 'package:remem_me/services/verse_service.dart';
 import '../../dialogs/dialogs.dart';
 import '../widgets.dart';
 
+Future<void> openNoteBottomSheet(BuildContext context, Verse verse) async {
+  final flashcardBloc = BlocProvider.of<FlashcardBloc>(context);
+  final updatedVerse = await showModalBottomSheet<Verse>(
+    context: context,
+    isScrollControlled: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+    ),
+    builder: (ctx) => NoteBottomSheet(
+      verse: verse,
+      onSaved: (v) => flashcardBloc.add(FlashcardVerseUpdated(v)),
+    ),
+  );
+  if (updatedVerse != null) {
+    I<UndoBloc>().add(UndoAdded([Undo(EntityAction.update, [verse])]));
+  }
+}
+
 class ReviewToolbar extends StatelessWidget {
   final GlobalKey<FlashcardAnimatorState> animatorKey;
   final FlashcardRun run;
@@ -298,7 +316,6 @@ class _ToolbarRow extends StatelessWidget {
                       padding: const EdgeInsets.all(8.0),
                       child: Icon(
                         Icons.sticky_note_2_outlined,
-                        //color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.7),
                         size: 20,
                       ),
                     ),
@@ -314,22 +331,6 @@ class _ToolbarRow extends StatelessWidget {
     );
   }
 
-  Future<void> _openNote(BuildContext context) async {
-    final flashcardBloc = BlocProvider.of<FlashcardBloc>(context);
-    final verse = run.verse;
-    final updatedVerse = await showModalBottomSheet<Verse>(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      builder: (ctx) => NoteBottomSheet(
-        verse: verse,
-        onSaved: (v) => flashcardBloc.add(FlashcardVerseUpdated(v)),
-      ),
-    );
-    if (updatedVerse != null) {
-      I<UndoBloc>().add(UndoAdded([Undo(EntityAction.update, [verse])]));
-    }
-  }
+  Future<void> _openNote(BuildContext context) =>
+      openNoteBottomSheet(context, run.verse);
 }

@@ -425,7 +425,7 @@
   "Voice.quality.veryLow": "Meget lav",
   "Button.close": "Lukk",
   "Note.add": "Legg til notat",
-  "Note.deleteConfirm": "Slett notat",
+  "Note.delete": "Slett notat",
   "Note.empty": "Ingen notater ennå",
   "Note.hint": "Tanker, refleksjoner, lenker...",
   "Note.linkCannotOpen": "Kan ikke åpne lenken: #1",

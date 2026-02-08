@@ -425,7 +425,7 @@
   "Voice.quality.veryLow": "Zeer laag",
   "Button.close": "Sluiten",
   "Note.add": "Notitie toevoegen",
-  "Note.deleteConfirm": "Notitie verwijderen",
+  "Note.delete": "Notitie verwijderen",
   "Note.empty": "Nog geen notitie",
   "Note.hint": "Gedachten, overpeinzingen, links...",
   "Note.linkCannotOpen": "Kan link niet openen: #1",

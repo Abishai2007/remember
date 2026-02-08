@@ -425,7 +425,7 @@
   "Voice.quality.veryLow": "非常低",
   "Button.close": "关闭",
   "Note.add": "添加笔记",
-  "Note.deleteConfirm": "删除笔记",
+  "Note.delete": "删除笔记",
   "Note.empty": "还没有笔记",
   "Note.hint": "想法、思考、链接...",
   "Note.linkCannotOpen": "无法打开链接: #1",

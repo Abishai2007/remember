@@ -425,7 +425,7 @@
   "Voice.quality.veryLow": "非常に低い",
   "Button.close": "閉じる",
   "Note.add": "メモを追加",
-  "Note.deleteConfirm": "メモを削除",
+  "Note.delete": "メモを削除",
   "Note.empty": "まだメモがありません",
   "Note.hint": "考え、振り返り、リンク...",
   "Note.linkCannotOpen": "リンクを開けません: #1",
