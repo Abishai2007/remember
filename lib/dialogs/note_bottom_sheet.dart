@@ -11,10 +11,12 @@ import 'package:url_launcher/url_launcher.dart';
 /// and switches to edit mode for modifications.
 class NoteBottomSheet extends StatefulWidget {
   final Verse verse;
+  final void Function(Verse)? onSaved;
 
   const NoteBottomSheet({
     super.key,
     required this.verse,
+    this.onSaved,
   });
 
   @override
@@ -54,6 +56,7 @@ class _NoteBottomSheetState extends State<NoteBottomSheet> {
     );
 
     I<VersesBloc>().add(EntitiesUpdated([_updatedVerse!], persist: true));
+    widget.onSaved?.call(_updatedVerse!);
 
     setState(() {
       _isEditing = false;
@@ -236,7 +239,7 @@ class _NoteBottomSheetState extends State<NoteBottomSheet> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
-              Icons.note_outlined,
+              Icons.sticky_note_2_outlined,
               size: 48,
               color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
             ),

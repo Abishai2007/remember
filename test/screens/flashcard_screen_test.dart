@@ -385,7 +385,7 @@ void main() {
       await tester.pumpAndSettle(); // Complete all animations
 
       // Verify the note icon exists in the popup menu
-      expect(find.byIcon(Icons.note_outlined), findsOneWidget);
+      expect(find.byIcon(Icons.sticky_note_2_outlined), findsOneWidget);
     });
 
     testWidgets('opens NoteBottomSheet when note tapped', (tester) async {

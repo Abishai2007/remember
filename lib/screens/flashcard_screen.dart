@@ -36,7 +36,7 @@ extension FlashcardMenuInfo on FlashcardMenuAction {
       case FlashcardMenuAction.tags:
         return Icons.label_rounded;
       case FlashcardMenuAction.note:
-        return Icons.note_outlined;
+        return Icons.sticky_note_2_outlined;
       case FlashcardMenuAction.bible:
         return Icons.menu_book_rounded;
       case FlashcardMenuAction.help:
@@ -336,10 +336,12 @@ class FlashcardScreen extends StatelessWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
-      builder: (context) => NoteBottomSheet(verse: verse),
+      builder: (context) => NoteBottomSheet(
+        verse: verse,
+        onSaved: (v) => flashcardBloc.add(FlashcardVerseUpdated(v)),
+      ),
     );
     if (updatedVerse != null) {
-      flashcardBloc.add(FlashcardVerseUpdated(updatedVerse));
       I<UndoBloc>().add(UndoAdded([Undo(EntityAction.update, [verse])]));
     }
   }

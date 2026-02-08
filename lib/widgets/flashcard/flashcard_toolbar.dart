@@ -297,8 +297,9 @@ class _ToolbarRow extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.all(8.0),
                       child: Icon(
-                        Icons.note,
-                        color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.7),
+                        Icons.sticky_note_2_outlined,
+                        //color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.7),
+                        size: 20,
                       ),
                     ),
                   ),
@@ -322,10 +323,12 @@ class _ToolbarRow extends StatelessWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
-      builder: (ctx) => NoteBottomSheet(verse: verse),
+      builder: (ctx) => NoteBottomSheet(
+        verse: verse,
+        onSaved: (v) => flashcardBloc.add(FlashcardVerseUpdated(v)),
+      ),
     );
     if (updatedVerse != null) {
-      flashcardBloc.add(FlashcardVerseUpdated(updatedVerse));
       I<UndoBloc>().add(UndoAdded([Undo(EntityAction.update, [verse])]));
     }
   }
