@@ -45,6 +45,7 @@ class _NewScoresState extends State<NewScores> {
   final ScrollController _scrollController = ScrollController();
   Future<StreakResult?>? _streakFuture;
   List<ScoreEntity>? _lastStreakItems;
+  LocalDate? _lastStreakToday;
 
   @override
   void initState() {
@@ -66,8 +67,9 @@ class _NewScoresState extends State<NewScores> {
 
   Future<StreakResult?> _getStreakFuture(
       List<ScoreEntity> items, LocalDate today) {
-    if (!identical(items, _lastStreakItems)) {
+    if (!identical(items, _lastStreakItems) || today != _lastStreakToday) {
       _lastStreakItems = items;
+      _lastStreakToday = today;
       _streakFuture =
           compute(ScoreUtil.getStreak, (scores: items, today: today));
     }
@@ -644,7 +646,9 @@ class _NewScoresState extends State<NewScores> {
           textToDisplay = L10n.of(ctx).t8('Talent.warning');
         } else {
           final streakStateText = isStale
-              ? L10n.of(ctx).t8('Streak.state.stale')
+              ? L10n.of(ctx).t8(streak.talents == 1
+                  ? 'Talent.one'
+                  : 'Talent.count', ['${streak.talents}'])
               : L10n.of(ctx).t8('Streak.state.active');
           final streakDaysText = streak.value == 1
               ? L10n.of(ctx).t8('Streak.day', ['${streak.value}'])

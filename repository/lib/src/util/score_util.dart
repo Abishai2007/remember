@@ -10,7 +10,7 @@ import 'package:repository/repository.dart';
 typedef StreakResult = ({LocalDate date, int value, int talents});
 
 typedef _DateContext = ({
-  Set<String> activeDates,
+  Set<LocalDate> activeDates,
   LocalDate? daysAnchor,
   int mergedTotalDays,
   LocalDate lastDate,
@@ -198,7 +198,7 @@ abstract class ScoreUtil {
       List<ScoreEntity> scores, LocalDate today) {
     if (scores.isEmpty) return null;
 
-    final activeDates = <String>{};
+    final activeDates = <LocalDate>{};
     LocalDate? daysAnchor;
     int mergedTotalDays = 0;
 
@@ -207,7 +207,7 @@ abstract class ScoreUtil {
         daysAnchor = score.date;
         mergedTotalDays = score.change;
       } else {
-        activeDates.add(score.date.formatIso());
+        activeDates.add(score.date);
       }
     }
 
@@ -247,7 +247,7 @@ abstract class ScoreUtil {
   static _ScanResult _scanSegments({
     required LocalDate lastDate,
     required LocalDate effectiveLimit,
-    required Set<String> activeDates,
+    required Set<LocalDate> activeDates,
     required LocalDate? daysAnchor,
     required int mergedTotalDays,
   }) {
@@ -260,9 +260,7 @@ abstract class ScoreUtil {
     int consecutiveRest = 0;
 
     for (LocalDate d = lastDate; ; d = d - 1) {
-      final iso = d.formatIso();
-
-      if (activeDates.contains(iso)) {
+      if (activeDates.contains(d)) {
         if (inGap) {
           gaps.add(gapCount);
           gapCount = 0;
