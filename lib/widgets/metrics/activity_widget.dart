@@ -48,7 +48,7 @@ class ActivityWidget extends StatelessWidget {
                     child: _buildStatItem(
                       context,
                       label: L10n.of(context).t8('Collection.metricsActivityAvgWords'),
-                      value: '${numberFormat.format(metric.avgDailyWords)}',
+                      value: numberFormat.format(metric.avgDailyWords),
                       subtitle: avgPassageWords != null && avgPassageWords! > 0
                           ? L10n.of(context).t8('Collection.metricsPassages', [
                               '~ ${(metric.avgDailyWords / avgPassageWords!).toStringAsFixed(1)}'

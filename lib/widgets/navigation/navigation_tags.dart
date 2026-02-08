@@ -4,7 +4,6 @@ import 'package:app_core/app_core.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/widgets/file/file_menu.dart';
-import 'package:remem_me/widgets/loading_indicator.dart';
 import 'package:repository/repository.dart';
 
 import '../../util/util.dart';

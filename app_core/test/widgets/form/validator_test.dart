@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:app_core/app_core.dart';
-import 'package:app_core/src/widgets/form/validator.dart';
 
 class MockL10n implements L10n {
   @override

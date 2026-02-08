@@ -1123,7 +1123,7 @@ void main() {
 
         // Should complete successfully despite proactive refresh failure
         final response = await authService.call(mockRequest);
-        expect(response?.statusCode, 200);
+        expect(response.statusCode, 200);
       });
 
       test('ClientException during proactive refresh is swallowed', () async {
@@ -1149,7 +1149,7 @@ void main() {
 
         // Should complete successfully despite proactive refresh failure
         final response = await authService.call(mockRequest);
-        expect(response?.statusCode, 200);
+        expect(response.statusCode, 200);
       });
 
       test('non-200 during proactive refresh does not fail the call', () async {

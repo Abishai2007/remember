@@ -151,7 +151,7 @@ class TotalScores extends StatelessWidget {
     final percentage = maxValue > 0 ? item.value / maxValue : 0.0;
     final textColor = Theme.of(context).colorScheme.onSurface;
     // Define a default value formatter function
-    final formatValue = (double value) => value.toInt().toString();
+    String formatValue(double value) => value.toInt().toString();
 
     // Extract level number for styling
     final levelNumber = _extractLevelNumber(item.label);

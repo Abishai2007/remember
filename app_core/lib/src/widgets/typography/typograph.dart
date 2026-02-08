@@ -1,7 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 
-import 'typograph_controller.dart';
 import 'typograph_formatter.dart';
 
 /// Input field that lets users preview and format text.

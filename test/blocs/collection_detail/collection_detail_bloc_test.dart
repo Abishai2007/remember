@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/blocs/blocs.dart';
-import 'package:remem_me/blocs/collection_detail/collection_detail.dart';
 import 'package:remem_me/models/collections/collections.dart';
 import 'package:remem_me/models/metrics/metrics.dart';
 import 'package:remem_me/paths/paths.dart';

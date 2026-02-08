@@ -41,7 +41,7 @@ class DifficultVersesWidget extends StatelessWidget {
               final index = entry.key;
               final verse = entry.value;
               return _buildVerseItem(context, index + 1, verse);
-            }).toList(),
+            }),
           ],
         ),
       ),

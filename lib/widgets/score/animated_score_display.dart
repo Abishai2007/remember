@@ -24,7 +24,7 @@ class AnimatedScoreDisplay extends StatelessWidget {
   final bool isTopScore;
 
   const AnimatedScoreDisplay({
-    Key? key,
+    super.key,
     required this.score,
     this.icon,
     required this.color,
@@ -32,7 +32,7 @@ class AnimatedScoreDisplay extends StatelessWidget {
     this.duration = const Duration(milliseconds: 800),
     this.spacing = 8.0,
     this.isTopScore = false,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
