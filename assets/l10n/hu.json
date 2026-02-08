@@ -425,6 +425,7 @@
   "Voice.quality.veryLow": "Nagyon alacsony",
   "Button.close": "Bezárás",
   "Note.add": "Jegyzet hozzáadása",
+  "Note.deleteConfirm": "Jegyzet törlése",
   "Note.empty": "Még nincs jegyzet",
   "Note.hint": "Gondolatok, elmélkedések, hivatkozások...",
   "Note.linkCannotOpen": "Nem lehet megnyitni a hivatkozást: #1",

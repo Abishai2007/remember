@@ -425,6 +425,7 @@
   "Voice.quality.veryLow": "Bardzo niski",
   "Button.close": "Zamknij",
   "Note.add": "Dodaj notatkę",
+  "Note.deleteConfirm": "Usuń notatkę",
   "Note.empty": "Brak notatki",
   "Note.hint": "Myśli, refleksje, linki...",
   "Note.linkCannotOpen": "Nie można otworzyć linku: #1",

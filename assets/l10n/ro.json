@@ -425,6 +425,7 @@
   "Voice.quality.veryLow": "Foarte scăzut",
   "Button.close": "Închide",
   "Note.add": "Adaugă notă",
+  "Note.deleteConfirm": "Ștergere notă",
   "Note.empty": "Încă nu există nicio notă",
   "Note.hint": "Gânduri, reflecții, linkuri...",
   "Note.linkCannotOpen": "Nu se poate deschide linkul: #1",

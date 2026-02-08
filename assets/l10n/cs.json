@@ -425,6 +425,7 @@
   "Voice.quality.veryLow": "Velmi nízký",
   "Button.close": "Zavřít",
   "Note.add": "Přidat poznámku",
+  "Note.deleteConfirm": "Smazat poznámku",
   "Note.empty": "Zatím žádná poznámka",
   "Note.hint": "Myšlenky, úvahy, odkazy...",
   "Note.linkCannotOpen": "Nelze otevřít odkaz: #1",

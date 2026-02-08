@@ -425,6 +425,7 @@
   "Voice.quality.veryLow": "매우 낮음",
   "Button.close": "닫기",
   "Note.add": "메모 추가",
+  "Note.deleteConfirm": "메모 삭제",
   "Note.empty": "아직 메모가 없습니다",
   "Note.hint": "생각, 묵상, 링크...",
   "Note.linkCannotOpen": "링크를 열 수 없습니다: #1",

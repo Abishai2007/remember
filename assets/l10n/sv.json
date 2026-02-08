@@ -425,6 +425,7 @@
   "Voice.quality.veryLow": "Mycket låg",
   "Button.close": "Stäng",
   "Note.add": "Lägg till anteckning",
+  "Note.deleteConfirm": "Ta bort anteckning",
   "Note.empty": "Ingen anteckning ännu",
   "Note.hint": "Tankar, reflektioner, länkar...",
   "Note.linkCannotOpen": "Kan inte öppna länken: #1",

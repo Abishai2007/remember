@@ -781,11 +781,6 @@ class TypographController extends TextEditingController {
         label: '❝',  // Opening double quote (more recognizable than |)
         onPressed: () => _insertAtCursor('|'),
       ),
-      ContextMenuButtonItem(
-        // Escape symbol
-        label: '#*-',
-        onPressed: () => _showEscapeSymbolDialog(context),
-      ),
     ]);
 
     // Link option - only when links are enabled
@@ -805,6 +800,14 @@ class TypographController extends TextEditingController {
         ),
       );
     }
+
+    menuItems.add(
+      ContextMenuButtonItem(
+        // Escape symbol
+        label: '#*-',
+        onPressed: () => _showEscapeSymbolDialog(context),
+      ),
+    );
 
     // Add standard copy/paste options after our custom options
     menuItems.addAll(editableTextState.contextMenuButtonItems);

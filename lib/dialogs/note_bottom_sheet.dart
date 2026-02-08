@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/blocs/blocs.dart';
+import 'package:remem_me/dialogs/confirm_dialog.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/theme.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -76,6 +77,23 @@ class _NoteBottomSheetState extends State<NoteBottomSheet> {
   void _cancelEdit() {
     // Reset controller to original note
     _controller.text = (_updatedVerse ?? widget.verse).note ?? '';
+    setState(() {
+      _isEditing = false;
+    });
+  }
+
+  void _delete() async {
+    final confirmed = await ConfirmDialog(
+      titleL10nKey: 'Note.deleteConfirm',
+      confirmL10nKey: 'Button.delete',
+      confirmColor: Theme.of(context).colorScheme.error,
+    ).show(context);
+    if (confirmed != true || !mounted) return;
+
+    _updatedVerse = widget.verse.copyWith(note: null, nullValues: ['note']);
+    I<VersesBloc>().add(EntitiesUpdated([_updatedVerse!], persist: true));
+    widget.onSaved?.call(_updatedVerse!);
+    _controller.clear();
     setState(() {
       _isEditing = false;
     });
@@ -198,8 +216,12 @@ class _NoteBottomSheetState extends State<NoteBottomSheet> {
                               onPressed: _switchToEdit,
                               tooltip: t8('Button.edit'),
                             ),
-                            // Spacing to prevent accidental taps
-                            const SizedBox(width: 24),
+                            // Delete button in view mode
+                            IconButton(
+                              icon: const Icon(Icons.delete_rounded),
+                              onPressed: _delete,
+                              tooltip: t8('Button.delete'),
+                            ),
                             // Close button (dismissal action - separated)
                             IconButton(
                               icon: const Icon(Icons.close_rounded),
