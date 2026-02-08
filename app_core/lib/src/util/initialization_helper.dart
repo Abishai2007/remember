@@ -27,10 +27,10 @@ class InitializationHelper {
 
   /// Creates an initialization guard to prevent concurrent initialization
   static Future<void> Function(Future<void> Function() operation) createInitGuard() {
-    Future<void>? _initFuture;
+    Future<void>? initFuture;
     return (Future<void> Function() operation) async {
-      _initFuture ??= operation();
-      return _initFuture!;
+      initFuture ??= operation();
+      return initFuture!;
     };
   }
 }

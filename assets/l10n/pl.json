@@ -332,6 +332,8 @@
   "Tip.verse.select": "Stuknij odznakę, aby wybrać werset",
   "Tip.verses.recover": "Aby uzyskać pomoc w odzyskiwaniu wersetów lub rejestracji, napisać na support@remem.me",
   "Typogram.escapeSymbol.title": "Wstaw symbol z ukośnikiem",
+  "Typogram.link.urlPlaceholder": "url",
+  "Typogram.link.textPlaceholder": "tekst",
   "User.deleted": "Użytkownik usunięty",
   "User.accessExpired.summary": "Pana/Pani sesja wygasła.",
   "User.accessIssue.summary": "Wystąpił problem z Pana/Pani dostępem.",
@@ -420,5 +422,13 @@
   "Voice.quality.low": "Niski",
   "Voice.quality.normal": "Normalny",
   "Voice.quality.premium": "Premium",
-  "Voice.quality.veryLow": "Bardzo niski"
+  "Voice.quality.veryLow": "Bardzo niski",
+  "Button.close": "Zamknij",
+  "Note.add": "Dodaj notatkę",
+  "Note.delete": "Usuń notatkę",
+  "Note.empty": "Brak notatki",
+  "Note.hint": "Myśli, refleksje, linki...",
+  "Note.linkCannotOpen": "Nie można otworzyć linku: #1",
+  "Note.title": "Notatka",
+  "Verse.note": "Notatka"
 }

@@ -332,6 +332,8 @@
   "Tip.verse.select": "Торкніться значка, щоб вибрати вірш",
   "Tip.verses.recover": "Для допомоги з відновленням віршів або реєстрацією написати на support@remem.me",
   "Typogram.escapeSymbol.title": "Вставити екранований символ",
+  "Typogram.link.urlPlaceholder": "url",
+  "Typogram.link.textPlaceholder": "текст",
   "User.deleted": "Користувач видалено",
   "User.accessExpired.summary": "Ваша сесія закінчилася.",
   "User.accessIssue.summary": "Виникла проблема з Вашим доступом.",
@@ -420,5 +422,13 @@
   "Voice.quality.low": "Низький",
   "Voice.quality.normal": "Звичайний",
   "Voice.quality.premium": "Преміум",
-  "Voice.quality.veryLow": "Дуже низький"
+  "Voice.quality.veryLow": "Дуже низький",
+  "Button.close": "Закрити",
+  "Note.add": "Додати нотатку",
+  "Note.delete": "Видалити нотатку",
+  "Note.empty": "Поки що немає нотаток",
+  "Note.hint": "Думки, роздуми, посилання...",
+  "Note.linkCannotOpen": "Неможливо відкрити посилання: #1",
+  "Note.title": "Нотатка",
+  "Verse.note": "Нотатка"
 }

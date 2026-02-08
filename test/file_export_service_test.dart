@@ -26,6 +26,7 @@ void main() {
         source: 'S',
         topic: 'T',
         image: 'I',
+        note: 'N',
         commit: LocalDate.epoch(0),
         review: LocalDate.epoch(1),
         level: 1,
@@ -41,7 +42,8 @@ void main() {
         '1970-01-02',
         '1',
         'L1; L2',
-        'I'
+        'I',
+        'N'
       ]);
     });
 
@@ -56,6 +58,7 @@ void main() {
         '',
         '',
         '-1',
+        '',
         '',
         ''
       ]);

@@ -11,8 +11,6 @@ import 'package:remem_me/models/bibles/bibles.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:repository/repository.dart';
 
-import '../util/verse_util.dart';
-import 'verse_service.dart';
 
 const BIBLE_PROXY_PATH =
     'proxy/?version=%(tag)s&book=%(book)s&chap=%(chap)d&verses=%(start)d-%(end)d';

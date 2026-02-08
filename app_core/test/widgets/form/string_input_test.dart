@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:app_core/app_core.dart';
-import 'package:app_core/src/widgets/form/string_input.dart';
-import 'package:app_core/src/widgets/form/text_focus.dart';
 
 // Utility extension for robust widget finding
 extension PumpUntilFound on WidgetTester {

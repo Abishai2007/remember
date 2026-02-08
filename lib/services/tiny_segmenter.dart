@@ -12,7 +12,6 @@
  * Dart version written by Clement Skau
  */
 import 'dart:core';
-import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../util/anr_performance_monitor.dart';
 

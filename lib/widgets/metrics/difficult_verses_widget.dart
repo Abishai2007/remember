@@ -33,7 +33,7 @@ class DifficultVersesWidget extends StatelessWidget {
             Text(
               L10n.of(context).t8('Collection.metricsDifficultVersesSubtitle'),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).textTheme.bodySmall?.color?.withOpacity(0.7),
+                    color: Theme.of(context).textTheme.bodySmall?.color?.withValues(alpha: 0.7),
                   ),
             ),
             const SizedBox(height: 12),
@@ -41,7 +41,7 @@ class DifficultVersesWidget extends StatelessWidget {
               final index = entry.key;
               final verse = entry.value;
               return _buildVerseItem(context, index + 1, verse);
-            }).toList(),
+            }),
           ],
         ),
       ),
@@ -87,7 +87,7 @@ class DifficultVersesWidget extends StatelessWidget {
                 Text(
                   verse.passagePreview,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).textTheme.bodySmall?.color?.withOpacity(0.7),
+                        color: Theme.of(context).textTheme.bodySmall?.color?.withValues(alpha: 0.7),
                       ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,

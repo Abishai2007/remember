@@ -55,9 +55,9 @@ class SettingButton extends StatelessWidget {
 
   IconButton _iconButton(BuildContext ctx, double padding, {Color? color}) {
     return IconButton(
-      splashColor: Theme.of(ctx).colorScheme.primary.withOpacity(0.24),
-      highlightColor: Theme.of(ctx).colorScheme.primary.withOpacity(0.24),
-      hoverColor: Theme.of(ctx).colorScheme.primary.withOpacity(0.12),
+      splashColor: Theme.of(ctx).colorScheme.primary.withValues(alpha: 0.24),
+      highlightColor: Theme.of(ctx).colorScheme.primary.withValues(alpha: 0.24),
+      hoverColor: Theme.of(ctx).colorScheme.primary.withValues(alpha: 0.12),
       padding: EdgeInsets.all(padding),
       //constraints: const BoxConstraints(),
       icon: Icon(iconData, color: color),

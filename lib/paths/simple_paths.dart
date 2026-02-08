@@ -41,7 +41,7 @@ class ScoresPath extends SimplePath {
   static const String name = 'scores';
   final ScoreViewType? initialViewType;
 
-  ScoresPath({this.initialViewType}) : super();
+  const ScoresPath({this.initialViewType}) : super();
 
   ScoresPath.fromUri(Uri uri)
       : initialViewType = uri.queryParameters['view'] != null

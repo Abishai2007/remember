@@ -74,7 +74,7 @@ class MetricsBottomSheet extends StatelessWidget {
       parts.add(Text('•', style: textStyle));
       parts.add(Text(
         L10n.of(context).t8('Collection.metricsPassages',
-            ['${numberFormat.format(metrics!.stabilityV1!.total)}']),
+            [(numberFormat.format(metrics!.stabilityV1!.total))]),
         style: textStyle,
       ));
 
@@ -82,7 +82,7 @@ class MetricsBottomSheet extends StatelessWidget {
         parts.add(Text('•', style: textStyle));
         parts.add(Text(
           L10n.of(context).t8('Collection.metricsAvgWordsPerPassage',
-              ['${avgPassageWords.toStringAsFixed(1)}']),
+              [(avgPassageWords.toStringAsFixed(1))]),
           style: textStyle,
         ));
       }

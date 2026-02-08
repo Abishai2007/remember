@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
-import 'package:remem_me/models/undo.dart';
 import 'package:remem_me/services/score_service.dart';
 import 'package:repository/repository.dart';
 import 'package:rxdart/rxdart.dart';

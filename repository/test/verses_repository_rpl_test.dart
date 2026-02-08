@@ -31,10 +31,12 @@ void main() {
   });
 
   setUp(() {
-    if (I.isRegistered<EntitiesRepositoryHive<VerseEntity>>())
+    if (I.isRegistered<EntitiesRepositoryHive<VerseEntity>>()) {
       I.unregister<EntitiesRepositoryHive<VerseEntity>>();
-    if (I.isRegistered<EntitiesRepositoryHttp<VerseEntity>>())
+    }
+    if (I.isRegistered<EntitiesRepositoryHttp<VerseEntity>>()) {
       I.unregister<EntitiesRepositoryHttp<VerseEntity>>();
+    }
     mockHiveRepo = MockEntitiesRepositoryHive();
     mockHttpRepo = MockEntitiesRepositoryHttp();
     when(() => mockHiveRepo.updateList(any()))

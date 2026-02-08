@@ -332,6 +332,8 @@
   "Tip.verse.select": "Klepněte na odznak pro výběr verše",
   "Tip.verses.recover": "Pro pomoc s obnovením veršů nebo registrací napište na support@remem.me",
   "Typogram.escapeSymbol.title": "Vložit escapovaný symbol",
+  "Typogram.link.urlPlaceholder": "url",
+  "Typogram.link.textPlaceholder": "text",
   "User.deleted": "Uživatel smazán",
   "User.accessExpired.summary": "Vaše relace vypršela.",
   "User.accessIssue.summary": "S Vaším přístupem je problém.",
@@ -420,5 +422,13 @@
   "Voice.quality.low": "Nízký",
   "Voice.quality.normal": "Normální",
   "Voice.quality.premium": "Prémiový",
-  "Voice.quality.veryLow": "Velmi nízký"
+  "Voice.quality.veryLow": "Velmi nízký",
+  "Button.close": "Zavřít",
+  "Note.add": "Přidat poznámku",
+  "Note.delete": "Smazat poznámku",
+  "Note.empty": "Zatím žádná poznámka",
+  "Note.hint": "Myšlenky, úvahy, odkazy...",
+  "Note.linkCannotOpen": "Nelze otevřít odkaz: #1",
+  "Note.title": "Poznámka",
+  "Verse.note": "Poznámka"
 }

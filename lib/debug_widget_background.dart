@@ -3,7 +3,7 @@ import 'package:home_widget/home_widget.dart';
 
 /// Debug widget to check background task execution
 class DebugWidgetBackground extends StatefulWidget {
-  const DebugWidgetBackground({Key? key}) : super(key: key);
+  const DebugWidgetBackground({super.key});
 
   @override
   State<DebugWidgetBackground> createState() => _DebugWidgetBackgroundState();

@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:mocktail/mocktail.dart';
 import 'package:remem_me/models/collections/collections.dart';
-import 'package:remem_me/models/metrics/metrics.dart';
 import 'package:remem_me/services/collection_service.dart';
 import 'package:repository/repository.dart';
 

@@ -24,7 +24,7 @@ class TipRow extends StatelessWidget {
                   .textTheme
                   .bodyMedium!
                   .color!
-                  .withOpacity(0.64)),
+                  .withValues(alpha: 0.64)),
         )),
         Tooltip(
           message: L10n.of(context).t8('Tip.hide'),

@@ -1,7 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 
-import 'typograph_controller.dart';
 import 'typograph_formatter.dart';
 
 /// Input field that lets users preview and format text.
@@ -25,6 +24,7 @@ class Typograph extends StatefulWidget {
   final void Function(String)? onFieldSubmitted;
   final String? fontFamily;
   final List<String>? fontFamilyFallback;
+  final bool linksIncluded;
 
   const Typograph({
     super.key,
@@ -45,6 +45,7 @@ class Typograph extends StatefulWidget {
     this.onFieldSubmitted,
     this.fontFamily,
     this.fontFamilyFallback,
+    this.linksIncluded = false,
   });
 
   @override
@@ -63,6 +64,7 @@ class _TypographState extends State<Typograph> {
           text: widget.initialValue ?? '',
           fontFamily: widget.fontFamily,
           fontFamilyFallback: widget.fontFamilyFallback,
+          linksIncluded: widget.linksIncluded,
         );
     _formatter = TypographFormatter(_controller);
   }

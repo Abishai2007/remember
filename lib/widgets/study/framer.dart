@@ -120,7 +120,7 @@ class Framer {
                   decoration: BoxDecoration(
               border: Border(
                   bottom: BorderSide(
-                      color: color.withOpacity(opacity),
+                      color: color.withValues(alpha: opacity),
                       width: zoom * 6.5 + 1))),
                 );
           }

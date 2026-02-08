@@ -332,6 +332,8 @@
   "Tip.verse.select": "Érintse meg a jelvényt a vers kiválasztásához",
   "Tip.verses.recover": "Versek helyreállításához vagy regisztrációhoz segítségért írni a support@remem.me címre",
   "Typogram.escapeSymbol.title": "Escape szimbólum beszúrása",
+  "Typogram.link.urlPlaceholder": "url",
+  "Typogram.link.textPlaceholder": "szöveg",
   "User.deleted": "Felhasználó törölve",
   "User.accessExpired.summary": "A munkamenete lejárt.",
   "User.accessIssue.summary": "Probléma van a hozzáférésével.",
@@ -420,5 +422,13 @@
   "Voice.quality.low": "Alacsony",
   "Voice.quality.normal": "Normál",
   "Voice.quality.premium": "Prémium",
-  "Voice.quality.veryLow": "Nagyon alacsony"
+  "Voice.quality.veryLow": "Nagyon alacsony",
+  "Button.close": "Bezárás",
+  "Note.add": "Jegyzet hozzáadása",
+  "Note.delete": "Jegyzet törlése",
+  "Note.empty": "Még nincs jegyzet",
+  "Note.hint": "Gondolatok, elmélkedések, hivatkozások...",
+  "Note.linkCannotOpen": "Nem lehet megnyitni a hivatkozást: #1",
+  "Note.title": "Jegyzet",
+  "Verse.note": "Jegyzet"
 }

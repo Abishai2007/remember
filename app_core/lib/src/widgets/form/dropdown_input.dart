@@ -41,7 +41,7 @@ class DropdownInput<T> extends StatelessWidget {
         helperText:
             l10nKeySummary != null ? L10n.of(ctx).t8(l10nKeySummary!) : '',
       ),
-      value: initialValue,
+      initialValue: initialValue,
       items: items.entries.map<DropdownMenuItem<T>>((entry) {
         return DropdownMenuItem<T>(
           value: entry.key,

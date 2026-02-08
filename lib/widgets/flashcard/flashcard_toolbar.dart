@@ -2,23 +2,45 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/services/verse_service.dart';
 
+import '../../dialogs/dialogs.dart';
 import '../widgets.dart';
+
+Future<void> openNoteBottomSheet(BuildContext context, Verse verse) async {
+  final flashcardBloc = BlocProvider.of<FlashcardBloc>(context);
+  final updatedVerse = await showModalBottomSheet<Verse>(
+    context: context,
+    isScrollControlled: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+    ),
+    builder: (ctx) => NoteBottomSheet(
+      verse: verse,
+      onSaved: (v) => flashcardBloc.add(FlashcardVerseUpdated(v)),
+    ),
+  );
+  if (updatedVerse != null) {
+    I<UndoBloc>().add(UndoAdded([Undo(EntityAction.update, [verse])]));
+  }
+}
 
 class ReviewToolbar extends StatelessWidget {
   final GlobalKey<FlashcardAnimatorState> animatorKey;
   final FlashcardRun run;
   final FlashcardBloc bloc;
+  final bool noteEnabled;
   final bool isAllRevealed;
 
   ReviewToolbar(
       {super.key,
       required this.animatorKey,
       required this.run,
-      required this.bloc})
+      required this.bloc,
+      this.noteEnabled = false})
       : isAllRevealed = _isAllRevealed(run);
 
   static bool _isAllRevealed(FlashcardRun run) {
@@ -50,17 +72,12 @@ class ReviewToolbar extends StatelessWidget {
         }
         return KeyEventResult.ignored;
       },
-      child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[_forgottenButton(context)],
-        ),
-        CardCounter(run),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[_rememberedButton(context)],
-        ),
-      ]),
+      child: _ToolbarRow(
+        left: _forgottenButton(context),
+        right: _rememberedButton(context),
+        run: run,
+        noteEnabled: noteEnabled,
+      ),
     );
   }
 
@@ -107,20 +124,23 @@ class ReviewToolbar extends StatelessWidget {
 class CommitToolbar extends StatelessWidget {
   final GlobalKey<FlashcardAnimatorState> animatorKey;
   final FlashcardBloc bloc;
+  final bool noteEnabled;
 
   const CommitToolbar(
-      {super.key, required this.animatorKey, required this.bloc});
+      {super.key,
+      required this.animatorKey,
+      required this.bloc,
+      this.noteEnabled = false});
 
   @override
   Widget build(BuildContext ctx) {
     final run = bloc.state as FlashcardRun;
-    return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-      OutlinedIconButton(
+    return _ToolbarRow(
+      left: OutlinedIconButton(
           tooltip: L10n.of(ctx).t8('Study.title'),
           icon: Icons.school_rounded,
           onPressed: run.flipping ? null : () => bloc.add(FlashcardStudied())),
-      CardCounter(run),
-      OutlinedIconButton(
+      right: OutlinedIconButton(
           tooltip: L10n.of(ctx).t8('Flashcard.commit'),
           color: Theme.of(ctx).colorScheme.primary,
           icon: Icons.launch_rounded,
@@ -130,15 +150,22 @@ class CommitToolbar extends StatelessWidget {
                   animatorKey.currentState!.slipRight((_) =>
                       bloc.add(const FlashcardAction(VerseAction.COMMITTED)));
                 }),
-    ]);
+      run: run,
+      noteEnabled: noteEnabled,
+    );
   }
 }
 
 class FlipToolbar extends StatelessWidget {
   final GlobalKey<FlashcardAnimatorState> animatorKey;
   final FlashcardBloc bloc;
+  final bool noteEnabled;
 
-  const FlipToolbar({super.key, required this.animatorKey, required this.bloc});
+  const FlipToolbar(
+      {super.key,
+      required this.animatorKey,
+      required this.bloc,
+      this.noteEnabled = false});
 
   @override
   Widget build(BuildContext ctx) {
@@ -150,35 +177,32 @@ class FlipToolbar extends StatelessWidget {
       onKeyEvent: (node, event) {
         return _onKeyEvent(event, linesEnabled, hintsEnabled);
       },
-      child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        Row(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
-          OutlinedIconButton(
-              tooltip: L10n.of(ctx).t8('Study.title'),
-              icon: Icons.school_rounded,
-              onPressed:
-                  run.flipping ? null : () => bloc.add(FlashcardStudied()))
-        ]),
-        CardCounter(run),
-        Row(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
-          linesEnabled
-              ? OutlinedIconButton(
-                  tooltip:
-                      '${L10n.of(ctx).t8('Flashcard.lineUp')} ${kIsWeb ? '⏺️' : '•'}',
-                  icon: Icons.rule_rounded,
-                  color: Theme.of(ctx).colorScheme.primary,
-                  onPressed: run.flipping ? null : () => _revealLines(),
-                )
-              : OutlinedIconButton(
-                  tooltip:
-                      '${L10n.of(ctx).t8('Flashcard.flip')} ${kIsWeb ? '↩️' : '↩'}',
-                  icon: Icons.flip_rounded,
-                  color: run.quizzing
-                      ? Theme.of(ctx).colorScheme.primary
-                      : Theme.of(ctx).colorScheme.onSurfaceVariant,
-                  onPressed: run.flipping ? null : () => _flip(),
-                )
-        ]),
-      ]),
+      child: _ToolbarRow(
+        left: OutlinedIconButton(
+            tooltip: L10n.of(ctx).t8('Study.title'),
+            icon: Icons.school_rounded,
+            onPressed:
+                run.flipping ? null : () => bloc.add(FlashcardStudied())),
+        right: linesEnabled
+            ? OutlinedIconButton(
+                tooltip:
+                    '${L10n.of(ctx).t8('Flashcard.lineUp')} ${kIsWeb ? '⏺️' : '•'}',
+                icon: Icons.rule_rounded,
+                color: Theme.of(ctx).colorScheme.primary,
+                onPressed: run.flipping ? null : () => _revealLines(),
+              )
+            : OutlinedIconButton(
+                tooltip:
+                    '${L10n.of(ctx).t8('Flashcard.flip')} ${kIsWeb ? '↩️' : '↩'}',
+                icon: Icons.flip_rounded,
+                color: run.quizzing
+                    ? Theme.of(ctx).colorScheme.primary
+                    : Theme.of(ctx).colorScheme.onSurfaceVariant,
+                onPressed: run.flipping ? null : () => _flip(),
+              ),
+        run: run,
+        noteEnabled: noteEnabled,
+      ),
     );
   }
 
@@ -233,29 +257,80 @@ class FlipToolbar extends StatelessWidget {
 class CardCounter extends StatelessWidget {
   final FlashcardState state;
 
-  const CardCounter(
-    this.state, {
-    super.key,
-  });
+  const CardCounter(this.state, {super.key});
 
   @override
   Widget build(BuildContext context) {
     final state = this.state;
     final plainStyle = TextStyle(color: Theme.of(context).colorScheme.outline);
     final boldStyle = plainStyle.copyWith(fontWeight: FontWeight.w700);
-    return state is FlashcardRun
-        ? Row(
-            children: [
-              Text(
-                '${state.verses.length}',
-                style: state.discrete ? plainStyle : boldStyle,
-              ),
-              Text(
-                ' | ${state.index + 1}',
-                style: state.discrete ? boldStyle : plainStyle,
-              ),
-            ],
-          )
-        : const SizedBox.shrink();
+    if (state is! FlashcardRun) return const SizedBox.shrink();
+    return Row(
+      children: [
+        Text(
+          '${state.verses.length}',
+          style: state.discrete ? plainStyle : boldStyle,
+        ),
+        Text(
+          ' | ${state.index + 1}',
+          style: state.discrete ? boldStyle : plainStyle,
+        ),
+      ],
+    );
   }
+}
+
+class _ToolbarRow extends StatelessWidget {
+  final Widget left;
+  final Widget right;
+  final FlashcardRun run;
+  final bool noteEnabled;
+
+  const _ToolbarRow({
+    required this.left,
+    required this.right,
+    required this.run,
+    required this.noteEnabled,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final hasNote = noteEnabled &&
+        run.verse.note != null &&
+        run.verse.note!.isNotEmpty;
+
+    return Row(
+      children: [
+        Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: left)),
+        CardCounter(run),
+        Expanded(
+          child: Row(
+            children: [
+              if (hasNote) ...[
+                const Spacer(),
+                Tooltip(
+                  message: L10n.of(context).t8('Verse.note'),
+                  child: GestureDetector(
+                    onTap: () => _openNote(context),
+                    child: Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Icon(
+                        Icons.sticky_note_2_outlined,
+                        size: 20,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+              const Spacer(),
+              right,
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _openNote(BuildContext context) =>
+      openNoteBottomSheet(context, run.verse);
 }

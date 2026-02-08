@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/current_account/current_account.dart';
 import 'package:remem_me/blocs/flashcard/flashcard_bloc.dart';
-import 'package:remem_me/blocs/flashcard/flashcard_event.dart';
 import 'package:remem_me/blocs/flashcard/flashcard_state.dart';
 import 'package:remem_me/services/text_service.dart';
 
