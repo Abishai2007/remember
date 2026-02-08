@@ -4,6 +4,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:remem_me/services/score_service.dart';
 import 'package:repository/repository.dart';
 
@@ -183,7 +184,7 @@ class _NewScoresState extends State<NewScores> {
       totalScore += allDayScores[dateKey]?.change ?? 0;
     }
 
-    // Calculate streak
+    // Calculate streak (now includes talents)
     final streak = ScoreUtil.getStreak((scores: state.items, today: today));
     final hasStreak = streak != null && streak.value > 0;
     final isStale = hasStreak && streak.date < today;
@@ -542,7 +543,7 @@ class _NewScoresState extends State<NewScores> {
   Widget _buildHeader(
       BuildContext ctx, int totalScore, String summaryText, bool weekMode,
       {ScoreViewType? viewType,
-      ({LocalDate date, int value})? streak,
+      ({LocalDate date, int value, int talents})? streak,
       bool hasStreak = false,
       bool isStale = false}) {
     final isLandscape = MediaQuery.of(ctx).orientation == Orientation.landscape;
@@ -614,7 +615,7 @@ class _NewScoresState extends State<NewScores> {
   Widget _buildSummaryText(BuildContext ctx, String summaryText,
       {bool isCompact = false,
       ScoreViewType? viewType,
-      ({LocalDate date, int value})? streak,
+      ({LocalDate date, int value, int talents})? streak,
       bool hasStreak = false,
       bool isStale = false}) {
     String textToDisplay = summaryText;
@@ -622,14 +623,19 @@ class _NewScoresState extends State<NewScores> {
       if (!hasStreak) {
         textToDisplay = L10n.of(ctx).t8('Streak.day.none');
       } else {
-        final streakStateText = isStale
-            ? L10n.of(ctx).t8('Streak.state.stale')
-            : L10n.of(ctx).t8('Streak.state.active');
-        final streakDaysText = streak?.value == 1
-            ? L10n.of(ctx).t8('Streak.day')
-            : L10n.of(ctx).t8('Streak.days');
-        textToDisplay =
-            L10n.of(ctx).joinSentences(streakDaysText, streakStateText);
+        final hasTalents = streak!.talents > 0;
+        if (isStale && !hasTalents) {
+          textToDisplay = L10n.of(ctx).t8('Talent.warning');
+        } else {
+          final streakStateText = isStale
+              ? L10n.of(ctx).t8('Streak.state.stale')
+              : L10n.of(ctx).t8('Streak.state.active');
+          final streakDaysText = streak.value == 1
+              ? L10n.of(ctx).t8('Streak.day', ['${streak.value}'])
+              : L10n.of(ctx).t8('Streak.days', ['${streak.value}']);
+          textToDisplay =
+              L10n.of(ctx).joinSentences(streakDaysText, streakStateText);
+        }
       }
     }
 
@@ -647,28 +653,57 @@ class _NewScoresState extends State<NewScores> {
 
   // Builds the streak info display for the calendar view
   Widget _buildStreakDisplay(BuildContext ctx,
-      ({LocalDate date, int value})? streak, bool hasStreak, bool isStale) {
-    Color color;
+      ({LocalDate date, int value, int talents})? streak,
+      bool hasStreak, bool isStale) {
+    Color streakColor;
 
     if (!hasStreak) {
-      color = Theme.of(ctx).disabledColor;
+      streakColor = Theme.of(ctx).disabledColor;
+    } else if (isStale) {
+      streakColor = Theme.of(ctx).colorScheme.tertiary;
     } else {
-      if (isStale) {
-        color = Theme.of(ctx).colorScheme.tertiary; // Stale color
-      } else {
-        color = Theme.of(ctx).colorScheme.secondary; // Active color
-      }
+      streakColor = Theme.of(ctx).colorScheme.secondary;
     }
 
-    return AnimatedScoreDisplay(
+    final textStyle = Theme.of(ctx).textTheme.headlineMedium!.copyWith(
+          fontWeight: FontWeight.w700,
+        );
+
+    final streakWidget = AnimatedScoreDisplay(
       score: hasStreak ? streak?.value ?? 0 : 0,
       icon: Icons.local_fire_department_rounded,
-      color: color,
-      textStyle: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
+      color: streakColor,
+      textStyle: textStyle,
       spacing: 8,
     );
+
+    // Show talents badge next to streak when available
+    if (hasStreak && streak!.talents > 0) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          streakWidget,
+          const SizedBox(width: 16),
+          Tooltip(
+            message: L10n.of(ctx).t8(
+              streak.talents == 1 ? 'Talent.one' : 'Talent.count',
+              ['${streak.talents}'],
+            ),
+            child: AnimatedScoreDisplay(
+              score: streak.talents,
+              icon: Symbols.crown_rounded,
+              color: Theme.of(ctx).brightness == Brightness.dark
+                  ? FlatDark.grey
+                  : Flat.grey,
+              textStyle: textStyle,
+              spacing: 8,
+            ),
+          ),
+        ],
+      );
+    }
+
+    return streakWidget;
   }
 
   // Builds the score display with animation

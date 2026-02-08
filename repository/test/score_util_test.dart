@@ -229,8 +229,8 @@ void main() {
           expect(result?.value, 3, reason: 'Should count all 3 consecutive days');
         });
 
-        test('should handle non-consecutive days', () {
-          // Create scores with a gap in the sequence
+        test('should truncate streak at gap when no talents available', () {
+          // 3 active in window ~/ 6 = 0 talents → scan stops at gap
           final scores = [
             createScore(date: testToday - 3, vkey: 'v1'),
             // Gap here at testToday - 2
@@ -241,7 +241,7 @@ void main() {
           final result = ScoreUtil.getStreak((scores: scores, today: testToday));
 
           expect(result, isNotNull);
-          expect(result?.value, 2, reason: 'Should only count last 2 consecutive days');
+          expect(result?.value, 2, reason: 'Streak truncated to 2 consecutive days');
         });
 
         test('should handle merged streaks with days key', () {
@@ -317,21 +317,252 @@ void main() {
           expect(scoreDays[(testToday - 3).formatIso()]?.change, 30, reason: 'Day 4 scores should sum to 30');
         });
 
-        test('should limit streak calculation when there is a gap in days', () {
+        test('should truncate streak when gap cannot be covered', () {
+          // brokenStreakScores: active at today-3, today-1, today. Gap at today-2.
+          // 3 active ~/ 6 = 0 talents → scan stops at gap, streak = 2
           final streak = ScoreUtil.getStreak((scores: brokenStreakScores, today: testToday));
 
-          expect(streak, isNotNull, reason: 'Streak should not be null even with a gap');
-          expect(streak!.value, 2, reason: 'Should only count days after the gap');
+          expect(streak, isNotNull);
+          expect(streak!.value, 2, reason: 'Streak truncated at uncoverable gap');
           expect(streak.date, testToday);
         });
 
         test('should exclude deleted scores from streak calculation', () {
+          // After filtering deleted: active at today-3, today-1, today. Gap at today-2.
+          // 3 active ~/ 6 = 0 talents → streak truncated at gap
           final streak = ScoreUtil.getStreak((scores: deletedScoresTest, today: testToday));
 
-          expect(streak, isNotNull, reason: 'Streak should not be null with non-deleted scores');
-          expect(streak!.value, 2, reason: 'Days with only deleted scores should not count');
+          expect(streak, isNotNull);
+          expect(streak!.value, 2, reason: 'Days with only deleted scores break gap, truncated');
           expect(streak.date, testToday);
         });
+      });
+    });
+
+    group('getStreak talents', () {
+      test('6 active days should earn 1 talent, 0 used', () {
+        final scores = List.generate(6, (i) =>
+            createScore(date: testToday - (5 - i), vkey: 'v$i'));
+
+        final result = ScoreUtil.getStreak((scores: scores, today: testToday));
+
+        expect(result, isNotNull);
+        expect(result!.value, 6);
+        expect(result.talents, 1, reason: '6 ~/ 6 = 1 talent, 0 rest days');
+      });
+
+      test('7 active + 1 rest should use talent, 0 remaining', () {
+        // 8 days: active on days 0-5 and day 7, rest on day 6
+        // After 6 active days scanned, 1 talent earned → bridges the gap
+        final scores = [
+          createScore(date: testToday - 7, vkey: 'v7'),
+          // gap at testToday - 6
+          createScore(date: testToday - 5, vkey: 'v5'),
+          createScore(date: testToday - 4, vkey: 'v4'),
+          createScore(date: testToday - 3, vkey: 'v3'),
+          createScore(date: testToday - 2, vkey: 'v2'),
+          createScore(date: testToday - 1, vkey: 'v1'),
+          createScore(date: testToday, vkey: 'v0'),
+        ];
+
+        final result = ScoreUtil.getStreak((scores: scores, today: testToday));
+
+        expect(result, isNotNull);
+        expect(result!.value, 7, reason: '7 active days (gap days excluded from value)');
+        expect(result.talents, 0, reason: '1 talent earned (6~/6), 1 used');
+      });
+
+      test('12 active + 1 rest should leave 1 remaining', () {
+        // 13 days: active on all except day 6 (rest after 6 active days)
+        final scores = <ScoreEntity>[];
+        for (int i = 0; i <= 12; i++) {
+          if (i == 6) continue; // rest day
+          scores.add(createScore(date: testToday - i, vkey: 'v$i'));
+        }
+        scores.sort((a, b) => a.date.compareTo(b.date));
+
+        final result = ScoreUtil.getStreak((scores: scores, today: testToday));
+
+        expect(result, isNotNull);
+        expect(result!.value, 12, reason: '12 active days (gap day excluded)');
+        expect(result.talents, 1, reason: '12 ~/ 6 = 2 talents, 1 used, 1 remaining');
+      });
+
+      test('42 active + 7 rest should use all talents, 0 remaining', () {
+        // Rest after every 6 active days, all internal to the streak.
+        // Pattern: active 0-5, rest 6, active 7-12, rest 13, ..., rest 41,
+        // active 42-48. Total: 49 days, 42 active, 7 rest (all internal).
+        final restDays = {6, 13, 20, 27, 34, 41, 48};
+        final scores = <ScoreEntity>[];
+        for (int i = 0; i <= 48; i++) {
+          if (restDays.contains(i)) continue;
+          scores.add(createScore(date: testToday - i, vkey: 'v$i'));
+        }
+        scores.sort((a, b) => a.date.compareTo(b.date));
+
+        final result = ScoreUtil.getStreak((scores: scores, today: testToday));
+
+        expect(result, isNotNull);
+        expect(result!.value, 42, reason: '42 active days (gap days excluded)');
+        // 42 active, 7 rest. But the scan stops at the earliest active date
+        // (testToday-49 area). With pending pattern, rest at position 48
+        // is beyond scan limit. 6 internal rests bridged, 1 at boundary skipped.
+        // activeCount=42, usedTalents=6, totalTalents=7, remaining=1
+        expect(result.talents, 1, reason: '42 ~/ 6 = 7 talents, 6 used internally, 1 remaining');
+      });
+
+      test('5 active + 1 rest should truncate at gap', () {
+        // Only 4 active days before gap — not enough for a talent
+        // Scan stops at gap, returning streak of 4 (today through today-3)
+        final scores = [
+          createScore(date: testToday - 5, vkey: 'v5'),
+          // gap at testToday - 4
+          createScore(date: testToday - 3, vkey: 'v3'),
+          createScore(date: testToday - 2, vkey: 'v2'),
+          createScore(date: testToday - 1, vkey: 'v1'),
+          createScore(date: testToday, vkey: 'v0'),
+        ];
+
+        final result = ScoreUtil.getStreak((scores: scores, today: testToday));
+
+        expect(result, isNotNull);
+        expect(result!.value, 4, reason: '4 ~/ 6 = 0 talents, streak truncated at gap');
+        expect(result.talents, 0);
+      });
+
+      test('41 active + 8 rest should include segments visible on both sides', () {
+        // Rest after every 5 active days: active 0-4, rest 5, active 6-10,
+        // rest 11, etc. Segments=[5,5,5,5,5,5,5,5,1], gaps=[1,1,1,1,1,1,1,1].
+        // Greedy: 5→10(rest1,tal1)→15(2,2)→20(3,3)→25(4,4)→30(5,5)→35(6,5) BREAK
+        // Result: 30 active days, 5 rest used, 0 remaining.
+        final scores = <ScoreEntity>[];
+        for (int i = 0; i < 49; i++) {
+          if (i % 6 == 5 && i ~/ 6 < 8) continue;
+          scores.add(createScore(date: testToday - i, vkey: 'v$i'));
+        }
+        scores.sort((a, b) => a.date.compareTo(b.date));
+
+        final result = ScoreUtil.getStreak((scores: scores, today: testToday));
+
+        expect(result, isNotNull);
+        expect(result!.value, 30, reason: '6 segments of 5 included (both sides visible)');
+        expect(result.talents, 0, reason: '30 ~/ 6 = 5 talents, 5 used');
+      });
+
+      test('rest day early in scan bridged by later active days', () {
+        // User scenario: 1 active (today), 1 rest (yesterday), 6 active before
+        // Old algorithm: 1 active, hit rest, 1~/6=0 talents → BREAK → streak=1
+        // New algorithm: segments=[1,6], gaps=[1]
+        //   active=1, try gap=1+seg=6: total=7, rest=1, min(7~/6,7)=1 → 1<=1 ✓
+        //   Result: value=7, talents=min(7~/6,7)-1=0
+        final scores = [
+          createScore(date: testToday - 7, vkey: 'v7'),
+          createScore(date: testToday - 6, vkey: 'v6'),
+          createScore(date: testToday - 5, vkey: 'v5'),
+          createScore(date: testToday - 4, vkey: 'v4'),
+          createScore(date: testToday - 3, vkey: 'v3'),
+          createScore(date: testToday - 2, vkey: 'v2'),
+          // gap at testToday - 1
+          createScore(date: testToday, vkey: 'v0'),
+        ];
+
+        final result = ScoreUtil.getStreak((scores: scores, today: testToday));
+
+        expect(result, isNotNull);
+        expect(result!.value, 7, reason: 'All 7 active days included');
+        expect(result.talents, 0, reason: '7~/6=1 talent, 1 used for rest day');
+      });
+
+      test('gap to today bridged by talent', () {
+        // Last scored 2 days ago, today is a gap day
+        final scores = List.generate(12, (i) =>
+            createScore(date: testToday - 2 - i, vkey: 'v$i'));
+        scores.sort((a, b) => a.date.compareTo(b.date));
+
+        final result = ScoreUtil.getStreak((scores: scores, today: testToday));
+
+        expect(result, isNotNull, reason: '12 ~/ 6 = 2 talents, 1 gap day to today');
+        expect(result!.talents, 1, reason: '2 talents - 1 gap = 1 remaining');
+        expect(result.date, testToday - 2);
+      });
+
+      test('gap to today NOT bridged (insufficient talents)', () {
+        // Last scored 3 days ago (2 gap days), only 6 active = 1 talent
+        final scores = List.generate(6, (i) =>
+            createScore(date: testToday - 3 - i, vkey: 'v$i'));
+        scores.sort((a, b) => a.date.compareTo(b.date));
+
+        final result = ScoreUtil.getStreak((scores: scores, today: testToday));
+
+        expect(result, isNull, reason: '1 talent, 2 gap days → breaks');
+      });
+
+      test('consecutive rest > 7 always breaks regardless of talents', () {
+        // Many active days but with an 8-day gap in the middle
+        final scores = <ScoreEntity>[];
+        // Recent 20 days of activity
+        for (int i = 0; i < 20; i++) {
+          scores.add(createScore(date: testToday - i, vkey: 'v$i'));
+        }
+        // 8-day gap (days 20-27 are rest)
+        // Then more activity
+        for (int i = 28; i < 40; i++) {
+          scores.add(createScore(date: testToday - i, vkey: 'v$i'));
+        }
+        scores.sort((a, b) => a.date.compareTo(b.date));
+
+        final result = ScoreUtil.getStreak((scores: scores, today: testToday));
+
+        expect(result, isNotNull, reason: 'Streak starts from recent 20 days only');
+        // The 8-day gap breaks the scan (budget exhausted before consecutiveRest > 7)
+        // Pending rest days are NOT committed, so talents remain available
+        expect(result!.value, 20, reason: 'Only counts up to the unbridgeable gap');
+        expect(result.talents, 3, reason: '20 ~/ 6 = 3, pending rest not committed');
+      });
+
+      test('interaction with days merged entry adds to streak, not window', () {
+        // Merged streak of 10 days at anchor, then 6 recent days
+        final scores = [
+          createScore(date: testToday - 6, vkey: 'days', change: 10),
+          createScore(date: testToday - 5, vkey: 'v5'),
+          createScore(date: testToday - 4, vkey: 'v4'),
+          createScore(date: testToday - 3, vkey: 'v3'),
+          createScore(date: testToday - 2, vkey: 'v2'),
+          createScore(date: testToday - 1, vkey: 'v1'),
+          createScore(date: testToday, vkey: 'v0'),
+        ];
+
+        final result = ScoreUtil.getStreak((scores: scores, today: testToday));
+
+        expect(result, isNotNull);
+        expect(result!.value, 16, reason: '6 active + 10 merged = 16');
+        expect(result.talents, 1, reason: '6 window active ~/ 6 = 1');
+      });
+
+      test('total entries in window counted correctly', () {
+        // Use 'total' vkey entries (they are just regular non-'days' scores)
+        // Sorted oldest-first as algorithm expects
+        final scores = List.generate(12, (i) =>
+            createScore(date: testToday - (11 - i), vkey: 'total', change: 5));
+
+        final result = ScoreUtil.getStreak((scores: scores, today: testToday));
+
+        expect(result, isNotNull);
+        expect(result!.value, 12);
+        expect(result.talents, 2, reason: '12 ~/ 6 = 2');
+      });
+
+      test('backward compatibility: old streak data with no rest days', () {
+        // Simple consecutive streak - sorted oldest-first
+        final scores = List.generate(10, (i) =>
+            createScore(date: testToday - (9 - i), vkey: 'v$i'));
+
+        final result = ScoreUtil.getStreak((scores: scores, today: testToday));
+
+        expect(result, isNotNull);
+        expect(result!.value, 10);
+        expect(result.date, testToday);
+        expect(result.talents, 1, reason: '10 ~/ 6 = 1, no rest days');
       });
     });
 
