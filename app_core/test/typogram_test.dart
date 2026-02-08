@@ -313,8 +313,8 @@ void main() {
       expect(findRichText('Dark mode text'), findsOneWidget);
     });
 
-    testWidgets('link syntax renders as raw text when linksEnabled is false', (WidgetTester tester) async {
-      // Arrange - default linksEnabled is false
+    testWidgets('link syntax renders as raw text when onLinkTap is null', (WidgetTester tester) async {
+      // Arrange - default onLinkTap is null
       const text = 'Visit <https://example.com|click here> for info';
 
       // Act
@@ -326,7 +326,7 @@ void main() {
       expect(findRichText('click here>', exact: false), findsOneWidget);
     });
 
-    testWidgets('link syntax renders as styled link when linksEnabled is true', (WidgetTester tester) async {
+    testWidgets('link syntax renders as styled link when onLinkTap is provided', (WidgetTester tester) async {
       // Arrange
       const text = 'Visit <https://example.com|click here> for info';
       String? tappedUrl;
@@ -344,7 +344,6 @@ void main() {
             body: Center(
               child: Typogram(
                 text: text,
-                linksEnabled: true,
                 onLinkTap: (url) => tappedUrl = url,
               ),
             ),
@@ -367,7 +366,7 @@ void main() {
       expect(findRichText('<https://example.com', exact: false), findsNothing);
     });
 
-    testWidgets('bare link renders as styled link when linksEnabled is true', (WidgetTester tester) async {
+    testWidgets('bare link renders as styled link when onLinkTap is provided', (WidgetTester tester) async {
       // Arrange
       const text = 'Visit <https://example.com> now';
 
@@ -384,7 +383,7 @@ void main() {
             body: Center(
               child: Typogram(
                 text: text,
-                linksEnabled: true,
+                onLinkTap: (_) {},
               ),
             ),
           ),
@@ -404,8 +403,8 @@ void main() {
       expect(await hasStyleAt(tester, linkMatcher, 'https://example.com'), isTrue);
     });
 
-    testWidgets('bare link renders as raw text when linksEnabled is false', (WidgetTester tester) async {
-      // Arrange - default linksEnabled is false
+    testWidgets('bare link renders as raw text when onLinkTap is null', (WidgetTester tester) async {
+      // Arrange - default onLinkTap is null
       const text = 'Visit <https://example.com> now';
 
       // Act

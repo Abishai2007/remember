@@ -61,7 +61,6 @@ class Typogram extends StatefulWidget {
   final TextOverflow overflow;
   final double? lastLineOpacity;
   final void Function(String url)? onLinkTap;
-  final bool linksEnabled;
 
   const Typogram({
     super.key,
@@ -73,7 +72,6 @@ class Typogram extends StatefulWidget {
     this.overflow = TextOverflow.clip,
     this.lastLineOpacity,
     this.onLinkTap,
-    this.linksEnabled = false,
   });
 
   @override
@@ -506,7 +504,7 @@ class _TypogramState extends State<Typogram> {
             baseStyle
           );
         } else if (char == '<') {
-          if (!widget.linksEnabled) {
+          if (widget.onLinkTap == null) {
             currentText.write(char);
             pos++;
             continue;

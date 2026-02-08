@@ -33,7 +33,7 @@ class _NoteBottomSheetState extends State<NoteBottomSheet> {
     super.initState();
     // Start in edit mode if no note exists
     _isEditing = widget.verse.note == null || widget.verse.note!.isEmpty;
-    _controller = TypographController(text: widget.verse.note ?? '', linksEnabled: true);
+    _controller = TypographController(text: widget.verse.note ?? '', linksIncluded: true);
     _updatedVerse = null;
   }
 
@@ -261,7 +261,6 @@ class _NoteBottomSheetState extends State<NoteBottomSheet> {
           text: note,
           style: theme.textTheme.bodyLarge,
           onLinkTap: _handleLinkTap,
-          linksEnabled: true,
         ),
       ),
     );
@@ -286,7 +285,7 @@ class _NoteBottomSheetState extends State<NoteBottomSheet> {
           autofocus: widget.verse.note == null || widget.verse.note!.isEmpty,
           validator: Validators.maxLength(context, 10000),
           autovalidateMode: AutovalidateMode.onUserInteraction,
-          linksEnabled: true,
+          linksIncluded: true,
         ),
       ),
     );

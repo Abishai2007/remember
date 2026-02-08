@@ -20,13 +20,13 @@ import 'text_format.dart';
 class TypographController extends TextEditingController {
   final String? fontFamily;
   final List<String>? fontFamilyFallback;
-  final bool linksEnabled;
+  final bool linksIncluded;
 
   TypographController({
     String text = '',
     this.fontFamily,
     this.fontFamilyFallback,
-    this.linksEnabled = false,
+    this.linksIncluded = false,
   }) : super(text: text);
 
   // Store last context for cases where we need it
@@ -280,7 +280,7 @@ class TypographController extends TextEditingController {
     List<int> markerPositions,
     BuildContext context,
   ) {
-    if (!linksEnabled) {
+    if (!linksIncluded) {
       currentText.write('<');
       return pos + 1;
     }
@@ -789,7 +789,7 @@ class TypographController extends TextEditingController {
     ]);
 
     // Link option - only when links are enabled
-    if (linksEnabled) {
+    if (linksIncluded) {
       menuItems.add(
         ContextMenuButtonItem(
           // Link - Using link icon character
