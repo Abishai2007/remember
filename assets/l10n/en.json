@@ -164,7 +164,7 @@
   "Locale.la": "Latin",
   "Error.general": "An error occurred",
   "Note.add": "Add note",
-  "Note.deleteConfirm": "Delete note",
+  "Note.delete": "Delete note",
   "Note.empty": "No note yet",
   "Note.hint": "Thoughts, reflections, links...",
   "Note.linkCannotOpen": "Cannot open link: #1",

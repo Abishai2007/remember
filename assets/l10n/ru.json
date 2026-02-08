@@ -425,7 +425,7 @@
   "Voice.quality.veryLow": "Очень низкий",
   "Button.close": "Закрыть",
   "Note.add": "Добавить заметку",
-  "Note.deleteConfirm": "Удалить заметку",
+  "Note.delete": "Удалить заметку",
   "Note.empty": "Пока нет заметок",
   "Note.hint": "Мысли, размышления, ссылки...",
   "Note.linkCannotOpen": "Не удается открыть ссылку: #1",

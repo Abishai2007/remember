@@ -10,6 +10,24 @@ import 'package:remem_me/services/verse_service.dart';
 import '../../dialogs/dialogs.dart';
 import '../widgets.dart';
 
+Future<void> openNoteBottomSheet(BuildContext context, Verse verse) async {
+  final flashcardBloc = BlocProvider.of<FlashcardBloc>(context);
+  final updatedVerse = await showModalBottomSheet<Verse>(
+    context: context,
+    isScrollControlled: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+    ),
+    builder: (ctx) => NoteBottomSheet(
+      verse: verse,
+      onSaved: (v) => flashcardBloc.add(FlashcardVerseUpdated(v)),
+    ),
+  );
+  if (updatedVerse != null) {
+    I<UndoBloc>().add(UndoAdded([Undo(EntityAction.update, [verse])]));
+  }
+}
+
 class ReviewToolbar extends StatelessWidget {
   final GlobalKey<FlashcardAnimatorState> animatorKey;
   final FlashcardRun run;
@@ -290,19 +308,14 @@ class _ToolbarRow extends StatelessWidget {
             children: [
               if (hasNote) ...[
                 const Spacer(),
-                Tooltip(
-                  message: L10n.of(context).t8('Verse.note'),
-                  child: GestureDetector(
-                    onTap: () => _openNote(context),
-                    child: Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Icon(
-                        Icons.sticky_note_2_outlined,
-                        //color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.7),
-                        size: 20,
-                      ),
-                    ),
+                IconButton(
+                  tooltip: L10n.of(context).t8('Verse.note'),
+                  icon: Icon(
+                    Icons.sticky_note_2_outlined,
+                    size: 20,
                   ),
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => _openNote(context),
                 ),
               ],
               const Spacer(),
@@ -314,22 +327,6 @@ class _ToolbarRow extends StatelessWidget {
     );
   }
 
-  Future<void> _openNote(BuildContext context) async {
-    final flashcardBloc = BlocProvider.of<FlashcardBloc>(context);
-    final verse = run.verse;
-    final updatedVerse = await showModalBottomSheet<Verse>(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      builder: (ctx) => NoteBottomSheet(
-        verse: verse,
-        onSaved: (v) => flashcardBloc.add(FlashcardVerseUpdated(v)),
-      ),
-    );
-    if (updatedVerse != null) {
-      I<UndoBloc>().add(UndoAdded([Undo(EntityAction.update, [verse])]));
-    }
-  }
+  Future<void> _openNote(BuildContext context) =>
+      openNoteBottomSheet(context, run.verse);
 }

@@ -328,23 +328,8 @@ class FlashcardScreen extends StatelessWidget {
     }
   }
 
-  Future _note(BuildContext ctx, Verse verse) async {
-    final flashcardBloc = BlocProvider.of<FlashcardBloc>(ctx);
-    final updatedVerse = await showModalBottomSheet<Verse>(
-      context: ctx,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      builder: (context) => NoteBottomSheet(
-        verse: verse,
-        onSaved: (v) => flashcardBloc.add(FlashcardVerseUpdated(v)),
-      ),
-    );
-    if (updatedVerse != null) {
-      I<UndoBloc>().add(UndoAdded([Undo(EntityAction.update, [verse])]));
-    }
-  }
+  Future _note(BuildContext ctx, Verse verse) =>
+      openNoteBottomSheet(ctx, verse);
 
   Future<Uri?> _getBibleMenuData(Verse verse) async {
     await I<BibleService>().init(I<CurrentAccount>().language);

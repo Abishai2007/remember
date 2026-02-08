@@ -425,7 +425,7 @@
   "Voice.quality.veryLow": "بہت کم",
   "Button.close": "بند کریں",
   "Note.add": "نوٹ شامل کریں",
-  "Note.deleteConfirm": "نوٹ حذف کریں",
+  "Note.delete": "نوٹ حذف کریں",
   "Note.empty": "ابھی تک کوئی نوٹ نہیں",
   "Note.hint": "خیالات، عکاسیاں، لنکس...",
   "Note.linkCannotOpen": "لنک نہیں کھولا جا سکتا: #1",
