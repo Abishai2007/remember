@@ -29,8 +29,8 @@ class OutlinedIconButton extends StatelessWidget {
                     borderRadius: BorderRadius.circular(50.0)), //<-- SEE HERE
                 child: InkWell(
                     borderRadius: BorderRadius.circular(100.0),
-                    splashColor: color?.withOpacity(0.2),
-                    highlightColor: color?.withOpacity(0.2),
+                    splashColor: color?.withValues(alpha: 0.2),
+                    highlightColor: color?.withValues(alpha: 0.2),
                     onTap: onPressed,
                     child: Padding(
                         padding: const EdgeInsets.all(10.0),

@@ -426,15 +426,15 @@ class _NewScoresState extends State<NewScores> {
     Color backgroundColor;
 
     if (!isInActiveRange) {
-      backgroundColor = cellBaseColor.withOpacity(0.3);
-      textColor = Theme.of(ctx).colorScheme.onSurface.withOpacity(0.4);
+      backgroundColor = cellBaseColor.withValues(alpha: 0.3);
+      textColor = Theme.of(ctx).colorScheme.onSurface.withValues(alpha: 0.4);
     } else if (hasReachedGoal) {
       backgroundColor = Color.alphaBlend(
-          Theme.of(ctx).colorScheme.secondary.withOpacity(0.2), cellBaseColor);
+          Theme.of(ctx).colorScheme.secondary.withValues(alpha: 0.2), cellBaseColor);
       textColor = Theme.of(ctx).colorScheme.onSurface;
     } else if (hasScore) {
       backgroundColor = Color.alphaBlend(
-          Theme.of(ctx).colorScheme.tertiary.withOpacity(0.2), cellBaseColor);
+          Theme.of(ctx).colorScheme.tertiary.withValues(alpha: 0.2), cellBaseColor);
       textColor = Theme.of(ctx).colorScheme.onSurface;
     } else {
       backgroundColor = cellBaseColor;
@@ -484,7 +484,7 @@ class _NewScoresState extends State<NewScores> {
                 "–", // em dash to indicate no score
                 style: Theme.of(ctx).textTheme.bodySmall!.copyWith(
                     fontSize: 10,
-                    color: Theme.of(ctx).colorScheme.onSurface.withOpacity(0.5),
+                    color: Theme.of(ctx).colorScheme.onSurface.withValues(alpha: 0.5),
                     height: 1),
               ),
             const SizedBox.shrink(),
@@ -786,7 +786,7 @@ class _NewScoresState extends State<NewScores> {
     return Container(
       height: 36,
       decoration: BoxDecoration(
-        color: Theme.of(ctx).colorScheme.surfaceContainerHighest.withOpacity(0.5),
+        color: Theme.of(ctx).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Stack(
