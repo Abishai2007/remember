@@ -1,6 +1,7 @@
 import 'dart:math' show min, max;
 
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -42,6 +43,8 @@ class NewScores extends StatefulWidget {
 class _NewScoresState extends State<NewScores> {
   late ScoreViewType _viewType;
   final ScrollController _scrollController = ScrollController();
+  Future<StreakResult?>? _streakFuture;
+  List<ScoreEntity>? _lastStreakItems;
 
   @override
   void initState() {
@@ -59,6 +62,16 @@ class _NewScoresState extends State<NewScores> {
   void dispose() {
     _scrollController.dispose();
     super.dispose();
+  }
+
+  Future<StreakResult?> _getStreakFuture(
+      List<ScoreEntity> items, LocalDate today) {
+    if (!identical(items, _lastStreakItems)) {
+      _lastStreakItems = items;
+      _streakFuture =
+          compute(ScoreUtil.getStreak, (scores: items, today: today));
+    }
+    return _streakFuture!;
   }
 
   @override
@@ -184,11 +197,6 @@ class _NewScoresState extends State<NewScores> {
       totalScore += allDayScores[dateKey]?.change ?? 0;
     }
 
-    // Calculate streak (now includes talents)
-    final streak = ScoreUtil.getStreak((scores: state.items, today: today));
-    final hasStreak = streak != null && streak.value > 0;
-    final isStale = hasStreak && streak.date < today;
-
     final isLandscape = MediaQuery.of(ctx).orientation == Orientation.landscape;
     final screenHeight = MediaQuery.of(context).size.height;
     final isSmallScreen = screenHeight < 640;
@@ -219,11 +227,19 @@ class _NewScoresState extends State<NewScores> {
           padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
           child: Column(
             children: [
-              _buildHeader(ctx, totalScore, '', false,
-                  viewType: _viewType,
-                  streak: streak,
-                  hasStreak: hasStreak,
-                  isStale: isStale),
+              FutureBuilder<StreakResult?>(
+                future: _getStreakFuture(state.items, today),
+                builder: (context, snapshot) {
+                  final streak = snapshot.data;
+                  final hasStreak = streak != null && streak.value > 0;
+                  final isStale = hasStreak && streak.date < today;
+                  return _buildHeader(ctx, totalScore, '', false,
+                      viewType: _viewType,
+                      streak: streak,
+                      hasStreak: hasStreak,
+                      isStale: isStale);
+                },
+              ),
 
               // Divider with dynamic height
               Divider(thickness: 0.5, height: 8),
@@ -543,7 +559,7 @@ class _NewScoresState extends State<NewScores> {
   Widget _buildHeader(
       BuildContext ctx, int totalScore, String summaryText, bool weekMode,
       {ScoreViewType? viewType,
-      ({LocalDate date, int value, int talents})? streak,
+      StreakResult? streak,
       bool hasStreak = false,
       bool isStale = false}) {
     final isLandscape = MediaQuery.of(ctx).orientation == Orientation.landscape;
@@ -615,7 +631,7 @@ class _NewScoresState extends State<NewScores> {
   Widget _buildSummaryText(BuildContext ctx, String summaryText,
       {bool isCompact = false,
       ScoreViewType? viewType,
-      ({LocalDate date, int value, int talents})? streak,
+      StreakResult? streak,
       bool hasStreak = false,
       bool isStale = false}) {
     String textToDisplay = summaryText;
@@ -653,7 +669,7 @@ class _NewScoresState extends State<NewScores> {
 
   // Builds the streak info display for the calendar view
   Widget _buildStreakDisplay(BuildContext ctx,
-      ({LocalDate date, int value, int talents})? streak,
+      StreakResult? streak,
       bool hasStreak, bool isStale) {
     Color streakColor;
 

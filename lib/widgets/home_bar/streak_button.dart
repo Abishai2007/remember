@@ -20,7 +20,7 @@ class StreakButton extends StatelessWidget {
         buildWhen: (prev, next) {
       return next is EntitiesLoadSuccess<ScoreEntity>;
     }, builder: (context, state) {
-      return FutureBuilder<({LocalDate date, int value, int talents})?>(
+      return FutureBuilder<StreakResult?>(
           future: compute(ScoreUtil.getStreak, (
             scores: state is EntitiesLoadSuccess<ScoreEntity>
                 ? state.items
@@ -34,9 +34,7 @@ class StreakButton extends StatelessWidget {
     });
   }
 
-  Widget _buildStreakContent(
-      BuildContext ctx,
-      ({LocalDate date, int value, int talents})? streak) {
+  Widget _buildStreakContent(BuildContext ctx, StreakResult? streak) {
     final today = I<DateService>().today;
     final hasStreak = streak != null && streak.value > 0;
     final isStale = hasStreak && streak.date < today;
@@ -97,7 +95,7 @@ class StreakButton extends StatelessWidget {
 
   String _getStreakTooltip(
       BuildContext ctx,
-      ({LocalDate date, int value, int talents})? streak,
+      StreakResult? streak,
       bool hasStreak,
       bool isStale,
       bool hasTalents) {
