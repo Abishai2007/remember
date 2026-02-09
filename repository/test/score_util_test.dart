@@ -136,18 +136,20 @@ void main() {
         expect(result[(today - 1).formatIso()]?.change, 20, reason: 'Yesterday score should be 20');
       });
 
-      test('scoreDays should exclude scores with vkey=days', () {
+      test('scoreDays should exclude anchor vkeys (days, talents)', () {
         final today = testToday;
         final scores = [
           createScore(date: today, vkey: 'verse1', change: 10),
-          createScore(date: today, vkey: 'days', change: 5), // This should be excluded
+          createScore(date: today, vkey: 'days', change: 5),
+          createScore(date: today, vkey: 'talents', change: 3),
           createScore(date: today - 1, vkey: 'verse3', change: 20),
         ];
 
         final result = ScoreUtil.scoreDays(scores);
 
         expect(result.length, 2, reason: 'Should have 2 unique days');
-        expect(result[today.formatIso()]?.change, 10, reason: 'Should exclude score with vkey=days');
+        expect(result[today.formatIso()]?.change, 10,
+            reason: 'Should exclude anchor vkeys');
       });
 
       test('highScores should return sorted list of highest scoring days', () {
@@ -229,8 +231,8 @@ void main() {
           expect(result?.value, 3, reason: 'Should count all 3 consecutive days');
         });
 
-        test('should handle non-consecutive days', () {
-          // Create scores with a gap in the sequence
+        test('should truncate streak at gap when no talents available', () {
+          // 3 active in window ~/ 6 = 0 talents → scan stops at gap
           final scores = [
             createScore(date: testToday - 3, vkey: 'v1'),
             // Gap here at testToday - 2
@@ -241,7 +243,7 @@ void main() {
           final result = ScoreUtil.getStreak((scores: scores, today: testToday));
 
           expect(result, isNotNull);
-          expect(result?.value, 2, reason: 'Should only count last 2 consecutive days');
+          expect(result?.value, 2, reason: 'Streak truncated to 2 consecutive days');
         });
 
         test('should handle merged streaks with days key', () {
@@ -317,21 +319,576 @@ void main() {
           expect(scoreDays[(testToday - 3).formatIso()]?.change, 30, reason: 'Day 4 scores should sum to 30');
         });
 
-        test('should limit streak calculation when there is a gap in days', () {
+        test('should truncate streak when gap cannot be covered', () {
+          // brokenStreakScores: active at today-3, today-1, today. Gap at today-2.
+          // 3 active ~/ 6 = 0 talents → scan stops at gap, streak = 2
           final streak = ScoreUtil.getStreak((scores: brokenStreakScores, today: testToday));
 
-          expect(streak, isNotNull, reason: 'Streak should not be null even with a gap');
-          expect(streak!.value, 2, reason: 'Should only count days after the gap');
+          expect(streak, isNotNull);
+          expect(streak!.value, 2, reason: 'Streak truncated at uncoverable gap');
           expect(streak.date, testToday);
         });
 
         test('should exclude deleted scores from streak calculation', () {
+          // After filtering deleted: active at today-3, today-1, today. Gap at today-2.
+          // 3 active ~/ 6 = 0 talents → streak truncated at gap
           final streak = ScoreUtil.getStreak((scores: deletedScoresTest, today: testToday));
 
-          expect(streak, isNotNull, reason: 'Streak should not be null with non-deleted scores');
-          expect(streak!.value, 2, reason: 'Days with only deleted scores should not count');
+          expect(streak, isNotNull);
+          expect(streak!.value, 2, reason: 'Days with only deleted scores break gap, truncated');
           expect(streak.date, testToday);
         });
+      });
+    });
+
+    // Helper: create scores from a pattern string (A=active, R=rest).
+    // Last character aligns with lastDay. Reads left-to-right = oldest→newest.
+    List<ScoreEntity> patternScores(String pattern, LocalDate lastDay) {
+      final totalDays = pattern.length;
+      final scores = <ScoreEntity>[];
+      for (int i = 0; i < totalDays; i++) {
+        if (pattern[i] == 'A') {
+          scores.add(createScore(
+            date: lastDay - (totalDays - 1 - i),
+            vkey: 'v$i',
+          ));
+        }
+      }
+      return scores;
+    }
+
+    group('vkey constants', () {
+      test('every special vkey is categorized and vice versa', () {
+        final categorized = {
+          ...ScoreUtil.anchorVkeys,
+          ...ScoreUtil.preservedOnMerge,
+        };
+        expect(categorized, ScoreUtil.specialVkeys);
+      });
+    });
+
+    group('getStreak talents — basic (no gaps)', () {
+      test('A → streak 1, 0 talents', () {
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('A', testToday),
+          today: testToday,
+        ));
+        expect(r?.value, 1);
+        expect(r?.talents, 0);
+      });
+
+      test('AAAAA → streak 5, 0 talents', () {
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('AAAAA', testToday),
+          today: testToday,
+        ));
+        expect(r?.value, 5);
+        expect(r?.talents, 0);
+      });
+
+      test('AAAAAA → streak 6, 1 talent', () {
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('AAAAAA', testToday),
+          today: testToday,
+        ));
+        expect(r?.value, 6);
+        expect(r?.talents, 1);
+      });
+
+      test('AAAAAAAAAAA → streak 11, 1 talent', () {
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('AAAAAAAAAAA', testToday),
+          today: testToday,
+        ));
+        expect(r?.value, 11);
+        expect(r?.talents, 1);
+      });
+
+      test('AAAAAAAAAAAA → streak 12, 2 talents', () {
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('AAAAAAAAAAAA', testToday),
+          today: testToday,
+        ));
+        expect(r?.value, 12);
+        expect(r?.talents, 2);
+      });
+
+      test('42×A → streak 42, 7 talents (cap)', () {
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('A' * 42, testToday),
+          today: testToday,
+        ));
+        expect(r?.value, 42);
+        expect(r?.talents, 7);
+      });
+
+      test('48×A → streak 48, 7 talents (still capped)', () {
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('A' * 48, testToday),
+          today: testToday,
+        ));
+        expect(r?.value, 48);
+        expect(r?.talents, 7);
+      });
+    });
+
+    group('getStreak talents — gap bridging (consecutive)', () {
+      test('AAAAAARA → streak 7, 0 talents', () {
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('AAAAAARA', testToday),
+          today: testToday,
+        ));
+        expect(r?.value, 7);
+        expect(r?.talents, 0);
+      });
+
+      test('AAAAAA·R·AAAAAA → streak 12, 1 talent', () {
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('${'A' * 6}R${'A' * 6}', testToday),
+          today: testToday,
+        ));
+        expect(r?.value, 12);
+        expect(r?.talents, 1);
+      });
+
+      test('AAAAAAAAAAAA·R·A → streak 13, 1 talent', () {
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('${'A' * 12}RA', testToday),
+          today: testToday,
+        ));
+        expect(r?.value, 13);
+        expect(r?.talents, 1);
+      });
+
+      test('AAAAAAAAAAAA·R·AAAAAA → streak 18, 2 talents', () {
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('${'A' * 12}R${'A' * 6}', testToday),
+          today: testToday,
+        ));
+        expect(r?.value, 18);
+        expect(r?.talents, 2);
+      });
+
+      test('AAAAAAARA → streak 8, 0 talents', () {
+        // 7 active, 1 rest, 1 active. Earn at day 6, spend on R.
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('AAAAAAARA', testToday),
+          today: testToday,
+        ));
+        expect(r?.value, 8);
+        expect(r?.talents, 0);
+      });
+
+      test('AAAAAAAAAAAARRA → streak 13, 0 talents', () {
+        // 12 active, 2 rest, 1 active. Earn 2, spend 2.
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('AAAAAAAAAAAARRA', testToday),
+          today: testToday,
+        ));
+        expect(r?.value, 13);
+        expect(r?.talents, 0);
+      });
+
+      test('AAAAAA·R·AAAAAA·R·A → streak 13, 0 talents', () {
+        // earn 1, spend 1, earn 1, spend 1.
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('${'A' * 6}R${'A' * 6}RA', testToday),
+          today: testToday,
+        ));
+        expect(r?.value, 13);
+        expect(r?.talents, 0);
+      });
+
+      test('36×A RRRRRR A → streak 37, 0 talents', () {
+        // 36A: earn 6 talents. 6R: spend 6. 1A: counter=1.
+        final p = '${'A' * 36}${'R' * 6}A';
+        final r = ScoreUtil.getStreak((
+          scores: patternScores(p, testToday),
+          today: testToday,
+        ));
+        expect(r?.value, 37);
+        expect(r?.talents, 0);
+      });
+    });
+
+    group('getStreak talents — streak truncation', () {
+      test('AAAAA·R·AAAAAA → streak 6, 1 talent (break before gap)', () {
+        // 5 active < 6 needed, no talent → break at R.
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('${'A' * 5}R${'A' * 6}', testToday),
+          today: testToday,
+        ));
+        expect(r?.value, 6);
+        expect(r?.talents, 1);
+      });
+
+      test('AAA·R·AAA·R·AAAAAA → streak 6, 1 talent', () {
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('${'A' * 3}R${'A' * 3}R${'A' * 6}', testToday),
+          today: testToday,
+        ));
+        expect(r?.value, 6);
+        expect(r?.talents, 1);
+      });
+
+      test('AAAAAARRA → streak 1, 0 talents', () {
+        // Earn 1 at day 6, spend on first R, second R breaks.
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('AAAAAARRA', testToday),
+          today: testToday,
+        ));
+        expect(r?.value, 1);
+        expect(r?.talents, 0);
+      });
+
+      test('AAAAAA·R·AAAAA·R·AAAAAA → streak 6, 1 talent', () {
+        // earn 1, spend, 5<6 no earn, break at second R; last 6.
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('${'A' * 6}R${'A' * 5}R${'A' * 6}', testToday),
+          today: testToday,
+        ));
+        expect(r?.value, 6);
+        expect(r?.talents, 1);
+      });
+
+      test('AAAAARA → streak 1, 0 talents', () {
+        // 5<6, break at R; only last day.
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('AAAAARA', testToday),
+          today: testToday,
+        ));
+        expect(r?.value, 1);
+        expect(r?.talents, 0);
+      });
+
+      test('ARARA R AAAAAA → streak 6, 1 talent', () {
+        // All early gaps unbridgeable.
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('ARARAR' 'AAAAAA', testToday),
+          today: testToday,
+        ));
+        expect(r?.value, 6);
+        expect(r?.talents, 1);
+      });
+    });
+
+    group('getStreak talents — gap to today', () {
+      test('AAAAAA, last score yesterday → streak 6, 1 talent', () {
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('AAAAAA', testToday - 1),
+          today: testToday,
+        ));
+        expect(r?.value, 6);
+        expect(r?.talents, 1);
+      });
+
+      test('AAAAAA, last score 2 days ago → streak 6, 0 talents', () {
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('AAAAAA', testToday - 2),
+          today: testToday,
+        ));
+        expect(r?.value, 6);
+        expect(r?.talents, 0);
+      });
+
+      test('AAAAA, last score 2 days ago → null', () {
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('AAAAA', testToday - 2),
+          today: testToday,
+        ));
+        expect(r, isNull);
+      });
+
+      test('AAAAAAAAAAAA, last score 3 days ago → streak 12, 0 talents', () {
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('AAAAAAAAAAAA', testToday - 3),
+          today: testToday,
+        ));
+        expect(r?.value, 12);
+        expect(r?.talents, 0);
+      });
+
+      test('AAAAAA, last score 9 days ago → null (early exit)', () {
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('AAAAAA', testToday - 9),
+          today: testToday,
+        ));
+        expect(r, isNull);
+      });
+    });
+
+    group('getStreak talents — hard limits', () {
+      test('42×A + 8 consecutive rest always breaks', () {
+        // The 8th rest is unbridgeable.
+        final p = '${'A' * 42}${'R' * 8}${'A' * 5}';
+        final r = ScoreUtil.getStreak((
+          scores: patternScores(p, testToday),
+          today: testToday,
+        ));
+        // Only the 5 active after the break survive.
+        expect(r?.value, 5);
+        expect(r?.talents, 0);
+      });
+
+      test('48×A, last score 9+ days ago → null', () {
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('A' * 48, testToday - 9),
+          today: testToday,
+        ));
+        expect(r, isNull);
+      });
+
+      test('200×A → streak 200, 7 talents (cap, long streak)', () {
+        // _findEarliestStart scans up to 200 days back; 200 A's ending today
+        // all fit within the scan window.
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('A' * 200, testToday),
+          today: testToday,
+        ));
+        expect(r, isNotNull);
+        expect(r!.value, 200);
+        expect(r.talents, 7);
+      });
+
+      test('210×A truncated to 201 by backward scan limit', () {
+        // _findEarliestStart scans ≤200 days back from lastDate, so the
+        // earliest 9 days are unreachable → streak = 201, not 210.
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('A' * 210, testToday),
+          today: testToday,
+        ));
+        expect(r, isNotNull);
+        expect(r!.value, 201);
+        expect(r.talents, 7);
+      });
+
+      test('200×A with 3 bridged gaps → long streak preserved', () {
+        // 42A R 42A R 42A R 72A = 198 active + 3 rest = 201 days total
+        // Fits within 200-day scan. Earns 7 by day 42, spends/earns back.
+        final pattern = '${'A' * 42}R${'A' * 42}R${'A' * 42}R${'A' * 72}';
+        final r = ScoreUtil.getStreak((
+          scores: patternScores(pattern, testToday),
+          today: testToday,
+        ));
+        expect(r, isNotNull);
+        expect(r!.value, 198); // Only active days count
+        expect(r.talents, 7);
+      });
+    });
+
+    group('getStreak talents — merged days/talents interaction', () {
+      test('days(10)+talents(1, counter=4) adjacent to AAAAAA → 16, 2t', () {
+        // days anchor at t-6 (merge boundary), talents date at t-10.
+        // 4 'total' entries between talents date and days anchor (counter=4).
+        // 6 raw active days after days anchor.
+        final scores = [
+          createScore(date: testToday - 10, vkey: 'talents', change: 1),
+          createScore(date: testToday - 9, vkey: 'total', change: 5),
+          createScore(date: testToday - 8, vkey: 'total', change: 5),
+          createScore(date: testToday - 7, vkey: 'total', change: 5),
+          createScore(date: testToday - 6, vkey: 'days', change: 10),
+          createScore(date: testToday - 6, vkey: 'total', change: 5),
+          createScore(date: testToday - 5, vkey: 'v5'),
+          createScore(date: testToday - 4, vkey: 'v4'),
+          createScore(date: testToday - 3, vkey: 'v3'),
+          createScore(date: testToday - 2, vkey: 'v2'),
+          createScore(date: testToday - 1, vkey: 'v1'),
+          createScore(date: testToday, vkey: 'v0'),
+        ];
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        expect(r?.value, 16);
+        expect(r?.talents, 2);
+      });
+
+      test('days(10)+talents(3, counter=0) adjacent to AAAAAA → 16, 4t', () {
+        final scores = [
+          createScore(date: testToday - 6, vkey: 'days', change: 10),
+          createScore(date: testToday - 6, vkey: 'talents', change: 3),
+          createScore(date: testToday - 5, vkey: 'v5'),
+          createScore(date: testToday - 4, vkey: 'v4'),
+          createScore(date: testToday - 3, vkey: 'v3'),
+          createScore(date: testToday - 2, vkey: 'v2'),
+          createScore(date: testToday - 1, vkey: 'v1'),
+          createScore(date: testToday, vkey: 'v0'),
+        ];
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        expect(r?.value, 16);
+        expect(r?.talents, 4);
+      });
+
+      test('days(10)+talents(3) + gap + AAAAAA → 6, 1t if gap > 3', () {
+        // Gap of 4 rest days exceeds 3 talents → break, only last 6.
+        final scores = [
+          createScore(date: testToday - 14, vkey: 'days', change: 10),
+          createScore(date: testToday - 14, vkey: 'talents', change: 3),
+          // 4-day gap (t-13 through t-10) → spend 3, break at 4th
+          createScore(date: testToday - 9, vkey: 'total', change: 5),
+          // Another gap (t-8 through t-6) but after break, sv=0
+          createScore(date: testToday - 5, vkey: 'v5'),
+          createScore(date: testToday - 4, vkey: 'v4'),
+          createScore(date: testToday - 3, vkey: 'v3'),
+          createScore(date: testToday - 2, vkey: 'v2'),
+          createScore(date: testToday - 1, vkey: 'v1'),
+          createScore(date: testToday, vkey: 'v0'),
+        ];
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        expect(r?.value, 6);
+        expect(r?.talents, 1);
+      });
+
+      test('only days(5)+talents(0), no active → streak 5, 0 talents', () {
+        final scores = [
+          createScore(date: testToday - 1, vkey: 'days', change: 5),
+          createScore(date: testToday - 1, vkey: 'talents', change: 0),
+        ];
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        expect(r?.value, 5);
+        expect(r?.talents, 0);
+      });
+
+      test('days(10)+talents(7) adjacent to AAAAAA → 16, 7t (capped)', () {
+        final scores = [
+          createScore(date: testToday - 6, vkey: 'days', change: 10),
+          createScore(date: testToday - 6, vkey: 'talents', change: 7),
+          createScore(date: testToday - 5, vkey: 'v5'),
+          createScore(date: testToday - 4, vkey: 'v4'),
+          createScore(date: testToday - 3, vkey: 'v3'),
+          createScore(date: testToday - 2, vkey: 'v2'),
+          createScore(date: testToday - 1, vkey: 'v1'),
+          createScore(date: testToday, vkey: 'v0'),
+        ];
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        expect(r?.value, 16);
+        expect(r?.talents, 7);
+      });
+
+      test('total entries count as active days for talent earning', () {
+        final scores = List.generate(12, (i) =>
+            createScore(date: testToday - (11 - i), vkey: 'total', change: 5));
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        expect(r?.value, 12);
+        expect(r?.talents, 2);
+      });
+    });
+
+    group('getStreak talents — migration (no talents record)', () {
+      test('days(30) + AAAAAA → streak 36, 6 talents', () {
+        // derive: 30~/6=5 talents, counter=0; earn 1 from 6 recent → 6.
+        final scores = [
+          createScore(date: testToday - 6, vkey: 'days', change: 30),
+          createScore(date: testToday - 5, vkey: 'v5'),
+          createScore(date: testToday - 4, vkey: 'v4'),
+          createScore(date: testToday - 3, vkey: 'v3'),
+          createScore(date: testToday - 2, vkey: 'v2'),
+          createScore(date: testToday - 1, vkey: 'v1'),
+          createScore(date: testToday, vkey: 'v0'),
+        ];
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        expect(r?.value, 36);
+        expect(r?.talents, 6);
+      });
+
+      test('days(21) + AAA → streak 24, 4 talents', () {
+        // derive: 21~/6=3, counter=3; 3 recent → counter=6 → earn; total=4.
+        final scores = [
+          createScore(date: testToday - 3, vkey: 'days', change: 21),
+          createScore(date: testToday - 2, vkey: 'v2'),
+          createScore(date: testToday - 1, vkey: 'v1'),
+          createScore(date: testToday, vkey: 'v0'),
+        ];
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        expect(r?.value, 24);
+        expect(r?.talents, 4);
+      });
+
+      test('days(21), gap to today of 1 → streak 21, 2 talents', () {
+        // derive: 3 talents, spend 1 on gap → 2.
+        // days at t-2 so today.diff = 2, gapToToday = 1.
+        final scores = [
+          createScore(date: testToday - 2, vkey: 'days', change: 21),
+        ];
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        expect(r?.value, 21);
+        expect(r?.talents, 2);
+      });
+
+      test('days(5), gap to today of 1 → null', () {
+        // derive: 0 talents, can't bridge.
+        // days at t-2 so gapToToday = 1.
+        final scores = [
+          createScore(date: testToday - 2, vkey: 'days', change: 5),
+        ];
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        expect(r, isNull);
+      });
+
+      test('days(42) + A → streak 43, 7 talents (capped)', () {
+        // derive: 7 capped, counter=0; 1 recent → counter=1; still 7.
+        final scores = [
+          createScore(date: testToday - 1, vkey: 'days', change: 42),
+          createScore(date: testToday, vkey: 'v0'),
+        ];
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        expect(r?.value, 43);
+        expect(r?.talents, 7);
+      });
+
+      test('no days, no talents, AAAAAA → streak 6, 1 talent (fresh)', () {
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('AAAAAA', testToday),
+          today: testToday,
+        ));
+        expect(r?.value, 6);
+        expect(r?.talents, 1);
+      });
+
+      test('days(10) + AAAAAA migration: counter recovery', () {
+        // derive: 10~/6=1 talent, counter=4; recent 6: c→5→6(earn,t=2),0→1→2→3→4.
+        final scores = [
+          createScore(date: testToday - 6, vkey: 'days', change: 10),
+          createScore(date: testToday - 5, vkey: 'v5'),
+          createScore(date: testToday - 4, vkey: 'v4'),
+          createScore(date: testToday - 3, vkey: 'v3'),
+          createScore(date: testToday - 2, vkey: 'v2'),
+          createScore(date: testToday - 1, vkey: 'v1'),
+          createScore(date: testToday, vkey: 'v0'),
+        ];
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        expect(r?.value, 16);
+        expect(r?.talents, 2);
+      });
+    });
+
+    group('getStreak talents — edge cases', () {
+      test('all scores deleted → null', () {
+        final r = ScoreUtil.getStreak((
+          scores: [createScore(date: testToday, vkey: 'v0', deleted: true)],
+          today: testToday,
+        ));
+        expect(r, isNull);
+      });
+
+      test('multiple scores on same day → counted as 1 active day', () {
+        final scores = [
+          createScore(date: testToday, vkey: 'v1', change: 10),
+          createScore(date: testToday, vkey: 'v2', change: 15),
+        ];
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        expect(r?.value, 1);
+        expect(r?.talents, 0);
+      });
+
+      test('last score was yesterday → streak still valid', () {
+        final scores = patternScores('AAAAAA', testToday - 1);
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        expect(r?.value, 6);
+        expect(r?.talents, 1);
+      });
+
+      test('last score 2 days ago, 0 talents → null', () {
+        final scores = patternScores('AAAAA', testToday - 2);
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        expect(r, isNull);
       });
     });
 

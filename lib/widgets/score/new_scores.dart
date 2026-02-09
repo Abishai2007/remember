@@ -1,9 +1,11 @@
 import 'dart:math' show min, max;
 
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:remem_me/services/score_service.dart';
 import 'package:repository/repository.dart';
 
@@ -39,8 +41,14 @@ class NewScores extends StatefulWidget {
 }
 
 class _NewScoresState extends State<NewScores> {
+  /// Number of past days to display in calendar view (48 + today = 49 total days)
+  static const _calendarDayRange = 48;
+
   late ScoreViewType _viewType;
   final ScrollController _scrollController = ScrollController();
+  Future<StreakResult?>? _streakFuture;
+  List<ScoreEntity>? _lastStreakItems;
+  LocalDate? _lastStreakToday;
 
   @override
   void initState() {
@@ -58,6 +66,17 @@ class _NewScoresState extends State<NewScores> {
   void dispose() {
     _scrollController.dispose();
     super.dispose();
+  }
+
+  Future<StreakResult?> _getStreakFuture(
+      List<ScoreEntity> items, LocalDate today) {
+    if (!identical(items, _lastStreakItems) || today != _lastStreakToday) {
+      _lastStreakItems = items;
+      _lastStreakToday = today;
+      _streakFuture =
+          compute(ScoreUtil.getStreak, (scores: items, today: today));
+    }
+    return _streakFuture!;
   }
 
   @override
@@ -170,23 +189,18 @@ class _NewScoresState extends State<NewScores> {
     final locale = L10n.of(ctx).locale;
 
     // Calculate the range for the calendar view
-    final startDate = today - 48; // 49 days including today
+    final startDate = today - _calendarDayRange; // 49 days including today
 
     // Start with the Sunday of the week containing the targetStartDate
-    final firstSunday = (today - 48).startOfWeek();
+    final firstSunday = (today - _calendarDayRange).startOfWeek();
 
     // Calculate the total score for the past 49 days (including today)
     int totalScore = 0;
-    for (int i = 0; i <= 48; i++) {
+    for (int i = 0; i <= _calendarDayRange; i++) {
       final date = today - i;
       final dateKey = date.formatIso();
       totalScore += allDayScores[dateKey]?.change ?? 0;
     }
-
-    // Calculate streak
-    final streak = ScoreUtil.getStreak((scores: state.items, today: today));
-    final hasStreak = streak != null && streak.value > 0;
-    final isStale = hasStreak && streak.date < today;
 
     final isLandscape = MediaQuery.of(ctx).orientation == Orientation.landscape;
     final screenHeight = MediaQuery.of(context).size.height;
@@ -218,11 +232,19 @@ class _NewScoresState extends State<NewScores> {
           padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
           child: Column(
             children: [
-              _buildHeader(ctx, totalScore, '', false,
-                  viewType: _viewType,
-                  streak: streak,
-                  hasStreak: hasStreak,
-                  isStale: isStale),
+              FutureBuilder<StreakResult?>(
+                future: _getStreakFuture(state.items, today),
+                builder: (context, snapshot) {
+                  final streak = snapshot.data;
+                  final hasStreak = streak != null && streak.value > 0;
+                  final isStale = hasStreak && streak.date < today;
+                  return _buildHeader(ctx, totalScore, '', false,
+                      viewType: _viewType,
+                      streak: streak,
+                      hasStreak: hasStreak,
+                      isStale: isStale);
+                },
+              ),
 
               // Divider with dynamic height
               Divider(thickness: 0.5, height: 8),
@@ -542,7 +564,7 @@ class _NewScoresState extends State<NewScores> {
   Widget _buildHeader(
       BuildContext ctx, int totalScore, String summaryText, bool weekMode,
       {ScoreViewType? viewType,
-      ({LocalDate date, int value})? streak,
+      StreakResult? streak,
       bool hasStreak = false,
       bool isStale = false}) {
     final isLandscape = MediaQuery.of(ctx).orientation == Orientation.landscape;
@@ -614,23 +636,13 @@ class _NewScoresState extends State<NewScores> {
   Widget _buildSummaryText(BuildContext ctx, String summaryText,
       {bool isCompact = false,
       ScoreViewType? viewType,
-      ({LocalDate date, int value})? streak,
+      StreakResult? streak,
       bool hasStreak = false,
       bool isStale = false}) {
     String textToDisplay = summaryText;
     if (viewType == ScoreViewType.calendar) {
-      if (!hasStreak) {
-        textToDisplay = L10n.of(ctx).t8('Streak.day.none');
-      } else {
-        final streakStateText = isStale
-            ? L10n.of(ctx).t8('Streak.state.stale')
-            : L10n.of(ctx).t8('Streak.state.active');
-        final streakDaysText = streak?.value == 1
-            ? L10n.of(ctx).t8('Streak.day')
-            : L10n.of(ctx).t8('Streak.days');
-        textToDisplay =
-            L10n.of(ctx).joinSentences(streakDaysText, streakStateText);
-      }
+      textToDisplay = ScoreService.streakText(ctx, streak,
+          hasStreak: hasStreak, isStale: isStale);
     }
 
     return Padding(
@@ -647,28 +659,57 @@ class _NewScoresState extends State<NewScores> {
 
   // Builds the streak info display for the calendar view
   Widget _buildStreakDisplay(BuildContext ctx,
-      ({LocalDate date, int value})? streak, bool hasStreak, bool isStale) {
-    Color color;
+      StreakResult? streak,
+      bool hasStreak, bool isStale) {
+    Color streakColor;
 
     if (!hasStreak) {
-      color = Theme.of(ctx).disabledColor;
+      streakColor = Theme.of(ctx).disabledColor;
+    } else if (isStale) {
+      streakColor = Theme.of(ctx).colorScheme.tertiary;
     } else {
-      if (isStale) {
-        color = Theme.of(ctx).colorScheme.tertiary; // Stale color
-      } else {
-        color = Theme.of(ctx).colorScheme.secondary; // Active color
-      }
+      streakColor = Theme.of(ctx).colorScheme.secondary;
     }
 
-    return AnimatedScoreDisplay(
+    final textStyle = Theme.of(ctx).textTheme.headlineMedium!.copyWith(
+          fontWeight: FontWeight.w700,
+        );
+
+    final streakWidget = AnimatedScoreDisplay(
       score: hasStreak ? streak?.value ?? 0 : 0,
       icon: Icons.local_fire_department_rounded,
-      color: color,
-      textStyle: Theme.of(ctx).textTheme.headlineMedium!.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
+      color: streakColor,
+      textStyle: textStyle,
       spacing: 8,
     );
+
+    // Show talents badge next to streak when available
+    if (hasStreak && streak!.talents > 0) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          streakWidget,
+          const SizedBox(width: 16),
+          Tooltip(
+            message: L10n.of(ctx).t8(
+              streak.talents == 1 ? 'Talent.one' : 'Talent.count',
+              ['${streak.talents}'],
+            ),
+            child: AnimatedScoreDisplay(
+              score: streak.talents,
+              icon: Symbols.crown_rounded,
+              color: Theme.of(ctx).brightness == Brightness.dark
+                  ? FlatDark.grey
+                  : Flat.grey,
+              textStyle: textStyle,
+              spacing: 8,
+            ),
+          ),
+        ],
+      );
+    }
+
+    return streakWidget;
   }
 
   // Builds the score display with animation
