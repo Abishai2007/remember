@@ -1,3 +1,5 @@
+import 'dart:math' show min;
+
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -11,6 +13,28 @@ import '../blocs/current_account/current_account.dart';
 class ScoreService {
   static final _log = Logger('ScoreService');
   static final ScoreService _instance = ScoreService._internal();
+
+  /// Localized streak description shared by streak button and scores screen.
+  static String streakText(BuildContext ctx, StreakResult? streak,
+      {required bool hasStreak, required bool isStale}) {
+    if (!hasStreak) {
+      return L10n.of(ctx).t8('Streak.day.none');
+    }
+    final streakMessage = L10n.of(ctx).t8(
+        streak!.value == 1 ? 'Streak.day.first' : 'Streak.day.continued',
+        ['${streak.value}']);
+    final String stateMessage;
+    if (!isStale) {
+      stateMessage = L10n.of(ctx).t8('Streak.state.active');
+    } else if (streak.talents > 0) {
+      stateMessage = L10n.of(ctx).t8(
+          streak.talents == 1 ? 'Talent.one' : 'Talent.count',
+          ['${streak.talents}']);
+    } else {
+      stateMessage = L10n.of(ctx).t8('Streak.state.stale');
+    }
+    return L10n.of(ctx).joinSentences(streakMessage, stateMessage);
+  }
 
   factory ScoreService() {
     return _instance;
@@ -108,14 +132,15 @@ class ScoreService {
               items: scores,
               where: (score) =>
                   score.date <= nineDaysAgo &&
-                  !['total'].contains(score.vkey), // 'days' streaks get deleted
+                  !ScoreUtil.preservedOnMerge.contains(score.vkey),
               map: (score) => score.copyWith(deleted: true)));
       final mergedDates = await compute(
           transform<ScoreEntity, LocalDate>,
           TransformArgs<ScoreEntity, LocalDate>(
               items: scores,
               where: (score) =>
-                  score.date <= nineDaysAgo && score.vkey == 'total',
+                  score.date <= nineDaysAgo &&
+                  score.vkey == ScoreUtil.vkeyTotal,
               map: (score) => score.date));
       final newTotals = <ScoreEntity>[];
       final dailyTotal = await compute(ScoreUtil.scoreDays, unmergedScores);
@@ -124,7 +149,7 @@ class ScoreService {
           newTotals.add(ScoreEntity(
               accountId: scores[0].accountId,
               date: dayScore.date,
-              vkey: 'total',
+              vkey: ScoreUtil.vkeyTotal,
               change: dayScore.change));
         } else {
           _log.warning(
@@ -133,17 +158,127 @@ class ScoreService {
       }
       final updatedScores = [...unmergedScores, ...newTotals];
       if (currentStreak != null && currentStreak.value > 9) {
-        // Create a new streak entity with reduced count
+        // Count active days in unmerged window (> nineDaysAgo)
+        final unmergedActiveDays = scores
+            .where((s) =>
+                !s.deleted &&
+                !ScoreUtil.anchorVkeys.contains(s.vkey) &&
+                s.date > nineDaysAgo)
+            .map((s) => s.date)
+            .toSet()
+            .length;
         updatedScores.add(ScoreEntity(
-          vkey: 'days',
-          date: currentStreak.date - 9,
-          change: currentStreak.value - 9,
+          vkey: ScoreUtil.vkeyDays,
+          date: nineDaysAgo,
+          change: currentStreak.value - unmergedActiveDays,
+          accountId: scores[0].accountId,
+        ));
+
+        // Compute talents for merged region
+        final talentResult = _computeMergeTalents(
+          scores: scores,
+          nineDaysAgo: nineDaysAgo,
+        );
+        updatedScores.add(ScoreEntity(
+          vkey: ScoreUtil.vkeyTalents,
+          date: talentResult.date,
+          change: talentResult.talents,
           accountId: scores[0].accountId,
         ));
       }
       return updatedScores;
     }
     return [];
+  }
+
+  /// Walk merged scores forward to compute talent count and last event date.
+  static ({int talents, LocalDate date}) _computeMergeTalents({
+    required List<ScoreEntity> scores,
+    required LocalDate nineDaysAgo,
+  }) {
+    // Find existing 'talents' and 'days' records for migration
+    LocalDate? existingTalentsDate;
+    int existingTalentsCount = -1;
+    LocalDate? daysAnchor;
+    int daysChange = 0;
+
+    for (final s in scores) {
+      if (s.vkey == ScoreUtil.vkeyTalents && !s.deleted) {
+        existingTalentsDate = s.date;
+        existingTalentsCount = s.change;
+      } else if (s.vkey == ScoreUtil.vkeyDays && !s.deleted) {
+        daysAnchor = s.date;
+        daysChange = s.change;
+      }
+    }
+
+    // Collect active dates in merged region (up to merge boundary)
+    final activeDates = <LocalDate>{};
+    for (final s in scores) {
+      if (!s.deleted &&
+          !ScoreUtil.anchorVkeys.contains(s.vkey) &&
+          s.date <= nineDaysAgo) {
+        activeDates.add(s.date);
+      }
+    }
+
+    // Determine initial state
+    int talents;
+    int counter;
+    LocalDate walkStart;
+    LocalDate lastEventDate;
+
+    if (existingTalentsCount >= 0) {
+      talents = existingTalentsCount;
+      counter = 0;
+      walkStart = existingTalentsDate! + 1;
+      lastEventDate = existingTalentsDate;
+    } else if (daysAnchor != null) {
+      // Migration: derive from 'days'
+      talents = min(daysChange ~/ ScoreUtil.talentDivisor, ScoreUtil.talentCap);
+      counter = daysChange % ScoreUtil.talentDivisor;
+      walkStart = daysAnchor + 1;
+      lastEventDate = daysAnchor;
+    } else {
+      // No prior merged data — walk all merged scores
+      talents = 0;
+      counter = 0;
+      // Find earliest active date in merged region
+      LocalDate? earliest;
+      for (final d in activeDates) {
+        if (earliest == null || d < earliest) earliest = d;
+      }
+      walkStart = earliest ?? nineDaysAgo;
+      lastEventDate = walkStart;
+    }
+
+    // Walk forward through merged region
+    for (LocalDate d = walkStart; d <= nineDaysAgo; d = d + 1) {
+      if (activeDates.contains(d)) {
+        counter++;
+        if (counter == ScoreUtil.talentDivisor) {
+          talents = min(talents + 1, ScoreUtil.talentCap);
+          counter = 0;
+          lastEventDate = d;
+        }
+      } else {
+        if (talents > 0) {
+          talents--;
+          counter = 0;
+          lastEventDate = d;
+        } else {
+          // Break — restart
+          counter = 0;
+        }
+      }
+    }
+
+    // At cap, advance date to merge boundary to limit scan window
+    if (talents == ScoreUtil.talentCap) {
+      lastEventDate = nineDaysAgo;
+    }
+
+    return (talents: talents, date: lastEventDate);
   }
 
   /// Marks all scores on or before the cutoff date as deleted

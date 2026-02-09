@@ -1,0 +1,208 @@
+# Talents
+
+## Previous System
+
+- Scores can be edited for 9 days. Then they are merged to 'total' scores per day, and a potential
+  streak is merged to a historical 'days' record with the date of the end of the streak.
+- The 'days' record is a rolling summary: during merge, old 'days' records are deleted and recreated
+  near the current date with the full historical streak count (if streak > 9). This allows streaks
+  of any length, since `getStreak` hits the 'days' record before reaching old 'total' scores.
+- 'total' scores are purged after 120 days by `obsoleteScoreKeys`, except on high score days.
+  'days' scores older than 120 days are also purged.
+- Any gap breaks the streak.
+
+## Talent Meaning
+
+- The name refers to the parable of the talents (Matthew 25:14-30)
+- A talent is earned after 6 consecutive (sic!) days of reviews.
+- A user cannot have more than 7 talents at any point in time.
+- A talent is automatically used to bridge a day without reviews.
+- The 6-day period for earning a talent starts the day after losing or earning a talent.
+
+## Talent Scores
+
+- After the 9-day period, talents can be merged to a 'talents' record with the date of the last
+  talent earned or lost.
+- If the 'talents' score is already on 7, its date should still be advanced to the merge
+  boundary (9 days ago) on each merge cycle in order to limit the size of the window that needs to
+  be scanned for merging streak and talents.
+- When merging days scores, consecutive review days after the last 'talents' date add to the
+  'talents' score.
+
+### Recovering the earning counter from merged data
+
+The 6-day earning counter (how many consecutive active days since the last talent event) is not
+stored explicitly. It is derived from the 'talents' date and existing scores:
+
+1. The 'talents' date marks the last earn/spend event, where the counter was 0.
+2. Count consecutive days with any score (excluding 'days' and 'talents' vkeys) from
+   (talents.date + 1) onward. These may be 'total' entries or individual verse scores,
+   depending on whether merge has run since. A missing day means the streak broke at that
+   point (a rest day that couldn't be covered — if it had been covered, the 'talents' date
+   would have advanced to that rest day).
+3. The counter accumulates across both merged and unmerged scores seamlessly.
+
+This works because 'total' scores survive for 120 days and the 'talents' date is advanced each
+merge cycle, keeping it well within that window.
+
+**Invariant**: `getStreak(allRawScores) == getStreak(merged + recentRawScores)` must hold for any
+sequence of active/rest days, regardless of where the merge boundary falls.
+
+## Central vkey Constants
+
+Special vkeys (non-activity score types) are categorized via three constant sets in `ScoreUtil`:
+
+- `specialVkeys = {days, total, talents}` — master set of ALL non-activity vkeys.
+- `anchorVkeys = {days, talents}` — skipped in aggregation (`scoreDays`) and active date detection.
+- `preservedOnMerge = {total}` — not deleted with old individual scores during merge.
+  'days' and 'talents' are NOT here — they are deleted and recreated each merge cycle.
+
+A safety test enforces `anchorVkeys ∪ preservedOnMerge == specialVkeys`. This creates a forced
+decision chain when adding a new special vkey:
+
+1. Add to `specialVkeys` → existing `specialVkeys.contains()` checks auto-exclude it.
+2. Forget to add to `anchorVkeys` or `preservedOnMerge` → test fails.
+3. Developer must decide which subset(s) it belongs to.
+
+## Migration from develop (no talent system)
+
+Data created by develop has no 'talents' records. The new system must handle this:
+
+- **'days' values are compatible.** On develop, all streak days were consecutive active days
+  (gaps were impossible), so the 'days' change value already equals the active day count.
+- **Talents are derivable from legacy 'days'.** Since all merged days were consecutive,
+  `talents = min(days.change ~/ 6, 7)` and `counter = days.change % 6`.
+  Example: 'days'(21) → 3 talents, counter=3.
+- **Missing 'talents' must not be treated as 0 talents.** If `getStreak` assumes 0 talents
+  when 'talents' is absent, a user with a 200-day streak would appear to have 0 talents.
+  This could cause a valid streak to show as broken if there's a gap to today.
+- **First merge creates the 'talents' record.** The initial merge on the new system is the
+  migration point: detect the missing 'talents' record and create one from the 'days' value +
+  'total' entries + unmerged scores.
+- **Counter recovery from 'total' entries.** Between the 'days' anchor and the unmerged window,
+  'total' entries are always consecutive on develop data. The code should still verify
+  consecutiveness rather than assuming it.
+- **Purged 'total' entries.** If the app hasn't been opened for a long time, 'total' scores
+  between 'days' and the unmerged window could be purged (>120 days). But this implies the
+  streak is broken anyway (no recent scores).
+
+## Test Cases
+
+Pattern notation: `A`=active day, `R`=rest day, read left→right = oldest→newest.
+Talents are earned/spent sequentially: 6 consecutive A → earn 1; R → spend 1 and reset counter.
+
+### getStreak — basic (no gaps)
+
+- no scores → null
+- A → streak 1, 0 talents
+- AAAAA → streak 5, 0 talents
+- AAAAAA → streak 6, 1 talent
+- AAAAAAAAAAA → streak 11, 1 talent (6→earn, 5 in new period)
+- AAAAAAAAAAAA → streak 12, 2 talents (6→earn, 6→earn)
+- 42×A → streak 42, 7 talents (cap reached)
+- 48×A → streak 48, 7 talents (still capped at 7)
+
+### getStreak — gap bridging (consecutive model)
+
+- AAAAAA·R·A → streak 7, 0 talents (earn 1, spend 1, counter resets)
+- AAAAAA·R·AAAAAA → streak 12, 1 talent (earn 1, spend 1, earn 1)
+- AAAAAAAAAAAA·R·A → streak 13, 1 talent (earn 2, spend 1)
+- AAAAAAAAAAAA·R·AAAAAA → streak 18, 2 talents (earn 2, spend 1, earn 1)
+- AAAAAAA·R·A → streak 8, 0 talents (earn 1 at day 6, +1 extra, spend on R)
+- AAAAAAAAAAAA·RR·A → streak 13, 0 talents (earn 2, spend 2)
+- AAAAAA·R·AAAAAA·R·A → streak 13, 0 talents (earn 1, spend 1, earn 1, spend 1)
+- 36×A·R·R·R·R·R·R·A → streak 37, 0 talents (earn 6, spend 6 on 6 rest days)
+
+### getStreak — streak truncation (insufficient talents)
+
+- AAAAA·R·AAAAAA → streak 6, 1 talent (5<6, no talent before gap → break; streak starts from last 6)
+- AAA·R·AAA·R·AAAAAA → streak 6, 1 talent (both early gaps unbridgeable → streak is last 6)
+- AAAAAA·RR·A → streak 1, 0 talents (earn 1, spend on first R, no talent for second R → break)
+- AAAAAA·R·AAAAA·R·AAAAAA → streak 6, 1 talent (earn 1, spend, 5<6 no earn, break; last 6)
+- AAAAA·R·A → streak 1, 0 talents (5<6, break at R; only last day)
+- A·R·A·R·A·R·AAAAAA → streak 6, 1 talent (all early gaps unbridgeable)
+
+### getStreak — gap to today
+
+- AAAAAA, last score yesterday → streak 6, 1 talent (no gap to today)
+- AAAAAA, last score 2 days ago → streak 6, 0 talents (1 gap day to today, spend 1)
+- AAAAA, last score 2 days ago → null (0 talents, can't bridge gap to today)
+- AAAAAAAAAAAA, last score 3 days ago → streak 12, 0 talents (earn 2, spend 2 gap days)
+- AAAAAA, last score 9 days ago → null (gap > 8, early exit)
+
+### getStreak — hard limits
+
+- 42×A + 8 consecutive rest → always breaks (max 7 talents, 8th rest is unbridgeable;
+  the >7 consecutive rest limit is a scan optimization of this fact)
+- 48×A, last score 9+ days ago → null (gap to today > 8, early exit)
+
+### getStreak — merged 'days'/'talents' interaction
+
+- 'days'(10)+'talents'(1, counter=4) adjacent to AAAAAA → streak 16, 2 talents
+  (counter 4→6: earn at +2, t=2, resets; 4 more → counter=4)
+- 'days'(10)+'talents'(3, counter=0) adjacent to AAAAAA → streak 16, 4 talents
+  (3 historical, counter 0→6: earn, t=4; counter resets)
+- 'days'(10)+'talents'(3) + gap + AAAAAA → streak 6, 1 talent if gap exceeds 3 historical talents
+- 'total' entries count as active days for both streak and talent earning
+- only a 'days'(5)+'talents'(0) entry, no active scores → streak 5, 0 talents
+- 'days'(10)+'talents'(7) adjacent to AAAAAA → streak 16, 7 talents (capped; date advanced)
+
+### getStreak — migration (legacy data without 'talents')
+
+- 'days'(30) without 'talents', adjacent to AAAAAA → streak 36, 6 talents
+  (derive: 30~/6=5 talents, counter=30%6=0; then 6 recent → earn 1; total 5+1=6)
+- 'days'(21) without 'talents', adjacent to AAA → streak 24, 4 talents
+  (derive: 21~/6=3, counter=21%6=3; then 3 recent → counter=6 → earn; total 3+1=4)
+- 'days'(21) without 'talents', gap to today of 1 day → streak 21, 2 talents
+  (derive: 3 talents, spend 1 on gap → 2 remaining)
+- 'days'(5) without 'talents', gap to today of 1 day → null
+  (derive: 0 talents from 5 days, can't bridge gap)
+- 'days'(42) without 'talents', adjacent to A → streak 43, 7 talents
+  (derive: 7 capped, counter=0; 1 recent → counter=1; still 7)
+- no 'days', no 'talents', AAAAAA in unmerged window → streak 6, 1 talent (fresh start)
+
+### getStreak — edge cases
+
+- all scores deleted → null
+- multiple scores on same day → counted as 1 active day
+- last score was yesterday → streak still valid (gap to today = 0)
+- last score 2 days ago, 0 talents → null
+
+### mergeScores — with talents
+
+- merge preserves talent-bridged streak: 'days' value = active days only (not rest days)
+- merge creates 'talents' record with talent count and date of last talent earned/lost
+- 'talents' already at 7: date still advanced to limit scan window
+- consecutive active days after 'talents' date add to talent count during merge
+- migration: existing 30-day streak without 'talents' score → 'talents' derived from
+  'days' value (min(30 ~/ 6, 7) = 5) + consecutive days after 'days' anchor
+- short streak (3 days, no gaps) → 'days' not created (≤9), no 'talents' record
+- no streak (scattered non-consecutive days) → no 'days', no 'talents'
+- long streak (200 days) with 2 bridged gaps → 'days' carries active count, 'talents'
+  reflects earn/spend history up to merge point
+
+### Merge invariant: getStreak(raw) == getStreak(merged + recent)
+
+For each pattern, compute getStreak on full raw scores, then merge scores older than 9 days,
+then compute getStreak on the merged + remaining scores. Results must be identical.
+
+- AAAAAAAAAAAA·R·AAA|AAAAAA (merge boundary at |)
+  raw: streak 21, 2 talents. After merge: 'days'(12), 'talents'(1, date=day 13),
+  'total' on days 14-16, raw days 17-22. Counter recovered: 3 consecutive 'total' entries
+  after talents date → counter=3. Then 6 raw → counter reaches 6 → earn (t=2). Same result.
+- AAAAAA·R·AAAA|AAAAA
+  raw: streak 15, 1 talent. After merge: 'days'(6), 'talents'(0, date=day 7),
+  'total' on days 8-11, raw days 12-16. Counter=4 from 'total'. Then 5 raw → counter
+  reaches 6 after 2 days (earn, t=1), resets, 3 more. Same result.
+- AAAAA·R·AAAA|AAAAA (gap before enough consecutive days)
+  raw: streak 9, 1 talent (5<6, break at R, restart from day 7; 9 consecutive → earn 1).
+  After merge: no 'days' (restarted streak ≤ 9 at merge boundary), no 'talents' (no talent
+  event in merged region). 'total' on days 7-10, raw days 11-15. Counter=4 from 'total'.
+  Then 5 raw → counter reaches 6 after 2 days (earn, t=1), resets, 3 more. Same result.
+- 48×A with merge at day 39
+  raw: streak 48, 7 talents. After merge: 'days'(39), 'talents'(6, date=day 36),
+  'total' on days 37-39, raw days 40-48. Counter=3. Then 9 raw → counter reaches 6 at
+  day 42 (earn, t=7 capped), counter resets, 6 more → still capped at 7. Same result.
+- AAAAAA·RR·A (break in merged region)
+  raw: streak 1, 0 talents (earn 1, spend on first R, second R breaks; only last A).
+  After merge: 'days' not created (streak ≤ 9). Same result.
