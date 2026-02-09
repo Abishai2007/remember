@@ -14,28 +14,6 @@ const _bulletListBreakSpace = 8.0;
 const _quoteBreakSpace = 4.0;
 const _lineBreakSpace = 0.0;
 
-// Style transformation map
-final _styleTransformations = {
-  TextFormatStyle.bold: (TextStyle style) =>
-      style.copyWith(fontWeight: FontWeight.bold),
-  TextFormatStyle.italic: (TextStyle style) =>
-      style.copyWith(fontStyle: FontStyle.italic),
-  TextFormatStyle.underline: (TextStyle style) =>
-      style.copyWith(decoration: TextDecoration.underline),
-  TextFormatStyle.strikethrough: (TextStyle style) =>
-      style.copyWith(decoration: TextDecoration.lineThrough),
-  TextFormatStyle.small: (TextStyle style) =>
-      style.copyWith(fontSize: style.fontSize != null ? style.fontSize! * 0.8 : 12.0),
-  TextFormatStyle.quote: (TextStyle style) =>
-      style.copyWith(color: style.color?.withValues(alpha: 0.64) ?? Colors.grey.withValues(alpha: 0.64)),
-  TextFormatStyle.bullet: (TextStyle style) => style, // No special styling for bullet text itself
-  TextFormatStyle.reference: (TextStyle style) =>
-      style.copyWith(
-        fontFamily: FontType.Sans.name, // Sans font family
-        fontSize: style.fontSize != null ? style.fontSize! * 0.92 : 13.0, // A bit smaller
-        fontWeight: FontWeight.w500, // Medium
-      ),
-};
 
 /// Widget that renders user formatted text
 ///
@@ -512,9 +490,10 @@ class _TypogramState extends State<Typogram> {
           final link = ParsedLink.tryParse(text, pos);
           if (link != null) {
             _addCurrentTextSpan(currentText, spans, baseStyle, _globalStyleStack);
+            final styledBase = applyInlineStyles(baseStyle, _globalStyleStack);
             spans.add(TextSpan(
               text: link.displayText,
-              style: linkDisplayTextStyle(baseStyle, linkColor),
+              style: linkDisplayTextStyle(styledBase, linkColor),
               recognizer: widget.onLinkTap != null ? _createTapRecognizer(link.url) : null,
             ));
             pos = link.closingAngleIndex + 1;
@@ -628,15 +607,10 @@ class _TypogramState extends State<Typogram> {
   ) {
     if (currentText.isEmpty) return;
 
-    // Apply all active styles using a more concise approach
-    TextStyle currentStyle = baseStyle;
-
-    // Apply each active style transformation
-    for (final style in styleStack) {
-      currentStyle = _styleTransformations[style]!(currentStyle);
-    }
-
-    spans.add(TextSpan(text: currentText.toString(), style: currentStyle));
+    spans.add(TextSpan(
+      text: currentText.toString(),
+      style: applyInlineStyles(baseStyle, styleStack),
+    ));
     currentText.clear();
   }
 

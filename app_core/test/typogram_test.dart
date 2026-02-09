@@ -415,6 +415,80 @@ void main() {
       expect(findRichText('<https://example.com>', exact: false), findsOneWidget);
     });
 
+    testWidgets('link inside bold formatting inherits bold style', (WidgetTester tester) async {
+      // Arrange
+      const text = 'This is *<https://example.com|bold link>* text';
+
+      // Act
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(
+            brightness: Brightness.light,
+            textTheme: const TextTheme(
+              bodyMedium: TextStyle(fontSize: 16.0, color: Colors.black),
+            ),
+          ),
+          home: Scaffold(
+            body: Center(
+              child: Typogram(
+                text: text,
+                onLinkTap: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      // Assert - link should have both bold weight AND link color/underline
+      final theme = Theme.of(tester.element(find.byType(Typogram)));
+      final linkColor = theme.colorScheme.tertiary;
+      final boldLinkMatcher = predicate<TextStyle>((style) =>
+        style.fontWeight == FontWeight.bold &&
+        style.color == linkColor &&
+        style.decoration == TextDecoration.underline
+      );
+
+      expect(await hasStyleAt(tester, boldLinkMatcher, 'bold link'), isTrue);
+    });
+
+    testWidgets('link inside italic formatting inherits italic style', (WidgetTester tester) async {
+      // Arrange
+      const text = 'This is #<https://example.com|italic link># text';
+
+      // Act
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(
+            brightness: Brightness.light,
+            textTheme: const TextTheme(
+              bodyMedium: TextStyle(fontSize: 16.0, color: Colors.black),
+            ),
+          ),
+          home: Scaffold(
+            body: Center(
+              child: Typogram(
+                text: text,
+                onLinkTap: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      // Assert - link should have both italic style AND link color/underline
+      final theme = Theme.of(tester.element(find.byType(Typogram)));
+      final linkColor = theme.colorScheme.tertiary;
+      final italicLinkMatcher = predicate<TextStyle>((style) =>
+        style.fontStyle == FontStyle.italic &&
+        style.color == linkColor &&
+        style.decoration == TextDecoration.underline
+      );
+
+      expect(await hasStyleAt(tester, italicLinkMatcher, 'italic link'), isTrue);
+    });
+
     testWidgets('renders bold text across line break correctly', (WidgetTester tester) async {
       // Arrange
       const text = 'This is *bold text that\nspans multiple lines* with proper formatting';
