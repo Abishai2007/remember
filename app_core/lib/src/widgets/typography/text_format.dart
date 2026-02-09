@@ -64,11 +64,44 @@ class ParsedLink {
   }
 }
 
+/// Applies inline format [styles] to [baseStyle], correctly combining
+/// multiple decorations (e.g. underline + strikethrough).
+TextStyle applyInlineStyles(TextStyle baseStyle, List<TextFormatStyle> styles) {
+  TextStyle result = baseStyle;
+  final decorations = <TextDecoration>[];
+  if (baseStyle.decoration != null && baseStyle.decoration != TextDecoration.none) {
+    decorations.add(baseStyle.decoration!);
+  }
+  for (final style in styles) {
+    switch (style) {
+      case TextFormatStyle.bold:
+        result = result.copyWith(fontWeight: FontWeight.bold);
+      case TextFormatStyle.italic:
+        result = result.copyWith(fontStyle: FontStyle.italic);
+      case TextFormatStyle.underline:
+        decorations.add(TextDecoration.underline);
+      case TextFormatStyle.strikethrough:
+        decorations.add(TextDecoration.lineThrough);
+      default:
+        break;
+    }
+  }
+  if (decorations.isNotEmpty) {
+    result = result.copyWith(decoration: TextDecoration.combine(decorations));
+  }
+  return result;
+}
+
 /// Standard link display-text style (themed color, underline).
+/// Preserves any existing decorations from [baseStyle] (e.g. strikethrough).
 TextStyle linkDisplayTextStyle(TextStyle baseStyle, Color linkColor) {
+  final existing = baseStyle.decoration;
+  final decoration = existing != null && existing != TextDecoration.none
+      ? TextDecoration.combine([existing, TextDecoration.underline])
+      : TextDecoration.underline;
   return baseStyle.copyWith(
     color: linkColor,
-    decoration: TextDecoration.underline,
+    decoration: decoration,
     decorationColor: linkColor,
   );
 }

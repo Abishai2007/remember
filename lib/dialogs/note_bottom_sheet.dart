@@ -36,7 +36,8 @@ class _NoteBottomSheetState extends State<NoteBottomSheet> {
     super.initState();
     // Start in edit mode if no note exists
     _isEditing = widget.verse.note == null || widget.verse.note!.isEmpty;
-    _controller = TypographController(text: widget.verse.note ?? '', linksIncluded: true);
+    _controller =
+        TypographController(text: widget.verse.note ?? '', linksIncluded: true);
     _updatedVerse = null;
   }
 
@@ -152,100 +153,107 @@ class _NoteBottomSheetState extends State<NoteBottomSheet> {
     final t8 = L10n.of(context).t8;
     final theme = Theme.of(context);
 
-    return DraggableScrollableSheet(
-      initialChildSize: 0.5,
-      minChildSize: 0.3,
-      maxChildSize: 0.9,
-      expand: false,
-      builder: (context, scrollController) {
-        return Container(
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surfaceContainerLow,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-          ),
-          child: Column(
-            children: [
-              // Header with drag handle, title, and action buttons
-              Container(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Column(
-                  children: [
-                    // Drag handle
-                    Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
-                        borderRadius: BorderRadius.circular(2),
+    return Padding(
+      padding:
+          EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      child: DraggableScrollableSheet(
+        initialChildSize: 0.5,
+        minChildSize: 0.3,
+        maxChildSize: 0.9,
+        expand: false,
+        builder: (context, scrollController) {
+          return Container(
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceContainerLow,
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(16)),
+            ),
+            child: Column(
+              children: [
+                // Header with drag handle, title, and action buttons
+                Container(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Column(
+                    children: [
+                      // Drag handle
+                      Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.onSurfaceVariant
+                              .withValues(alpha: 0.4),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    // Title and action buttons
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Row(
-                        children: [
-                          // Title (left-aligned, takes remaining space)
-                          Expanded(
-                            child: Text(
-                              t8('Note.title'),
-                              style: theme.textTheme.titleLarge,
+                      const SizedBox(height: 12),
+                      // Title and action buttons
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Row(
+                          children: [
+                            // Title (left-aligned, takes remaining space)
+                            Expanded(
+                              child: Text(
+                                t8('Note.title'),
+                                style: theme.textTheme.titleLarge,
+                              ),
                             ),
-                          ),
-                          // Action buttons (right-aligned)
-                          if (_isEditing) ...[
-                            // Save button (primary action - emphasized with filled style)
-                            IconButton.filled(
-                              style: AppTheme.filledIconButtonStyle,
-                              icon: const Icon(Icons.save_rounded),
-                              onPressed: _save,
-                              tooltip: t8('Button.save'),
-                            ),
-                            // Spacing to prevent accidental taps
-                            const SizedBox(width: 24),
-                            // Cancel button (replaces close button in edit mode)
-                            IconButton(
-                              icon: const Icon(Icons.close_rounded),
-                              onPressed: _cancelEdit,
-                              tooltip: t8('Button.cancel'),
-                            ),
-                          ] else ...[
-                            // Edit button in view mode
-                            IconButton(
-                              icon: const Icon(Icons.edit_rounded),
-                              onPressed: _switchToEdit,
-                              tooltip: t8('Button.edit'),
-                            ),
-                            // Delete button in view mode
-                            IconButton(
-                              icon: const Icon(Icons.delete_rounded),
-                              onPressed: _delete,
-                              tooltip: t8('Button.delete'),
-                            ),
-                            // Close button (dismissal action - separated)
-                            IconButton(
-                              icon: const Icon(Icons.close_rounded),
-                              onPressed: () => Navigator.pop(context, _updatedVerse),
-                              tooltip: t8('Button.close'),
-                            ),
+                            // Action buttons (right-aligned)
+                            if (_isEditing) ...[
+                              // Save button (primary action - emphasized with filled style)
+                              IconButton.filled(
+                                style: AppTheme.filledIconButtonStyle,
+                                icon: const Icon(Icons.save_rounded),
+                                onPressed: _save,
+                                tooltip: t8('Button.save'),
+                              ),
+                              // Spacing to prevent accidental taps
+                              const SizedBox(width: 24),
+                              // Cancel button (replaces close button in edit mode)
+                              IconButton(
+                                icon: const Icon(Icons.close_rounded),
+                                onPressed: _cancelEdit,
+                                tooltip: t8('Button.cancel'),
+                              ),
+                            ] else ...[
+                              // Edit button in view mode
+                              IconButton(
+                                icon: const Icon(Icons.edit_rounded),
+                                onPressed: _switchToEdit,
+                                tooltip: t8('Button.edit'),
+                              ),
+                              // Delete button in view mode
+                              IconButton(
+                                icon: const Icon(Icons.delete_rounded),
+                                onPressed: _delete,
+                                tooltip: t8('Button.delete'),
+                              ),
+                              // Close button (dismissal action - separated)
+                              IconButton(
+                                icon: const Icon(Icons.close_rounded),
+                                onPressed: () =>
+                                    Navigator.pop(context, _updatedVerse),
+                                tooltip: t8('Button.close'),
+                              ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              const Divider(height: 1),
-              // Content area
-              Expanded(
-                child: _isEditing
-                    ? _buildEditView(scrollController, theme, t8)
-                    : _buildDisplayView(scrollController, theme, t8),
-              ),
-            ],
-          ),
-        );
-      },
+                const Divider(height: 1),
+                // Content area
+                Expanded(
+                  child: _isEditing
+                      ? _buildEditView(scrollController, theme, t8)
+                      : _buildDisplayView(scrollController, theme, t8),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 

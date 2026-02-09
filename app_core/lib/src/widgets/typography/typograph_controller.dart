@@ -307,9 +307,10 @@ class TypographController extends TextEditingController {
         spans.add(TextSpan(text: '|', style: _getDimmedStyle(baseStyle, context)));
       }
 
+      final styledBase = applyInlineStyles(baseStyle, styleStack);
       spans.add(TextSpan(
         text: link.displayText,
-        style: linkDisplayTextStyle(baseStyle, linkColor),
+        style: linkDisplayTextStyle(styledBase, linkColor),
       ));
 
       markerPositions.add(link.closingAngleIndex);
@@ -787,8 +788,8 @@ class TypographController extends TextEditingController {
     if (linksIncluded) {
       menuItems.add(
         ContextMenuButtonItem(
-          // Link - Using link icon character
-          label: '↗',  // Link emoji
+          // Link - Using link markup
+          label: '<>',
           onPressed: () {
             if (hasSelection) {
               value = textEditingValue;
