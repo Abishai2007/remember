@@ -692,15 +692,21 @@ class _NewScoresState extends State<NewScores> {
           const SizedBox(width: 16),
           Tooltip(
             message: L10n.of(ctx).t8(
-              streak.talents == 1 ? 'Talent.one' : 'Talent.count',
+              streak.talents >= ScoreUtil.talentCap
+                  ? 'Talent.max'
+                  : streak.talents == 1
+                      ? 'Talent.one'
+                      : 'Talent.count',
               ['${streak.talents}'],
             ),
             child: AnimatedScoreDisplay(
               score: streak.talents,
               icon: Symbols.crown_rounded,
-              color: Theme.of(ctx).brightness == Brightness.dark
-                  ? FlatDark.grey
-                  : Flat.grey,
+              color: streak.talents >= ScoreUtil.talentCap
+                  ? Theme.of(ctx).colorScheme.secondary
+                  : Theme.of(ctx).brightness == Brightness.dark
+                      ? FlatDark.grey
+                      : Flat.grey,
               textStyle: textStyle,
               spacing: 8,
             ),

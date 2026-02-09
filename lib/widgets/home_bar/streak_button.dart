@@ -58,9 +58,11 @@ class StreakButton extends StatelessWidget {
     } else if (hasTalents) {
       // Stale, has talents — show crown + remaining talents
       icon = Symbols.crown_rounded;
-      color = Theme.of(ctx).brightness == Brightness.dark
-          ? FlatDark.grey
-          : Flat.grey;
+      color = streak.talents >= ScoreUtil.talentCap
+          ? Theme.of(ctx).colorScheme.secondary
+          : Theme.of(ctx).brightness == Brightness.dark
+              ? FlatDark.grey
+              : Flat.grey;
       displayValue = '${streak.talents}';
     } else {
       // Stale, no talents — last chance!

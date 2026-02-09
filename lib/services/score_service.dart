@@ -28,7 +28,11 @@ class ScoreService {
       stateMessage = L10n.of(ctx).t8('Streak.state.active');
     } else if (streak.talents > 0) {
       stateMessage = L10n.of(ctx).t8(
-          streak.talents == 1 ? 'Talent.one' : 'Talent.count',
+          streak.talents >= ScoreUtil.talentCap
+              ? 'Talent.max'
+              : streak.talents == 1
+                  ? 'Talent.one'
+                  : 'Talent.count',
           ['${streak.talents}']);
     } else {
       stateMessage = L10n.of(ctx).t8('Streak.state.stale');
