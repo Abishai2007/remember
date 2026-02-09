@@ -41,6 +41,9 @@ class NewScores extends StatefulWidget {
 }
 
 class _NewScoresState extends State<NewScores> {
+  /// Number of past days to display in calendar view (48 + today = 49 total days)
+  static const _calendarDayRange = 48;
+
   late ScoreViewType _viewType;
   final ScrollController _scrollController = ScrollController();
   Future<StreakResult?>? _streakFuture;
@@ -186,14 +189,14 @@ class _NewScoresState extends State<NewScores> {
     final locale = L10n.of(ctx).locale;
 
     // Calculate the range for the calendar view
-    final startDate = today - 48; // 49 days including today
+    final startDate = today - _calendarDayRange; // 49 days including today
 
     // Start with the Sunday of the week containing the targetStartDate
-    final firstSunday = (today - 48).startOfWeek();
+    final firstSunday = (today - _calendarDayRange).startOfWeek();
 
     // Calculate the total score for the past 49 days (including today)
     int totalScore = 0;
-    for (int i = 0; i <= 48; i++) {
+    for (int i = 0; i <= _calendarDayRange; i++) {
       final date = today - i;
       final dateKey = date.formatIso();
       totalScore += allDayScores[dateKey]?.change ?? 0;
@@ -638,25 +641,8 @@ class _NewScoresState extends State<NewScores> {
       bool isStale = false}) {
     String textToDisplay = summaryText;
     if (viewType == ScoreViewType.calendar) {
-      if (!hasStreak) {
-        textToDisplay = L10n.of(ctx).t8('Streak.day.none');
-      } else {
-        final hasTalents = streak!.talents > 0;
-        if (isStale && !hasTalents) {
-          textToDisplay = L10n.of(ctx).t8('Talent.warning');
-        } else {
-          final streakStateText = isStale
-              ? L10n.of(ctx).t8(streak.talents == 1
-                  ? 'Talent.one'
-                  : 'Talent.count', ['${streak.talents}'])
-              : L10n.of(ctx).t8('Streak.state.active');
-          final streakDaysText = streak.value == 1
-              ? L10n.of(ctx).t8('Streak.day', ['${streak.value}'])
-              : L10n.of(ctx).t8('Streak.days', ['${streak.value}']);
-          textToDisplay =
-              L10n.of(ctx).joinSentences(streakDaysText, streakStateText);
-        }
-      }
+      textToDisplay = ScoreService.streakText(ctx, streak,
+          hasStreak: hasStreak, isStale: isStale);
     }
 
     return Padding(

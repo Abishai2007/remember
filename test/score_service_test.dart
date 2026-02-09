@@ -158,6 +158,7 @@ void main() {
 
       test('should keep current streak', () async {
         final today = mockDateService.today;
+        final nineDaysAgo = today - 9;
 
         final testScores = [
           ScoreEntity(vkey: 'days', date: today - 10, accountId: 1, change: 10),
@@ -174,14 +175,23 @@ void main() {
 
         final result = await scoreService.mergeScores(scores: testScores);
 
-        // Verify a new streak entity is created and the old one is deleted
-        final streaks = result
-            .where((s) => s.vkey == 'days' && s.date == (today - 10)).toList();
-        expect(streaks.length, equals(2));
-        expect(streaks, containsAll([
-          isA<ScoreEntity>().having((score) => score.deleted, 'deleted streak', isTrue),
-          isA<ScoreEntity>().having((score) => score.deleted, 'new streak', isFalse),
-        ]));
+        // Old 'days' is deleted (at today-10)
+        final oldDays = result
+            .where((s) => s.vkey == 'days' && s.date == (today - 10));
+        expect(oldDays.length, 1);
+        expect(oldDays.first.deleted, isTrue);
+
+        // New 'days' created at nineDaysAgo
+        final newDays = result
+            .where((s) => s.vkey == 'days' && s.date == nineDaysAgo && !s.deleted);
+        expect(newDays.length, 1);
+        expect(newDays.first.change, greaterThan(9));
+
+        // 'talents' record created
+        final talents = result
+            .where((s) => s.vkey == 'talents' && !s.deleted);
+        expect(talents.length, 1);
+        expect(talents.first.change, greaterThanOrEqualTo(0));
       });
 
       test('should remove broken streak', () async {
@@ -195,13 +205,154 @@ void main() {
 
         final result = await scoreService.mergeScores(scores: testScores);
 
-        // Verify no new streak entity is created and the old one is deleted
-        final streaks = result
-            .where((s) => s.vkey == 'days' && s.date == (today - 10)).toList();
-        expect(streaks.length, equals(1));
-        expect(streaks, containsAll([
-          isA<ScoreEntity>().having((score) => score.deleted, 'deleted streak', isTrue),
-        ]));// streak should be deleted
+        // Old 'days' is deleted
+        final oldDays = result
+            .where((s) => s.vkey == 'days' && s.date == (today - 10));
+        expect(oldDays.length, 1);
+        expect(oldDays.first.deleted, isTrue);
+
+        // No new 'days' or 'talents' created (streak too short)
+        final newDays = result.where((s) => s.vkey == 'days' && !s.deleted);
+        expect(newDays, isEmpty);
+        final newTalents = result.where((s) => s.vkey == 'talents' && !s.deleted);
+        expect(newTalents, isEmpty);
+      });
+
+      group('talents', () {
+        test('creates talents record during merge', () async {
+          final today = mockDateService.today;
+          // 20 consecutive days ending yesterday → streak 20, 3 talents.
+          final testScores = List.generate(20, (i) => ScoreEntity(
+              vkey: 'v', date: today - 20 + i, accountId: 1, change: 1));
+
+          final result = await scoreService.mergeScores(scores: testScores);
+
+          final talents = result
+              .where((s) => s.vkey == 'talents' && !s.deleted);
+          expect(talents.length, 1);
+          expect(talents.first.change, greaterThan(0));
+        });
+
+        test('migration: first merge creates talents from legacy days', () async {
+          final today = mockDateService.today;
+          // Legacy data: days(30) + 9 recent active days.
+          final testScores = [
+            ScoreEntity(
+                vkey: 'days', date: today - 10, accountId: 1, change: 30),
+            ...List.generate(9, (i) => ScoreEntity(
+                vkey: 'v', date: today - 9 + i, accountId: 1, change: 1)),
+          ];
+
+          final result = await scoreService.mergeScores(scores: testScores);
+
+          // 'talents' record created
+          final talents = result
+              .where((s) => s.vkey == 'talents' && !s.deleted);
+          expect(talents.length, 1);
+          // 30 merged days → min(30~/6, 7) = 5 base.
+          // Plus counter recovery from any scores in merged region.
+          expect(talents.first.change, greaterThanOrEqualTo(5));
+        });
+
+        test('short streak does not create days or talents', () async {
+          final today = mockDateService.today;
+          // 3 old days, no streak > 9.
+          final testScores = [
+            ScoreEntity(vkey: 'v', date: today - 12, accountId: 1, change: 1),
+            ScoreEntity(vkey: 'v', date: today - 11, accountId: 1, change: 1),
+            ScoreEntity(vkey: 'v', date: today - 1, accountId: 1, change: 1),
+          ];
+
+          final result = await scoreService.mergeScores(scores: testScores);
+
+          final days = result.where((s) => s.vkey == 'days' && !s.deleted);
+          expect(days, isEmpty);
+          final talents = result.where((s) => s.vkey == 'talents' && !s.deleted);
+          expect(talents, isEmpty);
+        });
+      });
+
+      group('merge invariant: getStreak(raw) == getStreak(merged + recent)', () {
+        /// Verifies getStreak gives the same result before and after merge.
+        Future<void> verifyMergeInvariant(List<ScoreEntity> rawScores) async {
+          final today = mockDateService.today;
+          final nineDaysAgo = today - 9;
+
+          final rawStreak =
+              ScoreUtil.getStreak((scores: rawScores, today: today));
+
+          final mergeResult =
+              await scoreService.mergeScores(scores: rawScores);
+
+          final recentScores =
+              rawScores.where((s) => s.date > nineDaysAgo).toList();
+          final mergedNew =
+              mergeResult.where((s) => !s.deleted).toList();
+          final postMergeScores = [...recentScores, ...mergedNew]
+            ..sort((a, b) => a.date.compareTo(b.date));
+
+          final mergedStreak =
+              ScoreUtil.getStreak((scores: postMergeScores, today: today));
+
+          expect(mergedStreak, rawStreak,
+              reason: 'getStreak(raw) must equal getStreak(merged + recent)');
+        }
+
+        List<ScoreEntity> activeDays(LocalDate start, int count) =>
+            List.generate(count, (i) => ScoreEntity(
+                vkey: 'v', date: start + i, accountId: 1, change: 1));
+
+        // 12 active, 1 rest, 9 active — merge boundary splits the post-rest block
+        test('AAAAAAAAAAAA·R·AAA|AAAAAA', () async {
+          final today = mockDateService.today;
+          final day1 = today - 22;
+          final scores = [
+            ...activeDays(day1, 12),
+            ...activeDays(day1 + 13, 9),
+          ];
+          await verifyMergeInvariant(scores);
+        });
+
+        // 6 active, 1 rest, 9 active — fewer pre-rest days
+        test('AAAAAA·R·AAAA|AAAAA', () async {
+          final today = mockDateService.today;
+          final day1 = today - 16;
+          final scores = [
+            ...activeDays(day1, 6),
+            ...activeDays(day1 + 7, 9),
+          ];
+          await verifyMergeInvariant(scores);
+        });
+
+        // 5 active, 1 rest, 9 active — gap before enough consecutive days
+        test('AAAAA·R·AAAA|AAAAA', () async {
+          final today = mockDateService.today;
+          final day1 = today - 15;
+          final scores = [
+            ...activeDays(day1, 5),
+            ...activeDays(day1 + 6, 9),
+          ];
+          await verifyMergeInvariant(scores);
+        });
+
+        // 48 consecutive active days — talents reach cap
+        test('48×A with merge at day 39', () async {
+          final today = mockDateService.today;
+          final scores = activeDays(today - 48, 48);
+          await verifyMergeInvariant(scores);
+        });
+
+        // 6 active, 2 rest, 1 active — double rest breaks streak in merged region
+        test('AAAAAA·RR·A', () async {
+          final today = mockDateService.today;
+          final day1 = today - 9;
+          final scores = [
+            ...activeDays(day1, 6),
+            ScoreEntity(
+                vkey: 'v', date: day1 + 8, accountId: 1, change: 1),
+          ];
+          await verifyMergeInvariant(scores);
+        });
       });
     });
   });

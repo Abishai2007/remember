@@ -9,23 +9,6 @@ import 'package:repository/repository.dart';
 /// and remaining talents.
 typedef StreakResult = ({LocalDate date, int value, int talents});
 
-typedef _DateContext = ({
-  Set<LocalDate> activeDates,
-  LocalDate? daysAnchor,
-  int mergedTotalDays,
-  LocalDate lastDate,
-  LocalDate effectiveLimit,
-});
-
-typedef _ScanResult = ({
-  List<int> segments,
-  List<int> gaps,
-  int? mergedDays,
-  int mergedGap,
-});
-
-typedef _ValidatedStreak = ({int streakDays, int activeCount, int restCount});
-
 class HasReachedGoalArgs {
   final List<ScoreEntity> scores;
   final LocalDate day;
@@ -75,6 +58,22 @@ class WeekScore extends Equatable {
 // Utility class for score calculations and manipulations
 // Do not create entities in its methods as they are used in isolates
 abstract class ScoreUtil {
+  static const vkeyDays = 'days';
+  static const vkeyTotal = 'total';
+  static const vkeyTalents = 'talents';
+
+  /// Master set: ALL non-activity vkeys.
+  /// When adding a new special vkey, add it here AND to at least one subset.
+  /// A test enforces that anchorVkeys ∪ preservedOnMerge == specialVkeys.
+  static const specialVkeys = {vkeyDays, vkeyTotal, vkeyTalents};
+
+  /// Subset: skip in aggregation and active date detection.
+  static const anchorVkeys = {vkeyDays, vkeyTalents};
+
+  /// Subset: preserved during merge (not deleted with old individual scores).
+  /// 'days' and 'talents' are NOT here — they are deleted and recreated.
+  static const preservedOnMerge = {vkeyTotal};
+
   static int dayScore(List<ScoreEntity> scores, LocalDate day) {
     return scores
         .where((score) => score.date == day)
@@ -94,7 +93,7 @@ abstract class ScoreUtil {
   static Map<String, DayScore> scoreDays(Iterable<ScoreEntity> scores) {
     final result = <String, DayScore>{};
     for (var score in scores) {
-      if (score.vkey == 'days') continue;
+      if (anchorVkeys.contains(score.vkey)) continue;
       final key = score.date.formatIso();
       if (result[key] == null) {
         result[key] = DayScore(score.date, score.change);
@@ -146,223 +145,143 @@ abstract class ScoreUtil {
     return result;
   }
 
-  /// One talent earned per this many active days.
-  static const _talentDivisor = 6;
+  /// One talent earned per this many consecutive active days.
+  static const talentDivisor = 6;
 
   /// Upper bound on total talents regardless of active-day count.
-  static const _talentCap = 7;
+  static const talentCap = 7;
 
   /// Backward scan stops after this many consecutive rest days.
-  /// Equal to [_talentCap] because a longer gap is unbridgeable.
-  static const _maxConsecutiveRest = _talentCap;
+  /// Equal to [talentCap] because a longer gap is unbridgeable.
+  static const _maxConsecutiveRest = talentCap;
 
   /// Hard cutoff on today.diff(lastDate): larger values can never be bridged.
-  /// Equal to [_talentCap] + 1 because trailing gap = diff − 1.
-  static const _maxGapToToday = _talentCap + 1;
+  /// Equal to [talentCap] + 1 because trailing gap = diff − 1.
+  static const _maxGapToToday = talentCap + 1;
 
-  /// Talents earned from [activeCount] active days.
-  static int _talentBudget(int activeCount) =>
-      min(activeCount ~/ _talentDivisor, _talentCap);
-
+  /// Consecutive talent model:
+  /// 1. Build context: extract anchors, active dates, handle migration.
+  /// 2. Walk forward: count consecutive active days, earn/spend talents.
+  /// 3. Check trailing gap to today.
   static StreakResult? getStreak(
       ({List<ScoreEntity> scores, LocalDate today}) args) {
-    final ctx = _buildDateContext(
-        args.scores.where((s) => !s.deleted).toList(), args.today);
-    if (ctx == null) return null;
-
-    final scan = _scanSegments(
-        lastDate: ctx.lastDate,
-        effectiveLimit: ctx.effectiveLimit,
-        activeDates: ctx.activeDates,
-        daysAnchor: ctx.daysAnchor,
-        mergedTotalDays: ctx.mergedTotalDays);
-
-    final validated = _greedyValidate(
-        segments: scan.segments,
-        gaps: scan.gaps,
-        mergedDays: scan.mergedDays,
-        mergedGap: scan.mergedGap);
-    if (validated == null) return null;
-
-    return _checkTrailingGap(
-        lastDate: ctx.lastDate,
-        today: args.today,
-        streakDays: validated.streakDays,
-        activeCount: validated.activeCount,
-        restCount: validated.restCount);
-  }
-
-  /// Phase 0: Build active-date set, extract anchor info, find date bounds.
-  /// Returns `null` for empty scores, missing lastDate, or unbridgeable gap.
-  static _DateContext? _buildDateContext(
-      List<ScoreEntity> scores, LocalDate today) {
+    final scores = args.scores.where((s) => !s.deleted).toList();
     if (scores.isEmpty) return null;
 
-    final activeDates = <LocalDate>{};
+    // Extract special records and active dates
     LocalDate? daysAnchor;
-    int mergedTotalDays = 0;
+    int mergedDays = 0;
+    LocalDate? talentsDate;
+    int talentsCount = -1; // -1 = no talents record (for migration)
+    final activeDates = <LocalDate>{};
 
-    for (final score in scores) {
-      if (score.vkey == 'days') {
-        daysAnchor = score.date;
-        mergedTotalDays = score.change;
-      } else {
-        activeDates.add(score.date);
+    for (final s in scores) {
+      if (s.vkey == vkeyDays) {
+        daysAnchor = s.date;
+        mergedDays = s.change;
+      } else if (s.vkey == vkeyTalents) {
+        talentsDate = s.date;
+        talentsCount = s.change;
+      } else if (!anchorVkeys.contains(s.vkey)) {
+        activeDates.add(s.date);
       }
     }
 
-    // Find last and first active dates
+    // Find last active date (scores are sorted oldest-first)
     LocalDate? lastDate;
-    LocalDate? firstDate;
     for (int i = scores.length - 1; i >= 0; i--) {
-      if (scores[i].vkey != 'days') {
-        lastDate ??= scores[i].date;
-        firstDate = scores[i].date;
+      if (!anchorVkeys.contains(scores[i].vkey)) {
+        lastDate = scores[i].date;
+        break;
       }
     }
     lastDate ??= daysAnchor;
     if (lastDate == null) return null;
 
     // Early exit: gap to today can never be bridged
-    if (today.diff(lastDate) > _maxGapToToday) return null;
+    if (args.today.diff(lastDate) > _maxGapToToday) return null;
 
-    // Scan lower bound: earliest active date, or days anchor if earlier
-    final scanLimit = firstDate ?? daysAnchor ?? lastDate;
-    final effectiveLimit = daysAnchor != null && daysAnchor < scanLimit
-        ? daysAnchor
-        : scanLimit;
+    // Determine initial state and walk start
+    int streakValue;
+    int talents;
+    int counter;
+    LocalDate walkStart;
 
-    return (
-      activeDates: activeDates,
-      daysAnchor: daysAnchor,
-      mergedTotalDays: mergedTotalDays,
-      lastDate: lastDate,
-      effectiveLimit: effectiveLimit,
-    );
+    if (daysAnchor != null && talentsCount >= 0) {
+      // Have both 'days' and 'talents'
+      streakValue = mergedDays;
+      talents = talentsCount;
+      counter = 0;
+      walkStart = talentsDate! + 1;
+    } else if (daysAnchor != null) {
+      // Migration: 'days' without 'talents'
+      streakValue = mergedDays;
+      talents = min(mergedDays ~/ talentDivisor, talentCap);
+      counter = mergedDays % talentDivisor;
+      walkStart = daysAnchor + 1;
+    } else {
+      // No merged data — find earliest possible start
+      streakValue = 0;
+      talents = 0;
+      counter = 0;
+      walkStart = _findEarliestStart(lastDate, activeDates);
+    }
+
+    // Walk forward from walkStart to lastDate
+    bool daysAnchorValid = daysAnchor != null;
+    for (LocalDate d = walkStart; d <= lastDate; d = d + 1) {
+      final isNew = !daysAnchorValid || d > daysAnchor!;
+
+      if (activeDates.contains(d)) {
+        counter++;
+        if (isNew) streakValue++;
+        if (counter == talentDivisor) {
+          talents = min(talents + 1, talentCap);
+          counter = 0;
+        }
+      } else {
+        // Rest day
+        if (talents > 0) {
+          talents--;
+          counter = 0;
+        } else {
+          // Streak breaks — days anchor is no longer part of the streak
+          streakValue = 0;
+          talents = 0;
+          counter = 0;
+          daysAnchorValid = false;
+        }
+      }
+    }
+
+    if (streakValue == 0) return null;
+
+    // Check trailing gap (lastDate to today)
+    final gapToToday = args.today.diff(lastDate) - 1;
+    if (gapToToday > 0) {
+      if (gapToToday > talents) return null;
+      talents -= gapToToday;
+    }
+
+    return (date: lastDate, value: streakValue, talents: talents);
   }
 
-  /// Phase 1: Scan backward from [lastDate], collecting segment and gap
-  /// run-lengths (most recent first). Stops at [_maxConsecutiveRest]
-  /// consecutive rest days or [effectiveLimit].
-  static _ScanResult _scanSegments({
-    required LocalDate lastDate,
-    required LocalDate effectiveLimit,
-    required Set<LocalDate> activeDates,
-    required LocalDate? daysAnchor,
-    required int mergedTotalDays,
-  }) {
-    final segments = <int>[];
-    final gaps = <int>[];
-    int? mergedDays;
-    int mergedGap = 0;
-    int segCount = 0, gapCount = 0;
-    bool inGap = false;
+  /// Scan backward from [lastDate] to find the earliest date that could be
+  /// part of the streak. Stops at [_maxConsecutiveRest]+1 consecutive rest
+  /// days (unbridgeable gap).
+  static LocalDate _findEarliestStart(
+      LocalDate lastDate, Set<LocalDate> activeDates) {
+    LocalDate earliest = lastDate;
     int consecutiveRest = 0;
-
-    for (LocalDate d = lastDate; ; d = d - 1) {
+    for (LocalDate d = lastDate - 1; lastDate.diff(d) <= 200; d = d - 1) {
       if (activeDates.contains(d)) {
-        if (inGap) {
-          gaps.add(gapCount);
-          gapCount = 0;
-          inGap = false;
-        }
-        segCount++;
         consecutiveRest = 0;
-      } else if (daysAnchor != null && d <= daysAnchor) {
-        if (segCount > 0) segments.add(segCount);
-        mergedGap = inGap ? gapCount : 0;
-        mergedDays = mergedTotalDays;
-        segCount = 0;
-        break;
+        earliest = d;
       } else {
-        if (!inGap) {
-          if (segCount > 0) segments.add(segCount);
-          segCount = 0;
-          inGap = true;
-        }
-        gapCount++;
         consecutiveRest++;
         if (consecutiveRest > _maxConsecutiveRest) break;
       }
-
-      if (d <= effectiveLimit) break;
     }
-    if (segCount > 0) segments.add(segCount);
-
-    return (
-      segments: segments,
-      gaps: gaps,
-      mergedDays: mergedDays,
-      mergedGap: mergedGap,
-    );
-  }
-
-  /// Phase 2: Greedy segment inclusion. Starting with the most recent segment,
-  /// include each older gap+segment pair while the talent budget allows.
-  /// Returns `null` if no segments and no anchor, or streakDays == 0.
-  static _ValidatedStreak? _greedyValidate({
-    required List<int> segments,
-    required List<int> gaps,
-    required int? mergedDays,
-    required int mergedGap,
-  }) {
-    if (segments.isEmpty && mergedDays == null) return null;
-
-    int activeCount = segments.isNotEmpty ? segments[0] : 0;
-    int restCount = 0;
-    int includedSegments = segments.isNotEmpty ? 1 : 0;
-
-    for (int i = 0; i < gaps.length && i + 1 < segments.length; i++) {
-      final newActive = activeCount + segments[i + 1];
-      final newRest = restCount + gaps[i];
-      if (newRest > _talentBudget(newActive)) break;
-      activeCount = newActive;
-      restCount = newRest;
-      includedSegments++;
-    }
-
-    // Try including anchor (adds to value, NOT to talent budget).
-    // Only reachable if all scanned segments were included in the greedy
-    // expansion (the anchor sits right after the last segment).
-    int streakDays = activeCount;
-    if (mergedDays != null && includedSegments == segments.length) {
-      final newRest = restCount + mergedGap;
-      if (newRest <= _talentBudget(activeCount)) {
-        restCount = newRest;
-        streakDays += mergedDays;
-      }
-    }
-
-    if (streakDays == 0) return null;
-
-    return (
-      streakDays: streakDays,
-      activeCount: activeCount,
-      restCount: restCount,
-    );
-  }
-
-  /// Phase 3: Check trailing gap (lastDate to today). Returns the final
-  /// streak record or `null` if the gap exceeds remaining talents.
-  static StreakResult? _checkTrailingGap({
-    required LocalDate lastDate,
-    required LocalDate today,
-    required int streakDays,
-    required int activeCount,
-    required int restCount,
-  }) {
-    final totalTalents = _talentBudget(activeCount);
-    var remaining = totalTalents - restCount;
-    final gapToToday = today.diff(lastDate) - 1;
-    if (gapToToday > 0) {
-      if (gapToToday > remaining) return null;
-      remaining -= gapToToday;
-    }
-
-    return (
-      date: lastDate,
-      value: streakDays,
-      talents: remaining,
-    );
+    return earliest;
   }
 }

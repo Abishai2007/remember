@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:remem_me/services/score_service.dart';
 import 'package:repository/repository.dart';
 
 import '../../blocs/blocs.dart';
@@ -68,11 +69,9 @@ class StreakButton extends StatelessWidget {
       displayValue = '${streak.value}';
     }
 
-    final tooltipMessage =
-        _getStreakTooltip(ctx, streak, hasStreak, isStale, hasTalents);
-
     return Tooltip(
-        message: tooltipMessage,
+        message: ScoreService.streakText(ctx, streak,
+            hasStreak: hasStreak, isStale: isStale),
         child: InkWell(
             onTap: () => I<NavigationCubit>()
                 .go(ScoresPath(initialViewType: ScoreViewType.calendar)),
@@ -93,29 +92,4 @@ class StreakButton extends StatelessWidget {
                 ]))));
   }
 
-  String _getStreakTooltip(
-      BuildContext ctx,
-      StreakResult? streak,
-      bool hasStreak,
-      bool isStale,
-      bool hasTalents) {
-    if (!hasStreak) {
-      return L10n.of(ctx).t8('Streak.day.none');
-    }
-    final streakMessage = L10n.of(ctx).t8(
-        streak!.value == 1 ? 'Streak.day.first' : 'Streak.day.continued',
-        ['${streak.value}']);
-    if (!isStale) {
-      final stateMessage = L10n.of(ctx).t8('Streak.state.active');
-      return L10n.of(ctx).joinSentences(streakMessage, stateMessage);
-    }
-    if (hasTalents) {
-      final talentMessage = L10n.of(ctx).t8(
-          streak.talents == 1 ? 'Talent.one' : 'Talent.count',
-          ['${streak.talents}']);
-      return L10n.of(ctx).joinSentences(streakMessage, talentMessage);
-    }
-    final stateMessage = L10n.of(ctx).t8('Talent.warning');
-    return L10n.of(ctx).joinSentences(streakMessage, stateMessage);
-  }
 }

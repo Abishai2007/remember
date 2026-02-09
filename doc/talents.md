@@ -53,6 +53,22 @@ merge cycle, keeping it well within that window.
 **Invariant**: `getStreak(allRawScores) == getStreak(merged + recentRawScores)` must hold for any
 sequence of active/rest days, regardless of where the merge boundary falls.
 
+## Central vkey Constants
+
+Special vkeys (non-activity score types) are categorized via three constant sets in `ScoreUtil`:
+
+- `specialVkeys = {days, total, talents}` — master set of ALL non-activity vkeys.
+- `anchorVkeys = {days, talents}` — skipped in aggregation (`scoreDays`) and active date detection.
+- `preservedOnMerge = {total}` — not deleted with old individual scores during merge.
+  'days' and 'talents' are NOT here — they are deleted and recreated each merge cycle.
+
+A safety test enforces `anchorVkeys ∪ preservedOnMerge == specialVkeys`. This creates a forced
+decision chain when adding a new special vkey:
+
+1. Add to `specialVkeys` → existing `specialVkeys.contains()` checks auto-exclude it.
+2. Forget to add to `anchorVkeys` or `preservedOnMerge` → test fails.
+3. Developer must decide which subset(s) it belongs to.
+
 ## Migration from develop (no talent system)
 
 Data created by develop has no 'talents' records. The new system must handle this:
