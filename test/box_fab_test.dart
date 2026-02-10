@@ -168,10 +168,11 @@ void main() {
           .called(1);
     });
 
-    testWidgets('Launches flashcards with selected verses', (tester) async {
+    testWidgets('Launches flashcards with single selected verse starts from it',
+        (tester) async {
       when(() => tabBloc.state).thenReturn(const TabState(true, VerseBox.DUE));
       when(() => selectionBloc.state)
-          .thenReturn(SelectionState({1: _dueVerses[1]}));
+          .thenReturn(SelectionState({4: _dueVerses[1]}));
       await tester.pumpWidget(_boilerplate(const BoxFabRow()));
       final fabFinder = find.byKey(const Key('reviewBtn'));
       expect(fabFinder, findsOneWidget);
@@ -179,9 +180,10 @@ void main() {
       final captured =
           verify(() => flashcardBloc.add(captureAny())).captured.first;
       expect(captured, isA<FlashcardLoaded>());
-      final verses = (captured as FlashcardLoaded).verses;
-      expect(verses, hasLength(1));
-      expect(verses[0].id, equals(4));
+      final loaded = captured as FlashcardLoaded;
+      expect(loaded.verses, hasLength(2));
+      expect(loaded.index, equals(1));
+      expect(loaded.verses[loaded.index].id, equals(4));
       verify(() => nav.go(HomeFlashcardPath(id: 4), propagates: false))
           .called(1);
     });
@@ -199,20 +201,20 @@ void main() {
       expect(flashcardLoaded.verses, hasLength(2));
       expect(flashcardLoaded.box, VerseBox.KNOWN);
       expect(flashcardLoaded.inverse, isTrue);
-      final capturedGo = verify(() =>
-              nav.go(captureAny(), propagates: captureAny(named: 'propagates')))
-          .captured;
-      expect(capturedGo[0], isA<HomeFlashcardPath>());
-      final path = capturedGo[0] as HomeFlashcardPath;
-      expect(path.id, isIn([5, 6]));
+      expect(flashcardLoaded.index, equals(0));
+      verify(() =>
+              nav.go(HomeFlashcardPath(id: flashcardLoaded.verses[0].id),
+                  propagates: any(named: 'propagates')))
+          .called(1);
     });
 
-    testWidgets('Launches inverse flashcards with selected verses',
+    testWidgets(
+        'Launches inverse flashcards with single selected verse starts from it',
         (tester) async {
       when(() => tabBloc.state)
           .thenReturn(const TabState(true, VerseBox.KNOWN));
       when(() => selectionBloc.state)
-          .thenReturn(SelectionState({1: _knownVerses[1]}));
+          .thenReturn(SelectionState({6: _knownVerses[1]}));
       await tester.pumpWidget(_boilerplate(const BoxFabRow()));
       final fabFinder = find.byKey(const Key('inverseBtn'));
       expect(fabFinder, findsOneWidget);
@@ -220,9 +222,10 @@ void main() {
       final captured =
           verify(() => flashcardBloc.add(captureAny())).captured.first;
       expect(captured, isA<FlashcardLoaded>());
-      final verses = (captured as FlashcardLoaded).verses;
-      expect(verses, hasLength(1));
-      expect(verses[0].id, equals(6));
+      final loaded = captured as FlashcardLoaded;
+      expect(loaded.verses, hasLength(2));
+      expect(loaded.index, equals(0));
+      expect(loaded.verses[0].id, equals(6));
       verify(() => nav.go(HomeFlashcardPath(id: 6), propagates: false))
           .called(1);
     });

@@ -1,11 +1,11 @@
 import 'package:app_core/app_core.dart';
-import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/paths/paths.dart';
+import 'package:remem_me/services/home_flashcard_service.dart';
 import 'package:remem_me/services/rating_service.dart';
 import 'package:remem_me/widgets/button/rating_fab.dart';
 import 'package:remem_me/widgets/widgets.dart';
@@ -125,6 +125,30 @@ abstract class BoxFab extends StatelessWidget {
     return const CircleBorder(
         side: BorderSide(width: 4.0, color: Colors.white38));
   }
+
+  /// Resolves verses and starting index from selection and batch size.
+  /// Clears selection if any items were selected.
+  (List<Verse>, int) resolveVersesAndIndex(
+    BuildContext ctx,
+    List<Verse> allVerses,
+    Map<int, Verse> selection,
+    int batchSize,
+  ) {
+    List<Verse> verses = [...allVerses];
+    int index = 0;
+    if (selection.length == 1) {
+      index = verses.indexWhere((v) => v.id == selection.keys.first);
+      if (index < 0) index = 0;
+      BlocProvider.of<SelectionBloc>(ctx).add(SelectionCleared());
+    } else if (selection.length > 1) {
+      verses = selection.values.toList();
+      BlocProvider.of<SelectionBloc>(ctx).add(SelectionCleared());
+    }
+    if (selection.length <= 1) {
+      (verses, index) = HomeFlashcardService.batchWindow(verses, index, batchSize);
+    }
+    return (verses, index);
+  }
 }
 
 class BoxFabAdd extends BoxFab {
@@ -164,22 +188,22 @@ class BoxFabReview extends BoxFab {
         onPressed: () {
           final state = bloc.state;
           if (state is OrderSuccess && state.verses.isNotEmpty) {
-            final selection = selectionState.selection;
-            final batchSize = I<CurrentAccount>().reviewBatch;
-            List<Verse> verses;
-            if (selection.isNotEmpty) {
-              verses = selection.values.toList();
-              BlocProvider.of<SelectionBloc>(ctx).add(SelectionCleared());
-            } else if (batchSize > 0 && batchSize < state.verses.length) {
-              verses = state.verses.sublist(0, batchSize);
-            } else {
-              verses = [...state.verses];
+            var (verses, index) = resolveVersesAndIndex(
+              ctx,
+              state.verses,
+              selectionState.selection,
+              I<CurrentAccount>().reviewBatch,
+            );
+            if (state.order == VerseOrder.RANDOM) {
+              final targetId = verses[index].id;
+              verses.shuffle();
+              index = verses.indexWhere((v) => v.id == targetId);
             }
-            if (state.order == VerseOrder.RANDOM) verses.shuffle();
-            BlocProvider.of<FlashcardBloc>(ctx).add(
-                FlashcardLoaded(verses: verses, box: bloc.box, inverse: false));
-            I<NavigationCubit>()
-                .go(HomeFlashcardPath(id: verses.first.id), propagates: false);
+            BlocProvider.of<FlashcardBloc>(ctx).add(FlashcardLoaded(
+                verses: verses, box: bloc.box, inverse: false, index: index));
+            I<NavigationCubit>().go(
+                HomeFlashcardPath(id: verses[index].id),
+                propagates: false);
           }
         },
         backgroundColor: backgroundColor,
@@ -188,21 +212,6 @@ class BoxFabReview extends BoxFab {
         child: const SvgAsset('cards_outline', height: 20),
       );
     });
-  }
-
-  /// Returns the first id of the current selection (or null)
-  int? _idFromSelection(
-      BuildContext ctx, List<Verse> verses, Iterable<int> selectedIds) {
-    final id = selectedIds.isNotEmpty
-        ? verses
-            .where((verse) => selectedIds.contains(verse.id))
-            .map((verse) => verse.id)
-            .firstOrNull
-        : null;
-    if (selectedIds.isNotEmpty) {
-      BlocProvider.of<SelectionBloc>(ctx).add(SelectionCleared());
-    }
-    return id;
   }
 }
 
@@ -219,21 +228,19 @@ class BoxFabInverse extends BoxFab {
         onPressed: () {
           final state = bloc.state;
           if (state is OrderSuccess && state.verses.isNotEmpty) {
-            final selection = selectionState.selection;
-            final batchSize = I<CurrentAccount>().inverseLimit;
-            List<Verse> verses;
-            if (selection.isNotEmpty) {
-              verses = [...(selection.values)]..shuffle();
-              BlocProvider.of<SelectionBloc>(ctx).add(SelectionCleared());
-            } else {
-              verses = [...state.verses]..shuffle();
-              if (batchSize > 0 && batchSize < state.verses.length) {
-                verses = verses.sublist(0, batchSize);
-              }
-            }
-            BlocProvider.of<FlashcardBloc>(ctx).add(
-                FlashcardLoaded(verses: verses, box: bloc.box, inverse: true));
-            I<NavigationCubit>().go(HomeFlashcardPath(id: verses.first.id));
+            var (verses, index) = resolveVersesAndIndex(
+              ctx,
+              state.verses,
+              selectionState.selection,
+              I<CurrentAccount>().inverseLimit,
+            );
+            final verse = verses.removeAt(index);
+            verses.shuffle();
+            verses.insert(0, verse);
+            index = 0;
+            BlocProvider.of<FlashcardBloc>(ctx).add(FlashcardLoaded(
+                verses: verses, box: bloc.box, inverse: true, index: index));
+            I<NavigationCubit>().go(HomeFlashcardPath(id: verses[index].id));
           }
         },
         backgroundColor: backgroundColor,
@@ -257,10 +264,15 @@ class BoxFabTts extends BoxFab {
         heroTag: 'ttsBtn',
         onPressed: () {
           final verses = [...(bloc.state as OrderSuccess).verses];
-          int index =
-              _indexFromSelection(ctx, verses, selectionState.selection.keys);
+          final selection = selectionState.selection;
+          int index = 0;
+          if (selection.isNotEmpty) {
+            index = verses.indexWhere((v) => v.id == selection.keys.first);
+            if (index < 0) index = 0;
+            BlocProvider.of<SelectionBloc>(ctx).add(SelectionCleared());
+          }
           I<TtsHandler>()
-            ..setUp(verses, index: index > -1 ? index : 0, box: bloc.box)
+            ..setUp(verses, index: index, box: bloc.box)
             ..play();
         },
         backgroundColor: backgroundColor,
@@ -271,18 +283,6 @@ class BoxFabTts extends BoxFab {
         ),
       );
     });
-  }
-
-  /// Returns the index of the current selection (or -1)
-  int _indexFromSelection(
-      BuildContext ctx, List<Verse> verses, Iterable<int> selectedIds) {
-    final i = selectedIds.isNotEmpty
-        ? verses.indexWhere((verse) => selectedIds.contains(verse.id))
-        : -1;
-    if (selectedIds.isNotEmpty) {
-      BlocProvider.of<SelectionBloc>(ctx).add(SelectionCleared());
-    }
-    return i;
   }
 }
 

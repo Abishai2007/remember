@@ -69,7 +69,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
         inverse: event.inverse,
         hinting: event.inverse
             ? null
-            : event.box == VerseBox.NEW
+            : (event.discrete || event.box == VerseBox.NEW)
                 ? singleHints
                 : defaultHints,
         reverse: event.reverse,
@@ -207,6 +207,9 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
     final countForgotten = event.action == VerseAction.FORGOTTEN
         ? run.countForgotten + 1
         : run.countForgotten;
+    final nextHinting = run.hinting != null
+        ? (run.discrete ? singleHints : defaultHints)
+        : null;
     late FlashcardRun nextState;
     if ([VerseAction.REMEMBERED, VerseAction.COMMITTED]
         .contains(event.action)) {
@@ -221,7 +224,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
           reverse: false,
           visible: false,
           revealLines: 0,
-          hinting: run.hinting != null ? defaultHints : null,
+          hinting: nextHinting,
           previous: run.copyWith(reverse: false));
     } else {
       nextState = run.copyWith(
@@ -236,7 +239,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
           reverse: false,
           visible: false,
           revealLines: 0,
-          hinting: run.hinting != null ? defaultHints : null,
+          hinting: nextHinting,
           previous: run.copyWith(reverse: false));
     }
     _log.fine('FlashcardBloc._nextMultiFlashcardRun nextState: $nextState');
