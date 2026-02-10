@@ -127,9 +127,7 @@ abstract class BoxFab extends StatelessWidget {
   }
 
   /// Resolves verses and starting index from selection and batch size.
-  /// Clears selection if any items were selected.
   (List<Verse>, int) resolveVersesAndIndex(
-    BuildContext ctx,
     List<Verse> allVerses,
     Map<int, Verse> selection,
     int batchSize,
@@ -139,10 +137,8 @@ abstract class BoxFab extends StatelessWidget {
     if (selection.length == 1) {
       index = verses.indexWhere((v) => v.id == selection.keys.first);
       if (index < 0) index = 0;
-      BlocProvider.of<SelectionBloc>(ctx).add(SelectionCleared());
     } else if (selection.length > 1) {
       verses = selection.values.toList();
-      BlocProvider.of<SelectionBloc>(ctx).add(SelectionCleared());
     }
     if (selection.length <= 1) {
       (verses, index) = HomeFlashcardService.batchWindow(verses, index, batchSize);
@@ -188,8 +184,10 @@ class BoxFabReview extends BoxFab {
         onPressed: () {
           final state = bloc.state;
           if (state is OrderSuccess && state.verses.isNotEmpty) {
+            if (selectionState.selection.isNotEmpty) {
+              BlocProvider.of<SelectionBloc>(ctx).add(SelectionCleared());
+            }
             var (verses, index) = resolveVersesAndIndex(
-              ctx,
               state.verses,
               selectionState.selection,
               I<CurrentAccount>().reviewBatch,
@@ -228,8 +226,10 @@ class BoxFabInverse extends BoxFab {
         onPressed: () {
           final state = bloc.state;
           if (state is OrderSuccess && state.verses.isNotEmpty) {
+            if (selectionState.selection.isNotEmpty) {
+              BlocProvider.of<SelectionBloc>(ctx).add(SelectionCleared());
+            }
             var (verses, index) = resolveVersesAndIndex(
-              ctx,
               state.verses,
               selectionState.selection,
               I<CurrentAccount>().inverseLimit,
