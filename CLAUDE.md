@@ -70,9 +70,7 @@ else registerRepositoriesMobile();                       // Replication
 FlashcardLoaded(
   verses: verses, box: box, index: index,
   reverse: false,              // Always primary mode
-  discrete: false,             // Normal flow (default)
   inverse: box == VerseBox.KNOWN,  // Only KNOWN is inverse
-  quizzing: true,              // Always quiz mode (default)
 )
 ```
 
