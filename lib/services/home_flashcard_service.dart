@@ -26,29 +26,32 @@ class HomeFlashcardService {
     _blocSyncDelay = delay;
   }
 
+  /// Pure batch windowing: selects a window of [batchSize] around [index].
+  static (List<Verse>, int) batchWindow(List<Verse> verses, int index, int batchSize) {
+    if (batchSize > 0 && batchSize < verses.length) {
+      int start = index;
+      if (start + batchSize > verses.length) {
+        start = verses.length - batchSize;
+      }
+      return (verses.sublist(start, start + batchSize), index - start);
+    }
+    return (verses, index);
+  }
+
   Future<FlashcardLoaded> toFlashcardLoaded(HomeFlashcardPath path) async {
     var (box, verses) = await findBoxOfVerse(path);
     var index = verses.indexWhere((verse) => verse.id == path.id);
+    if (index < 0) return FlashcardLoaded(verses: verses, box: null, index: 0, inverse: false);
     if (box == VerseBox.KNOWN) {
-      final verse = verses.removeAt(index);
-      index = 0;
-      verses.shuffle();
       final batchSize = I<CurrentAccount>().inverseLimit;
-      if (batchSize > 0 && batchSize <= verses.length) {
-        verses = verses.sublist(0, batchSize - 1);
-      }
-      verses.insert(index, verse);
+      (verses, index) = batchWindow(verses, index, batchSize);
+      final verse = verses.removeAt(index);
+      verses.shuffle();
+      verses.insert(0, verse);
+      index = 0;
     } else if (box == VerseBox.DUE) {
       final batchSize = I<CurrentAccount>().reviewBatch;
-      if (batchSize > 0 && batchSize < verses.length) {
-        if (index + batchSize > verses.length) {
-          index = index + batchSize - verses.length;
-          verses = verses.sublist(verses.length - batchSize, verses.length);
-        } else {
-          verses = verses.sublist(index, index + batchSize);
-          index = 0;
-        }
-      }
+      (verses, index) = batchWindow(verses, index, batchSize);
     }
     return FlashcardLoaded(
         verses: verses,
