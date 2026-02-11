@@ -16,7 +16,9 @@ class HomeFlashcardBloc extends FlashcardBloc {
 
   @override
   get defaultHints => I<CurrentAccount>().referenceIncluded
-      ? <FlashcardHint>{}
+      ? (I<CurrentAccount>().topicPreferred
+          ? <FlashcardHint>{FlashcardHint.tags}
+          : <FlashcardHint>{})
       : {FlashcardHint.subtitle, FlashcardHint.tags};
 
   late VersesBloc versesBloc;

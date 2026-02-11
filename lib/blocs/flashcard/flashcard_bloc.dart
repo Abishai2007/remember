@@ -107,6 +107,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
 
     if (hasSubtitle && !hints.contains(FlashcardHint.subtitle)) {
       hints.add(FlashcardHint.subtitle);
+      if (hasTags) hints.add(FlashcardHint.tags);
       return true;
     } else if (hasTags && !hints.contains(FlashcardHint.tags)) {
       hints.add(FlashcardHint.tags);
