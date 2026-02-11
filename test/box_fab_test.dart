@@ -168,10 +168,11 @@ void main() {
           .called(1);
     });
 
-    testWidgets('Launches flashcards with selected verses', (tester) async {
+    testWidgets('Launches flashcards with single selected verse starts from it',
+        (tester) async {
       when(() => tabBloc.state).thenReturn(const TabState(true, VerseBox.DUE));
       when(() => selectionBloc.state)
-          .thenReturn(SelectionState({1: _dueVerses[1]}));
+          .thenReturn(SelectionState({4: _dueVerses[1]}));
       await tester.pumpWidget(_boilerplate(const BoxFabRow()));
       final fabFinder = find.byKey(const Key('reviewBtn'));
       expect(fabFinder, findsOneWidget);
@@ -179,9 +180,10 @@ void main() {
       final captured =
           verify(() => flashcardBloc.add(captureAny())).captured.first;
       expect(captured, isA<FlashcardLoaded>());
-      final verses = (captured as FlashcardLoaded).verses;
-      expect(verses, hasLength(1));
-      expect(verses[0].id, equals(4));
+      final loaded = captured as FlashcardLoaded;
+      expect(loaded.verses, hasLength(2));
+      expect(loaded.index, equals(1));
+      expect(loaded.verses[loaded.index].id, equals(4));
       verify(() => nav.go(HomeFlashcardPath(id: 4), propagates: false))
           .called(1);
     });
@@ -199,20 +201,24 @@ void main() {
       expect(flashcardLoaded.verses, hasLength(2));
       expect(flashcardLoaded.box, VerseBox.KNOWN);
       expect(flashcardLoaded.inverse, isTrue);
-      final capturedGo = verify(() =>
-              nav.go(captureAny(), propagates: captureAny(named: 'propagates')))
-          .captured;
-      expect(capturedGo[0], isA<HomeFlashcardPath>());
-      final path = capturedGo[0] as HomeFlashcardPath;
-      expect(path.id, isIn([5, 6]));
+      expect(flashcardLoaded.index, equals(0));
+      expect(
+        _knownVerses.map((v) => v.id),
+        contains(flashcardLoaded.verses[0].id),
+      );
+      verify(() =>
+              nav.go(HomeFlashcardPath(id: flashcardLoaded.verses[0].id),
+                  propagates: any(named: 'propagates')))
+          .called(1);
     });
 
-    testWidgets('Launches inverse flashcards with selected verses',
+    testWidgets(
+        'Launches inverse flashcards with single selected verse starts from it',
         (tester) async {
       when(() => tabBloc.state)
           .thenReturn(const TabState(true, VerseBox.KNOWN));
       when(() => selectionBloc.state)
-          .thenReturn(SelectionState({1: _knownVerses[1]}));
+          .thenReturn(SelectionState({6: _knownVerses[1]}));
       await tester.pumpWidget(_boilerplate(const BoxFabRow()));
       final fabFinder = find.byKey(const Key('inverseBtn'));
       expect(fabFinder, findsOneWidget);
@@ -220,9 +226,10 @@ void main() {
       final captured =
           verify(() => flashcardBloc.add(captureAny())).captured.first;
       expect(captured, isA<FlashcardLoaded>());
-      final verses = (captured as FlashcardLoaded).verses;
-      expect(verses, hasLength(1));
-      expect(verses[0].id, equals(6));
+      final loaded = captured as FlashcardLoaded;
+      expect(loaded.verses, hasLength(2));
+      expect(loaded.index, equals(0));
+      expect(loaded.verses[0].id, equals(6));
       verify(() => nav.go(HomeFlashcardPath(id: 6), propagates: false))
           .called(1);
     });
@@ -386,6 +393,23 @@ void main() {
       expect(fabFinder, findsOneWidget);
       await tester.tap(fabFinder);
       verify(() => ttsHandler.setUp(_allVerses, index: 1, box: VerseBox.ALL))
+          .called(1);
+      verify(() => ttsHandler.play()).called(1);
+    });
+
+    testWidgets('Starts playback from topmost selected verse in display order',
+        (tester) async {
+      when(() => tabBloc.state).thenReturn(const TabState(true, VerseBox.ALL));
+      // Select verse at index 3 first, then verse at index 0 — map insertion
+      // order is [6, 3], but display order should pick index 0 (id 3).
+      when(() => selectionBloc.state).thenReturn(
+          SelectionState({6: _allVerses[3], 3: _allVerses[0]}));
+      when(() => selectionBloc.stream).thenAnswer((_) => NeverStream());
+      await tester.pumpWidget(_boilerplate(const BoxFabRow()));
+      final fabFinder = find.byKey(const Key('ttsBtn'));
+      expect(fabFinder, findsOneWidget);
+      await tester.tap(fabFinder);
+      verify(() => ttsHandler.setUp(_allVerses, index: 0, box: VerseBox.ALL))
           .called(1);
       verify(() => ttsHandler.play()).called(1);
     });

@@ -14,7 +14,7 @@ import '../blocs.dart';
 abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
   static final _log = Logger('FlashcardBloc');
   final defaultHints = const <FlashcardHint>{};
-  final singleHints = const {FlashcardHint.subtitle, FlashcardHint.tags};
+  final singleHints = const {FlashcardHint.subtitle, FlashcardHint.extras};
 
   late NavigationCubit nav;
   late StreamSubscription _cancelledSubscription;
@@ -69,7 +69,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
         inverse: event.inverse,
         hinting: event.inverse
             ? null
-            : event.box == VerseBox.NEW
+            : (event.discrete || event.box == VerseBox.NEW)
                 ? singleHints
                 : defaultHints,
         reverse: event.reverse,
@@ -92,24 +92,18 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
     });
   }
 
-  /// Determines if image should be shown as a hint based on account settings
-  /// Static to allow usage from widgets
-  static bool shouldShowImageAsHint(VerseBox? box, bool discrete) {
-    final account = I<CurrentAccount>();
-    return account.referenceIncluded && !account.topicPreferred && !discrete;
-  }
-
   /// Adds the next available hint to the hints set based on verse content
   /// Returns true if a hint was added, false if all hints are exhausted
   bool _addNextAvailableHint(Set<FlashcardHint> hints, FlashcardRun run) {
     final hasSubtitle = VerseService().subtitle(run.verse).isNotEmpty;
-    final hasTags = run.verse.tags.isNotEmpty;
+    final hasExtras = run.verse.tags.isNotEmpty || run.verse.image != null;
 
     if (hasSubtitle && !hints.contains(FlashcardHint.subtitle)) {
       hints.add(FlashcardHint.subtitle);
+      if (hasExtras) hints.add(FlashcardHint.extras);
       return true;
-    } else if (hasTags && !hints.contains(FlashcardHint.tags)) {
-      hints.add(FlashcardHint.tags);
+    } else if (hasExtras && !hints.contains(FlashcardHint.extras)) {
+      hints.add(FlashcardHint.extras);
       return true;
     } else if (!hints.contains(FlashcardHint.beginning)) {
       hints.add(FlashcardHint.beginning);
@@ -160,15 +154,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
       final run = state as FlashcardRun;
       assert(run.hinting != null); // runs that can hint need to start with []
       var hints = {...run.hinting!};
-
-      final hasImage = run.verse.image != null;
-      final showImageFirst = shouldShowImageAsHint(run.box, run.discrete) && hasImage;
-
-      if (showImageFirst && !hints.contains(FlashcardHint.image)) {
-        hints.add(FlashcardHint.image);
-        _addNextAvailableHint(hints, run);  // Also add content hint
-      } else if (!_addNextAvailableHint(hints, run)) {
-        // All hints exhausted, show everything
+      if (!_addNextAvailableHint(hints, run)) {
         hints = defaultHints;
       }
       yield run.copyWith(hinting: hints);
@@ -207,6 +193,9 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
     final countForgotten = event.action == VerseAction.FORGOTTEN
         ? run.countForgotten + 1
         : run.countForgotten;
+    final nextHinting = run.hinting != null
+        ? (run.discrete ? singleHints : defaultHints)
+        : null;
     late FlashcardRun nextState;
     if ([VerseAction.REMEMBERED, VerseAction.COMMITTED]
         .contains(event.action)) {
@@ -221,7 +210,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
           reverse: false,
           visible: false,
           revealLines: 0,
-          hinting: run.hinting != null ? defaultHints : null,
+          hinting: nextHinting,
           previous: run.copyWith(reverse: false));
     } else {
       nextState = run.copyWith(
@@ -236,7 +225,7 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
           reverse: false,
           visible: false,
           revealLines: 0,
-          hinting: run.hinting != null ? defaultHints : null,
+          hinting: nextHinting,
           previous: run.copyWith(reverse: false));
     }
     _log.fine('FlashcardBloc._nextMultiFlashcardRun nextState: $nextState');
