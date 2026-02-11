@@ -17,7 +17,7 @@ class ShareFlashcardBloc extends FlashcardBloc {
   final EntitiesRepositoryHttp<VerseEntity> repository;
 
   @override
-  get defaultHints => const <FlashcardHint>{FlashcardHint.subtitle};
+  get defaultHints => const <FlashcardHint>{FlashcardHint.subtitle, FlashcardHint.extras};
 
   late StreamSubscription _launchedSubscription;
 

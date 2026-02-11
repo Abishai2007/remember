@@ -142,18 +142,7 @@ class FlashcardReference extends FlashcardLayout {
   /// Takes hinting as a parameter to allow reactive updates from BlocSelector
   List<Shadow> _textShadowsForHinting(Set<FlashcardHint>? hinting) {
     if (run.verse.image == null) return [];
-
-    // Match _AnimatedImageBackground visibility logic
-    final isHintControlled = FlashcardBloc.shouldShowImageAsHint(run.box, run.discrete);
-
-    if (isHintControlled) {
-      // Only show shadows when image hint is visible
-      final shouldShow = _shouldShowHint(hinting, FlashcardHint.image);
-      return shouldShow ? super.textShadows() : [];
-    }
-
-    // Not hint-controlled, always show shadows
-    return super.textShadows();
+    return _shouldShowHint(hinting, FlashcardHint.extras) ? super.textShadows() : [];
   }
 
   @override
@@ -238,7 +227,7 @@ class _AnimatedHintsContentState extends State<_AnimatedHintsContent>
       hasSubtitle && FlashcardReference._shouldShowHint(hints, FlashcardHint.subtitle),
     );
     _tagsAnim.initialize(
-      hasTags && FlashcardReference._shouldShowHint(hints, FlashcardHint.tags),
+      hasTags && FlashcardReference._shouldShowHint(hints, FlashcardHint.extras),
     );
     _beginningAnim.initialize(
       hints != null && hints.contains(FlashcardHint.beginning),
@@ -253,7 +242,7 @@ class _AnimatedHintsContentState extends State<_AnimatedHintsContent>
       hasSubtitle && FlashcardReference._shouldShowHint(hints, FlashcardHint.subtitle),
     );
     _tagsAnim.updateVisibility(
-      hasTags && FlashcardReference._shouldShowHint(hints, FlashcardHint.tags),
+      hasTags && FlashcardReference._shouldShowHint(hints, FlashcardHint.extras),
     );
     _beginningAnim.updateVisibility(
       hints != null && hints.contains(FlashcardHint.beginning),
@@ -379,7 +368,6 @@ class _AnimatedImageBackground extends StatefulWidget {
 class _AnimatedImageBackgroundState extends State<_AnimatedImageBackground>
     with SingleTickerProviderStateMixin {
   late final HintAnimationController _imageAnim;
-  late final bool _isHintControlled;
 
   @override
   void initState() {
@@ -387,23 +375,11 @@ class _AnimatedImageBackgroundState extends State<_AnimatedImageBackground>
 
     _imageAnim = HintAnimationController(this);
 
-    // Determine if image should be controlled by hints
-    _isHintControlled = FlashcardBloc.shouldShowImageAsHint(widget.run.box, widget.run.discrete);
-
-    // Calculate initial visibility
-    // Read from bloc.state to get current hint state, not widget.run which may be stale
-    final bool initiallyVisible;
-    if (_isHintControlled) {
-      // Hint-controlled: shown if hinting==null or contains image hint
-      final currentState = widget.bloc.state;
-      final hints = currentState is FlashcardRun ? currentState.hinting : null;
-      initiallyVisible = FlashcardReference._shouldShowHint(hints, FlashcardHint.image);
-    } else {
-      // Not hint-controlled: always visible
-      initiallyVisible = true;
-    }
-
-    _imageAnim.initialize(initiallyVisible);
+    final currentState = widget.bloc.state;
+    final hints = currentState is FlashcardRun ? currentState.hinting : null;
+    _imageAnim.initialize(
+      FlashcardReference._shouldShowHint(hints, FlashcardHint.extras),
+    );
   }
 
   @override
@@ -418,17 +394,9 @@ class _AnimatedImageBackgroundState extends State<_AnimatedImageBackground>
       bloc: widget.bloc,
       selector: FlashcardReference._selectHinting,
       builder: (context, hinting) {
-        // Update visibility when hints change
-        final bool shouldShow;
-        if (_isHintControlled) {
-          // Hint-controlled: check hint state
-          shouldShow = FlashcardReference._shouldShowHint(hinting, FlashcardHint.image);
-        } else {
-          // Not hint-controlled: always visible
-          shouldShow = true;
-        }
-
-        _imageAnim.updateVisibility(shouldShow);
+        _imageAnim.updateVisibility(
+          FlashcardReference._shouldShowHint(hinting, FlashcardHint.extras),
+        );
 
         return FadeTransition(
           opacity: _imageAnim.controller,
