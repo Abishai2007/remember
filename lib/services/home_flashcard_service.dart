@@ -41,6 +41,7 @@ class HomeFlashcardService {
   Future<FlashcardLoaded> toFlashcardLoaded(HomeFlashcardPath path) async {
     var (box, verses) = await findBoxOfVerse(path);
     var index = verses.indexWhere((verse) => verse.id == path.id);
+    if (index < 0) return FlashcardLoaded(verses: verses, box: null, index: 0, inverse: false);
     if (box == VerseBox.KNOWN) {
       final batchSize = I<CurrentAccount>().inverseLimit;
       (verses, index) = batchWindow(verses, index, batchSize);

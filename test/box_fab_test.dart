@@ -396,6 +396,23 @@ void main() {
           .called(1);
       verify(() => ttsHandler.play()).called(1);
     });
+
+    testWidgets('Starts playback from topmost selected verse in display order',
+        (tester) async {
+      when(() => tabBloc.state).thenReturn(const TabState(true, VerseBox.ALL));
+      // Select verse at index 3 first, then verse at index 0 — map insertion
+      // order is [6, 3], but display order should pick index 0 (id 3).
+      when(() => selectionBloc.state).thenReturn(
+          SelectionState({6: _allVerses[3], 3: _allVerses[0]}));
+      when(() => selectionBloc.stream).thenAnswer((_) => NeverStream());
+      await tester.pumpWidget(_boilerplate(const BoxFabRow()));
+      final fabFinder = find.byKey(const Key('ttsBtn'));
+      expect(fabFinder, findsOneWidget);
+      await tester.tap(fabFinder);
+      verify(() => ttsHandler.setUp(_allVerses, index: 0, box: VerseBox.ALL))
+          .called(1);
+      verify(() => ttsHandler.play()).called(1);
+    });
   });
 }
 

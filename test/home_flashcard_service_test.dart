@@ -1,11 +1,25 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
+import 'package:remem_me/paths/paths.dart';
 import 'package:remem_me/services/home_flashcard_service.dart';
 import 'package:repository/repository.dart';
+import 'package:rxdart/rxdart.dart';
 
 class MockSettings extends Mock implements Settings {}
+
+class MockTabBloc extends Mock implements TabBloc {}
+
+class MockCurrentAccount extends Mock implements CurrentAccount {}
+
+class MockOrderedVersesNewBloc extends Mock implements OrderedVersesNewBloc {}
+
+class MockOrderedVersesDueBloc extends Mock implements OrderedVersesDueBloc {}
+
+class MockOrderedVersesKnownBloc extends Mock
+    implements OrderedVersesKnownBloc {}
 
 Verse _verse(int id) => Verse('ref$id', 'passage$id', id: id);
 
@@ -14,6 +28,64 @@ void main() {
     final settings = MockSettings();
     when(() => settings.deviceId).thenReturn(0);
     I.registerSingleton<Settings>(settings);
+  });
+
+  group('toFlashcardLoaded', () {
+    late HomeFlashcardService service;
+    late MockCurrentAccount currentAccount;
+
+    setUp(() {
+      service = HomeFlashcardService();
+      service.setBlocSyncDelay(Duration.zero);
+
+      currentAccount = MockCurrentAccount();
+      when(() => currentAccount.id).thenReturn(1);
+      when(() => currentAccount.inverseLimit).thenReturn(5);
+      when(() => currentAccount.reviewBatch).thenReturn(0);
+      I.registerSingleton<CurrentAccount>(currentAccount);
+    });
+
+    tearDown(() {
+      I.unregister<CurrentAccount>();
+    });
+
+    test('returns box null when verse disappears between lookups', () async {
+      final verses = [_verse(1), _verse(2), _verse(3)];
+      final tabBloc = MockTabBloc();
+      when(() => tabBloc.state).thenReturn(const TabState(true, VerseBox.DUE));
+      I.registerSingleton<TabBloc>(tabBloc);
+
+      // BLoC returns verses that do NOT contain the requested id
+      final dueBloc = MockOrderedVersesDueBloc();
+      when(() => dueBloc.state)
+          .thenReturn(OrderSuccess(VerseOrder.DATE, verses));
+      when(() => dueBloc.stream).thenAnswer((_) => NeverStream());
+      I.registerSingleton<OrderedVersesDueBloc>(dueBloc);
+
+      final newBloc = MockOrderedVersesNewBloc();
+      when(() => newBloc.state)
+          .thenReturn(const OrderSuccess(VerseOrder.DATE, []));
+      when(() => newBloc.stream).thenAnswer((_) => NeverStream());
+      I.registerSingleton<OrderedVersesNewBloc>(newBloc);
+
+      final knownBloc = MockOrderedVersesKnownBloc();
+      when(() => knownBloc.state)
+          .thenReturn(const OrderSuccess(VerseOrder.DATE, []));
+      when(() => knownBloc.stream).thenAnswer((_) => NeverStream());
+      I.registerSingleton<OrderedVersesKnownBloc>(knownBloc);
+
+      // Verse 99 is not in any box, so findBoxOfVerse returns (null, []).
+      // The guard should return a safe FlashcardLoaded with box: null.
+      final result = await service.toFlashcardLoaded(HomeFlashcardPath(id: 99));
+      expect(result.box, isNull);
+      expect(result.index, 0);
+      expect(result.inverse, isFalse);
+
+      I.unregister<TabBloc>();
+      I.unregister<OrderedVersesDueBloc>();
+      I.unregister<OrderedVersesNewBloc>();
+      I.unregister<OrderedVersesKnownBloc>();
+    });
   });
 
   group('batchWindow', () {

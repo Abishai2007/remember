@@ -136,7 +136,7 @@ abstract class BoxFab extends StatelessWidget {
     List<Verse> verses = [...allVerses];
     int index = 0;
     if (selection.length == 1) {
-      index = verses.indexWhere((v) => v.id == selection.keys.first);
+      index = verses.indexWhere((v) => selection.containsKey(v.id));
       if (index < 0) index = 0;
     } else if (selection.length > 1) {
       verses = selection.values.toList();
@@ -272,7 +272,7 @@ class BoxFabTts extends BoxFab {
           final selection = selectionState.selection;
           int index = 0;
           if (selection.isNotEmpty) {
-            index = verses.indexWhere((v) => v.id == selection.keys.first);
+            index = verses.indexWhere((v) => selection.containsKey(v.id));
             if (index < 0) index = 0;
             BlocProvider.of<SelectionBloc>(ctx).add(SelectionCleared());
           }
