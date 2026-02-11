@@ -14,7 +14,7 @@ class CollectionFlashcardBloc extends FlashcardBloc {
   final CollectionDetailBloc collectionBloc;
 
   @override
-  get defaultHints => const <FlashcardHint>{FlashcardHint.subtitle};
+  get defaultHints => const <FlashcardHint>{FlashcardHint.subtitle, FlashcardHint.extras};
 
   late StreamSubscription _launchedSubscription;
 

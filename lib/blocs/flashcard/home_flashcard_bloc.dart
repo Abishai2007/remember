@@ -15,11 +15,12 @@ class HomeFlashcardBloc extends FlashcardBloc {
   static final _log = Logger('HomeFlashcardBloc');
 
   @override
-  get defaultHints => I<CurrentAccount>().referenceIncluded
-      ? (I<CurrentAccount>().topicPreferred
-          ? <FlashcardHint>{FlashcardHint.tags}
-          : <FlashcardHint>{})
-      : {FlashcardHint.subtitle, FlashcardHint.tags};
+  get defaultHints => <FlashcardHint>{
+        if (!I<CurrentAccount>().referenceIncluded) FlashcardHint.subtitle,
+        if (!I<CurrentAccount>().referenceIncluded ||
+            I<CurrentAccount>().topicPreferred)
+          FlashcardHint.extras,
+      };
 
   late VersesBloc versesBloc;
   late ScoresBloc scoresBloc;
