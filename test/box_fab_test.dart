@@ -202,6 +202,10 @@ void main() {
       expect(flashcardLoaded.box, VerseBox.KNOWN);
       expect(flashcardLoaded.inverse, isTrue);
       expect(flashcardLoaded.index, equals(0));
+      expect(
+        _knownVerses.map((v) => v.id),
+        contains(flashcardLoaded.verses[0].id),
+      );
       verify(() =>
               nav.go(HomeFlashcardPath(id: flashcardLoaded.verses[0].id),
                   propagates: any(named: 'propagates')))

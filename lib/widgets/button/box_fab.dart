@@ -1,3 +1,4 @@
+
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -234,9 +235,13 @@ class BoxFabInverse extends BoxFab {
               selectionState.selection,
               I<CurrentAccount>().inverseLimit,
             );
-            final verse = verses.removeAt(index);
-            verses.shuffle();
-            verses.insert(0, verse);
+            if (selectionState.selection.length == 1) {
+              final verse = verses.removeAt(index);
+              verses.shuffle();
+              verses.insert(0, verse);
+            } else {
+              verses.shuffle();
+            }
             index = 0;
             BlocProvider.of<FlashcardBloc>(ctx).add(FlashcardLoaded(
                 verses: verses, box: bloc.box, inverse: true, index: index));
