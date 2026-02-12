@@ -192,6 +192,15 @@ void main() {
       expect(result.map((v) => v.id), containsAll([2, 7]));
     });
 
+    test('multi selection preserves display order not tap order', () {
+      // Select verse 7 first, then verse 2 (reverse of display order)
+      final sel = {verses[7].id: verses[7], verses[2].id: verses[2]};
+      final (result, index) =
+          HomeFlashcardService.resolveVersesAndIndex(verses, sel, 4);
+      expect(result.map((v) => v.id).toList(), [2, 7],
+          reason: 'should follow display order, not selection/tap order');
+    });
+
     test('single selection with missing id falls back to index 0', () {
       final missing = _verse(99);
       final (result, index) = HomeFlashcardService.resolveVersesAndIndex(

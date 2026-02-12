@@ -38,7 +38,7 @@ class HomeFlashcardService {
       index = verses.indexWhere((v) => selection.containsKey(v.id));
       if (index < 0) index = 0;
     } else if (selection.length > 1) {
-      verses = selection.values.toList();
+      verses = allVerses.where((v) => selection.containsKey(v.id)).toList();
     }
     if (selection.length <= 1) {
       (verses, index) = batchWindow(verses, index, batchSize);
