@@ -856,6 +856,30 @@ void main() {
         expect(r?.value, 1);
         expect(r?.talents, 0);
       });
+
+      test('non-streak highscore dates do not corrupt prunedDays', () {
+        // Simulates preserved highscore totals from months ago that are
+        // NOT part of the current streak (gap > talentCap).
+        // Anchor says full streak is 30. Visible: 3 consecutive days +
+        // 2 isolated old highscore totals far outside the streak.
+        // Without the fix, prunedDays = 30 - 5 = 25 (wrong: counts old dates).
+        // With the fix, prunedDays = 30 - 3 = 27 (correct: only streak dates).
+        final scores = [
+          // Old highscore totals — large gaps, outside the streak
+          createScore(date: testToday - 60, vkey: 'total', change: 4000),
+          createScore(date: testToday - 40, vkey: 'total', change: 3500),
+          // Anchor at t-2, activity at/before anchor date
+          createScore(date: testToday - 2, vkey: 'days', change: 30),
+          createScore(date: testToday - 2, vkey: 'total', change: 100),
+          createScore(date: testToday - 1, vkey: 'v1'),
+          createScore(date: testToday, vkey: 'v0'),
+        ];
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        expect(r?.value, 30);
+        // prunedDays=27: 27~/6=4 talents, counter=3
+        // Walk t-2..t0: 3 active, counter 3+3=6 → earn at 6 (talents=5), counter reset
+        expect(r?.talents, 5);
+      });
     });
 
     group('getStreak talents — edge cases', () {

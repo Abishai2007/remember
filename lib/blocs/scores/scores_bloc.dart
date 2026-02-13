@@ -54,7 +54,7 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
 
     final lastScoreDate = I<Settings>().getDate(Settings.SCORE_DATE);
     if (state.items.isNotEmpty &&
-        (lastScoreDate == null || lastScoreDate < state.items[0].date)) {
+        (lastScoreDate == null || lastScoreDate < today)) {
       final updatedScores =
           await I<ScoreService>().mergeScores(scores: state.items);
       if (updatedScores.isNotEmpty) {
