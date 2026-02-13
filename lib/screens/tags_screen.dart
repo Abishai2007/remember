@@ -350,6 +350,13 @@ class _TagsScreenState extends State<TagsScreen> {
     }
   }
 
+  /// Persist tag to Hive local storage (non-web platforms).
+  Future<void> _persistToHive(TagEntity tag) async {
+    if (!I<PlatformService>().isWeb) {
+      await I<EntitiesRepositoryHive<TagEntity>>().update(tag);
+    }
+  }
+
   // Action Handlers
 
   Future<void> _showEditDialog(BuildContext ctx, TagEntity tag) async {
@@ -435,14 +442,13 @@ class _TagsScreenState extends State<TagsScreen> {
           final tagsBloc = BlocProvider.of<TagsBloc>(ctx);
           final navigator = Navigator.of(dialogCtx);
           await repository.create(deck);
+          final updatedTag = tag.copyWith(published: true);
+          await _persistToHive(updatedTag);
           tagsBloc.add(EntitiesUpdated<TagEntity>(
-            [tag.copyWith(published: true)],
+            [updatedTag],
             persist: false,
           ));
           navigator.pop();
-        },
-        onDelete: (dialogCtx, deck) async {
-          Navigator.pop(dialogCtx);
         },
       ),
     );
@@ -464,16 +470,10 @@ class _TagsScreenState extends State<TagsScreen> {
         deck: deck,
         onSave: (dialogCtx, deck) async {
           await repository.update(deck);
+          final updatedTag = tag.copyWith(published: true);
+          await _persistToHive(updatedTag);
           BlocProvider.of<TagsBloc>(ctx).add(EntitiesUpdated<TagEntity>(
-            [tag.copyWith(published: true)],
-            persist: false,
-          ));
-          Navigator.of(dialogCtx).pop();
-        },
-        onDelete: (dialogCtx, deck) async {
-          await repository.delete(deck);
-          BlocProvider.of<TagsBloc>(ctx).add(EntitiesUpdated<TagEntity>(
-            [tag.copyWith(published: false)],
+            [updatedTag],
             persist: false,
           ));
           Navigator.of(dialogCtx).pop();
@@ -506,7 +506,6 @@ class _TagsScreenState extends State<TagsScreen> {
             // Saving is disabled in the dialog for read-only mode
             Navigator.of(dialogCtx).pop();
           },
-          onDelete: null, // No delete option for subscribed collections
         ),
       );
     } on MessageException catch (e) {
@@ -542,9 +541,11 @@ class _TagsScreenState extends State<TagsScreen> {
         if (deck != null) {
           await repository.delete(deck);
         }
+        final updatedTag = tag.copyWith(published: false);
+        await _persistToHive(updatedTag);
         if (mounted) {
           BlocProvider.of<TagsBloc>(ctx).add(EntitiesUpdated<TagEntity>(
-            [tag.copyWith(published: false)],
+            [updatedTag],
             persist: false,
           ));
         }
