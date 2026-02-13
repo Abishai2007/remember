@@ -67,6 +67,7 @@ Future<void> mainConfig() async {
     }
   }
   I.registerSingleton(DateService());
+  I.registerSingleton(PlatformService());
   // Configure server defaults based on flavor
   if (AppConfig.appFlavor == Flavor.alpha) {
     Settings.DEFAULTS[Settings.RPL_SERVER] = 'https://rpl-test.remem.me';
