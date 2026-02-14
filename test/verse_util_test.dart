@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:app_core/app_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mocktail/mocktail.dart';
@@ -260,6 +261,61 @@ void main() {
       expect(VerseUtil.rank("Openbaring 21:1", books), 81021001);
       expect(VerseUtil.rank("Handelingen 2:38", books), 59002038);
       expect(VerseUtil.rank("1 Korinthiërs 13:4", books), 61013004);
+    });
+  });
+
+  group('VerseUtil due date scheduling', () {
+    final today = LocalDate(2026, 1, 1);
+
+    test('dueOffset caps at MAX_REVIEW_LIMIT for high levels', () {
+      // 2^9 = 512, still below cap
+      expect(VerseUtil.dueOffset(10, reviewFrequency: 2.0), 512);
+      // 2^10 = 1024, exceeds MAX_REVIEW_LIMIT (999) → capped
+      expect(VerseUtil.dueOffset(11, reviewFrequency: 2.0), MAX_REVIEW_LIMIT);
+      // Much higher level still capped at the same limit
+      expect(VerseUtil.dueOffset(50, reviewFrequency: 2.0), MAX_REVIEW_LIMIT);
+    });
+
+    test('due() uses dueOffset when reviewLimit is unlimited (0)', () {
+      // reviewLimit=0 means unlimited, so due date = review + dueOffset
+      final due = VerseUtil.due(
+        review: today, level: 3, reviewLimit: 0, reviewFrequency: 2.0,
+      );
+      // dueOffset(3, 2.0) = 2^2 = 4
+      expect(due, today + 4);
+    });
+
+    test('due() applies reviewLimit when smaller than dueOffset', () {
+      // dueOffset(10, 2.0) = 512, but reviewLimit = 100 is smaller
+      final due = VerseUtil.due(
+        review: today, level: 10, reviewLimit: 100, reviewFrequency: 2.0,
+      );
+      expect(due, today + 100);
+    });
+
+    test('due() uses dueOffset when reviewLimit is larger', () {
+      // dueOffset(3, 2.0) = 4, reviewLimit = 100 is larger → uses offset
+      final due = VerseUtil.due(
+        review: today, level: 3, reviewLimit: 100, reviewFrequency: 2.0,
+      );
+      expect(due, today + 4);
+    });
+
+    test('due() never exceeds MAX_REVIEW_LIMIT even with unlimited reviewLimit', () {
+      // High level with unlimited reviewLimit: capped by dueOffset's MAX_REVIEW_LIMIT
+      final due = VerseUtil.due(
+        review: today, level: 50, reviewLimit: 0, reviewFrequency: 2.0,
+      );
+      expect(due, today + MAX_REVIEW_LIMIT);
+    });
+
+    test('due() returns commit date for unreviewed verses', () {
+      final commitDate = LocalDate(2025, 6, 15);
+      final due = VerseUtil.due(
+        commit: commitDate, review: null, level: null,
+        reviewLimit: 100, reviewFrequency: 2.0,
+      );
+      expect(due, commitDate);
     });
   });
 
