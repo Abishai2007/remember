@@ -73,7 +73,7 @@ class LocalDate implements Comparable<LocalDate> {
 
   // converts the LocalDate to a string in the format 'yyyy-MM-dd'
   String formatIso() {
-    return toDateTimeUtc().toIso8601String().substring(0, 10);
+    return toDateTimeUtc().toIso8601String().split('T')[0];
   }
 
   String formatVerbose(LocalDate date, Locale locale) {

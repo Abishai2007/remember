@@ -113,7 +113,7 @@ abstract class VerseUtil {
   }
 
   static int dueOffset(int level, {required double reviewFrequency}) {
-    return level < 1 ? 0 : min(pow(reviewFrequency, level - 1).truncate(), 999);
+    return level < 1 ? 0 : min(pow(reviewFrequency, level - 1).truncate(), MAX_REVIEW_LIMIT);
   }
 
   static int rank(String reference, Map<String, Book> books) {
