@@ -79,6 +79,10 @@ class _PostponeDialogState extends BaseFormState<PostponeDialog> {
           iconData: Icons.edit_calendar,
           signed: true,
           initialValue: 7,
+          validator: Validators.compose([
+            Validators.minimum(ctx, -MAX_INT_INPUT),
+            Validators.maximum(ctx, MAX_INT_INPUT),
+          ]),
           onSaved: (value) => _days = value,
           onFieldSubmitted: (_) => _saveAndPop(),
         ),
