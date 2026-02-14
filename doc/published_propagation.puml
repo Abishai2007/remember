@@ -1,0 +1,147 @@
+@startuml published_propagation
+!theme plain
+title **Published Property Propagation**\nHow the //published// flag flows between server and clients
+
+skinparam {
+  BoxPadding 10
+  ParticipantPadding 15
+  SequenceMessageAlignment center
+  NoteBackgroundColor #FFFDE7
+  NoteBorderColor #FBC02D
+  DatabaseBackgroundColor #E3F2FD
+  ParticipantBackgroundColor #F3E5F5
+  ActorBackgroundColor #E8F5E9
+}
+
+actor User
+participant "tags_screen.dart\n(UI)" as UI #F3E5F5
+participant "DecksRepository" as Decks #F3E5F5
+participant "TagEntity\n(Hive)" as Hive #E3F2FD
+participant "replicator.dart" as Repl #F3E5F5
+participant "entities_repository.dart\n(HTTP)" as HTTP #F3E5F5
+participant "TagViewSet /\nDeckViewSet\n(Server)" as Server #E8F5E9
+database "DB\n(Tag + Deck)" as DB #E3F2FD
+
+== **Server: published is computed, not stored** ==
+
+note over DB
+  **published** is NOT a DB column.
+  Computed via:
+  ""Deck.objects.filter(tag_id=...).exists()""
+
+  **TagViewSet** annotates queryset:
+  ""Exists(Deck.objects.filter(tag_id=OuterRef('pk')))""
+
+  **TagSerializer**: ""published = read_only=True""
+end note
+
+== **Path 1: Immediate UI Action** (publish / unpublish) ==
+
+User -> UI : Tap publish
+activate UI
+  UI -> Decks : create(deck)
+  activate Decks
+    Decks -> Server : POST /decks/
+    Server -> DB : Insert Deck row
+    Server --> Decks : 201 Created
+  deactivate Decks
+
+  note right of UI
+    Publish doesn't queue tag
+    for replication, so the UI
+    must update locally itself.
+  end note
+
+  UI -> Hive : tag.copyWith(**published: true**)
+  UI -> Hive : _persistToHive()
+  UI -> UI : BLoC update (persist: false)
+deactivate UI
+
+...
+
+User -> UI : Tap unpublish
+activate UI
+  UI -> Decks : delete(deck)
+  activate Decks
+    Decks -> Server : DELETE /decks/{id}/
+    Server -> DB : Remove Deck row
+    Server --> Decks : 204 No Content
+  deactivate Decks
+
+  UI -> Hive : tag.copyWith(**published: false**)
+  UI -> Hive : _persistToHive()
+  UI -> UI : BLoC update (persist: false)
+deactivate UI
+
+== **Path 2: Replicator Send** (PATCH response discarded) ==
+
+Repl -> Repl : _sendAndClear()
+activate Repl
+  Repl -> HTTP : httpRepo.updateList(dirtyTags)
+  activate HTTP
+    HTTP -> Server : PATCH /tags/ (batch)
+
+    note right of HTTP
+      **toJson()** excludes ""published""
+      (write is one-way: server→client only)
+    end note
+
+    Server -> DB : Update tags
+    Server -> DB : Annotate ""published"" via Deck existence
+    Server --> HTTP : 200 OK (tags with **published** annotation)
+  deactivate HTTP
+
+  note right of Repl
+    PATCH response is **not acted upon**.
+    Any server-computed changes (e.g. published)
+    will arrive via **Path 3** on the next
+    receive cycle, which also updates BLoC state.
+  end note
+
+deactivate Repl
+
+== **Path 3: Replicator Receive** (GET includes published) ==
+
+Repl -> Repl : _receive()
+activate Repl
+  Repl -> HTTP : httpRepo.readList(client: deviceId)
+  activate HTTP
+    HTTP -> Server : GET /tags/?exclude(modified_by=client)
+
+    note right of Server
+      **DeckViewSet.__update_tag()**
+      sets **modified_by = None** on the tag
+      when a Deck is created/deleted.
+
+      This ensures the tag is NOT excluded
+      by the ""exclude(modified_by=client)"" filter,
+      so all clients receive the update.
+    end note
+
+    Server -> DB : Query tags + annotate published
+    Server --> HTTP : 200 OK (tags with **published**)
+  deactivate HTTP
+
+  HTTP -> HTTP : fromJson() reads **published**
+
+  Repl -> Repl : Compare: remoteItem.modified\n> localItem.modified?
+  Repl -> Hive : Update if remote is newer
+deactivate Repl
+
+== **Key Design Decisions** ==
+
+note over UI, Server
+  **Why 3 paths?**
+  • Path 1: Instant feedback — user sees result immediately without waiting for sync cycle
+  • Path 2: Send only — dirty entities are pushed; response is discarded (no local write)
+  • Path 3: Receive — all server-computed corrections (including from other clients) arrive here
+
+  **One-way flow**: ""toJson()"" excludes published; ""fromJson()"" reads it
+  → Client never sends published to server; server always computes it from Deck existence
+
+  **Key files**:
+  • Server: views.py (DeckViewSet, TagViewSet), serializers.py, models.py
+  • Client: tags_screen.dart, replicator.dart, entities_repository.dart, tag.dart
+end note
+
+@enduml
