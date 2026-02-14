@@ -23,11 +23,26 @@ class AuthService {
   Completer<String?>? _refreshCompleter;
   DateTime? _refreshBlockedUntil;
 
+  // Local token state updated synchronously on refresh, avoiding the race
+  // condition where bloc.add() hasn't propagated yet but we need the new
+  // tokens immediately (for the current request, or for a second refresh
+  // when ROTATE_REFRESH_TOKENS is enabled and the old token is blacklisted).
+  String? _latestAccessToken;
+  String? _latestRefreshToken;
+
   /// Override kIsWeb for testing purposes only
   @visibleForTesting
   static bool? isWebOverride;
 
   bool get _isWeb => isWebOverride ?? kIsWeb;
+
+  /// Most recent access token: local cache (set synchronously on refresh)
+  /// with fallback to bloc state. All call sites guard with `is AccessRemote`.
+  String get _accessToken =>
+      _latestAccessToken ?? (_authBloc.state as AccessRemote).accessToken;
+
+  String get _refreshToken =>
+      _latestRefreshToken ?? (_authBloc.state as AccessRemote).refreshToken;
 
   AuthService() {
     _authBloc = I<AuthBloc>();
@@ -42,8 +57,7 @@ class AuthService {
       http.Response? response;
       int retryCount = 0;
       try {
-        response = await request(
-            headers(accessToken: (_authBloc.state as AccessRemote).accessToken));
+        response = await request(headers(accessToken: _accessToken));
 
         // Handle 403 with token refresh (once, before any rate-limit retries)
         // 401 alternative added in 6.8.0 for future server migration
@@ -94,8 +108,7 @@ class AuthService {
             });
           }
 
-          response = await request(
-              headers(accessToken: (_authBloc.state as AccessRemote).accessToken));
+          response = await request(headers(accessToken: _accessToken));
         }
 
         if (response.statusCode >= 500) {
@@ -129,8 +142,7 @@ class AuthService {
   Future<void> _proactiveRefreshIfNeeded() async {
     if (_authBloc.state is! AccessRemote) return;
 
-    final accessToken = (_authBloc.state as AccessRemote).accessToken;
-    final expiration = _parseTokenExpiration(accessToken);
+    final expiration = _parseTokenExpiration(_accessToken);
     if (expiration == null) return;
 
     final timeUntilExpiry = expiration.difference(clock.now());
@@ -192,8 +204,7 @@ class AuthService {
     _refreshCompleter!.future.ignore();
 
     try {
-      var refreshToken = (_authBloc.state as AccessRemote).refreshToken;
-      var body = jsonEncode({'refresh': refreshToken});
+      var body = jsonEncode({'refresh': _refreshToken});
       final uri = await replicationUri('/v1/access/refresh/');
       assert(I.isRegistered<http.Client>(),
           'http.Client must be registered before token refresh');
@@ -202,7 +213,13 @@ class AuthService {
       if (response.statusCode == 200) {
         _refreshBlockedUntil = null;
         var accessToken = jsonDecode(response.body)['access'];
-        refreshToken = jsonDecode(response.body)['refresh'];
+        var refreshToken = jsonDecode(response.body)['refresh'];
+        // Update local state immediately so concurrent/subsequent calls
+        // use the new tokens without waiting for the async bloc update.
+        // Critical when ROTATE_REFRESH_TOKENS is enabled: the old refresh
+        // token is blacklisted, so a second refresh must use the new one.
+        _latestAccessToken = accessToken;
+        _latestRefreshToken = refreshToken;
         _authBloc.add(AuthTokenRefreshed(
             accessToken: accessToken, refreshToken: refreshToken));
         _refreshCompleter!.complete(accessToken);
@@ -231,6 +248,8 @@ class AuthService {
   /// On web: logs out immediately (no local data to preserve).
   /// On mobile: throws AuthSuspendedException for ReplicationBloc to catch.
   Never _failAuth(String messageKey) {
+    _latestAccessToken = null;
+    _latestRefreshToken = null;
     final l10n = L10n.current;
     final reason = l10n.t8(messageKey);
     final action = _isWeb
