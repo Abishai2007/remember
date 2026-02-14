@@ -223,6 +223,37 @@ void main() {
     });
   });
 
+  group('minimum and maximum validators in app compositions', () {
+    test('postpone dialog validator rejects values beyond input limits', () {
+      // Mirrors PostponeDialog: minimum(-MAX_INT_INPUT) + maximum(MAX_INT_INPUT)
+      final validator = Validators.compose([
+        Validators.minimum(ctx, -MAX_INT_INPUT),
+        Validators.maximum(ctx, MAX_INT_INPUT),
+      ]);
+
+      // Valid postpone values
+      expect(validator(7), isNull);
+      expect(validator(-7), isNull);
+      expect(validator(0), isNull);
+      expect(validator(MAX_INT_INPUT), isNull);
+      expect(validator(-MAX_INT_INPUT), isNull);
+
+      // Beyond limits - would corrupt date calculations
+      expect(validator(MAX_INT_INPUT + 1), isNotNull);
+      expect(validator(-MAX_INT_INPUT - 1), isNotNull);
+    });
+
+    test('review limit validator uses stricter MAX_REVIEW_LIMIT', () {
+      // Mirrors EditAccountScreen reviewLimit field
+      final validator = Validators.maximum(ctx, MAX_REVIEW_LIMIT);
+
+      expect(validator(MAX_REVIEW_LIMIT), isNull);
+      // Old limit (MAX_INT_SERVER = 2147483647) would allow this,
+      // new limit (999) rejects it
+      expect(validator(1000), isNotNull);
+    });
+  });
+
   group('validators in composition', () {
     test('email with required works correctly', () {
       final validator = Validators.compose([
