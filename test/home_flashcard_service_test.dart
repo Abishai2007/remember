@@ -49,6 +49,61 @@ void main() {
       I.unregister<CurrentAccount>();
     });
 
+    test('KNOWN path shuffles all verses then batches, not positional window',
+        () async {
+      final verses = List.generate(10, (i) => _verse(i));
+      final tabBloc = MockTabBloc();
+      when(() => tabBloc.state)
+          .thenReturn(const TabState(true, VerseBox.DUE));
+      I.registerSingleton<TabBloc>(tabBloc);
+
+      final newBloc = MockOrderedVersesNewBloc();
+      when(() => newBloc.state)
+          .thenReturn(const OrderSuccess(VerseOrder.DATE, []));
+      when(() => newBloc.stream).thenAnswer((_) => NeverStream());
+      I.registerSingleton<OrderedVersesNewBloc>(newBloc);
+
+      final dueBloc = MockOrderedVersesDueBloc();
+      when(() => dueBloc.state)
+          .thenReturn(const OrderSuccess(VerseOrder.DATE, []));
+      when(() => dueBloc.stream).thenAnswer((_) => NeverStream());
+      I.registerSingleton<OrderedVersesDueBloc>(dueBloc);
+
+      final knownBloc = MockOrderedVersesKnownBloc();
+      when(() => knownBloc.state)
+          .thenReturn(OrderSuccess(VerseOrder.LEVEL, verses));
+      when(() => knownBloc.stream).thenAnswer((_) => NeverStream());
+      I.registerSingleton<OrderedVersesKnownBloc>(knownBloc);
+
+      when(() => currentAccount.inverseLimit).thenReturn(5);
+
+      // Launch from verse at position 0. With batchWindow bug, the
+      // "other" 4 slots would always be ids 1-4. With proper shuffle-then-batch
+      // we expect to eventually see ids 5-9 among the companions.
+      final allCompanionIds = <int>{};
+      for (int run = 0; run < 30; run++) {
+        final result =
+            await service.toFlashcardLoaded(HomeFlashcardPath(id: 0));
+        expect(result.box, VerseBox.KNOWN);
+        expect(result.inverse, isTrue);
+        expect(result.verses.length, 5);
+        expect(result.verses[0].id, 0,
+            reason: 'Selected verse must be first');
+        // Collect companion ids (all except the selected verse)
+        allCompanionIds
+            .addAll(result.verses.skip(1).map((v) => v.id));
+      }
+
+      expect(allCompanionIds, containsAll([5, 6, 7, 8, 9]),
+          reason: 'KNOWN path should randomly sample companions from ALL '
+              'verses, not always the same positional window');
+
+      I.unregister<TabBloc>();
+      I.unregister<OrderedVersesNewBloc>();
+      I.unregister<OrderedVersesDueBloc>();
+      I.unregister<OrderedVersesKnownBloc>();
+    });
+
     test('returns box null when verse disappears between lookups', () async {
       final verses = [_verse(1), _verse(2), _verse(3)];
       final tabBloc = MockTabBloc();

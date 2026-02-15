@@ -209,19 +209,29 @@ class BoxFabInverse extends BoxFab {
             if (selectionState.selection.isNotEmpty) {
               BlocProvider.of<SelectionBloc>(ctx).add(SelectionCleared());
             }
-            var (verses, index) = HomeFlashcardService.resolveVersesAndIndex(
-              state.verses,
-              selectionState.selection,
-              I<CurrentAccount>().inverseLimit,
-            );
-            if (selectionState.selection.length == 1) {
-              final verse = verses.removeAt(index);
-              verses.shuffle();
-              verses.insert(0, verse);
+            final selection = selectionState.selection;
+            final batchSize = I<CurrentAccount>().inverseLimit;
+            List<Verse> verses;
+            int index = 0;
+            if (selection.length > 1) {
+              // Multi selection: only selected verses, shuffled
+              verses = state.verses
+                  .where((v) => selection.containsKey(v.id))
+                  .toList()
+                ..shuffle();
+            } else if (selection.length == 1) {
+              // Single selection: selected verse first, random sample of rest
+              final pool = state.verses
+                  .where((v) => !selection.containsKey(v.id))
+                  .toList();
+              final companionCount = batchSize > 0 ? batchSize - 1 : pool.length;
+              verses = HomeFlashcardService.randomSample(pool, companionCount);
+              verses.insert(0, selection.values.first);
             } else {
-              verses.shuffle();
+              // No selection: random sample from all verses
+              verses = HomeFlashcardService.randomSample(
+                  state.verses, batchSize > 0 ? batchSize : state.verses.length);
             }
-            index = 0;
             BlocProvider.of<FlashcardBloc>(ctx).add(FlashcardLoaded(
                 verses: verses, box: bloc.box, inverse: true, index: index));
             I<NavigationCubit>().go(HomeFlashcardPath(id: verses[index].id));
