@@ -30,18 +30,20 @@ class PlatformChannelGuard {
 
     try {
       final result = await operation().timeout(effectiveTimeout);
-      
-      // Reset circuit breaker on successful operation
-      if (!state.isHealthy && _shouldResetCircuitBreaker(state)) {
+
+      // Reset failure count and last failure on any success
+      state.failureCount = 0;
+      state.lastFailure = null;
+
+      // If circuit was open, it means cooldown elapsed and this retry succeeded — restore health
+      if (!state.isHealthy) {
         state.isHealthy = true;
-        state.failureCount = 0;
-        state.lastFailure = null;
         _log.info('Circuit breaker reset for channel: $channelName');
       }
       
       return result;
-    } catch (e) {
-      _handleChannelFailure(channelName, state, e);
+    } catch (e, stackTrace) {
+      _handleChannelFailure(channelName, state, e, stackTrace);
       return fallbackValue;
     }
   }
@@ -55,15 +57,15 @@ class PlatformChannelGuard {
   }
 
   /// Handle channel failure and update circuit breaker state
-  static void _handleChannelFailure(String channelName, _ChannelState state, dynamic error) {
+  static void _handleChannelFailure(String channelName, _ChannelState state, dynamic error, StackTrace stackTrace) {
     state.failureCount++;
     state.lastFailure = DateTime.now();
-    
+
     if (state.failureCount >= _failureThreshold) {
       state.isHealthy = false;
-      _log.warning('Circuit breaker opened for channel: $channelName after ${state.failureCount} failures. Error: $error');
+      _log.warning('Circuit breaker opened for channel: $channelName after ${state.failureCount} failures. Error: $error\n$stackTrace');
     } else {
-      _log.warning('Platform channel failure ($channelName): ${state.failureCount}/$_failureThreshold - $error');
+      _log.warning('Platform channel failure ($channelName): ${state.failureCount}/$_failureThreshold - $error\n$stackTrace');
     }
   }
 
@@ -100,6 +102,8 @@ class _ChannelState {
   final String channelName;
   bool isHealthy = true;
   int failureCount = 0;
+
+  /// Timestamp of most recent failure; null means no unrecovered failures.
   DateTime? lastFailure;
 
   _ChannelState({required this.channelName});

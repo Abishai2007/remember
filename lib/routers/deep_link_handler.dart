@@ -1,22 +1,23 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:logging/logging.dart';
+import '../util/platform_channel_guard.dart';
 
 class DeepLinkHandler {
   static const platform = MethodChannel('me.remem.web');
   static final _log = Logger('DeepLinkHandler');
 
   static Future<Uri?> initiallyLaunchedFromDeepLink() async {
+    if (kIsWeb) return null;
     _log.fine('Checking for deep link via MethodChannel');
-    try {
-      final result = await platform.invokeMethod('initiallyLaunchedFromDeepLink');
-      _log.fine('MethodChannel result: $result');
-      final uri = _handleReceivedData(result);
-      _log.fine('Parsed URI: $uri');
-      return uri;
-    } catch (e, stackTrace) {
-      _log.warning('Error invoking MethodChannel: $e\n$stackTrace');
-      rethrow;
-    }
+    final result = await PlatformChannelGuard.execute<dynamic>(
+      platform.name,
+      () => platform.invokeMethod('initiallyLaunchedFromDeepLink'),
+    );
+    _log.fine('MethodChannel result: $result');
+    final uri = _handleReceivedData(result);
+    _log.fine('Parsed URI: $uri');
+    return uri;
   }
 
   static Uri? _handleReceivedData(dynamic value) {
