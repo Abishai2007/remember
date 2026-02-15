@@ -151,6 +151,39 @@ void main() {
       );
       expect(resultB, 'B-success');
     });
+
+    test('Resets failure count on success preventing false circuit break', () async {
+      const channelName = 'test.channel.interleaved';
+
+      // Fail twice, then succeed
+      for (int i = 0; i < 2; i++) {
+        await PlatformChannelGuard.execute<String>(
+          channelName,
+          () async => throw Exception('Failure $i'),
+          fallbackValue: 'fallback',
+        );
+      }
+      await PlatformChannelGuard.execute<String>(
+        channelName,
+        () async => 'success',
+        fallbackValue: 'fallback',
+      );
+
+      // Fail again - circuit should NOT open because success reset the count
+      await PlatformChannelGuard.execute<String>(
+        channelName,
+        () async => throw Exception('Failure after reset'),
+        fallbackValue: 'fallback',
+      );
+
+      // Channel should still be operational (not circuit-broken)
+      final result = await PlatformChannelGuard.execute<String>(
+        channelName,
+        () async => 'still-working',
+        fallbackValue: 'circuit-open',
+      );
+      expect(result, 'still-working');
+    });
   });
 
   group('PlatformChannelGuard - Health Status', () {
@@ -179,6 +212,33 @@ void main() {
       expect(status['thresholds']['failureThreshold'], 3);
       expect(status['thresholds']['resetDuration'], 2); // minutes
       expect(status['thresholds']['defaultTimeout'], 10); // seconds
+    });
+
+    test('Clears lastFailure on success after previous failure', () async {
+      const channelName = 'test.channel.failure-cleared';
+
+      // Cause a failure
+      await PlatformChannelGuard.execute<String>(
+        channelName,
+        () async => throw Exception('temporary error'),
+        fallbackValue: 'fallback',
+      );
+
+      var status = PlatformChannelGuard.getHealthStatus();
+      var channels = status['channels'] as Map;
+      expect(channels[channelName]['lastFailure'], isNotNull);
+
+      // Succeed — lastFailure should be cleared
+      await PlatformChannelGuard.execute<String>(
+        channelName,
+        () async => 'recovered',
+        fallbackValue: 'fallback',
+      );
+
+      status = PlatformChannelGuard.getHealthStatus();
+      channels = status['channels'] as Map;
+      expect(channels[channelName]['lastFailure'], isNull);
+      expect(channels[channelName]['failures'], 0);
     });
   });
 
