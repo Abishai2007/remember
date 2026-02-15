@@ -433,13 +433,15 @@ void main() {
     });
 
     group('getStreak talents — gap bridging (consecutive)', () {
-      test('AAAAAARA → streak 7, 0 talents', () {
+      test('AAAAAARA → streak 7, 0 talents, 1 bridged', () {
         final r = ScoreUtil.getStreak((
           scores: patternScores('AAAAAARA', testToday),
           today: testToday,
         ));
         expect(r?.value, 7);
         expect(r?.talents, 0);
+        expect(r?.bridgedDates.length, 1);
+        expect(r?.bridgedDates.contains((testToday - 1).formatIso()), isTrue);
       });
 
       test('AAAAAA·R·AAAAAA → streak 12, 1 talent', () {
@@ -889,6 +891,78 @@ void main() {
         final scores = patternScores('AAAAA', testToday - 2);
         final r = ScoreUtil.getStreak((scores: scores, today: testToday));
         expect(r, isNull);
+      });
+    });
+
+    group('getStreak bridgedDates', () {
+      test('no bridged dates when streak has no gaps', () {
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('AAAAAA', testToday),
+          today: testToday,
+        ));
+        expect(r?.bridgedDates, isEmpty);
+      });
+
+      test('single bridged date in walk', () {
+        // AAAAAARA: 6 active, rest at t-1, active today
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('AAAAAARA', testToday),
+          today: testToday,
+        ));
+        expect(r?.bridgedDates, {(testToday - 1).formatIso()});
+      });
+
+      test('multiple bridged dates in walk', () {
+        // AAAAAAAAAAAARRA: 12 active, 2 rest, 1 active
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('AAAAAAAAAAAARRA', testToday),
+          today: testToday,
+        ));
+        expect(r?.bridgedDates.length, 2);
+        expect(r?.bridgedDates.contains((testToday - 2).formatIso()), isTrue);
+        expect(r?.bridgedDates.contains((testToday - 1).formatIso()), isTrue);
+      });
+
+      test('streak break clears bridged dates', () {
+        // AAAAAARRA: earn 1, spend on first R, break on second R, last A survives
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('AAAAAARRA', testToday),
+          today: testToday,
+        ));
+        expect(r?.value, 1);
+        expect(r?.bridgedDates, isEmpty);
+      });
+
+      test('trailing gap to today tracked as bridged', () {
+        // AAAAAA, last score 2 days ago → gapToToday = 1, 1 trailing bridged
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('AAAAAA', testToday - 2),
+          today: testToday,
+        ));
+        expect(r?.bridgedDates, {(testToday - 1).formatIso()});
+      });
+
+      test('trailing gap of 2 days tracked as bridged', () {
+        // AAAAAAAAAAAA, last score 3 days ago → gapToToday = 2, 2 bridged
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('AAAAAAAAAAAA', testToday - 3),
+          today: testToday,
+        ));
+        expect(r?.bridgedDates.length, 2);
+        expect(r?.bridgedDates.contains((testToday - 2).formatIso()), isTrue);
+        expect(r?.bridgedDates.contains((testToday - 1).formatIso()), isTrue);
+      });
+
+      test('bridged dates from walk with trailing gap of 0', () {
+        // AAAAAARA ending yesterday: R at t-2 bridged, gap to today = 0
+        // (lastDate = t-1, diff = 1, gapToToday = 0)
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('AAAAAARA', testToday - 1),
+          today: testToday,
+        ));
+        expect(r?.value, 7);
+        expect(r?.talents, 0);
+        expect(r?.bridgedDates, {(testToday - 2).formatIso()});
       });
     });
 

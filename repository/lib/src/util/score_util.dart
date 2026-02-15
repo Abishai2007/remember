@@ -6,8 +6,8 @@ import 'package:equatable/equatable.dart';
 import 'package:repository/repository.dart';
 
 /// Result of a streak calculation: last active date, streak length,
-/// and remaining talents.
-typedef StreakResult = ({LocalDate date, int value, int talents});
+/// remaining talents, and ISO date keys of rest days bridged by talents.
+typedef StreakResult = ({LocalDate date, int value, int talents, Set<String> bridgedDates});
 
 class HasReachedGoalArgs {
   final List<ScoreEntity> scores;
@@ -234,6 +234,7 @@ abstract class ScoreUtil {
 
     // Walk forward from walkStart to lastDate
     bool daysAnchorValid = daysAnchor != null;
+    final bridgedDates = <String>{};
     for (LocalDate d = walkStart; d <= lastDate; d = d + 1) {
       final isNew = !daysAnchorValid || d > daysAnchor!;
 
@@ -249,12 +250,14 @@ abstract class ScoreUtil {
         if (talents > 0) {
           talents--;
           counter = 0;
+          bridgedDates.add(d.formatIso());
         } else {
           // Streak breaks — days anchor is no longer part of the streak
           streakValue = 0;
           talents = 0;
           counter = 0;
           daysAnchorValid = false;
+          bridgedDates.clear();
         }
       }
     }
@@ -265,10 +268,13 @@ abstract class ScoreUtil {
     final gapToToday = args.today.diff(lastDate) - 1;
     if (gapToToday > 0) {
       if (gapToToday > talents) return null;
+      for (int i = 1; i <= gapToToday; i++) {
+        bridgedDates.add((lastDate + i).formatIso());
+      }
       talents -= gapToToday;
     }
 
-    return (date: lastDate, value: streakValue, talents: talents);
+    return (date: lastDate, value: streakValue, talents: talents, bridgedDates: bridgedDates);
   }
 
   /// Scan backward from [lastDate] to find the earliest date that could be
