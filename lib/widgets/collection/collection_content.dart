@@ -31,6 +31,7 @@ class CollectionContent extends StatelessWidget {
                   fit: BoxFit.cover,
                   width: double.infinity,
                   height: double.infinity,
+                  errorBuilder: (ctx, err, stack) => const SizedBox.shrink(),
                 ),
                 if (hasFixedHeight)
                   Positioned(

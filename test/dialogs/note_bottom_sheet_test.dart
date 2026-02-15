@@ -80,6 +80,8 @@ void main() {
               final result = await showModalBottomSheet<Verse>(
                 context: context,
                 isScrollControlled: true,
+                isDismissible: true,
+                enableDrag: false,
                 builder: (context) => NoteBottomSheet(verse: verse),
               );
               onResult?.call(result);
@@ -362,6 +364,14 @@ void main() {
       await tester.enterText(find.byType(TextField), longText);
       await tester.pumpAndSettle();
 
+      // Scroll save button back into view (header scrolled off with large text)
+      await tester.scrollUntilVisible(
+        find.byIcon(Icons.save_rounded),
+        -200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+
       // Tap save
       await tester.tap(find.byIcon(Icons.save_rounded));
       await tester.pumpAndSettle();
@@ -371,6 +381,98 @@ void main() {
       expect(find.byIcon(Icons.save_rounded), findsOneWidget);
       // Validation error should be shown
       expect(find.text('Validator.maxLength'), findsOneWidget);
+    });
+  });
+
+  group('NoteBottomSheet Dismissal Protection', () {
+    testWidgets('cannot be dismissed via pop when in edit mode', (tester) async {
+      await tester.pumpWidget(createTestWidget(verse: testVerse));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Show Note Sheet'));
+      await tester.pumpAndSettle();
+
+      // Should be in edit mode (no note → auto edit)
+      expect(find.byType(TextField), findsOneWidget);
+
+      // Verify PopScope prevents dismissal
+      final popScope = tester.widget<PopScope>(find.byType(PopScope));
+      expect(popScope.canPop, isFalse);
+    });
+
+    testWidgets('can be dismissed via pop when in view mode', (tester) async {
+      await tester.pumpWidget(createTestWidget(verse: testVerseWithNote));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Show Note Sheet'));
+      await tester.pumpAndSettle();
+
+      // Should be in view mode
+      expect(find.byType(Typogram), findsOneWidget);
+
+      // Verify PopScope allows dismissal
+      final popScope = tester.widget<PopScope>(find.byType(PopScope));
+      expect(popScope.canPop, isTrue);
+    });
+
+    testWidgets('shouldCloseOnMinExtent is false in edit mode', (tester) async {
+      await tester.pumpWidget(createTestWidget(verse: testVerse));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Show Note Sheet'));
+      await tester.pumpAndSettle();
+
+      // Should be in edit mode (no note → auto edit)
+      expect(find.byType(TextField), findsOneWidget);
+
+      // Verify DraggableScrollableSheet prevents drag-close
+      final sheet = tester.widget<DraggableScrollableSheet>(
+          find.byType(DraggableScrollableSheet));
+      expect(sheet.shouldCloseOnMinExtent, isFalse);
+    });
+
+    testWidgets('shouldCloseOnMinExtent is true in view mode', (tester) async {
+      await tester.pumpWidget(createTestWidget(verse: testVerseWithNote));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Show Note Sheet'));
+      await tester.pumpAndSettle();
+
+      // Should be in view mode
+      expect(find.byType(Typogram), findsOneWidget);
+
+      // Verify DraggableScrollableSheet allows drag-close
+      final sheet = tester.widget<DraggableScrollableSheet>(
+          find.byType(DraggableScrollableSheet));
+      expect(sheet.shouldCloseOnMinExtent, isTrue);
+    });
+
+    testWidgets('PopScope updates when switching between modes', (tester) async {
+      await tester.pumpWidget(createTestWidget(verse: testVerseWithNote));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Show Note Sheet'));
+      await tester.pumpAndSettle();
+
+      // In view mode → canPop should be true
+      var popScope = tester.widget<PopScope>(find.byType(PopScope));
+      expect(popScope.canPop, isTrue);
+
+      // Switch to edit mode
+      await tester.tap(find.byIcon(Icons.edit_rounded));
+      await tester.pumpAndSettle();
+
+      // In edit mode → canPop should be false
+      popScope = tester.widget<PopScope>(find.byType(PopScope));
+      expect(popScope.canPop, isFalse);
+
+      // Cancel edit
+      await tester.tap(find.byIcon(Icons.close_rounded));
+      await tester.pumpAndSettle();
+
+      // Back to view mode → canPop should be true
+      popScope = tester.widget<PopScope>(find.byType(PopScope));
+      expect(popScope.canPop, isTrue);
     });
   });
 
