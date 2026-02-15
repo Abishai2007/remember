@@ -161,7 +161,9 @@ void main() {
         final nineDaysAgo = today - 9;
 
         final testScores = [
-          ScoreEntity(vkey: 'days', date: today - 10, accountId: 1, change: 10),
+          // 10 merged days as vkeyTotal (preserved through merge)
+          ...List.generate(10, (i) => ScoreEntity(
+              vkey: 'total', date: today - 19 + i, accountId: 1, change: 5)),
           ScoreEntity(vkey: 'v', date: today - 9, accountId: 1, change: 9),
           ScoreEntity(vkey: 'v', date: today - 8, accountId: 1, change: 8),
           ScoreEntity(vkey: 'v', date: today - 7, accountId: 1, change: 7),
@@ -175,13 +177,7 @@ void main() {
 
         final result = await scoreService.mergeScores(scores: testScores);
 
-        // Old 'days' is deleted (at today-10)
-        final oldDays = result
-            .where((s) => s.vkey == 'days' && s.date == (today - 10));
-        expect(oldDays.length, 1);
-        expect(oldDays.first.deleted, isTrue);
-
-        // New 'days' created at nineDaysAgo
+        // New 'days' created at nineDaysAgo (streak 19 > 9)
         final newDays = result
             .where((s) => s.vkey == 'days' && s.date == nineDaysAgo && !s.deleted);
         expect(newDays.length, 1);
@@ -233,12 +229,12 @@ void main() {
           expect(talents.first.change, greaterThan(0));
         });
 
-        test('migration: first merge creates talents from legacy days', () async {
+        test('long streak with total scores creates talents on merge', () async {
           final today = mockDateService.today;
-          // Legacy data: days(30) + 9 recent active days.
+          // 30 total scores + 9 recent active days = 39 consecutive
           final testScores = [
-            ScoreEntity(
-                vkey: 'days', date: today - 10, accountId: 1, change: 30),
+            ...List.generate(30, (i) => ScoreEntity(
+                vkey: 'total', date: today - 39 + i, accountId: 1, change: 5)),
             ...List.generate(9, (i) => ScoreEntity(
                 vkey: 'v', date: today - 9 + i, accountId: 1, change: 1)),
           ];
@@ -249,8 +245,7 @@ void main() {
           final talents = result
               .where((s) => s.vkey == 'talents' && !s.deleted);
           expect(talents.length, 1);
-          // 30 merged days → min(30~/6, 7) = 5 base.
-          // Plus counter recovery from any scores in merged region.
+          // 39 consecutive: 39~/6 = 6 talents
           expect(talents.first.change, greaterThanOrEqualTo(5));
         });
 
@@ -294,8 +289,14 @@ void main() {
           final mergedStreak =
               ScoreUtil.getStreak((scores: postMergeScores, today: today));
 
-          expect(mergedStreak, rawStreak,
-              reason: 'getStreak(raw) must equal getStreak(merged + recent)');
+          expect(mergedStreak?.date, rawStreak?.date,
+              reason: 'date must match');
+          expect(mergedStreak?.value, rawStreak?.value,
+              reason: 'value must match');
+          expect(mergedStreak?.talents, rawStreak?.talents,
+              reason: 'talents must match');
+          expect(mergedStreak?.bridgedDates, rawStreak?.bridgedDates,
+              reason: 'bridgedDates must match');
         }
 
         List<ScoreEntity> activeDays(LocalDate start, int count) =>
