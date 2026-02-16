@@ -71,8 +71,8 @@ abstract class ScoreUtil {
   static const anchorVkeys = {vkeyDays, vkeyTalents};
 
   /// Subset: preserved during merge (not deleted with old individual scores).
-  /// 'days' and 'talents' are NOT here — they are deleted and recreated.
-  static const preservedOnMerge = {vkeyTotal};
+  /// 'days' survives merge for historical milestone records.
+  static const preservedOnMerge = {vkeyTotal, vkeyDays};
 
   static int dayScore(List<ScoreEntity> scores, LocalDate day) {
     return scores
@@ -138,7 +138,9 @@ abstract class ScoreUtil {
         ScoreUtil.highScores(args.allScores).map((dayScore) => dayScore.date);
     final dateLimit = args.today - 120;
     for (final score in args.allScores) {
-      if (score.date <= dateLimit && !highScoreDates.contains(score.date)) {
+      if (score.date <= dateLimit &&
+          !highScoreDates.contains(score.date) &&
+          !anchorVkeys.contains(score.vkey)) {
         result.add(score.id.toString());
       }
     }
@@ -195,10 +197,41 @@ abstract class ScoreUtil {
     // Early exit: gap to today can never be bridged
     if (args.today.diff(lastDate) > _maxGapToToday) return null;
 
-    // Always walk from earliest possible start for accurate bridgedDates
+    // Extract the most recent 'days' anchor for pruned-data recovery
+    DayScore? daysAnchor;
+    for (final s in scores) {
+      if (s.vkey == vkeyDays) {
+        daysAnchor = DayScore(s.date, s.change);
+      }
+    }
+
+    // Determine if the anchor connects to visible activity:
+    // Valid (pruned data): activity exists at/before anchor date → true
+    // Stale (broken streak): all activity is after anchor date → false
+    final useAnchor = daysAnchor != null &&
+        daysAnchor.change > 0 &&
+        activeDates.any((d) => d <= daysAnchor!.date);
+
+    // Initialize walk state, potentially seeded from anchor
     int streakValue = 0;
     int talents = 0;
     int counter = 0;
+
+    if (useAnchor) {
+      // days.change stores full streak; subtract visible active days
+      final prunedDays = daysAnchor!.change - activeDates.length;
+      if (prunedDays > 0) {
+        streakValue = prunedDays;
+        if (prunedDays >= talentDivisor * talentCap) {
+          talents = talentCap;
+          counter = 0;
+        } else {
+          talents = prunedDays ~/ talentDivisor;
+          counter = prunedDays % talentDivisor;
+        }
+      }
+    }
+
     final walkStart = _findEarliestStart(lastDate, activeDates);
 
     // Walk forward from walkStart to lastDate

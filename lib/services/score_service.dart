@@ -127,6 +127,7 @@ class ScoreService {
     if (scores.isNotEmpty &&
         (scores[scores.length - 1]).date < I<DateService>().today) {
       final nineDaysAgo = I<DateService>().today - 9;
+
       final currentStreak = await compute(  // get the streak before old scores are deleted
           ScoreUtil.getStreak, (scores: scores, today: I<DateService>().today));
       // Aggregate all Scores except last 9 days
@@ -162,19 +163,16 @@ class ScoreService {
       }
       final updatedScores = [...unmergedScores, ...newTotals];
       if (currentStreak != null && currentStreak.value > 9) {
-        // Count active days in unmerged window (> nineDaysAgo)
-        final unmergedActiveDays = scores
-            .where((s) =>
-                !s.deleted &&
-                !ScoreUtil.anchorVkeys.contains(s.vkey) &&
-                s.date > nineDaysAgo)
-            .map((s) => s.date)
-            .toSet()
-            .length;
+        // Delete previous days anchors (being replaced with updated one)
+        final oldDays = scores.where(
+            (s) => s.vkey == ScoreUtil.vkeyDays && !s.deleted).toList();
+        for (final old in oldDays) {
+          updatedScores.add(old.copyWith(deleted: true));
+        }
         updatedScores.add(ScoreEntity(
           vkey: ScoreUtil.vkeyDays,
           date: nineDaysAgo,
-          change: currentStreak.value - unmergedActiveDays,
+          change: currentStreak.value,  // full streak value
           accountId: scores[0].accountId,
         ));
 
@@ -190,6 +188,16 @@ class ScoreService {
           accountId: scores[0].accountId,
         ));
       }
+      // If streak broke: old days records are preserved (historical milestones)
+
+      // Prune old vkeyTotal beyond visible window (49 days + 6-day margin)
+      final pruneDate = I<DateService>().today - 55;
+      final prunedTotals = scores
+          .where((s) => s.vkey == ScoreUtil.vkeyTotal && !s.deleted && s.date < pruneDate)
+          .map((s) => s.copyWith(deleted: true))
+          .toList();
+      updatedScores.addAll(prunedTotals);
+
       return updatedScores;
     }
     return [];
@@ -240,7 +248,7 @@ class ScoreService {
     } else if (daysAnchor != null) {
       // Migration: derive from 'days'
       talents = min(daysChange ~/ ScoreUtil.talentDivisor, ScoreUtil.talentCap);
-      counter = daysChange % ScoreUtil.talentDivisor;
+      counter = 0;
       walkStart = daysAnchor + 1;
       lastEventDate = daysAnchor;
     } else {

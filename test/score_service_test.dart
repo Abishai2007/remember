@@ -177,11 +177,11 @@ void main() {
 
         final result = await scoreService.mergeScores(scores: testScores);
 
-        // New 'days' created at nineDaysAgo (streak 19 > 9)
+        // New 'days' created at nineDaysAgo with full streak value (19)
         final newDays = result
             .where((s) => s.vkey == 'days' && s.date == nineDaysAgo && !s.deleted);
         expect(newDays.length, 1);
-        expect(newDays.first.change, greaterThan(9));
+        expect(newDays.first.change, 19);
 
         // 'talents' record created
         final talents = result
@@ -190,7 +190,7 @@ void main() {
         expect(talents.first.change, greaterThanOrEqualTo(0));
       });
 
-      test('should remove broken streak', () async {
+      test('should preserve broken streak as historical milestone', () async {
         final today = mockDateService.today;
 
         final testScores = [
@@ -201,11 +201,10 @@ void main() {
 
         final result = await scoreService.mergeScores(scores: testScores);
 
-        // Old 'days' is deleted
-        final oldDays = result
-            .where((s) => s.vkey == 'days' && s.date == (today - 10));
-        expect(oldDays.length, 1);
-        expect(oldDays.first.deleted, isTrue);
+        // Old 'days' is preserved as historical milestone (not deleted)
+        final deletedDays = result
+            .where((s) => s.vkey == 'days' && s.deleted);
+        expect(deletedDays, isEmpty);
 
         // No new 'days' or 'talents' created (streak too short)
         final newDays = result.where((s) => s.vkey == 'days' && !s.deleted);
@@ -354,6 +353,107 @@ void main() {
           ];
           await verifyMergeInvariant(scores);
         });
+      });
+
+      test('days anchor is read by getStreak (no synthetic vkeyTotal needed)', () async {
+        final today = mockDateService.today;
+        final nineDaysAgo = today - 9;
+        final testScores = [
+          // days anchor from previous merge — getStreak reads it directly
+          ScoreEntity(vkey: 'days', date: today - 10, accountId: 1, change: 100),
+          // total at the anchor date so anchor is considered valid
+          ScoreEntity(vkey: 'total', date: today - 10, accountId: 1, change: 5),
+          // 9 recent active days in unmerged window
+          ...List.generate(9, (i) => ScoreEntity(
+              vkey: 'v', date: today - 9 + i, accountId: 1, change: 1)),
+        ];
+        final result = await scoreService.mergeScores(scores: testScores);
+
+        // getStreak reads the days anchor directly → streak > 9 → new days created
+        final newDays = result.where(
+            (s) => s.vkey == 'days' && s.date == nineDaysAgo && !s.deleted);
+        expect(newDays.length, 1);
+        // Full streak value stored
+        expect(newDays.first.change, greaterThanOrEqualTo(90));
+      });
+
+      test('streak continues → old days deleted, new days with full streak', () async {
+        final today = mockDateService.today;
+        final nineDaysAgo = today - 9;
+        final testScores = [
+          // Previous days anchor
+          ScoreEntity(vkey: 'days', date: today - 20, accountId: 1, change: 30),
+          // totals connecting through to recent days
+          ...List.generate(11, (i) => ScoreEntity(
+              vkey: 'total', date: today - 20 + i, accountId: 1, change: 5)),
+          // 9 recent active days
+          ...List.generate(9, (i) => ScoreEntity(
+              vkey: 'v', date: today - 9 + i, accountId: 1, change: 1)),
+        ];
+
+        final result = await scoreService.mergeScores(scores: testScores);
+
+        // Old days anchor is deleted
+        final oldDays = result.where(
+            (s) => s.vkey == 'days' && s.date == (today - 20));
+        expect(oldDays.length, 1);
+        expect(oldDays.first.deleted, isTrue);
+
+        // New days anchor at nineDaysAgo with full streak value
+        final newDays = result.where(
+            (s) => s.vkey == 'days' && s.date == nineDaysAgo && !s.deleted);
+        expect(newDays.length, 1);
+        expect(newDays.first.change, greaterThan(9));
+      });
+
+      test('streak broke → old days preserved as historical milestone', () async {
+        final today = mockDateService.today;
+        final testScores = [
+          // Old days anchor from a previously long streak
+          ScoreEntity(vkey: 'days', date: today - 50, accountId: 1, change: 40),
+          // No connecting activity — streak broke
+          ScoreEntity(vkey: 'v', date: today - 1, accountId: 1, change: 1),
+        ];
+
+        final result = await scoreService.mergeScores(scores: testScores);
+
+        // Old days record should NOT be deleted (historical milestone)
+        final deletedDays = result.where(
+            (s) => s.vkey == 'days' && s.deleted);
+        expect(deletedDays, isEmpty);
+
+        // No new days anchor created (streak ≤ 9)
+        final newDays = result.where((s) => s.vkey == 'days' && !s.deleted);
+        expect(newDays, isEmpty);
+      });
+
+      test('old vkeyTotal beyond 55 days pruned during merge', () async {
+        final today = mockDateService.today;
+        final testScores = [
+          // Old totals beyond 55-day window
+          ScoreEntity(vkey: 'total', date: today - 60, accountId: 1, change: 5),
+          ScoreEntity(vkey: 'total', date: today - 58, accountId: 1, change: 3),
+          // Recent total within window
+          ScoreEntity(vkey: 'total', date: today - 50, accountId: 1, change: 4),
+          // Recent activity
+          ScoreEntity(vkey: 'v', date: today - 1, accountId: 1, change: 1),
+        ];
+
+        final result = await scoreService.mergeScores(scores: testScores);
+
+        // Old totals should be pruned (marked deleted)
+        final prunedOld = result.where(
+            (s) => s.vkey == 'total' && s.date == (today - 60) && s.deleted);
+        expect(prunedOld.length, 1, reason: 'total at -60 should be pruned');
+
+        final prunedOld2 = result.where(
+            (s) => s.vkey == 'total' && s.date == (today - 58) && s.deleted);
+        expect(prunedOld2.length, 1, reason: 'total at -58 should be pruned');
+
+        // Recent total should NOT be pruned
+        final keptRecent = result.where(
+            (s) => s.vkey == 'total' && s.date == (today - 50) && s.deleted);
+        expect(keptRecent, isEmpty, reason: 'total at -50 should be kept');
       });
     });
   });

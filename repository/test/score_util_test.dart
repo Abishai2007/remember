@@ -747,8 +747,9 @@ void main() {
         expect(r?.talents, 2);
       });
 
-      test('stale anchor records are harmlessly ignored', () {
-        // Anchors from a previous merge are present but ignored
+      test('stale anchor records are harmlessly ignored when no activity at/before anchor', () {
+        // Anchor at t-6 but all activity starts at t-5 (after anchor date)
+        // → anchor is stale, only activity scores count
         final scores = [
           createScore(date: testToday - 6, vkey: 'days', change: 30),
           createScore(date: testToday - 6, vkey: 'talents', change: 5),
@@ -766,11 +767,30 @@ void main() {
       });
     });
 
-    group('getStreak — anchor records ignored (backward compat)', () {
-      test('days-only anchor without total scores → only recent counted', () {
-        // Old-style days anchor with no vkeyTotal: only recent scores count
+    group('getStreak — anchor reading', () {
+      test('days anchor with activity at/before anchor date → streak includes pruned days', () {
+        // Anchor at t-3, total at t-3 (activity at anchor date), plus 2 recent days
+        // 3 visible active days, anchor says full streak is 30
+        // prunedDays = 30 - 3 = 27, total streak = 27 + 3 = 30
         final scores = [
-          createScore(date: testToday - 6, vkey: 'days', change: 30),
+          createScore(date: testToday - 3, vkey: 'days', change: 30),
+          createScore(date: testToday - 3, vkey: 'total', change: 5),
+          createScore(date: testToday - 2, vkey: 'total', change: 5),
+          createScore(date: testToday - 1, vkey: 'v1'),
+          createScore(date: testToday, vkey: 'v0'),
+        ];
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        // 4 visible active days, prunedDays = 30 - 4 = 26
+        // 26 >= 42? no. 26~/6=4 talents, counter=2
+        // Walk t-3..t0: all active, +4 → streak = 26+4 = 30, counter 2+4=6 → earn at 6 (talents=5)
+        expect(r?.value, 30);
+        expect(r?.talents, 5);
+      });
+
+      test('stale anchor (all activity after anchor date) → anchor ignored', () {
+        // Anchor at testToday-10 but all activity is after that → stale
+        final scores = [
+          createScore(date: testToday - 10, vkey: 'days', change: 50),
           createScore(date: testToday - 5, vkey: 'v5'),
           createScore(date: testToday - 4, vkey: 'v4'),
           createScore(date: testToday - 3, vkey: 'v3'),
@@ -779,19 +799,9 @@ void main() {
           createScore(date: testToday, vkey: 'v0'),
         ];
         final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        // Only the 6 actual activity scores count
         expect(r?.value, 6);
         expect(r?.talents, 1);
-      });
-
-      test('days+talents anchors without total scores → only recent counted', () {
-        final scores = [
-          createScore(date: testToday - 1, vkey: 'days', change: 42),
-          createScore(date: testToday - 1, vkey: 'talents', change: 7),
-          createScore(date: testToday, vkey: 'v0'),
-        ];
-        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
-        expect(r?.value, 1);
-        expect(r?.talents, 0);
       });
 
       test('anchor-only scores (no activity) → null', () {
@@ -800,6 +810,51 @@ void main() {
         ];
         final r = ScoreUtil.getStreak((scores: scores, today: testToday));
         expect(r, isNull);
+      });
+
+      test('anchor + gap in visible window → streak breaks, anchor lost', () {
+        // Anchor says 12, visible: total at t-8, then 6-day gap, then t-1, t-0
+        // 3 visible active days, prunedDays = 12 - 3 = 9
+        // 9~/6=1 talent, counter=3
+        // Walk: t-8 active (streak=10, counter=4), t-7 rest (spend, talents=0),
+        // t-6 rest (break! streak=0), ..., t-1 active (streak=1), t-0 active (streak=2)
+        final scores = [
+          createScore(date: testToday - 8, vkey: 'days', change: 12),
+          createScore(date: testToday - 8, vkey: 'total', change: 5),
+          // Gap: t-7 through t-2 (6 rest days)
+          createScore(date: testToday - 1, vkey: 'v1'),
+          createScore(date: testToday, vkey: 'v0'),
+        ];
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        expect(r?.value, 2); // Only last 2 days survive
+        expect(r?.talents, 0);
+      });
+
+      test('days anchor with all visible days before anchor → full anchor value', () {
+        // Anchor at testToday-1, 2 visible active days at/before anchor
+        // prunedDays = 15 - 2 = 13
+        final scores = [
+          createScore(date: testToday - 1, vkey: 'days', change: 15),
+          createScore(date: testToday - 1, vkey: 'total', change: 5),
+          createScore(date: testToday, vkey: 'v0'),
+        ];
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        expect(r?.value, 15);
+        // 13 pruned: 13~/6=2 talents, counter=1. Walk: +1 at t-1 (counter=2), +1 at t0 (counter=3)
+        expect(r?.talents, 2);
+      });
+
+      test('days+talents anchors without total scores → only recent counted', () {
+        // No activity at/before anchor → stale
+        final scores = [
+          createScore(date: testToday - 1, vkey: 'days', change: 42),
+          createScore(date: testToday - 1, vkey: 'talents', change: 7),
+          createScore(date: testToday, vkey: 'v0'),
+        ];
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        // Activity at testToday only, anchor at testToday-1, no activity at/before anchor → stale
+        expect(r?.value, 1);
+        expect(r?.talents, 0);
       });
     });
 
@@ -939,6 +994,34 @@ void main() {
         expect(result.length, 2, reason: 'Should identify 2 obsolete scores');
         expect(result.contains(scores[0].id.toString()), isTrue, reason: 'Should include first old score');
         expect(result.contains(scores[1].id.toString()), isTrue, reason: 'Should include second old score');
+      });
+
+      test('obsoleteScoreKeys should preserve anchor vkeys (days, talents)', () {
+        final today = testToday;
+        final oldDate = today - 121;
+
+        final scores = [
+          createScore(date: oldDate, vkey: 'days', change: 50),
+          createScore(date: oldDate, vkey: 'talents', change: 7),
+          createScore(date: oldDate, vkey: 'old1', change: 1),
+          // 7 recent high scores to push old1 out of top 7
+          ...generateHighScores(
+            startDate: today - 5,
+            count: 7,
+            baseScore: 100,
+            scoreDecrement: 5,
+          ),
+        ];
+
+        final result = ScoreUtil.obsoleteScoreKeys((allScores: scores, today: today));
+
+        expect(result.length, 1, reason: 'Should only mark non-anchor old score');
+        expect(result.contains(scores[2].id.toString()), isTrue);
+        // days and talents should NOT be in obsolete keys
+        expect(result.contains(scores[0].id.toString()), isFalse,
+            reason: 'days anchor should be preserved');
+        expect(result.contains(scores[1].id.toString()), isFalse,
+            reason: 'talents anchor should be preserved');
       });
 
       test('obsoleteScoreKeys should preserve high score days even when old', () {
