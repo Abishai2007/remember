@@ -15,6 +15,8 @@ Future<void> openNoteBottomSheet(BuildContext context, Verse verse) async {
   final updatedVerse = await showModalBottomSheet<Verse>(
     context: context,
     isScrollControlled: true,
+    isDismissible: true,
+    enableDrag: false,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
     ),

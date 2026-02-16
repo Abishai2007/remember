@@ -153,13 +153,16 @@ class _NoteBottomSheetState extends State<NoteBottomSheet> {
     final t8 = L10n.of(context).t8;
     final theme = Theme.of(context);
 
-    return Padding(
-      padding:
-          EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-      child: DraggableScrollableSheet(
+    return PopScope(
+      canPop: !_isEditing,
+      child: Padding(
+        padding:
+            EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+        child: DraggableScrollableSheet(
         initialChildSize: 0.5,
         minChildSize: 0.3,
         maxChildSize: 0.9,
+        shouldCloseOnMinExtent: !_isEditing,
         expand: false,
         builder: (context, scrollController) {
           return Container(
@@ -168,100 +171,93 @@ class _NoteBottomSheetState extends State<NoteBottomSheet> {
               borderRadius:
                   const BorderRadius.vertical(top: Radius.circular(16)),
             ),
-            child: Column(
-              children: [
-                // Header with drag handle, title, and action buttons
-                Container(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Column(
-                    children: [
-                      // Drag handle
-                      Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.onSurfaceVariant
-                              .withValues(alpha: 0.4),
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      // Title and action buttons
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: Row(
-                          children: [
-                            // Title (left-aligned, takes remaining space)
-                            Expanded(
-                              child: Text(
-                                t8('Note.title'),
-                                style: theme.textTheme.titleLarge,
-                              ),
-                            ),
-                            // Action buttons (right-aligned)
-                            if (_isEditing) ...[
-                              // Save button (primary action - emphasized with filled style)
-                              IconButton.filled(
-                                style: AppTheme.filledIconButtonStyle,
-                                icon: const Icon(Icons.save_rounded),
-                                onPressed: _save,
-                                tooltip: t8('Button.save'),
-                              ),
-                              // Spacing to prevent accidental taps
-                              const SizedBox(width: 24),
-                              // Cancel button (replaces close button in edit mode)
-                              IconButton(
-                                icon: const Icon(Icons.close_rounded),
-                                onPressed: _cancelEdit,
-                                tooltip: t8('Button.cancel'),
-                              ),
-                            ] else ...[
-                              // Edit button in view mode
-                              IconButton(
-                                icon: const Icon(Icons.edit_rounded),
-                                onPressed: _switchToEdit,
-                                tooltip: t8('Button.edit'),
-                              ),
-                              // Delete button in view mode
-                              IconButton(
-                                icon: const Icon(Icons.delete_rounded),
-                                onPressed: _delete,
-                                tooltip: t8('Button.delete'),
-                              ),
-                              // Close button (dismissal action - separated)
-                              IconButton(
-                                icon: const Icon(Icons.close_rounded),
-                                onPressed: () =>
-                                    Navigator.pop(context, _updatedVerse),
-                                tooltip: t8('Button.close'),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Divider(height: 1),
-                // Content area
-                Expanded(
+            child: CustomScrollView(
+              controller: scrollController,
+              slivers: [
+                SliverToBoxAdapter(child: _buildHeader(theme, t8)),
+                const SliverToBoxAdapter(child: Divider(height: 1)),
+                SliverFillRemaining(
+                  hasScrollBody: false,
                   child: _isEditing
-                      ? _buildEditView(scrollController, theme, t8)
-                      : _buildDisplayView(scrollController, theme, t8),
+                      ? _buildEditView(theme, t8)
+                      : _buildDisplayView(theme, t8),
                 ),
               ],
             ),
           );
         },
+        ),
       ),
     );
   }
 
-  Widget _buildDisplayView(
-    ScrollController scrollController,
-    ThemeData theme,
-    String Function(String) t8,
-  ) {
+  Widget _buildHeader(ThemeData theme, String Function(String) t8) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Column(
+        children: [
+          // Drag handle
+          Container(
+            width: 40,
+            height: 4,
+            decoration: BoxDecoration(
+              color: theme.colorScheme.onSurfaceVariant
+                  .withValues(alpha: 0.4),
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+          const SizedBox(height: 12),
+          // Title and action buttons
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    t8('Note.title'),
+                    style: theme.textTheme.titleLarge,
+                  ),
+                ),
+                if (_isEditing) ...[
+                  IconButton.filled(
+                    style: AppTheme.filledIconButtonStyle,
+                    icon: const Icon(Icons.save_rounded),
+                    onPressed: _save,
+                    tooltip: t8('Button.save'),
+                  ),
+                  const SizedBox(width: 24),
+                  IconButton(
+                    icon: const Icon(Icons.close_rounded),
+                    onPressed: _cancelEdit,
+                    tooltip: t8('Button.cancel'),
+                  ),
+                ] else ...[
+                  IconButton(
+                    icon: const Icon(Icons.edit_rounded),
+                    onPressed: _switchToEdit,
+                    tooltip: t8('Button.edit'),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.delete_rounded),
+                    onPressed: _delete,
+                    tooltip: t8('Button.delete'),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close_rounded),
+                    onPressed: () =>
+                        Navigator.pop(context, _updatedVerse),
+                    tooltip: t8('Button.close'),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDisplayView(ThemeData theme, String Function(String) t8) {
     final note = (_updatedVerse ?? widget.verse).note;
     if (note == null || note.isEmpty) {
       return Center(
@@ -285,8 +281,7 @@ class _NoteBottomSheetState extends State<NoteBottomSheet> {
       );
     }
 
-    return SingleChildScrollView(
-      controller: scrollController,
+    return Padding(
       padding: const EdgeInsets.all(16),
       child: SizedBox(
         width: double.infinity,
@@ -299,15 +294,10 @@ class _NoteBottomSheetState extends State<NoteBottomSheet> {
     );
   }
 
-  Widget _buildEditView(
-    ScrollController scrollController,
-    ThemeData theme,
-    String Function(String) t8,
-  ) {
+  Widget _buildEditView(ThemeData theme, String Function(String) t8) {
     return Form(
       key: _formKey,
-      child: SingleChildScrollView(
-        controller: scrollController,
+      child: Padding(
         padding: const EdgeInsets.all(16),
         child: Typograph(
           l10nKey: 'Note.hint',
