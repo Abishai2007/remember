@@ -270,16 +270,22 @@ class _NewScoresState extends State<NewScores> {
           Expanded(
               child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                firstMonthYearText,
-                Spacer(),
-                _buildCalendar(
-                    ctx, firstSunday, today, startDate, allDayScores),
-                Spacer(),
-                lastMonthYearText,
-              ],
+            child: FutureBuilder<StreakResult?>(
+              future: _getStreakFuture(state.items, today),
+              builder: (context, snapshot) {
+                final bridgedDates = snapshot.data?.bridgedDates ?? {};
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    firstMonthYearText,
+                    Spacer(),
+                    _buildCalendar(
+                        ctx, firstSunday, today, startDate, allDayScores, bridgedDates),
+                    Spacer(),
+                    lastMonthYearText,
+                  ],
+                );
+              },
             ),
           ))
         else
@@ -287,8 +293,14 @@ class _NewScoresState extends State<NewScores> {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
               child: Center(
-                child: _buildCalendar(
-                    ctx, firstSunday, today, startDate, allDayScores),
+                child: FutureBuilder<StreakResult?>(
+                  future: _getStreakFuture(state.items, today),
+                  builder: (context, snapshot) {
+                    final bridgedDates = snapshot.data?.bridgedDates ?? {};
+                    return _buildCalendar(
+                        ctx, firstSunday, today, startDate, allDayScores, bridgedDates);
+                  },
+                ),
               ),
             ),
           ),
@@ -304,7 +316,8 @@ class _NewScoresState extends State<NewScores> {
       LocalDate firstSunday,
       LocalDate today,
       LocalDate startDate,
-      Map<String, DayScore> allDayScores) {
+      Map<String, DayScore> allDayScores,
+      Set<String> bridgedDates) {
     final maxWidth = 320.0;
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: maxWidth),
@@ -324,6 +337,7 @@ class _NewScoresState extends State<NewScores> {
               today,
               startDate,
               allDayScores,
+              bridgedDates,
             ),
           ),
         ],
@@ -370,6 +384,7 @@ class _NewScoresState extends State<NewScores> {
     LocalDate today,
     LocalDate startDate,
     Map<String, DayScore> dayScores,
+    Set<String> bridgedDates,
   ) {
     final dailyGoal = I<CurrentAccount>().dailyGoal;
     int? currentMonth;
@@ -414,6 +429,7 @@ class _NewScoresState extends State<NewScores> {
                 hasReachedGoal,
                 hasScore,
                 isAlternateMonth,
+                bridgedDates,
               );
             },
             childCount: 56, // 8 weeks × 7 days
@@ -436,6 +452,7 @@ class _NewScoresState extends State<NewScores> {
     bool hasReachedGoal,
     bool hasScore,
     bool isAlternateMonth,
+    Set<String> bridgedDates,
   ) {
     // Determine the cell appearance based on conditions
     Color cellBaseColor = isAlternateMonth
@@ -499,6 +516,15 @@ class _NewScoresState extends State<NewScores> {
                         ? Theme.of(ctx).colorScheme.secondary
                         : Theme.of(ctx).colorScheme.tertiary,
                     height: 1),
+              )
+            // Show crown icon for rest days bridged by talent
+            else if (isInActiveRange && bridgedDates.contains(date.formatIso()))
+              Icon(
+                Symbols.crown_rounded,
+                size: 12,
+                color: Theme.of(ctx).brightness == Brightness.dark
+                    ? FlatDark.grey
+                    : Flat.grey,
               )
             // Show a dash for days in active range without a score
             else if (isInActiveRange)

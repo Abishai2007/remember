@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:app_core/app_core.dart';
 import 'package:logging/logging.dart';
@@ -46,6 +47,23 @@ class HomeFlashcardService {
     return (verses, index);
   }
 
+  static final _random = Random();
+
+  /// Returns [count] random elements from [source] using partial Fisher-Yates.
+  /// O(count) instead of O(n) for a full shuffle.
+  static List<Verse> randomSample(List<Verse> source, int count) {
+    final list = [...source];
+    final n = list.length;
+    final k = count.clamp(0, n);
+    for (int i = 0; i < k; i++) {
+      final j = i + _random.nextInt(n - i);
+      final tmp = list[i];
+      list[i] = list[j];
+      list[j] = tmp;
+    }
+    return list.sublist(0, k);
+  }
+
   /// Pure batch windowing: selects a window of [batchSize] around [index].
   static (List<Verse>, int) batchWindow(List<Verse> verses, int index, int batchSize) {
     if (verses.isEmpty) return (verses, 0);
@@ -60,15 +78,20 @@ class HomeFlashcardService {
     return (verses, index);
   }
 
+  /// Returns the number of companion verses for inverse (KNOWN box) review.
+  static int inverseCompanionCount(int batchSize, int poolSize) {
+    return batchSize > 0 ? batchSize - 1 : poolSize;
+  }
+
   Future<FlashcardLoaded> toFlashcardLoaded(HomeFlashcardPath path) async {
     var (box, verses) = await findBoxOfVerse(path);
     var index = verses.indexWhere((verse) => verse.id == path.id);
     if (index < 0) return FlashcardLoaded(verses: verses, box: null, index: 0, inverse: false);
     if (box == VerseBox.KNOWN) {
-      final batchSize = I<CurrentAccount>().inverseLimit;
-      (verses, index) = batchWindow(verses, index, batchSize);
       final verse = verses.removeAt(index);
-      verses.shuffle();
+      final batchSize = I<CurrentAccount>().inverseLimit;
+      final companionCount = inverseCompanionCount(batchSize, verses.length);
+      verses = randomSample(verses, companionCount);
       verses.insert(0, verse);
       index = 0;
     } else if (box == VerseBox.DUE) {

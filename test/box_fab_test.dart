@@ -213,6 +213,47 @@ void main() {
     });
 
     testWidgets(
+        'Inverse review without selection samples from all verses, not just first N',
+        (tester) async {
+      // 10 verses with inverseLimit=5: old behavior shuffled all 10 then took 5
+      // (random sample). Bug: batchWindow takes first 5 deterministically.
+      final manyKnownVerses = List.generate(
+          10, (i) => Verse('k$i', 'p$i', id: 100 + i, modified: 0, accountId: 1));
+      when(() => tabBloc.state)
+          .thenReturn(const TabState(true, VerseBox.KNOWN));
+      when(() => versesKnownBloc.state)
+          .thenReturn(OrderSuccess(VerseOrder.LEVEL, manyKnownVerses));
+      when(() => versesKnownBloc.stream).thenAnswer((_) => Stream.fromIterable([
+            OrderSuccess(VerseOrder.ALPHABET, manyKnownVerses),
+          ]));
+      when(() => I<CurrentAccount>().inverseLimit).thenReturn(5);
+
+      // Tap inverse button many times and collect which verse IDs appear.
+      // With random sampling, we expect to eventually see verses beyond the
+      // first 5 (ids 105-109). With the bug, only ids 100-104 ever appear.
+      final allSeenIds = <int>{};
+      for (int run = 0; run < 20; run++) {
+        await tester.pumpWidget(_boilerplate(const BoxFabRow()));
+        await tester.tap(find.byKey(const Key('inverseBtn')));
+        final captured =
+            verify(() => flashcardBloc.add(captureAny())).captured.last;
+        final loaded = captured as FlashcardLoaded;
+        expect(loaded.verses, hasLength(5));
+        allSeenIds.addAll(loaded.verses.map((v) => v.id));
+        reset(flashcardBloc);
+        when(() => flashcardBloc.stream).thenAnswer((_) => NeverStream());
+        reset(nav);
+        when(() => nav.stream).thenAnswer((_) => NeverStream());
+      }
+
+      // With true random sampling over 20 runs, the probability of never
+      // seeing any of ids 105-109 is astronomically low (~(1/2)^20 per id).
+      expect(allSeenIds, containsAll([105, 106, 107, 108, 109]),
+          reason: 'Inverse review should randomly sample from ALL known verses, '
+              'not always pick the first inverseLimit verses');
+    });
+
+    testWidgets(
         'Launches inverse flashcards with single selected verse starts from it',
         (tester) async {
       when(() => tabBloc.state)
@@ -232,6 +273,48 @@ void main() {
       expect(loaded.verses[0].id, equals(6));
       verify(() => nav.go(HomeFlashcardPath(id: 6), propagates: false))
           .called(1);
+    });
+
+    testWidgets(
+        'Inverse single-selection samples from all verses, not a positional window',
+        (tester) async {
+      final manyKnownVerses = List.generate(
+          10, (i) => Verse('k$i', 'p$i', id: 100 + i, modified: 0, accountId: 1));
+      when(() => tabBloc.state)
+          .thenReturn(const TabState(true, VerseBox.KNOWN));
+      when(() => versesKnownBloc.state)
+          .thenReturn(OrderSuccess(VerseOrder.LEVEL, manyKnownVerses));
+      when(() => versesKnownBloc.stream).thenAnswer((_) => Stream.fromIterable([
+            OrderSuccess(VerseOrder.ALPHABET, manyKnownVerses),
+          ]));
+      when(() => I<CurrentAccount>().inverseLimit).thenReturn(5);
+
+      // Select the first verse (id 100) — with batchWindow bug, only
+      // ids 100-104 would ever appear. With random sampling, later ids appear too.
+      final selectedVerse = manyKnownVerses[0];
+      when(() => selectionBloc.state)
+          .thenReturn(SelectionState({selectedVerse.id: selectedVerse}));
+
+      final allSeenIds = <int>{};
+      for (int run = 0; run < 20; run++) {
+        await tester.pumpWidget(_boilerplate(const BoxFabRow()));
+        await tester.tap(find.byKey(const Key('inverseBtn')));
+        final captured =
+            verify(() => flashcardBloc.add(captureAny())).captured.last;
+        final loaded = captured as FlashcardLoaded;
+        expect(loaded.verses, hasLength(5));
+        expect(loaded.verses[0].id, equals(100),
+            reason: 'Selected verse must always be first');
+        allSeenIds.addAll(loaded.verses.map((v) => v.id));
+        reset(flashcardBloc);
+        when(() => flashcardBloc.stream).thenAnswer((_) => NeverStream());
+        reset(nav);
+        when(() => nav.stream).thenAnswer((_) => NeverStream());
+      }
+
+      expect(allSeenIds, containsAll([105, 106, 107, 108, 109]),
+          reason: 'Single-selection inverse should randomly sample from ALL '
+              'known verses, not just a positional window');
     });
   });
 
