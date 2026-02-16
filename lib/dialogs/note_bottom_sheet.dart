@@ -171,16 +171,14 @@ class _NoteBottomSheetState extends State<NoteBottomSheet> {
               borderRadius:
                   const BorderRadius.vertical(top: Radius.circular(16)),
             ),
-            child: CustomScrollView(
-              controller: scrollController,
-              slivers: [
-                SliverToBoxAdapter(child: _buildHeader(theme, t8)),
-                const SliverToBoxAdapter(child: Divider(height: 1)),
-                SliverFillRemaining(
-                  hasScrollBody: false,
+            child: Column(
+              children: [
+                _buildHeader(theme, t8),
+                const Divider(height: 1),
+                Expanded(
                   child: _isEditing
-                      ? _buildEditView(theme, t8)
-                      : _buildDisplayView(theme, t8),
+                      ? _buildEditView(theme, t8, scrollController)
+                      : _buildDisplayView(theme, t8, scrollController),
                 ),
               ],
             ),
@@ -257,60 +255,89 @@ class _NoteBottomSheetState extends State<NoteBottomSheet> {
     );
   }
 
-  Widget _buildDisplayView(ThemeData theme, String Function(String) t8) {
+  Widget _buildDisplayView(
+    ThemeData theme,
+    String Function(String) t8,
+    ScrollController controller,
+  ) {
     final note = (_updatedVerse ?? widget.verse).note;
     if (note == null || note.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.sticky_note_2_outlined,
-              size: 48,
-              color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              t8('Note.empty'),
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+      return CustomScrollView(
+        controller: controller,
+        slivers: [
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.sticky_note_2_outlined,
+                    size: 48,
+                    color: theme.colorScheme.onSurfaceVariant
+                        .withValues(alpha: 0.5),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    t8('Note.empty'),
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       );
     }
 
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: SizedBox(
-        width: double.infinity,
-        child: Typogram(
-          text: note,
-          style: theme.textTheme.bodyLarge,
-          onLinkTap: _handleLinkTap,
+    return SingleChildScrollView(
+      controller: controller,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: SizedBox(
+          width: double.infinity,
+          child: Typogram(
+            text: note,
+            style: theme.textTheme.bodyLarge,
+            onLinkTap: _handleLinkTap,
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildEditView(ThemeData theme, String Function(String) t8) {
-    return Form(
-      key: _formKey,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Typograph(
-          l10nKey: 'Note.hint',
-          controller: _controller,
-          focusNode: _focusNode,
-          maxLines: null,
-          minLines: 5,
-          autofocus: widget.verse.note == null || widget.verse.note!.isEmpty,
-          validator: Validators.maxLength(context, 10000),
-          autovalidateMode: AutovalidateMode.onUserInteraction,
-          linksIncluded: true,
+  Widget _buildEditView(
+    ThemeData theme,
+    String Function(String) t8,
+    ScrollController controller,
+  ) {
+    return CustomScrollView(
+      controller: controller,
+      slivers: [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Form(
+            key: _formKey,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Typograph(
+                l10nKey: 'Note.hint',
+                controller: _controller,
+                focusNode: _focusNode,
+                maxLines: null,
+                minLines: 5,
+                autofocus:
+                    widget.verse.note == null || widget.verse.note!.isEmpty,
+                validator: Validators.maxLength(context, 10000),
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                linksIncluded: true,
+              ),
+            ),
+          ),
         ),
-      ),
+      ],
     );
   }
 }

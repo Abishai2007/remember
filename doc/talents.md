@@ -184,7 +184,7 @@ Talents are earned/spent sequentially: 6 consecutive A → earn 1; R → spend 1
   (anchor seeds 1 talent from pruned days, walk hits gap, talents exhausted, streak breaks)
 - days(15) at t-1, total at t-1, activity at t-0 → streak 15, 2 talents
   (prunedDays=13, walk adds 2 visible days)
-- days+talents anchors without activity at/before anchor → stale, only recent counted
+- days+talents anchors without activity at/before anchor → stale, only recent activity counted
 
 ### getStreak — merged 'days'/'talents' interaction
 
