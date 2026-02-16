@@ -224,7 +224,7 @@ class BoxFabInverse extends BoxFab {
               final pool = state.verses
                   .where((v) => !selection.containsKey(v.id))
                   .toList();
-              final companionCount = batchSize > 0 ? batchSize - 1 : pool.length;
+              final companionCount = HomeFlashcardService.inverseCompanionCount(batchSize, pool.length);
               verses = HomeFlashcardService.randomSample(pool, companionCount);
               verses.insert(0, selection.values.first);
             } else {
@@ -232,6 +232,7 @@ class BoxFabInverse extends BoxFab {
               verses = HomeFlashcardService.randomSample(
                   state.verses, batchSize > 0 ? batchSize : state.verses.length);
             }
+            if (verses.isEmpty) return;
             BlocProvider.of<FlashcardBloc>(ctx).add(FlashcardLoaded(
                 verses: verses, box: bloc.box, inverse: true, index: index));
             I<NavigationCubit>().go(HomeFlashcardPath(id: verses[index].id));

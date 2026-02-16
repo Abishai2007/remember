@@ -53,7 +53,7 @@ sequence of active/rest days, regardless of where the merge boundary falls.
 
 `days.change` stores the **full streak value** (total active days in the streak), not a partial
 count. This means every `days` record directly gives the streak length — critical for future
-milestones features.
+milestone features.
 
 ### Anchor reading in getStreak
 
@@ -84,7 +84,7 @@ previously represented.
 ### obsoleteScoreKeys protection
 
 Anchor vkeys (`days`, `talents`) are excluded from the 120-day `obsoleteScoreKeys` pruning.
-Historical `days` records survive indefinitely for future milestones features.
+Historical `days` records survive indefinitely for future milestone features.
 
 ## Central vkey Constants
 

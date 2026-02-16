@@ -10,10 +10,30 @@ import '../../blocs/blocs.dart';
 import 'package:remem_me/paths/paths.dart';
 import 'package:remem_me/widgets/score/new_scores.dart';
 
-class StreakButton extends StatelessWidget {
+class StreakButton extends StatefulWidget {
   const StreakButton({
     super.key,
   });
+
+  @override
+  State<StreakButton> createState() => _StreakButtonState();
+}
+
+class _StreakButtonState extends State<StreakButton> {
+  Future<StreakResult?>? _streakFuture;
+  List<ScoreEntity>? _lastItems;
+  LocalDate? _lastToday;
+
+  Future<StreakResult?> _getStreakFuture(
+      List<ScoreEntity> items, LocalDate today) {
+    if (!identical(items, _lastItems) || today != _lastToday) {
+      _lastItems = items;
+      _lastToday = today;
+      _streakFuture =
+          compute(ScoreUtil.getStreak, (scores: items, today: today));
+    }
+    return _streakFuture!;
+  }
 
   @override
   Widget build(BuildContext ctx) {
@@ -22,12 +42,12 @@ class StreakButton extends StatelessWidget {
       return next is EntitiesLoadSuccess<ScoreEntity>;
     }, builder: (context, state) {
       return FutureBuilder<StreakResult?>(
-          future: compute(ScoreUtil.getStreak, (
-            scores: state is EntitiesLoadSuccess<ScoreEntity>
+          future: _getStreakFuture(
+            state is EntitiesLoadSuccess<ScoreEntity>
                 ? state.items
                 : <ScoreEntity>[],
-            today: I<DateService>().today,
-          )),
+            I<DateService>().today,
+          ),
           builder: (context, snapshot) {
             final streak = snapshot.data;
             return _buildStreakContent(context, streak);

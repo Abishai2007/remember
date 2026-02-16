@@ -78,6 +78,11 @@ class HomeFlashcardService {
     return (verses, index);
   }
 
+  /// Returns the number of companion verses for inverse (KNOWN box) review.
+  static int inverseCompanionCount(int batchSize, int poolSize) {
+    return batchSize > 0 ? batchSize - 1 : poolSize;
+  }
+
   Future<FlashcardLoaded> toFlashcardLoaded(HomeFlashcardPath path) async {
     var (box, verses) = await findBoxOfVerse(path);
     var index = verses.indexWhere((verse) => verse.id == path.id);
@@ -85,7 +90,7 @@ class HomeFlashcardService {
     if (box == VerseBox.KNOWN) {
       final verse = verses.removeAt(index);
       final batchSize = I<CurrentAccount>().inverseLimit;
-      final companionCount = batchSize > 0 ? batchSize - 1 : verses.length;
+      final companionCount = inverseCompanionCount(batchSize, verses.length);
       verses = randomSample(verses, companionCount);
       verses.insert(0, verse);
       index = 0;
