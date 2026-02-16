@@ -93,41 +93,26 @@ class _DateInputState extends State<DateInput> {
       onSaved: widget.onSaved,
       builder: (FormFieldState<LocalDate> state) {
         _formFieldState = state;
-        final hasHelperText = widget.l10nKeySummary != null;
-        
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            TextFormField(
-              controller: _controller,
-              readOnly: true,
-              autofocus: widget.autofocus ?? false,
-              decoration: DefaultInputDecoration(
-                labelText: L10n.of(context).t8(widget.l10nKey),
-                iconData: widget.iconData,
-                actionButton: IconButton(
-                  icon: const Icon(Icons.calendar_today),
-                  onPressed: _selectDate,
-                  tooltip: L10n.of(context).t8('Button.selectDate'),
-                ),
-              ).copyWith(
-                errorText: state.errorText,
-              ),
-              onTap: _selectDate,
+
+        return TextFormField(
+          controller: _controller,
+          readOnly: true,
+          autofocus: widget.autofocus ?? false,
+          decoration: DefaultInputDecoration(
+            labelText: L10n.of(context).t8(widget.l10nKey),
+            helperText: widget.l10nKeySummary != null
+                ? L10n.of(context).t8(widget.l10nKeySummary!)
+                : '',
+            iconData: widget.iconData,
+            actionButton: IconButton(
+              icon: const Icon(Icons.calendar_today),
+              onPressed: _selectDate,
+              tooltip: L10n.of(context).t8('Button.selectDate'),
             ),
-            if (hasHelperText) ...[
-              const SizedBox(height: 8),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(
-                  L10n.of(context).t8(widget.l10nKeySummary!),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).hintColor,
-                  ),
-                ),
-              ),
-            ],
-          ],
+          ).copyWith(
+            errorText: state.errorText,
+          ),
+          onTap: _selectDate,
         );
       },
     );
