@@ -41,6 +41,7 @@ class EditVerseScreenState
   final _topicKey = GlobalKey<FormFieldState>();
   final _imageKey = GlobalKey<FormFieldState>();
   final _passageKey = GlobalKey<FormFieldState>();
+  final _commitKey = GlobalKey<FormFieldState>();
   final _levelKey = GlobalKey<FormFieldState>();
 
   String? _reference;
@@ -48,6 +49,7 @@ class EditVerseScreenState
   String? _topic;
   String? _source;
   String? _image;
+  LocalDate? _commit;
   int? _level;
 
   BibleQuery? _query;
@@ -182,6 +184,7 @@ class EditVerseScreenState
         topic: _topic,
         source: _source,
         image: _image,
+        commit: _commit,
         level: _level,
         nullValues: [
           if (_topic == null) 'topic',
@@ -214,6 +217,7 @@ class EditVerseScreenState
         ..._sourceAndTopicRows(),
         ..._imageRows(),
         ..._passageRows(),
+        if (widget.entity != null && widget.entity!.commit != null) ..._commitRows(),
         if (widget.entity != null && widget.entity!.level >= 0) ..._levelRows(),
       ]);
   }
@@ -343,6 +347,18 @@ class EditVerseScreenState
             Validators.maxLength(context, 50000),
           ]),
           onSaved: (value) => _passage = value),
+    ];
+  }
+
+  List<Widget> _commitRows() {
+    return [
+      SizedBox(height: spacing),
+      DateInput(
+        fieldKey: _commitKey,
+        l10nKey: 'Verse.commit',
+        initialValue: widget.entity?.commit,
+        onSaved: (value) => _commit = value,
+      ),
     ];
   }
 
