@@ -65,6 +65,7 @@ class _DeleteOldScoresDialogState extends BaseFormState<DeleteOldScoresDialog> {
         DateInput(
           l10nKey: 'Scores.deleteOld.field',
           l10nKeySummary: 'Scores.deleteOld.summary',
+          helperMaxLines: 3,
           iconData: Icons.delete_sweep_rounded,
           initialValue: LocalDate.today() - 49,
           // Default to 49 days ago

@@ -13,6 +13,7 @@ class DateInput extends StatefulWidget {
   final FormFieldSetter<LocalDate>? onSaved;
   final void Function(LocalDate)? onFieldSubmitted;
   final AutovalidateMode? autovalidateMode;
+  final int? helperMaxLines;
 
   const DateInput({
     super.key,
@@ -26,6 +27,7 @@ class DateInput extends StatefulWidget {
     this.onSaved,
     this.onFieldSubmitted,
     this.autovalidateMode,
+    this.helperMaxLines,
   });
 
   @override
@@ -103,6 +105,7 @@ class _DateInputState extends State<DateInput> {
             helperText: widget.l10nKeySummary != null
                 ? L10n.of(context).t8(widget.l10nKeySummary!)
                 : '',
+            helperMaxLines: widget.helperMaxLines,
             iconData: widget.iconData,
             actionButton: IconButton(
               icon: const Icon(Icons.calendar_today),

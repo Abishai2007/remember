@@ -7,6 +7,7 @@ class DefaultInputDecoration extends InputDecoration {
   DefaultInputDecoration(
       {super.labelText,
       super.helperText,
+      super.helperMaxLines,
       IconData? iconData,
       Widget? optionButton,
       Widget? actionButton})
