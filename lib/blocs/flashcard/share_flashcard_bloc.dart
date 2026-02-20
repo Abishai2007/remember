@@ -120,9 +120,9 @@ class ShareFlashcardBloc extends FlashcardBloc {
   }
 
   @override
-  Future<void> close() {
-    I<CurrentAccount>().setPublisher(null);
-    _navSubscription.cancel();
-    return super.close();
+  Future<void> close() async {
+    await I<CurrentAccount>().setPublisher(null);
+    await _navSubscription.cancel();
+    await super.close();
   }
 }
