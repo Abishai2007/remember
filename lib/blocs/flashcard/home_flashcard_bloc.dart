@@ -154,8 +154,8 @@ class HomeFlashcardBloc extends FlashcardBloc {
   }
 
   @override
-  Future<void> close() {
-    _launchedSubscription.cancel();
-    return super.close();
+  Future<void> close() async {
+    await _launchedSubscription.cancel();
+    await super.close();
   }
 }
