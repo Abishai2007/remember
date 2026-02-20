@@ -195,13 +195,13 @@ void main() {
     });
 
     test(
-        'does not merge scores when last score date is newer than stored scores',
+        'does not merge scores when already merged today',
         () async {
       when(() => currentAccount.dailyGoal).thenReturn(100);
 
-      // Setup: Settings has a score date newer than available scores
+      // Setup: Settings has today's date, meaning merge already ran today
       when(() => settings.getDate(Settings.SCORE_DATE))
-          .thenReturn(dateService.today + 1);
+          .thenReturn(dateService.today);
 
       // Create a new ScoresBloc to trigger the _scoresSubscription
       final testBloc = ScoresBloc();

@@ -212,14 +212,21 @@ abstract class ScoreUtil {
         daysAnchor.change > 0 &&
         activeDates.any((d) => d <= daysAnchor!.date);
 
+    final walkStart = _findEarliestStart(lastDate, activeDates);
+
     // Initialize walk state, potentially seeded from anchor
     int streakValue = 0;
     int talents = 0;
     int counter = 0;
 
     if (useAnchor) {
-      // days.change stores full streak; subtract visible active days
-      final prunedDays = daysAnchor!.change - activeDates.length;
+      // days.change stores full streak; subtract only the visible dates
+      // that the forward walk will actually count (from walkStart onward).
+      // Using activeDates.length would over-count when old highscore dates
+      // exist outside the streak (e.g. isolated dates months ago).
+      final visibleStreakDates =
+          activeDates.where((d) => d >= walkStart).length;
+      final prunedDays = daysAnchor!.change - visibleStreakDates;
       if (prunedDays > 0) {
         streakValue = prunedDays;
         if (prunedDays >= talentDivisor * talentCap) {
@@ -231,8 +238,6 @@ abstract class ScoreUtil {
         }
       }
     }
-
-    final walkStart = _findEarliestStart(lastDate, activeDates);
 
     // Walk forward from walkStart to lastDate
     final bridgedDates = <String>{};
