@@ -241,8 +241,8 @@ abstract class FlashcardBloc extends Bloc<FlashcardEvent, FlashcardState> {
   }
 
   @override
-  Future<void> close() {
-    _cancelledSubscription.cancel();
-    return super.close();
+  Future<void> close() async {
+    await _cancelledSubscription.cancel();
+    await super.close();
   }
 }

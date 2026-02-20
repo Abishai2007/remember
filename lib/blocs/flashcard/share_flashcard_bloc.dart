@@ -19,15 +19,18 @@ class ShareFlashcardBloc extends FlashcardBloc {
   @override
   get defaultHints => const <FlashcardHint>{FlashcardHint.subtitle, FlashcardHint.extras};
 
-  late StreamSubscription _launchedSubscription;
+  late StreamSubscription _navSubscription;
 
   ShareFlashcardBloc({required this.repository})
       : super(const FlashcardLoadInProgress()) {
-    _launchedSubscription = nav.propagateStream
-        .startWith(nav.state)
-        .where((path) => path is SharePath)
-        .listen((path) {
-      add(FlashcardInitiated((path as SharePath).verseId));
+    _navSubscription = nav.stream.startWith(nav.state).distinct((prev, next) {
+      return prev is! SharePath && next is! SharePath || prev == next;
+    }).listen((path) {
+      if (path is! SharePath) {
+        add(FlashcardCancelled());
+      } else {
+        add(FlashcardInitiated(path.verseId));
+      }
     });
   }
 
@@ -44,7 +47,7 @@ class ShareFlashcardBloc extends FlashcardBloc {
     try {
       yield FlashcardLoadInProgress();
       final verse = await _fetchShareVerse(event.id);
-      I<CurrentAccount>().setPublisher(verse.publisher);
+      await I<CurrentAccount>().setPublisher(verse.publisher);
       yield* mapLoadedToState(FlashcardLoaded(
           box: VerseBox.ALL,
           verses: [verse],
@@ -54,6 +57,12 @@ class ShareFlashcardBloc extends FlashcardBloc {
     } on FetchException {
       I<NavigationCubit>().go(CollectionsPath());
     }
+  }
+
+  @override
+  Stream<FlashcardState> mapCancelledToState(FlashcardCancelled event) async* {
+    await I<CurrentAccount>().setPublisher(null);
+    yield* super.mapCancelledToState(event);
   }
 
   Stream<FlashcardState> mapImportedToState(FlashcardImported event) async* {
@@ -107,13 +116,13 @@ class ShareFlashcardBloc extends FlashcardBloc {
 
   @override
   bool isFlashcardPath(AppRoutePath path) {
-    return true;
+    return path is SharePath;
   }
 
   @override
-  Future<void> close() {
-    I<CurrentAccount>().setPublisher(null);
-    _launchedSubscription.cancel();
-    return super.close();
+  Future<void> close() async {
+    await I<CurrentAccount>().setPublisher(null);
+    await _navSubscription.cancel();
+    await super.close();
   }
 }
