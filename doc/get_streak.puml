@@ -20,8 +20,9 @@ if (today - lastDate > 8?) then (yes)
 endif
 
 :Find most recent **days** anchor;
+:Find most recent **talents** anchor;
 
-if (anchor exists AND\nanchor.change > 0 AND\nactivity at/before anchor date?) then (yes)
+if (anchor exists AND\nanchor.change > 0 AND\n(activity at/before anchor date\nOR gap to first activity\n≤ talent anchor budget)?) then (yes)
   :useAnchor = true;
 else (no)
   :useAnchor = false;
@@ -34,8 +35,14 @@ if (useAnchor?) then (yes)
   :prunedDays = anchor.change\n  - visibleStreakDates;
   if (prunedDays > 0?) then (yes)
     :streakValue = prunedDays;
-    :talents = min(prunedDays / 6, 7);
-    :counter = prunedDays % 6;
+    if (talents anchor exists?) then (yes)
+      :talents = talents anchor value;
+      :counter = 0;
+      note right: Anchor date is at last\nearn/spend (counter=0 point)
+    else (no)
+      :talents = min(prunedDays / 6, 7);
+      :counter = prunedDays % 6;
+    endif
   else (no)
     :streakValue = 0, talents = 0\ncounter = 0;
   endif

@@ -22,6 +22,10 @@
 
 - After the 9-day period, talents can be merged to a 'talents' record with the date of the last
   talent earned or lost.
+- Both `days` and `talents` anchors share the same date — the last talent event — where the
+  earning counter is guaranteed to be 0. This ensures `counter = 0` in `getStreak` is always
+  correct without needing recovery logic. The `days` anchor's `change` field still stores the
+  full streak value.
 - If the 'talents' score is already on 7, its date should still be advanced to the merge
   boundary (9 days ago) on each merge cycle in order to limit the size of the window that needs to
   be scanned for merging streak and talents.
@@ -60,11 +64,15 @@ milestone features.
 `getStreak()` reads the most recent `days` anchor to recover pruned streak data:
 
 1. Extract the most recent `days` anchor from non-deleted scores.
-2. Determine if it connects to visible activity: `activeDates.any((d) => d <= anchor.date)`.
-   - **Valid** (pruned data): activity exists at/before anchor date → use anchor.
-   - **Stale** (broken streak): all activity is after anchor date → ignore anchor.
+2. Determine if it connects to visible activity (two-tier check):
+   - **Direct**: activity exists at/before anchor date → use anchor.
+   - **Talent-bridged**: no activity at/before anchor, but a talent anchor exists and the
+     gap from anchor date to first visible activity ≤ talent budget → use anchor.
+   - **Stale** (broken streak): neither condition met → ignore anchor.
 3. If valid, compute `prunedDays = anchor.change - visibleActiveDays`. Seed the walk with
-   `streakValue = prunedDays` and derive initial talents/counter from `prunedDays`.
+   `streakValue = prunedDays`. For talents: prefer the `talents` anchor (stores actual count
+   after bridging rest days in the pruned region); fall back to `prunedDays / 6` if no
+   talents anchor exists (overcounts by ignoring spent talents, but better than zero).
 4. Walk the visible window normally. If the streak breaks during the walk, `streakValue` resets
    to 0 — losing the anchor contribution (correct behavior).
 
@@ -209,13 +217,14 @@ Talents are earned/spent sequentially: 6 consecutive A → earn 1; R → spend 1
 
 - days(30) at t-3, total at t-3, total at t-2, activity at t-1 and t-0 → streak 30, 5 talents
   (4 visible active days, prunedDays=26, walk adds 4, earns 1 talent during walk)
-- stale anchor (all activity after anchor date) → anchor ignored, only activity scores count
+- stale anchor (all activity after anchor date, no talent anchor) → anchor ignored, only activity scores count
 - anchor-only scores (no activity) → null
 - days(12) at t-8, total at t-8, 6-day gap, activity at t-1 and t-0 → streak 2, 0 talents
   (anchor seeds 1 talent from pruned days, walk hits gap, talents exhausted, streak breaks)
 - days(15) at t-1, total at t-1, activity at t-0 → streak 15, 2 talents
   (prunedDays=13, walk adds 2 visible days)
-- days+talents anchors without activity at/before anchor → stale, only recent activity counted
+- days+talents anchors without activity at/before anchor, gap > talents → stale, only recent activity counted
+- days(50)+talents(2) at t-9, activity at t-6..t-0 → streak 50, 1 talent (gap=2 ≤ talents=2 → bridged)
 
 ### getStreak — merged 'days'/'talents' interaction
 

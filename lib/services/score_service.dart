@@ -187,18 +187,20 @@ class ScoreService {
           streakChange = oldDays.last.change + 1;
         }
 
-        updatedScores.add(ScoreEntity(
-          vkey: ScoreUtil.vkeyDays,
-          date: nineDaysAgo,
-          change: streakChange,
-          accountId: scores[0].accountId,
-        ));
-
-        // Compute talents for merged region
+        // Compute talents FIRST so we can use talentResult.date for days anchor.
+        // talentResult.date is the last earn/spend event where counter == 0.
+        // Placing the days anchor at this date ensures counter=0 is correct
+        // in getStreak without needing recovery logic.
         final talentResult = _computeMergeTalents(
           scores: scores,
           nineDaysAgo: nineDaysAgo,
         );
+        updatedScores.add(ScoreEntity(
+          vkey: ScoreUtil.vkeyDays,
+          date: talentResult.date,
+          change: streakChange,
+          accountId: scores[0].accountId,
+        ));
         updatedScores.add(ScoreEntity(
           vkey: ScoreUtil.vkeyTalents,
           date: talentResult.date,
