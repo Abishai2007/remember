@@ -1,0 +1,49 @@
+@startuml computeMergeTalents
+start
+:Scan scores for existing\n**talents** and **days** anchors;
+:Collect **activeDates** in\nmerged region (<= nineDaysAgo);
+
+if (existing talents record?) then (yes)
+  :talents = existing count;
+  :counter = 0;
+  :walkStart = talents.date + 1;
+else if (days anchor exists?) then (yes)
+  :talents = min(days.change / 6, 7);
+  note right: Migration from pre-talent data
+  :counter = 0;
+  :walkStart = days.date + 1;
+else (no anchor)
+  :talents = 0, counter = 0;
+  :walkStart = earliest active date;
+endif
+
+:Walk forward from walkStart\nto nineDaysAgo;
+
+while (d <= nineDaysAgo?) is (yes)
+  if (activeDates contains d?) then (yes)
+    :counter++;
+    if (counter == 6?) then (yes)
+      :talents = min(talents + 1, 7);
+      :counter = 0;
+      :lastEventDate = d;
+    endif
+  else (rest day)
+    if (talents > 0?) then (yes)
+      :talents--;
+      :counter = 0;
+      :lastEventDate = d;
+    else (no)
+      :counter = 0;
+    endif
+  endif
+  :d = d + 1;
+endwhile (no)
+
+if (talents == 7?) then (yes)
+  :lastEventDate = nineDaysAgo;
+  note right: Cap reached, advance\ndate to limit scan window
+endif
+
+:return **(talents, lastEventDate)**;
+stop
+@enduml

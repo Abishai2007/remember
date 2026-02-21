@@ -124,6 +124,37 @@ Data created before v6.8.2+1667 (#659) has no 'talents' records. The new system 
   between 'days' and the unmerged window could be purged (>120 days). But this implies the
   streak is broken anyway (no recent scores).
 
+## Anchor Ceiling Fix (build 1690+)
+
+When a server-injected `days` anchor has large invisible history (e.g. Josh's 625-day streak with
+560 pruned days), `getStreak` mathematically returns exactly `anchor.change`:
+
+```
+prunedDays = anchor.change - visibleStreakDates
+walk counts visibleStreakDates active days
+total = prunedDays + visibleStreakDates = anchor.change  ← ceiling
+```
+
+New active days increase both the subtracted count and the walk count, netting zero. The streak
+can never grow past the anchor value.
+
+**Fix**: `mergeScores` detects when `getStreak` returns exactly the old anchor value (ceiling) and
+increments by 1. This allows the streak to grow by 1 per day that merge runs.
+
+- `currentStreak.value == oldDays.last.change` → ceiling detected → `change = old + 1`
+- `currentStreak.value > oldDays.last.change` → normal growth (prunedDays ≤ 0) → no adjustment
+- `currentStreak.value < oldDays.last.change` → streak broke → no adjustment
+
+Normal users are unaffected: their `prunedDays ≤ 0`, so `getStreak` computes fresh and always
+returns more than the old anchor.
+
+## Diagrams
+
+- [get_streak.puml](get_streak.puml) — `getStreak` calculation flow (anchor seeding, forward walk, talent earn/spend, trailing gap)
+- [merge_scores.puml](merge_scores.puml) — `mergeScores` flow (score aggregation, days/talents anchors, ceiling fix)
+- [compute_merge_talents.puml](compute_merge_talents.puml) — `_computeMergeTalents` flow (talent computation during merge, migration)
+- [score_lifecycle.puml](score_lifecycle.puml) — Score data lifecycle (individual scores → merged anchors → pruning)
+
 ## Test Cases
 
 Pattern notation: `A`=active day, `R`=rest day, read left→right = oldest→newest.
@@ -268,3 +299,12 @@ then compute getStreak on the merged + remaining scores. Results must be identic
 - AAAAAA·RR·A (break in merged region)
   raw: streak 1, 0 talents (earn 1, spend on first R, second R breaks; only last A).
   After merge: 'days' not created (streak ≤ 9). Same result.
+
+### mergeScores — anchor ceiling fix
+
+- days(100), total at anchor date, 9 recent active days → mergeScores saves days(101)
+  (getStreak returns 100 = old anchor → ceiling detected → increment by 1)
+- days(15), 11 totals + 9 recent active days → mergeScores saves days(>15)
+  (normal user: prunedDays ≤ 0, getStreak computes fresh value > 15 → no ceiling)
+- days(100), no activity at anchor date, 12 recent active days → mergeScores saves days(12)
+  (stale anchor: getStreak ignores anchor, returns 12 ≠ 100 → no ceiling increment)

@@ -169,10 +169,28 @@ class ScoreService {
         for (final old in oldDays) {
           updatedScores.add(old.copyWith(deleted: true));
         }
+
+        // Detect anchor ceiling: when prunedDays > 0 (server-injected anchor
+        // with large invisible history), getStreak returns exactly
+        // anchor.change — the streak can never grow past it. Increment by 1
+        // so the streak grows each day mergeScores runs.
+        // Safety: normal users have prunedDays ≤ 0, so getStreak computes
+        // fresh and returns > oldAnchor. The == check only matches ceilings.
+        // Edge case: if a streak broke and rebuilt to the exact same anchor
+        // value, this would over-count by 1 — acceptable given the extreme
+        // unlikelihood and trivial consequence.
+        int streakChange = currentStreak.value;
+        if (oldDays.isNotEmpty &&
+            // oldDays preserves scores' ascending date order
+            // (ScoresBloc.toSorted), so .last is the most recent anchor.
+            currentStreak.value == oldDays.last.change) {
+          streakChange = oldDays.last.change + 1;
+        }
+
         updatedScores.add(ScoreEntity(
           vkey: ScoreUtil.vkeyDays,
           date: nineDaysAgo,
-          change: currentStreak.value,  // full streak value
+          change: streakChange,
           accountId: scores[0].accountId,
         ));
 

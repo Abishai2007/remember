@@ -1,0 +1,38 @@
+@startuml mergeScores
+start
+if (scores empty OR\nlast score date == today?) then (yes)
+  :return **[]** (nothing to merge);
+  stop
+endif
+
+:nineDaysAgo = today - 9;
+:currentStreak = getStreak(scores, today);
+
+:Mark individual scores <= nineDaysAgo\nas **deleted** (except preserved vkeys);
+:Create **total** scores per day\nfor deleted scores (if not already exists);
+
+if (currentStreak != null\nAND currentStreak.value > 9?) then (yes)
+  :Delete old **days** anchors;
+
+  if (currentStreak.value ==\noldDays.last.change?) then (yes)
+    :streakChange = old + 1;
+    note right
+      **Anchor ceiling fix**
+      getStreak hit the ceiling
+      (prunedDays > 0)
+    end note
+  else (no)
+    :streakChange = currentStreak.value;
+  endif
+
+  :Create new **days** anchor\nat nineDaysAgo\nwith change = streakChange;
+  :Compute and create **talents**\nanchor via _computeMergeTalents;
+else (no)
+  :Old **days** preserved\nas historical milestone;
+  note right: No new days/talents created
+endif
+
+:Prune **total** scores older than 55 days;
+:return updated scores;
+stop
+@enduml
