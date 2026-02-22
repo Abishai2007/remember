@@ -10,10 +10,18 @@ abstract class ListUtil {
     };
 
     final result = <T>[];
+    final matchedIds = <int>{};
     for (final original in items.original) {
       final updated = updatedMap[original.id];
       final item = updated ?? original;
+      if (updated != null) matchedIds.add(original.id);
       if (!item.deleted) {
+        result.add(item);
+      }
+    }
+    // Add new items from updated that weren't in original
+    for (final item in items.updated) {
+      if (!matchedIds.contains(item.id) && !item.deleted) {
         result.add(item);
       }
     }

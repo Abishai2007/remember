@@ -25,8 +25,9 @@ if (currentStreak != null\nAND currentStreak.value > 9?) then (yes)
     :streakChange = currentStreak.value;
   endif
 
-  :Create new **days** anchor\nat nineDaysAgo\nwith change = streakChange;
-  :Compute and create **talents**\nanchor via _computeMergeTalents;
+  :Compute **talents** via\n_computeMergeTalents;
+  :Create new **days** anchor\nat talentResult.date\nwith change = streakChange;
+  :Create **talents** anchor\nat talentResult.date;
 else (no)
   :Old **days** preserved\nas historical milestone;
   note right: No new days/talents created

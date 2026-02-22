@@ -25,7 +25,7 @@ verse -down-> oldverse : obsoleteScoreKeys\n(> 120 days)
 
 note bottom of days
   days.change = full streak count
-  Recreated at merge boundary
+  Recreated at talentResult.date
   each merge cycle (rolling)
   **Ceiling fix**: incremented
   if getStreak == old anchor

@@ -239,8 +239,10 @@ abstract class ScoreUtil {
       // that the forward walk will actually count (from walkStart onward).
       // Using activeDates.length would over-count when old highscore dates
       // exist outside the streak (e.g. isolated dates months ago).
+      // Exclude today: today's score wasn't part of the anchor calculation,
+      // so counting it here would reduce prunedDays and create a ceiling.
       final visibleStreakDates =
-          activeDates.where((d) => d >= walkStart).length;
+          activeDates.where((d) => d >= walkStart && d < args.today).length;
       final prunedDays = daysAnchor!.change - visibleStreakDates;
       if (prunedDays > 0) {
         streakValue = prunedDays;

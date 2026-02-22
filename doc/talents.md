@@ -22,13 +22,13 @@
 
 - After the 9-day period, talents can be merged to a 'talents' record with the date of the last
   talent earned or lost.
-- Both `days` and `talents` anchors share the same date — the last talent event — where the
-  earning counter is guaranteed to be 0. This ensures `counter = 0` in `getStreak` is always
-  correct without needing recovery logic. The `days` anchor's `change` field still stores the
-  full streak value.
-- If the 'talents' score is already on 7, its date should still be advanced to the merge
-  boundary (9 days ago) on each merge cycle in order to limit the size of the window that needs to
-  be scanned for merging streak and talents.
+- Both `days` and `talents` anchors share the same date — `talentResult.date`, the last talent
+  earn/spend event — where the earning counter is guaranteed to be 0. This ensures `counter = 0`
+  in `getStreak` is always correct without needing recovery logic. The `days` anchor's `change`
+  field still stores the full streak value.
+- If the 'talents' score is already at 7, the date is still advanced to the merge boundary
+  (9 days ago) to limit the scan window. Otherwise, the anchor date is the last earn/spend event,
+  which may be earlier than 9 days ago.
 - When merging days scores, consecutive review days after the last 'talents' date add to the
   'talents' score.
 
@@ -79,7 +79,9 @@ milestone features.
 ### Days lifecycle during merge
 
 - **Streak continues** (`currentStreak.value > 9`): Explicitly delete the previous `days` record
-  (it's being replaced). Create new `days` at the merge boundary with `change = currentStreak.value`.
+  (it's being replaced). Create new `days` at `talentResult.date` (last earn/spend event) with
+  `change = currentStreak.value`. When talents are capped at 7, `talentResult.date` equals
+  the merge boundary (9 days ago); otherwise it may be earlier.
 - **Streak broke** (`currentStreak.value <= 9` or `null`): Previous `days` record stays as-is —
   it becomes a historical milestone. No new `days` created.
 
@@ -273,8 +275,8 @@ Talents are earned/spent sequentially: 6 consecutive A → earn 1; R → spend 1
 
 ### mergeScores — days lifecycle
 
-- streak continues (>9): old 'days' explicitly deleted, new 'days' at merge boundary with
-  full streak value
+- streak continues (>9): old 'days' explicitly deleted, new 'days' at talentResult.date
+  (last earn/spend event) with full streak value
 - streak broke (≤9 or null): old 'days' preserved as historical milestone, no new 'days'
 
 ### mergeScores — vkeyTotal pruning

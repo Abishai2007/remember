@@ -177,9 +177,9 @@ void main() {
 
         final result = await scoreService.mergeScores(scores: testScores);
 
-        // New 'days' created at nineDaysAgo with full streak value (19)
+        // New 'days' created with full streak value (19)
         final newDays = result
-            .where((s) => s.vkey == 'days' && s.date == nineDaysAgo && !s.deleted);
+            .where((s) => s.vkey == 'days' && !s.deleted);
         expect(newDays.length, 1);
         expect(newDays.first.change, 19);
 
@@ -371,7 +371,7 @@ void main() {
 
         // getStreak reads the days anchor directly → streak > 9 → new days created
         final newDays = result.where(
-            (s) => s.vkey == 'days' && s.date == nineDaysAgo && !s.deleted);
+            (s) => s.vkey == 'days' && !s.deleted);
         expect(newDays.length, 1);
         // Full streak value stored
         expect(newDays.first.change, greaterThanOrEqualTo(90));
@@ -399,9 +399,9 @@ void main() {
         expect(oldDays.length, 1);
         expect(oldDays.first.deleted, isTrue);
 
-        // New days anchor at nineDaysAgo with full streak value
+        // New days anchor with full streak value
         final newDays = result.where(
-            (s) => s.vkey == 'days' && s.date == nineDaysAgo && !s.deleted);
+            (s) => s.vkey == 'days' && !s.deleted);
         expect(newDays.length, 1);
         expect(newDays.first.change, greaterThan(9));
       });
@@ -470,7 +470,7 @@ void main() {
         final result = await scoreService.mergeScores(scores: testScores);
 
         final newDays = result.where(
-            (s) => s.vkey == 'days' && s.date == nineDaysAgo && !s.deleted);
+            (s) => s.vkey == 'days' && !s.deleted);
         expect(newDays.length, 1);
         // getStreak computes fresh value > old anchor, so no ceiling increment
         // The value should be the computed streak, not oldAnchor + 1
@@ -495,7 +495,7 @@ void main() {
 
         // Streak is 12 (> 9), so days anchor is created
         final newDays = result.where(
-            (s) => s.vkey == 'days' && s.date == nineDaysAgo && !s.deleted);
+            (s) => s.vkey == 'days' && !s.deleted);
         expect(newDays.length, 1);
         // Should be 12 (fresh streak), NOT 101 (old anchor + 1)
         expect(newDays.first.change, 12);
