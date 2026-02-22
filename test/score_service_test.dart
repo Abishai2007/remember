@@ -501,6 +501,57 @@ void main() {
         expect(newDays.first.change, 12);
       });
 
+      test('cs.pmosh: merge bumps anchor 625→626 after first review on Feb 22', () async {
+        // Override today to Feb 22, 2026
+        when(() => mockDateService.today)
+            .thenReturn(LocalDate(2026, 2, 22));
+        final today = mockDateService.today;
+
+        final testScores = [
+          // Isolated old activity (provides directConnection to anchor)
+          ScoreEntity(vkey: 'v_old', date: today - 80, accountId: 1, change: 1),
+          // days anchor ~65 days ago with large pruned history
+          ScoreEntity(vkey: 'days', date: today - 65, accountId: 1, change: 625),
+          // total at anchor date (so anchor is considered valid)
+          ScoreEntity(vkey: 'total', date: today - 65, accountId: 1, change: 5),
+          // 9 recent active days (yesterday back to -9)
+          ...List.generate(9, (i) => ScoreEntity(
+              vkey: 'v$i', date: today - 9 + i, accountId: 1, change: 1)),
+        ];
+
+        final result = await scoreService.mergeScores(scores: testScores);
+
+        // 1. New days anchor should have change: 626 (ceiling increment)
+        final newDays = result.where(
+            (s) => s.vkey == 'days' && !s.deleted && s.date != (today - 65));
+        expect(newDays.length, 1, reason: 'should create new days anchor');
+        expect(newDays.first.change, 626,
+            reason: 'ceiling hit → anchor bumped from 625 to 626');
+
+        // 2. New talents anchor should be created
+        final newTalents = result.where(
+            (s) => s.vkey == 'talents' && !s.deleted);
+        expect(newTalents.length, 1, reason: 'should create talents anchor');
+
+        // 3. After merge: getStreak on combined scores returns 626
+        // Build combined list: original non-anchor scores + new anchors from result
+        final anchorVkeys = {'days', 'talents'};
+        final combinedScores = [
+          ...testScores.where((s) => !anchorVkeys.contains(s.vkey)),
+          ...result.where((s) => !s.deleted),
+        ]..sort((a, b) => a.date.compareTo(b.date));
+
+        final streak = ScoreUtil.getStreak(
+            (scores: combinedScores, today: today));
+        expect(streak, isNotNull);
+        expect(streak?.value, 626,
+            reason: 'post-merge getStreak should return 626');
+
+        // Restore original mock today
+        when(() => mockDateService.today)
+            .thenReturn(LocalDate.parse('2023-10-10'));
+      });
+
       test('old vkeyTotal beyond 55 days pruned during merge', () async {
         final today = mockDateService.today;
         final testScores = [

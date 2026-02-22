@@ -1284,5 +1284,71 @@ void main() {
         }
       });
     });
+
+    group('getStreak — cs.pmosh real-world scenario', () {
+      // Based on cs.pmosh's actual score data (Feb 2026):
+      // - days anchor at Dec 19, change=625 (server-injected, large pruned history)
+      // - No talents anchor
+      // - Isolated activity on Nov 20 and Dec 3 (directConnection to anchor)
+      // - Gap Dec 4–Dec 20 (17 days, unbridgeable → walkStart = Dec 21)
+      // - Continuous daily activity Dec 21 through Feb 21 (63 days)
+      // - Today = Feb 22
+      //
+      // Since prunedDays = 625 − visibleStreakDates > 0, getStreak hits anchor
+      // ceiling: it returns exactly anchor.change regardless of new activity.
+
+      final today = LocalDate(2026, 2, 22);
+
+      test('first verse review on Feb 22 → streak 625, 7 talents', () {
+        final scores = [
+          // Isolated old activity (provides directConnection to anchor)
+          createScore(date: LocalDate(2025, 11, 20), vkey: 'v_nov20'),
+          createScore(date: LocalDate(2025, 12, 3), vkey: 'v_dec3'),
+          // Server-injected days anchor (no talents anchor)
+          createScore(
+              date: LocalDate(2025, 12, 19), vkey: 'days', change: 625),
+          // Continuous daily activity Dec 21 – Feb 21 (63 days)
+          for (int i = 0; i < 63; i++)
+            createScore(
+                date: LocalDate(2025, 12, 21) + i, vkey: 'v$i'),
+          // First verse reviewed on Feb 22
+          createScore(date: LocalDate(2026, 2, 22), vkey: 'v_today'),
+        ];
+
+        final r = ScoreUtil.getStreak((scores: scores, today: today));
+
+        // prunedDays = 625 − 64 (visible from Dec 21) = 561
+        // talents = 7 (capped: 561 ≥ 6×7), counter = 0
+        // Walk 64 active days: streak = 561 + 64 = 625, counter = 4
+        // Trailing gap = 0 (lastDate == today)
+        expect(r, isNotNull);
+        expect(r?.value, 625);
+        expect(r?.talents, 7);
+        expect(r?.bridgedDates, isEmpty);
+        expect(r?.date, LocalDate(2026, 2, 22));
+      });
+
+      test('before Feb 22 review (gap of 1 day) → streak 625, 7 talents', () {
+        final scores = [
+          createScore(date: LocalDate(2025, 11, 20), vkey: 'v_nov20'),
+          createScore(date: LocalDate(2025, 12, 3), vkey: 'v_dec3'),
+          createScore(
+              date: LocalDate(2025, 12, 19), vkey: 'days', change: 625),
+          // Dec 21 – Feb 21 (63 days)
+          for (int i = 0; i < 63; i++)
+            createScore(
+                date: LocalDate(2025, 12, 21) + i, vkey: 'v$i'),
+        ];
+
+        final r = ScoreUtil.getStreak((scores: scores, today: today));
+
+        // lastDate = Feb 21, gapToToday = 22−21−1 = 0 → no bridging needed
+        expect(r, isNotNull);
+        expect(r?.value, 625);
+        expect(r?.talents, 7);
+        expect(r?.bridgedDates, isEmpty);
+        expect(r?.date, LocalDate(2026, 2, 21));
+      });
+    });
   });
 }
