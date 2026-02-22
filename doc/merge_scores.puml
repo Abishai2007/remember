@@ -25,9 +25,14 @@ if (currentStreak != null\nAND currentStreak.value > 9?) then (yes)
     :streakChange = currentStreak.value;
   endif
 
-  :Compute **talents** via\n_computeMergeTalents;
-  :Create new **days** anchor\nat talentResult.date\nwith change = streakChange;
-  :Create **talents** anchor\nat talentResult.date;
+  :Compute **talents** via\n_computeMergeTalents\n→ (talents, counter);
+  :Create new **days** anchor\nat **nineDaysAgo**\nwith change = streakChange;
+  :Create **talents** anchor\nat **nineDaysAgo**\nwith change = encodeTalents(\ntalents, counter);
+  note right
+    Base-100 encoding:
+    100 + talents*10 + counter
+    Range: 100–175
+  end note
 else (no)
   :Old **days** preserved\nas historical milestone;
   note right: No new days/talents created

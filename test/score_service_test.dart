@@ -248,6 +248,25 @@ void main() {
           expect(talents.first.change, greaterThanOrEqualTo(5));
         });
 
+        test('talents record uses encoded format (talents*10+counter)', () async {
+          final today = mockDateService.today;
+          // 14 old days (all before merge boundary): counter = 14 % 6 = 2
+          // talents = 14 ~/ 6 = 2
+          final testScores = List.generate(14, (i) => ScoreEntity(
+              vkey: 'v', date: today - 14 + i, accountId: 1, change: 1));
+
+          final result = await scoreService.mergeScores(scores: testScores);
+
+          final talents = result
+              .where((s) => s.vkey == 'talents' && !s.deleted);
+          expect(talents.length, 1);
+          final decoded = ScoreUtil.decodeTalents(talents.first.change);
+          expect(decoded.talents, greaterThanOrEqualTo(1));
+          expect(decoded.counter, lessThan(ScoreUtil.talentDivisor));
+          // Encoded value should be >= 100 (new format)
+          expect(talents.first.change, greaterThanOrEqualTo(100));
+        });
+
         test('short streak does not create days or talents', () async {
           final today = mockDateService.today;
           // 3 old days, no streak > 9.

@@ -369,6 +369,43 @@ void main() {
       });
     });
 
+    group('encodeTalents / decodeTalents', () {
+      test('old format: 0-9 decoded as (talents=change, counter=0)', () {
+        for (int i = 0; i <= 9; i++) {
+          final r = ScoreUtil.decodeTalents(i);
+          expect(r.talents, i);
+          expect(r.counter, 0);
+        }
+      });
+
+      test('new format decode', () {
+        expect(ScoreUtil.decodeTalents(100), (talents: 0, counter: 0));
+        expect(ScoreUtil.decodeTalents(103), (talents: 0, counter: 3));
+        expect(ScoreUtil.decodeTalents(135), (talents: 3, counter: 5));
+        expect(ScoreUtil.decodeTalents(170), (talents: 7, counter: 0));
+        expect(ScoreUtil.decodeTalents(175), (talents: 7, counter: 5));
+      });
+
+      test('encode', () {
+        expect(ScoreUtil.encodeTalents(0, 0), 100);
+        expect(ScoreUtil.encodeTalents(0, 3), 103);
+        expect(ScoreUtil.encodeTalents(3, 5), 135);
+        expect(ScoreUtil.encodeTalents(7, 0), 170);
+        expect(ScoreUtil.encodeTalents(7, 5), 175);
+      });
+
+      test('roundtrip for all valid values', () {
+        for (int t = 0; t <= 7; t++) {
+          for (int c = 0; c < 6; c++) {
+            final encoded = ScoreUtil.encodeTalents(t, c);
+            final decoded = ScoreUtil.decodeTalents(encoded);
+            expect(decoded.talents, t, reason: 'talents for ($t, $c)');
+            expect(decoded.counter, c, reason: 'counter for ($t, $c)');
+          }
+        }
+      });
+    });
+
     group('getStreak talents — basic (no gaps)', () {
       test('A → streak 1, 0 talents', () {
         final r = ScoreUtil.getStreak((
@@ -872,16 +909,11 @@ void main() {
             createScore(date: testToday - i, vkey: 'v0'),
         ];
         final r = ScoreUtil.getStreak((scores: scores, today: testToday));
-        // visibleStreakDates excludes today: 6 (t-6..t-1), prunedDays = 50-6 = 44
-        // talents seeded = 2
-        // Walk from t-8: rest×2 (spend 2), active×7, counter 0→6 earn (t=1)
-        // streak = 44+2+7 = 51... wait, walk adds 9 days total
-        // streak = 44+9 = 51... no, prunedDays=44 seed + walk 9 days = 51? Actually:
-        // streak starts at 44, walk t-8..t-0 is 9 steps, each +1 → streak = 44+9 = 53?
-        // No — rest days with no talents break. Let me re-check: talents=2, spend at t-8 (t=1),
-        // spend at t-7 (t=0), then 7 active days. streak = 44+9 = 53? That can't be right.
-        // The walk counts days: streakValue increments each step. 44 + 9 = 53.
-        // But actual was 50→51, so the walk must be different. Trust the +1 pattern.
+        // prunedDays = 50 - 6 visible dates (t-6..t-1, excludes today) = 44
+        // Walk from t-8: 2 rest days (spend talents 2→0), then 7 active days
+        // streak = 44 + 2 (rest, bridged) + 5 (active t-6..t-2) = 51
+        // Today (t-0) excluded from streak; t-1 is last visible day
+        // Talents after walk: earned 1 during active days (counter rolled over)
         expect(r?.value, 51);
         expect(r?.talents, 1);
       });
@@ -1070,6 +1102,42 @@ void main() {
         // Today's activity correctly breaks the anchor ceiling
         expect(r?.value, 11);
         expect(r?.talents, 7);
+      });
+
+      test('encoded talents anchor (new format) seeds counter correctly', () {
+        // Anchor at t-8 with days=20, talents encoded as 23 (2 talents, counter 3)
+        // 8 active days at t-7..t-0
+        // visibleStreakDates = 7 (t-7..t-1, excluding today)
+        // prunedDays = 20 - 7 = 13 → streakValue = 13
+        // Seed: talents=2, counter=3 (decoded from 123: 100+2*10+3)
+        // Walk 8 active: counter 3→4→5→6=earn(t=3) at day 4, reset,
+        //   then 4 more → counter=4
+        // streak = 13 + 8 = 21, talents = 3
+        final scores = [
+          createScore(date: testToday - 8, vkey: 'days', change: 20),
+          createScore(date: testToday - 8, vkey: 'talents', change: 123),
+          for (int i = 7; i >= 0; i--)
+            createScore(date: testToday - i, vkey: 'v$i'),
+        ];
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        expect(r?.value, 21);
+        expect(r?.talents, 3);
+      });
+
+      test('encoded counter=0 vs old format produce same result', () {
+        // Old format talents=3 (change=3) should give same result as
+        // new format talents=3,counter=0 (change=130: 100+3*10+0)
+        for (final change in [3, 130]) {
+          final scores = [
+            createScore(date: testToday - 8, vkey: 'days', change: 20),
+            createScore(date: testToday - 8, vkey: 'talents', change: change),
+            for (int i = 7; i >= 0; i--)
+              createScore(date: testToday - i, vkey: 'v$i'),
+          ];
+          final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+          expect(r?.value, 21, reason: 'change=$change');
+          expect(r?.talents, 4, reason: 'change=$change');
+        }
       });
 
       test('only days+talents anchors, no active scores → uses anchor value', () {

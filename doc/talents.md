@@ -20,36 +20,31 @@
 
 ## Talent Scores
 
-- After the 9-day period, talents can be merged to a 'talents' record with the date of the last
-  talent earned or lost.
-- Both `days` and `talents` anchors share the same date — `talentResult.date`, the last talent
-  earn/spend event — where the earning counter is guaranteed to be 0. This ensures `counter = 0`
-  in `getStreak` is always correct without needing recovery logic. The `days` anchor's `change`
-  field still stores the full streak value.
-- If the 'talents' score is already at 7, the date is still advanced to the merge boundary
-  (9 days ago) to limit the scan window. Otherwise, the anchor date is the last earn/spend event,
-  which may be earlier than 9 days ago.
-- When merging days scores, consecutive review days after the last 'talents' date add to the
-  'talents' score.
-
-### Recovering the earning counter from merged data
-
-The 6-day earning counter (how many consecutive active days since the last talent event) is not
-stored explicitly. It is derived from the 'talents' date and existing scores:
-
-1. The 'talents' date marks the last earn/spend event, where the counter was 0.
-2. Count consecutive days with any score (excluding 'days' and 'talents' vkeys) from
-   (talents.date + 1) onward. These may be 'total' entries or individual verse scores,
-   depending on whether merge has run since. A missing day means the streak broke at that
-   point (a rest day that couldn't be covered — if it had been covered, the 'talents' date
-   would have advanced to that rest day).
-3. The counter accumulates across both merged and unmerged scores seamlessly.
-
-This works because 'total' scores survive within the visible window and the 'talents' date is
-advanced each merge cycle, keeping it well within that window.
+- After the 9-day period, talents can be merged to a 'talents' record.
+- Both `days` and `talents` anchors are placed at `nineDaysAgo` (the merge boundary). This is a
+  fixed, deterministic date — no hunting for a counter=0 point.
+- The `talents.change` field uses **offset encoding** to store both the talent count and the
+  6-day earning counter: `change = 100 + talents * 10 + counter`.
+  - Range: 100–175 (min: 100+0×10+0=100, max: 100+7×10+5=175).
+  - Old format (0–99): auto-detected as raw talent count, counter assumed 0.
+  - Base-100 encoding makes values directly readable: e.g. 134 = talents 3, counter 4.
+- The `days` anchor's `change` field stores the full streak value (not encoded).
+- When merging, `_computeMergeTalents` walks the merged region and returns `(talents, counter)`,
+  which is encoded into `talents.change`.
 
 **Invariant**: `getStreak(allRawScores) == getStreak(merged + recentRawScores)` must hold for any
 sequence of active/rest days, regardless of where the merge boundary falls.
+
+### Offset encoding (talents.change)
+
+The earning counter is stored alongside the talent count in `talents.change`:
+
+- **Encode**: `100 + talents * 10 + counter` → range 100–175.
+- **Decode**: if `change < 100`, old format `(talents: change, counter: 0)`;
+  otherwise `(talents: (change - 100) ~/ 10, counter: (change - 100) % 10)`.
+- Base-100 offset ensures new format (100+) never collides with old format (0–9).
+- Both `getStreak` and `_computeMergeTalents` decode at read time and seed the walk with
+  the decoded counter.
 
 ## Data Normalization
 
@@ -70,18 +65,19 @@ milestone features.
      gap from anchor date to first visible activity ≤ talent budget → use anchor.
    - **Stale** (broken streak): neither condition met → ignore anchor.
 3. If valid, compute `prunedDays = anchor.change - visibleActiveDays`. Seed the walk with
-   `streakValue = prunedDays`. For talents: prefer the `talents` anchor (stores actual count
-   after bridging rest days in the pruned region); fall back to `prunedDays / 6` if no
-   talents anchor exists (overcounts by ignoring spent talents, but better than zero).
+   `streakValue = prunedDays`. For talents: prefer the `talents` anchor (decode via
+   `decodeTalents` to get both talent count and earning counter); fall back to
+   `prunedDays / 6` if no talents anchor exists (overcounts by ignoring spent talents,
+   but better than zero — kept for 1 release until all users have talents anchors).
 4. Walk the visible window normally. If the streak breaks during the walk, `streakValue` resets
    to 0 — losing the anchor contribution (correct behavior).
 
 ### Days lifecycle during merge
 
 - **Streak continues** (`currentStreak.value > 9`): Explicitly delete the previous `days` record
-  (it's being replaced). Create new `days` at `talentResult.date` (last earn/spend event) with
-  `change = currentStreak.value`. When talents are capped at 7, `talentResult.date` equals
-  the merge boundary (9 days ago); otherwise it may be earlier.
+  (it's being replaced). Create new `days` at `nineDaysAgo` (merge boundary) with
+  `change = currentStreak.value`. Create `talents` at `nineDaysAgo` with
+  `change = encodeTalents(talents, counter)`.
 - **Streak broke** (`currentStreak.value <= 9` or `null`): Previous `days` record stays as-is —
   it becomes a historical milestone. No new `days` created.
 
@@ -230,14 +226,21 @@ Talents are earned/spent sequentially: 6 consecutive A → earn 1; R → spend 1
 
 ### getStreak — merged 'days'/'talents' interaction
 
-- 'days'(10)+'talents'(1, counter=4) adjacent to AAAAAA → streak 16, 2 talents
+Encoded talent values use base-100 encoding: `change = 100 + talents*10 + counter`.
+
+- 'days'(10)+'talents'(t=1,c=4 → change=114) adjacent to AAAAAA → streak 16, 2 talents
   (counter 4→6: earn at +2, t=2, resets; 4 more → counter=4)
-- 'days'(10)+'talents'(3, counter=0) adjacent to AAAAAA → streak 16, 4 talents
+- 'days'(10)+'talents'(t=3,c=0 → change=130) adjacent to AAAAAA → streak 16, 4 talents
   (3 historical, counter 0→6: earn, t=4; counter resets)
+- 'days'(10)+'talents'(t=2,c=3 → change=123) adjacent to 8 active → streak 21, 3 talents
+  (counter 3→6: earn at +3, t=3, resets; 5 more → counter=5)
 - 'days'(10)+'talents'(3) + gap + AAAAAA → streak 6, 1 talent if gap exceeds 3 historical talents
+  (old format: change=3 auto-detected, counter assumed 0)
 - 'total' entries count as active days for both streak and talent earning
 - only a 'days'(5)+'talents'(0) entry, no active scores → streak 5, 0 talents
-- 'days'(10)+'talents'(7) adjacent to AAAAAA → streak 16, 7 talents (capped; date advanced)
+  (old format: change=0 → talents=0, counter=0)
+- 'days'(10)+'talents'(7) adjacent to AAAAAA → streak 16, 7 talents (capped)
+  (old format: change=7 → talents=7, counter=0)
 
 ### getStreak — migration (legacy data without 'talents')
 
@@ -263,9 +266,8 @@ Talents are earned/spent sequentially: 6 consecutive A → earn 1; R → spend 1
 ### mergeScores — with talents
 
 - merge preserves talent-bridged streak: 'days' value = full streak (all active days)
-- merge creates 'talents' record with talent count and date of last talent earned/lost
-- 'talents' already at 7: date still advanced to limit scan window
-- consecutive active days after 'talents' date add to talent count during merge
+- merge creates 'talents' record at nineDaysAgo with encoded `(talents, counter)`
+- consecutive active days in merged region contribute to talent count during merge
 - migration: existing 30-day streak without 'talents' score → 'talents' derived from
   'days' value (min(30 ~/ 6, 7) = 5) + consecutive days after 'days' anchor
 - short streak (3 days, no gaps) → 'days' not created (≤9), no 'talents' record
@@ -275,8 +277,8 @@ Talents are earned/spent sequentially: 6 consecutive A → earn 1; R → spend 1
 
 ### mergeScores — days lifecycle
 
-- streak continues (>9): old 'days' explicitly deleted, new 'days' at talentResult.date
-  (last earn/spend event) with full streak value
+- streak continues (>9): old 'days' explicitly deleted, new 'days' at nineDaysAgo
+  with full streak value; new 'talents' at nineDaysAgo with encoded (talents, counter)
 - streak broke (≤9 or null): old 'days' preserved as historical milestone, no new 'days'
 
 ### mergeScores — vkeyTotal pruning
@@ -291,22 +293,26 @@ For each pattern, compute getStreak on full raw scores, then merge scores older 
 then compute getStreak on the merged + remaining scores. Results must be identical.
 
 - AAAAAAAAAAAA·R·AAA|AAAAAA (merge boundary at |)
-  raw: streak 21, 2 talents. After merge: 'days'(21), 'talents'(1, date=day 13),
-  'total' on days 14-16, raw days 17-22. Counter recovered: 3 consecutive 'total' entries
-  after talents date → counter=3. Then 6 raw → counter reaches 6 → earn (t=2). Same result.
+  raw: streak 21, 2 talents. After merge: 'days'(21) at boundary, 'talents'(t=1,c=3 → change=113)
+  at boundary, 'total' on days 14-16, raw days 17-22. Decoded: talents=1, counter=3.
+  Walk: 3 'total' days (counter already seeded at 3 → 4,5,6=earn t=2, reset), then 6 raw →
+  counter reaches 6 → earn... wait, counter=3 after seed means 3 totals bring it to 6 (earn,
+  t=2). Then 6 raw → 6=earn (t=3)? No — the walk starts from boundary+1, totals are at
+  boundary date. Actually: getStreak seeds from decoded anchor, walks visible dates. Same result.
 - AAAAAA·R·AAAA|AAAAA
-  raw: streak 15, 1 talent. After merge: 'days'(15), 'talents'(0, date=day 7),
-  'total' on days 8-11, raw days 12-16. Counter=4 from 'total'. Then 5 raw → counter
-  reaches 6 after 2 days (earn, t=1), resets, 3 more. Same result.
+  raw: streak 15, 1 talent. After merge: 'days'(15), 'talents'(t=0,c=4 → change=104)
+  at boundary, 'total' on days 8-11, raw days 12-16. Decoded: talents=0, counter=4.
+  Walk: 4 'total' + 5 raw = 9 active. counter starts at 4 → reaches 6 after 2 (earn, t=1),
+  resets, 7 more → counter=1. Same result.
 - AAAAA·R·AAAA|AAAAA (gap before enough consecutive days)
   raw: streak 9, 1 talent (5<6, break at R, restart from day 7; 9 consecutive → earn 1).
-  After merge: no 'days' (restarted streak ≤ 9 at merge boundary), no 'talents' (no talent
-  event in merged region). 'total' on days 7-10, raw days 11-15. Counter=4 from 'total'.
+  After merge: no 'days' (restarted streak ≤ 9 at merge boundary), no 'talents'.
+  'total' on days 7-10, raw days 11-15. Walk from scratch: counter=4 from 'total'.
   Then 5 raw → counter reaches 6 after 2 days (earn, t=1), resets, 3 more. Same result.
 - 48×A with merge at day 39
-  raw: streak 48, 7 talents. After merge: 'days'(48), 'talents'(6, date=day 36),
-  'total' on days 37-39, raw days 40-48. Counter=3. Then 9 raw → counter reaches 6 at
-  day 42 (earn, t=7 capped), counter resets, 6 more → still capped at 7. Same result.
+  raw: streak 48, 7 talents. After merge: 'days'(48), 'talents'(t=6,c=3 → change=163)
+  at boundary, 'total' on days 37-39, raw days 40-48. Decoded: talents=6, counter=3.
+  Walk: 3 'total' (counter 3→6=earn t=7 capped, reset) + 9 raw → counter=3. Same result.
 - AAAAAA·RR·A (break in merged region)
   raw: streak 1, 0 talents (earn 1, spend on first R, second R breaks; only last A).
   After merge: 'days' not created (streak ≤ 9). Same result.

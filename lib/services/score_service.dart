@@ -187,24 +187,23 @@ class ScoreService {
           streakChange = oldDays.last.change + 1;
         }
 
-        // Compute talents FIRST so we can use talentResult.date for days anchor.
-        // talentResult.date is the last earn/spend event where counter == 0.
-        // Placing the days anchor at this date ensures counter=0 is correct
-        // in getStreak without needing recovery logic.
+        // Compute talents at merge boundary. Counter is encoded in the
+        // talents.change value so anchors can be placed at a fixed date.
         final talentResult = _computeMergeTalents(
           scores: scores,
           nineDaysAgo: nineDaysAgo,
         );
         updatedScores.add(ScoreEntity(
           vkey: ScoreUtil.vkeyDays,
-          date: talentResult.date,
+          date: nineDaysAgo,
           change: streakChange,
           accountId: scores[0].accountId,
         ));
         updatedScores.add(ScoreEntity(
           vkey: ScoreUtil.vkeyTalents,
-          date: talentResult.date,
-          change: talentResult.talents,
+          date: nineDaysAgo,
+          change: ScoreUtil.encodeTalents(
+              talentResult.talents, talentResult.counter),
           accountId: scores[0].accountId,
         ));
       }
@@ -224,20 +223,20 @@ class ScoreService {
   }
 
   /// Walk merged scores forward to compute talent count and last event date.
-  static ({int talents, LocalDate date}) _computeMergeTalents({
+  static ({int talents, int counter}) _computeMergeTalents({
     required List<ScoreEntity> scores,
     required LocalDate nineDaysAgo,
   }) {
-    // Find existing 'talents' and 'days' records for migration
+    // Find existing anchors
     LocalDate? existingTalentsDate;
-    int existingTalentsCount = -1;
+    int existingTalentsChange = -1;
     LocalDate? daysAnchor;
     int daysChange = 0;
 
     for (final s in scores) {
       if (s.vkey == ScoreUtil.vkeyTalents && !s.deleted) {
         existingTalentsDate = s.date;
-        existingTalentsCount = s.change;
+        existingTalentsChange = s.change;
       } else if (s.vkey == ScoreUtil.vkeyDays && !s.deleted) {
         daysAnchor = s.date;
         daysChange = s.change;
@@ -258,30 +257,26 @@ class ScoreService {
     int talents;
     int counter;
     LocalDate walkStart;
-    LocalDate lastEventDate;
 
-    if (existingTalentsCount >= 0) {
-      talents = existingTalentsCount;
-      counter = 0;
+    if (existingTalentsChange >= 0) {
+      final decoded = ScoreUtil.decodeTalents(existingTalentsChange);
+      talents = decoded.talents;
+      counter = decoded.counter;
       walkStart = existingTalentsDate! + 1;
-      lastEventDate = existingTalentsDate;
     } else if (daysAnchor != null) {
       // Migration: derive from 'days'
       talents = min(daysChange ~/ ScoreUtil.talentDivisor, ScoreUtil.talentCap);
       counter = 0;
       walkStart = daysAnchor + 1;
-      lastEventDate = daysAnchor;
     } else {
       // No prior merged data — walk all merged scores
       talents = 0;
       counter = 0;
-      // Find earliest active date in merged region
       LocalDate? earliest;
       for (final d in activeDates) {
         if (earliest == null || d < earliest) earliest = d;
       }
       walkStart = earliest ?? nineDaysAgo;
-      lastEventDate = walkStart;
     }
 
     // Walk forward through merged region
@@ -291,26 +286,18 @@ class ScoreService {
         if (counter == ScoreUtil.talentDivisor) {
           talents = min(talents + 1, ScoreUtil.talentCap);
           counter = 0;
-          lastEventDate = d;
         }
       } else {
         if (talents > 0) {
           talents--;
           counter = 0;
-          lastEventDate = d;
         } else {
-          // Break — restart
           counter = 0;
         }
       }
     }
 
-    // At cap, advance date to merge boundary to limit scan window
-    if (talents == ScoreUtil.talentCap) {
-      lastEventDate = nineDaysAgo;
-    }
-
-    return (talents: talents, date: lastEventDate);
+    return (talents: talents, counter: counter);
   }
 
   /// Marks all scores on or before the cutoff date as deleted
