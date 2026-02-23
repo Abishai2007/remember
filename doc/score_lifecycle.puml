@@ -1,0 +1,49 @@
+@startuml scoreLifecycle
+!theme plain
+
+rectangle "Individual Scores" as ind {
+  card "verse scores\n(vkey = passage ref)" as verse
+  card "editable for\n9 days" as edit
+}
+
+rectangle "Merged Data" as merged {
+  card "**total** scores\n(daily aggregates)" as total
+  card "**days** anchor\n(full streak value)" as days
+  card "**talents** anchor\n(talent count + date)" as talents
+}
+
+rectangle "Pruned" as pruned {
+  card "totals > 55 days\n(deleted)" as oldtotal
+  card "verse scores > 120 days\n(deleted)" as oldverse
+}
+
+verse -down-> total : mergeScores\n(aggregate per day)
+verse -down-> days : mergeScores\n(if streak > 9)
+verse -down-> talents : mergeScores\n(_computeMergeTalents)
+total -down-> oldtotal : mergeScores\n(> 55 days)
+verse -down-> oldverse : obsoleteScoreKeys\n(> 120 days)
+
+note bottom of days
+  days.change = full streak count
+  Recreated at pruneDate (today-55)
+  each merge cycle (rolling)
+  Only most recent deleted;
+  older preserved as milestones
+  **Ceiling fix**: incremented
+  if getStreak == old anchor
+end note
+
+note bottom of talents
+  talents.change = encoded
+  100 + talents*10 + counter
+  Range: 100-175 (new format)
+  0-99 = old format (auto-detected)
+  Recreated at pruneDate each merge
+end note
+
+note bottom of total
+  total.change = daily point sum
+  Survives merge (preservedOnMerge)
+  Used by getStreak as active days
+end note
+@enduml
