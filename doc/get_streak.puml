@@ -1,0 +1,107 @@
+@startuml getStreak
+start
+:scores = non-deleted scores;
+if (scores empty?) then (yes)
+  :return **null**;
+  stop
+endif
+
+:Extract **activeDates** (excluding anchor vkeys);
+:Find **lastDate** (most recent active date);
+
+if (lastDate == null?) then (yes)
+  :return **null**;
+  stop
+endif
+
+if (today - lastDate > 8?) then (yes)
+  :return **null** (gap too large);
+  stop
+endif
+
+:Find most recent **days** anchor;
+:Find most recent **talents** anchor;
+note right
+  Decode talents anchor:
+  decodeTalents(change)
+  → (talents, counter)
+end note
+
+if (anchor exists AND\nanchor.change > 0 AND\n(activity at/before anchor date\nOR gap to first activity\n≤ talent anchor budget)?) then (yes)
+  :useAnchor = true;
+else (no)
+  :useAnchor = false;
+endif
+
+:walkStart = scan backward from lastDate\n(stop at 8+ consecutive rest or 200 days);
+
+if (useAnchor?) then (yes)
+  :visibleStreakDates = activeDates\nwhere date >= walkStart;
+  :prunedDays = anchor.change\n  - visibleStreakDates;
+  if (prunedDays > 0?) then (yes)
+    if (talentsAnchorDate exists?) then (yes)
+      :walkStart = talentsAnchorDate + 1;
+      note right
+        Avoid double-counting:
+        walk only dates AFTER anchor
+      end note
+      :recompute visibleStreakDates\nand prunedDays with new walkStart;
+    endif
+    :streakValue = prunedDays;
+    if (talents anchor exists?) then (yes)
+      :talents = decoded.talents;
+      :counter = decoded.counter;
+      note right: Seeded from encoded\nanchor (both count + counter)
+    else (no)
+      :talents = min(prunedDays / 6, 7);
+      :counter = prunedDays % 6;
+      note right: Fallback for legacy data\n(kept for 1 release)
+    endif
+  else (no)
+    :streakValue = 0, talents = 0\ncounter = 0;
+  endif
+else (no)
+  :streakValue = 0, talents = 0\ncounter = 0;
+endif
+
+:Walk forward from **walkStart** to **lastDate**;
+
+while (d <= lastDate?) is (yes)
+  if (activeDates contains d?) then (yes)
+    :streakValue++;
+    :counter++;
+    if (counter == 6?) then (yes)
+      :talents = min(talents + 1, 7);
+      :counter = 0;
+    endif
+  else (rest day)
+    if (talents > 0?) then (yes)
+      :talents--;
+      :counter = 0;
+      :record bridged date;
+    else (no)
+      :streakValue = 0\ntalents = 0, counter = 0;
+      note right: Streak breaks
+    endif
+  endif
+  :d = d + 1;
+endwhile (no)
+
+if (streakValue == 0?) then (yes)
+  :return **null**;
+  stop
+endif
+
+:gapToToday = today - lastDate - 1;
+if (gapToToday > 0?) then (yes)
+  if (gapToToday > talents?) then (yes)
+    :return **null**;
+    stop
+  endif
+  :talents -= gapToToday;
+  :record bridged dates;
+endif
+
+:return **(lastDate, streakValue,\ntalents, bridgedDates)**;
+stop
+@enduml

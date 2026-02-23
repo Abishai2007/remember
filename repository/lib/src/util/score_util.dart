@@ -166,6 +166,21 @@ abstract class ScoreUtil {
   /// Equal to [talentCap] + 1 because trailing gap = diff − 1.
   static const _maxGapToToday = talentCap + 1;
 
+  /// Decode a talents.change value into (talents, counter).
+  /// Old format (change < 100): raw talent count, counter assumed 0.
+  /// New format (change >= 100): talents = (change - 100) ~/ 10, counter = (change - 100) % 10.
+  /// Base-100 encoding: digits map directly to values (e.g. 134 = talents 3, counter 4).
+  static ({int talents, int counter}) decodeTalents(int change) {
+    if (change < 100) return (talents: change, counter: 0);
+    return (talents: (change - 100) ~/ 10, counter: (change - 100) % 10);
+  }
+
+  /// Encode talents and counter into a single int for talents.change.
+  /// Uses base-100: 100 + talents * 10 + counter → range 100–175, never overlaps
+  /// old format 0–9.
+  static int encodeTalents(int talents, int counter) =>
+      100 + talents * 10 + counter;
+
   /// Consecutive talent model:
   /// 1. Build context: extract anchors, active dates, handle migration.
   /// 2. Walk forward: count consecutive active days, earn/spend talents.
@@ -199,20 +214,31 @@ abstract class ScoreUtil {
 
     // Extract the most recent 'days' anchor for pruned-data recovery
     DayScore? daysAnchor;
+    int? talentsAnchor;
+    int talentsCounter = 0;
+    LocalDate? talentsAnchorDate;
     for (final s in scores) {
       if (s.vkey == vkeyDays) {
         daysAnchor = DayScore(s.date, s.change);
+      } else if (s.vkey == vkeyTalents) {
+        final decoded = decodeTalents(s.change);
+        talentsAnchor = decoded.talents;
+        talentsCounter = decoded.counter;
+        talentsAnchorDate = s.date;
       }
     }
 
     // Determine if the anchor connects to visible activity:
-    // Valid (pruned data): activity exists at/before anchor date → true
-    // Stale (broken streak): all activity is after anchor date → false
+    // - Direct: activity exists at/before anchor date → true
+    // - Talent-bridged: gap from anchor to first visible activity ≤ talent budget
+    //   (needed when pruneDate is a rest day with gap to first visible activity)
+    // - Stale (broken streak): neither condition met → false
     final useAnchor = daysAnchor != null &&
         daysAnchor.change > 0 &&
-        activeDates.any((d) => d <= daysAnchor!.date);
+        (activeDates.any((d) => d <= daysAnchor!.date) ||
+            _anchorBridgeable(daysAnchor!, talentsAnchor, activeDates));
 
-    final walkStart = _findEarliestStart(lastDate, activeDates);
+    var walkStart = _findEarliestStart(lastDate, activeDates);
 
     // Initialize walk state, potentially seeded from anchor
     int streakValue = 0;
@@ -224,12 +250,31 @@ abstract class ScoreUtil {
       // that the forward walk will actually count (from walkStart onward).
       // Using activeDates.length would over-count when old highscore dates
       // exist outside the streak (e.g. isolated dates months ago).
-      final visibleStreakDates =
-          activeDates.where((d) => d >= walkStart).length;
-      final prunedDays = daysAnchor!.change - visibleStreakDates;
+      // Exclude today: today's score wasn't part of the anchor calculation,
+      // so counting it here would reduce prunedDays and create a ceiling.
+      var visibleStreakDates =
+          activeDates.where((d) => d >= walkStart && d < args.today).length;
+      var prunedDays = daysAnchor!.change - visibleStreakDates;
       if (prunedDays > 0) {
+        // Adjust walkStart to avoid double-counting talent earn/spend.
+        // Both anchors are placed at pruneDate; walk only dates AFTER anchor.
+        // - Direct (walkStart ≈ anchorDate): moves forward → no double-counting
+        // - Gap (walkStart > anchorDate): moves backward → rest days bridged
+        if (talentsAnchorDate != null) {
+          walkStart = talentsAnchorDate + 1;
+          // Recompute: fewer visible dates → larger prunedDays
+          visibleStreakDates =
+              activeDates.where((d) => d >= walkStart && d < args.today).length;
+          prunedDays = daysAnchor.change - visibleStreakDates;
+        }
+
         streakValue = prunedDays;
-        if (prunedDays >= talentDivisor * talentCap) {
+        if (talentsAnchor != null) {
+          // Talent anchor stores actual talent count and earning counter
+          // after bridging rest days in the pruned region.
+          talents = talentsAnchor;
+          counter = talentsCounter;
+        } else if (prunedDays >= talentDivisor * talentCap) {
           talents = talentCap;
           counter = 0;
         } else {
@@ -277,6 +322,23 @@ abstract class ScoreUtil {
     }
 
     return (date: lastDate, value: streakValue, talents: talents, bridgedDates: bridgedDates);
+  }
+
+  /// Whether the gap from the anchor date to the first visible activity
+  /// can be bridged by the talent anchor's talent count.
+  static bool _anchorBridgeable(
+      DayScore anchor, int? talents, Set<LocalDate> activeDates) {
+    if (talents == null || talents <= 0) return false;
+    // Find earliest visible activity after the anchor
+    LocalDate? firstAfter;
+    for (final d in activeDates) {
+      if (d > anchor.date && (firstAfter == null || d < firstAfter)) {
+        firstAfter = d;
+      }
+    }
+    if (firstAfter == null) return false;
+    final gap = firstAfter.diff(anchor.date) - 1; // rest days between
+    return gap <= talents;
   }
 
   /// Scan backward from [lastDate] to find the earliest date that could be
