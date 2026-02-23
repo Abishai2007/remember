@@ -21,8 +21,9 @@
 ## Talent Scores
 
 - After the 9-day period, talents can be merged to a 'talents' record.
-- Both `days` and `talents` anchors are placed at `nineDaysAgo` (the merge boundary). This is a
-  fixed, deterministic date — no hunting for a counter=0 point.
+- Both `days` and `talents` anchors are placed at `pruneDate` (today-55, the prune boundary). This
+  is a fixed, deterministic date that aligns with vkeyTotal pruning — the walk covers only dates
+  AFTER the anchor, preventing double-counting of talent earn/spend.
 - The `talents.change` field uses **offset encoding** to store both the talent count and the
   6-day earning counter: `change = 100 + talents * 10 + counter`.
   - Range: 100–175 (min: 100+0×10+0=100, max: 100+7×10+5=175).
@@ -59,12 +60,13 @@ milestone features.
 `getStreak()` reads the most recent `days` anchor to recover pruned streak data:
 
 1. Extract the most recent `days` anchor from non-deleted scores.
-2. Determine if it connects to visible activity (two-tier check):
-   - **Direct**: activity exists at/before anchor date → use anchor.
-   - **Talent-bridged**: no activity at/before anchor, but a talent anchor exists and the
-     gap from anchor date to first visible activity ≤ talent budget → use anchor.
-   - **Stale** (broken streak): neither condition met → ignore anchor.
-3. If valid, compute `prunedDays = anchor.change - visibleActiveDays`. Seed the walk with
+2. Determine if it connects to visible activity (single condition):
+   - Activity exists at/before anchor date, OR the gap from anchor to first visible activity
+     ≤ talent anchor budget → use anchor.
+   - Neither condition met (broken streak) → ignore anchor.
+3. If valid, compute `prunedDays = anchor.change - visibleActiveDays`. If `prunedDays > 0` and
+   a talents anchor exists, adjust `walkStart = talentsAnchorDate + 1` and recompute
+   `visibleActiveDays` from the adjusted walkStart. Seed the walk with
    `streakValue = prunedDays`. For talents: prefer the `talents` anchor (decode via
    `decodeTalents` to get both talent count and earning counter); fall back to
    `prunedDays / 6` if no talents anchor exists (overcounts by ignoring spent talents,
@@ -74,9 +76,10 @@ milestone features.
 
 ### Days lifecycle during merge
 
-- **Streak continues** (`currentStreak.value > 9`): Explicitly delete the previous `days` record
-  (it's being replaced). Create new `days` at `nineDaysAgo` (merge boundary) with
-  `change = currentStreak.value`. Create `talents` at `nineDaysAgo` with
+- **Streak continues** (`currentStreak.value > 9`): Delete only the most recent `days` record
+  (it's being replaced). Older `days` from broken streaks are preserved as historical milestones,
+  capped at 7 total records (6 historical + 1 new). Create new `days` at `pruneDate` with
+  `change = currentStreak.value`. Create `talents` at `pruneDate` with
   `change = encodeTalents(talents, counter)`.
 - **Streak broke** (`currentStreak.value <= 9` or `null`): Previous `days` record stays as-is —
   it becomes a historical milestone. No new `days` created.
@@ -222,7 +225,14 @@ Talents are earned/spent sequentially: 6 consecutive A → earn 1; R → spend 1
 - days(15) at t-1, total at t-1, activity at t-0 → streak 15, 2 talents
   (prunedDays=13, walk adds 2 visible days)
 - days+talents anchors without activity at/before anchor, gap > talents → stale, only recent activity counted
-- days(50)+talents(2) at t-9, activity at t-6..t-0 → streak 50, 1 talent (gap=2 ≤ talents=2 → bridged)
+- days(50)+talents(2) at t-9, activity at t-6..t-0 → streak 51, 1 talent (gap=2 ≤ talents=2 → bridged)
+
+### getStreak — walkStart adjustment (no double-counting)
+
+- talents(3,counter=2) at pruneDate(t-55), totals t-54..t-10, activity t-9..t-0 → streak 101, 7t
+  (walkStart = t-54, prunedDays = 46, walk 55 active → earns to cap)
+- talents(2,counter=0) at t-20, totals t-19..t-14, rest t-13, activity t-12..t-0 → streak 51, 4t
+  (walkStart = t-19, prunedDays = 32, walk 6+rest+13 = 19 active + 1 bridged)
 
 ### getStreak — merged 'days'/'talents' interaction
 
@@ -266,7 +276,7 @@ Encoded talent values use base-100 encoding: `change = 100 + talents*10 + counte
 ### mergeScores — with talents
 
 - merge preserves talent-bridged streak: 'days' value = full streak (all active days)
-- merge creates 'talents' record at nineDaysAgo with encoded `(talents, counter)`
+- merge creates 'talents' record at pruneDate with encoded `(talents, counter)`
 - consecutive active days in merged region contribute to talent count during merge
 - migration: existing 30-day streak without 'talents' score → 'talents' derived from
   'days' value (min(30 ~/ 6, 7) = 5) + consecutive days after 'days' anchor
@@ -277,8 +287,9 @@ Encoded talent values use base-100 encoding: `change = 100 + talents*10 + counte
 
 ### mergeScores — days lifecycle
 
-- streak continues (>9): old 'days' explicitly deleted, new 'days' at nineDaysAgo
-  with full streak value; new 'talents' at nineDaysAgo with encoded (talents, counter)
+- streak continues (>9): only most recent 'days' deleted (being replaced), older historical
+  'days' preserved as milestones (capped at 7 records); new 'days' at pruneDate with full
+  streak value; new 'talents' at pruneDate with encoded (talents, counter)
 - streak broke (≤9 or null): old 'days' preserved as historical milestone, no new 'days'
 
 ### mergeScores — vkeyTotal pruning
