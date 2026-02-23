@@ -39,6 +39,14 @@ if (useAnchor?) then (yes)
   :visibleStreakDates = activeDates\nwhere date >= walkStart;
   :prunedDays = anchor.change\n  - visibleStreakDates;
   if (prunedDays > 0?) then (yes)
+    if (talentsAnchorDate exists?) then (yes)
+      :walkStart = talentsAnchorDate + 1;
+      note right
+        Avoid double-counting:
+        walk only dates AFTER anchor
+      end note
+      :recompute visibleStreakDates\nand prunedDays with new walkStart;
+    endif
     :streakValue = prunedDays;
     if (talents anchor exists?) then (yes)
       :talents = decoded.talents;

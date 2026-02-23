@@ -177,9 +177,14 @@ abstract class ScoreUtil {
 
   /// Encode talents and counter into a single int for talents.change.
   /// Uses base-100: 100 + talents * 10 + counter → range 100–175, never overlaps
-  /// old format 0–9.
-  static int encodeTalents(int talents, int counter) =>
-      100 + talents * 10 + counter;
+  /// old format 0–99.
+  static int encodeTalents(int talents, int counter) {
+    assert(talents >= 0 && talents <= talentCap,
+        'encodeTalents: talents must be 0–$talentCap (got $talents)');
+    assert(counter >= 0 && counter < talentDivisor,
+        'encodeTalents: counter must be 0–${talentDivisor - 1} (got $counter)');
+    return 100 + talents * 10 + counter;
+  }
 
   /// Consecutive talent model:
   /// 1. Build context: extract anchors, active dates, handle migration.
@@ -216,6 +221,7 @@ abstract class ScoreUtil {
     DayScore? daysAnchor;
     int? talentsAnchor;
     int talentsCounter = 0;
+    LocalDate? talentsAnchorDate;
     for (final s in scores) {
       if (s.vkey == vkeyDays) {
         daysAnchor = DayScore(s.date, s.change);
@@ -223,29 +229,21 @@ abstract class ScoreUtil {
         final decoded = decodeTalents(s.change);
         talentsAnchor = decoded.talents;
         talentsCounter = decoded.counter;
+        talentsAnchorDate = s.date;
       }
     }
 
     // Determine if the anchor connects to visible activity:
-    // 1. Direct: activity exists at/before anchor date → true
-    // 2. Talent-bridged: gap from anchor to first visible activity ≤ talent budget
-    // 3. Stale (broken streak): neither condition met → false
-    final directConnection = daysAnchor != null &&
+    // - Direct: activity exists at/before anchor date → true
+    // - Talent-bridged: gap from anchor to first visible activity ≤ talent budget
+    //   (needed when pruneDate is a rest day with gap to first visible activity)
+    // - Stale (broken streak): neither condition met → false
+    final useAnchor = daysAnchor != null &&
         daysAnchor.change > 0 &&
-        activeDates.any((d) => d <= daysAnchor!.date);
-    final useAnchor = directConnection ||
-        (daysAnchor != null &&
-            daysAnchor.change > 0 &&
+        (activeDates.any((d) => d <= daysAnchor!.date) ||
             _anchorBridgeable(daysAnchor!, talentsAnchor, activeDates));
 
     var walkStart = _findEarliestStart(lastDate, activeDates);
-
-    // When anchor is talent-bridged (no direct connection), extend walk
-    // to cover the gap so rest days are encountered and talents spent.
-    if (useAnchor && !directConnection) {
-      final anchorNext = daysAnchor.date + 1;
-      if (anchorNext < walkStart) walkStart = anchorNext;
-    }
 
     // Initialize walk state, potentially seeded from anchor
     int streakValue = 0;
@@ -259,10 +257,22 @@ abstract class ScoreUtil {
       // exist outside the streak (e.g. isolated dates months ago).
       // Exclude today: today's score wasn't part of the anchor calculation,
       // so counting it here would reduce prunedDays and create a ceiling.
-      final visibleStreakDates =
+      var visibleStreakDates =
           activeDates.where((d) => d >= walkStart && d < args.today).length;
-      final prunedDays = daysAnchor!.change - visibleStreakDates;
+      var prunedDays = daysAnchor!.change - visibleStreakDates;
       if (prunedDays > 0) {
+        // Adjust walkStart to avoid double-counting talent earn/spend.
+        // Both anchors are placed at pruneDate; walk only dates AFTER anchor.
+        // - Direct (walkStart ≈ anchorDate): moves forward → no double-counting
+        // - Gap (walkStart > anchorDate): moves backward → rest days bridged
+        if (talentsAnchorDate != null) {
+          walkStart = talentsAnchorDate + 1;
+          // Recompute: fewer visible dates → larger prunedDays
+          visibleStreakDates =
+              activeDates.where((d) => d >= walkStart && d < args.today).length;
+          prunedDays = daysAnchor.change - visibleStreakDates;
+        }
+
         streakValue = prunedDays;
         if (talentsAnchor != null) {
           // Talent anchor stores actual talent count and earning counter

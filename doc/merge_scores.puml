@@ -6,13 +6,14 @@ if (scores empty OR\nlast score date == today?) then (yes)
 endif
 
 :nineDaysAgo = today - 9;
+:pruneDate = today - 55;
 :currentStreak = getStreak(scores, today);
 
 :Mark individual scores <= nineDaysAgo\nas **deleted** (except preserved vkeys);
 :Create **total** scores per day\nfor deleted scores (if not already exists);
 
 if (currentStreak != null\nAND currentStreak.value > 9?) then (yes)
-  :Delete old **days** anchors;
+  :Delete most recent **days** anchor\n(preserve older as milestones,\ncap at 7 records);
 
   if (currentStreak.value ==\noldDays.last.change?) then (yes)
     :streakChange = old + 1;
@@ -26,8 +27,8 @@ if (currentStreak != null\nAND currentStreak.value > 9?) then (yes)
   endif
 
   :Compute **talents** via\n_computeMergeTalents\n→ (talents, counter);
-  :Create new **days** anchor\nat **nineDaysAgo**\nwith change = streakChange;
-  :Create **talents** anchor\nat **nineDaysAgo**\nwith change = encodeTalents(\ntalents, counter);
+  :Create new **days** anchor\nat **pruneDate**\nwith change = streakChange;
+  :Create **talents** anchor\nat **pruneDate**\nwith change = encodeTalents(\ntalents, counter);
   note right
     Base-100 encoding:
     100 + talents*10 + counter

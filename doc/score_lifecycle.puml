@@ -25,8 +25,10 @@ verse -down-> oldverse : obsoleteScoreKeys\n(> 120 days)
 
 note bottom of days
   days.change = full streak count
-  Recreated at nineDaysAgo
+  Recreated at pruneDate (today-55)
   each merge cycle (rolling)
+  Only most recent deleted;
+  older preserved as milestones
   **Ceiling fix**: incremented
   if getStreak == old anchor
 end note
@@ -36,7 +38,7 @@ note bottom of talents
   100 + talents*10 + counter
   Range: 100-175 (new format)
   0-99 = old format (auto-detected)
-  Recreated at nineDaysAgo each merge
+  Recreated at pruneDate each merge
 end note
 
 note bottom of total

@@ -127,6 +127,8 @@ class ScoreService {
     if (scores.isNotEmpty &&
         (scores[scores.length - 1]).date < I<DateService>().today) {
       final nineDaysAgo = I<DateService>().today - 9;
+      // Prune boundary: 49-day visible window + 6-day margin
+      final pruneDate = I<DateService>().today - 55;
 
       final currentStreak = await compute(  // get the streak before old scores are deleted
           ScoreUtil.getStreak, (scores: scores, today: I<DateService>().today));
@@ -163,11 +165,22 @@ class ScoreService {
       }
       final updatedScores = [...unmergedScores, ...newTotals];
       if (currentStreak != null && currentStreak.value > 9) {
-        // Delete previous days anchors (being replaced with updated one)
+        // Delete only the most recent days anchor (being replaced).
+        // Older days from broken streaks are preserved as milestones.
         final oldDays = scores.where(
             (s) => s.vkey == ScoreUtil.vkeyDays && !s.deleted).toList();
-        for (final old in oldDays) {
-          updatedScores.add(old.copyWith(deleted: true));
+        if (oldDays.isNotEmpty) {
+          // oldDays preserves scores' ascending date order
+          // (ScoresBloc.toSorted), so .last is the most recent anchor.
+          updatedScores.add(oldDays.last.copyWith(deleted: true));
+          // Cap historical records: keep at most 6 historical + 1 new = 7 total
+          final historical = oldDays.sublist(0, oldDays.length - 1);
+          if (historical.length > 6) {
+            final sorted = [...historical]..sort((a, b) => a.change.compareTo(b.change));
+            for (int i = 0; i < sorted.length - 6; i++) {
+              updatedScores.add(sorted[i].copyWith(deleted: true));
+            }
+          }
         }
 
         // Detect anchor ceiling: when prunedDays > 0 (server-injected anchor
@@ -181,27 +194,25 @@ class ScoreService {
         // unlikelihood and trivial consequence.
         int streakChange = currentStreak.value;
         if (oldDays.isNotEmpty &&
-            // oldDays preserves scores' ascending date order
-            // (ScoresBloc.toSorted), so .last is the most recent anchor.
             currentStreak.value == oldDays.last.change) {
           streakChange = oldDays.last.change + 1;
         }
 
-        // Compute talents at merge boundary. Counter is encoded in the
+        // Compute talents at prune boundary. Counter is encoded in the
         // talents.change value so anchors can be placed at a fixed date.
         final talentResult = _computeMergeTalents(
           scores: scores,
-          nineDaysAgo: nineDaysAgo,
+          anchorDate: pruneDate,
         );
         updatedScores.add(ScoreEntity(
           vkey: ScoreUtil.vkeyDays,
-          date: nineDaysAgo,
+          date: pruneDate,
           change: streakChange,
           accountId: scores[0].accountId,
         ));
         updatedScores.add(ScoreEntity(
           vkey: ScoreUtil.vkeyTalents,
-          date: nineDaysAgo,
+          date: pruneDate,
           change: ScoreUtil.encodeTalents(
               talentResult.talents, talentResult.counter),
           accountId: scores[0].accountId,
@@ -209,8 +220,7 @@ class ScoreService {
       }
       // If streak broke: old days records are preserved (historical milestones)
 
-      // Prune old vkeyTotal beyond visible window (49 days + 6-day margin)
-      final pruneDate = I<DateService>().today - 55;
+      // Prune old vkeyTotal beyond visible window
       final prunedTotals = scores
           .where((s) => s.vkey == ScoreUtil.vkeyTotal && !s.deleted && s.date < pruneDate)
           .map((s) => s.copyWith(deleted: true))
@@ -225,7 +235,7 @@ class ScoreService {
   /// Walk merged scores forward to compute talent count and last event date.
   static ({int talents, int counter}) _computeMergeTalents({
     required List<ScoreEntity> scores,
-    required LocalDate nineDaysAgo,
+    required LocalDate anchorDate,
   }) {
     // Find existing anchors
     LocalDate? existingTalentsDate;
@@ -243,12 +253,12 @@ class ScoreService {
       }
     }
 
-    // Collect active dates in merged region (up to merge boundary)
+    // Collect active dates in merged region (up to anchor boundary)
     final activeDates = <LocalDate>{};
     for (final s in scores) {
       if (!s.deleted &&
           !ScoreUtil.anchorVkeys.contains(s.vkey) &&
-          s.date <= nineDaysAgo) {
+          s.date <= anchorDate) {
         activeDates.add(s.date);
       }
     }
@@ -258,13 +268,19 @@ class ScoreService {
     int counter;
     LocalDate walkStart;
 
-    if (existingTalentsChange >= 0) {
+    // Transition guard: only seed from existing talents anchor if it's at or
+    // before the new anchor date. Otherwise fall through to days-anchor
+    // derivation. This handles the first merge after code change where the
+    // old talents anchor is at nineDaysAgo > pruneDate.
+    if (existingTalentsChange >= 0 &&
+        existingTalentsDate != null &&
+        existingTalentsDate <= anchorDate) {
       final decoded = ScoreUtil.decodeTalents(existingTalentsChange);
       talents = decoded.talents;
       counter = decoded.counter;
-      walkStart = existingTalentsDate! + 1;
+      walkStart = existingTalentsDate + 1;
     } else if (daysAnchor != null) {
-      // Migration: derive from 'days'
+      // Migration or transition: derive from 'days'
       talents = min(daysChange ~/ ScoreUtil.talentDivisor, ScoreUtil.talentCap);
       counter = 0;
       walkStart = daysAnchor + 1;
@@ -276,11 +292,11 @@ class ScoreService {
       for (final d in activeDates) {
         if (earliest == null || d < earliest) earliest = d;
       }
-      walkStart = earliest ?? nineDaysAgo;
+      walkStart = earliest ?? anchorDate;
     }
 
     // Walk forward through merged region
-    for (LocalDate d = walkStart; d <= nineDaysAgo; d = d + 1) {
+    for (LocalDate d = walkStart; d <= anchorDate; d = d + 1) {
       if (activeDates.contains(d)) {
         counter++;
         if (counter == ScoreUtil.talentDivisor) {

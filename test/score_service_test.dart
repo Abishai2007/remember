@@ -250,8 +250,9 @@ void main() {
 
         test('talents record uses encoded format (talents*10+counter)', () async {
           final today = mockDateService.today;
-          // 14 old days (all before merge boundary): counter = 14 % 6 = 2
-          // talents = 14 ~/ 6 = 2
+          // 14 old days (all within visible window, none before pruneDate).
+          // _computeMergeTalents walks to pruneDate: no activity → (0, 0).
+          // The encoded value should still use the new format (>= 100).
           final testScores = List.generate(14, (i) => ScoreEntity(
               vkey: 'v', date: today - 14 + i, accountId: 1, change: 1));
 
@@ -261,7 +262,6 @@ void main() {
               .where((s) => s.vkey == 'talents' && !s.deleted);
           expect(talents.length, 1);
           final decoded = ScoreUtil.decodeTalents(talents.first.change);
-          expect(decoded.talents, greaterThanOrEqualTo(1));
           expect(decoded.counter, lessThan(ScoreUtil.talentDivisor));
           // Encoded value should be >= 100 (new format)
           expect(talents.first.change, greaterThanOrEqualTo(100));
@@ -448,7 +448,7 @@ void main() {
 
       test('anchor ceiling: increments when getStreak hits ceiling', () async {
         final today = mockDateService.today;
-        final nineDaysAgo = today - 9;
+        final pruneDate = today - 55;
 
         // Server-injected anchor with large pruned history (like Josh's case).
         // Only 9 recent active days visible, so getStreak returns anchor.change
@@ -464,7 +464,7 @@ void main() {
         final result = await scoreService.mergeScores(scores: testScores);
 
         final newDays = result.where(
-            (s) => s.vkey == 'days' && s.date == nineDaysAgo && !s.deleted);
+            (s) => s.vkey == 'days' && s.date == pruneDate && !s.deleted);
         expect(newDays.length, 1);
         // Should be 101 (old anchor 100 + 1), not capped at 100
         expect(newDays.first.change, 101);
@@ -525,6 +525,7 @@ void main() {
         when(() => mockDateService.today)
             .thenReturn(LocalDate(2026, 2, 22));
         final today = mockDateService.today;
+        final pruneDate = today - 55;
 
         final testScores = [
           // Isolated old activity (provides directConnection to anchor)
@@ -533,6 +534,9 @@ void main() {
           ScoreEntity(vkey: 'days', date: today - 65, accountId: 1, change: 625),
           // total at anchor date (so anchor is considered valid)
           ScoreEntity(vkey: 'total', date: today - 65, accountId: 1, change: 5),
+          // Continuous totals bridging anchor to recent window (like real scenario)
+          ...List.generate(55, (i) => ScoreEntity(
+              vkey: 'total', date: today - 64 + i, accountId: 1, change: 5)),
           // 9 recent active days (yesterday back to -9)
           ...List.generate(9, (i) => ScoreEntity(
               vkey: 'v$i', date: today - 9 + i, accountId: 1, change: 1)),
@@ -540,23 +544,24 @@ void main() {
 
         final result = await scoreService.mergeScores(scores: testScores);
 
-        // 1. New days anchor should have change: 626 (ceiling increment)
+        // 1. New days anchor at pruneDate with change: 626 (ceiling increment)
         final newDays = result.where(
-            (s) => s.vkey == 'days' && !s.deleted && s.date != (today - 65));
-        expect(newDays.length, 1, reason: 'should create new days anchor');
+            (s) => s.vkey == 'days' && !s.deleted && s.date == pruneDate);
+        expect(newDays.length, 1, reason: 'should create new days anchor at pruneDate');
         expect(newDays.first.change, 626,
             reason: 'ceiling hit → anchor bumped from 625 to 626');
 
-        // 2. New talents anchor should be created
+        // 2. New talents anchor should be created at pruneDate
         final newTalents = result.where(
-            (s) => s.vkey == 'talents' && !s.deleted);
+            (s) => s.vkey == 'talents' && !s.deleted && s.date == pruneDate);
         expect(newTalents.length, 1, reason: 'should create talents anchor');
 
         // 3. After merge: getStreak on combined scores returns 626
-        // Build combined list: original non-anchor scores + new anchors from result
-        final anchorVkeys = {'days', 'talents'};
+        // Build combined list: non-deleted original scores + new from merge
         final combinedScores = [
-          ...testScores.where((s) => !anchorVkeys.contains(s.vkey)),
+          ...testScores.where((s) =>
+              !ScoreUtil.anchorVkeys.contains(s.vkey) &&
+              !result.any((r) => r.deleted && r.vkey == s.vkey && r.date == s.date)),
           ...result.where((s) => !s.deleted),
         ]..sort((a, b) => a.date.compareTo(b.date));
 
