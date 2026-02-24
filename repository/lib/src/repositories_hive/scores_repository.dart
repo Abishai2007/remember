@@ -36,7 +36,6 @@ class ScoresRepositoryHive extends EntitiesRepositoryHive<ScoreEntity>
     return [];
   }
 
-  @visibleForTesting
   Future<void> scorePurge(int accountId) async {
     final boxName = repositoryKey(entityType, id: accountId);
     

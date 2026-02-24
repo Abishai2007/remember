@@ -47,6 +47,14 @@ class Replicator<E extends Entity, T extends E> {
   }
 
   Future<void> sendAll(List<AccountEntity> accounts) async {
+    // Purge obsolete scores before sending to avoid syncing items
+    // the server has already purged (120-day client retention policy)
+    if (entityType == ScoreEntity && hiveRepo is ScoresRepositoryHive) {
+      final scoresRepo = hiveRepo as ScoresRepositoryHive;
+      for (var account in accounts) {
+        await scoresRepo.scorePurge(account.id);
+      }
+    }
     final entities = <E>[];
     if (entityType == AccountEntity) {
       try {
