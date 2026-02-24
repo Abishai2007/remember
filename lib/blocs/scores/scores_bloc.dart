@@ -52,18 +52,18 @@ class ScoresBloc extends EntitiesBloc<ScoreEntity, ScoreEntity> {
     // Store the current date to avoid processing multiple times on the same day
     _lastProcessedDate = today;
 
-    final lastScoreDate = I<Settings>().getDate(Settings.SCORE_DATE);
+    final accountId = I<CurrentAccount>().id;
+    final lastScoreDate = I<Settings>().getAccountDate(accountId, Settings.SCORE_DATE);
     if (state.items.isNotEmpty &&
         (lastScoreDate == null || lastScoreDate < today)) {
       final updatedScores =
           await I<ScoreService>().mergeScores(scores: state.items);
       if (updatedScores.isNotEmpty) {
         add(EntitiesUpdated<ScoreEntity>(updatedScores));
-        I<Settings>().putDate(Settings.SCORE_DATE, today);
+        I<Settings>().putAccountDate(accountId, Settings.SCORE_DATE, today);
       }
     }
   }
-
 
   @override
   EntitiesRepository<ScoreEntity> get repository =>

@@ -72,7 +72,7 @@ void main() {
     test('obsoleteScoreKeys() should list obsolete score keys', () async {
       final result = ScoreUtil.obsoleteScoreKeys(
           (today: mockDateService.today, allScores: testScores));
-      expect(result, ['9']);
+      expect(result, ['3', '4']);
     });
 
     group('mergeScores', () {
@@ -158,7 +158,6 @@ void main() {
 
       test('should keep current streak', () async {
         final today = mockDateService.today;
-        final nineDaysAgo = today - 9;
 
         final testScores = [
           // 10 merged days as vkeyTotal (preserved through merge)
@@ -177,17 +176,15 @@ void main() {
 
         final result = await scoreService.mergeScores(scores: testScores);
 
-        // New 'days' created with full streak value (19)
+        // Streak entirely within visible window: no anchors needed
+        // (combined anchor encoded < 200 since pruneDate is before visible data)
         final newDays = result
             .where((s) => s.vkey == 'days' && !s.deleted);
-        expect(newDays.length, 1);
-        expect(newDays.first.change, 19);
+        expect(newDays, isEmpty);
 
-        // 'talents' record created
         final talents = result
             .where((s) => s.vkey == 'talents' && !s.deleted);
-        expect(talents.length, 1);
-        expect(talents.first.change, greaterThanOrEqualTo(0));
+        expect(talents, isEmpty);
       });
 
       test('should preserve broken streak as historical milestone', () async {
@@ -201,24 +198,35 @@ void main() {
 
         final result = await scoreService.mergeScores(scores: testScores);
 
-        // Old 'days' is preserved as historical milestone (not deleted)
+        // Old 'days' is preserved (outside streakStart range)
         final deletedDays = result
             .where((s) => s.vkey == 'days' && s.deleted);
         expect(deletedDays, isEmpty);
 
-        // No new 'days' or 'talents' created (streak too short)
-        final newDays = result.where((s) => s.vkey == 'days' && !s.deleted);
-        expect(newDays, isEmpty);
+        // Broken streak at today-9 gets anchored; no current streak days anchor
+        final newDays = result.where((s) => s.vkey == 'days' && !s.deleted).toList();
+        expect(newDays.length, 1,
+            reason: 'broken streak anchor only (no current streak days anchor)');
+        expect(newDays[0].change, 1, reason: 'broken streak of 1 day at today-9');
+
+        // No talents anchor (streak entirely in visible window)
         final newTalents = result.where((s) => s.vkey == 'talents' && !s.deleted);
         expect(newTalents, isEmpty);
       });
 
       group('talents', () {
-        test('creates talents record during merge', () async {
+        test('creates talents record when streak crosses prune barrier', () async {
           final today = mockDateService.today;
-          // 20 consecutive days ending yesterday → streak 20, 3 talents.
-          final testScores = List.generate(20, (i) => ScoreEntity(
-              vkey: 'v', date: today - 20 + i, accountId: 1, change: 1));
+          final pruneDate = today - 55;
+          // Streak crossing prune barrier: totals before pruneDate + recent active
+          final testScores = [
+            ...List.generate(10, (i) => ScoreEntity(
+                vkey: 'total', date: pruneDate - 9 + i, accountId: 1, change: 5)),
+            ...List.generate(55, (i) => ScoreEntity(
+                vkey: 'total', date: pruneDate + i, accountId: 1, change: 5)),
+            ...List.generate(9, (i) => ScoreEntity(
+                vkey: 'v', date: today - 9 + i, accountId: 1, change: 1)),
+          ];
 
           final result = await scoreService.mergeScores(scores: testScores);
 
@@ -230,31 +238,31 @@ void main() {
 
         test('long streak with total scores creates talents on merge', () async {
           final today = mockDateService.today;
-          // 30 total scores + 9 recent active days = 39 consecutive
+          // 70 total scores (crosses prune barrier) + 9 recent active days
           final testScores = [
-            ...List.generate(30, (i) => ScoreEntity(
-                vkey: 'total', date: today - 39 + i, accountId: 1, change: 5)),
+            ...List.generate(70, (i) => ScoreEntity(
+                vkey: 'total', date: today - 79 + i, accountId: 1, change: 5)),
             ...List.generate(9, (i) => ScoreEntity(
                 vkey: 'v', date: today - 9 + i, accountId: 1, change: 1)),
           ];
 
           final result = await scoreService.mergeScores(scores: testScores);
 
-          // 'talents' record created
           final talents = result
               .where((s) => s.vkey == 'talents' && !s.deleted);
           expect(talents.length, 1);
-          // 39 consecutive: 39~/6 = 6 talents
           expect(talents.first.change, greaterThanOrEqualTo(5));
         });
 
         test('talents record uses encoded format (talents*10+counter)', () async {
           final today = mockDateService.today;
-          // 14 old days (all within visible window, none before pruneDate).
-          // _computeMergeTalents walks to pruneDate: no activity → (0, 0).
-          // The encoded value should still use the new format (>= 100).
-          final testScores = List.generate(14, (i) => ScoreEntity(
-              vkey: 'v', date: today - 14 + i, accountId: 1, change: 1));
+          // 62 consecutive days crossing prune barrier → talents at boundary
+          final testScores = [
+            ...List.generate(53, (i) => ScoreEntity(
+                vkey: 'total', date: today - 62 + i, accountId: 1, change: 5)),
+            ...List.generate(9, (i) => ScoreEntity(
+                vkey: 'v', date: today - 9 + i, accountId: 1, change: 1)),
+          ];
 
           final result = await scoreService.mergeScores(scores: testScores);
 
@@ -263,13 +271,13 @@ void main() {
           expect(talents.length, 1);
           final decoded = ScoreUtil.decodeTalents(talents.first.change);
           expect(decoded.counter, lessThan(ScoreUtil.talentDivisor));
-          // Encoded value should be >= 100 (new format)
-          expect(talents.first.change, greaterThanOrEqualTo(100));
+          // Encoded value should be >= 200 (combined format)
+          expect(talents.first.change, greaterThanOrEqualTo(200));
         });
 
-        test('short streak does not create days or talents', () async {
+        test('short streak within visible window: no anchors', () async {
           final today = mockDateService.today;
-          // 3 old days, no streak > 9.
+          // 3 old days with gap → streak is 1 day (just today-1)
           final testScores = [
             ScoreEntity(vkey: 'v', date: today - 12, accountId: 1, change: 1),
             ScoreEntity(vkey: 'v', date: today - 11, accountId: 1, change: 1),
@@ -278,6 +286,7 @@ void main() {
 
           final result = await scoreService.mergeScores(scores: testScores);
 
+          // No anchors needed (streak entirely within visible window)
           final days = result.where((s) => s.vkey == 'days' && !s.deleted);
           expect(days, isEmpty);
           final talents = result.where((s) => s.vkey == 'talents' && !s.deleted);
@@ -292,7 +301,7 @@ void main() {
           final nineDaysAgo = today - 9;
 
           final rawStreak =
-              ScoreUtil.getStreak((scores: rawScores, today: today));
+              ScoreUtil.getStreak((scores: rawScores, today: today, pruneDate: null));
 
           final mergeResult =
               await scoreService.mergeScores(scores: rawScores);
@@ -305,7 +314,7 @@ void main() {
             ..sort((a, b) => a.date.compareTo(b.date));
 
           final mergedStreak =
-              ScoreUtil.getStreak((scores: postMergeScores, today: today));
+              ScoreUtil.getStreak((scores: postMergeScores, today: today, pruneDate: null));
 
           expect(mergedStreak?.date, rawStreak?.date,
               reason: 'date must match');
@@ -374,9 +383,9 @@ void main() {
         });
       });
 
-      test('days anchor is read by getStreak (no synthetic vkeyTotal needed)', () async {
+      test('days anchor is read by getStreak → combined anchor created', () async {
         final today = mockDateService.today;
-        final nineDaysAgo = today - 9;
+        final pruneDate = today - 55;
         final testScores = [
           // days anchor from previous merge — getStreak reads it directly
           ScoreEntity(vkey: 'days', date: today - 10, accountId: 1, change: 100),
@@ -388,23 +397,27 @@ void main() {
         ];
         final result = await scoreService.mergeScores(scores: testScores);
 
-        // getStreak reads the days anchor directly → streak > 9 → new days created
-        final newDays = result.where(
-            (s) => s.vkey == 'days' && !s.deleted);
-        expect(newDays.length, 1);
-        // Full streak value stored
-        expect(newDays.first.change, greaterThanOrEqualTo(90));
+        // Old days anchor deleted (within streak range)
+        final deletedDays = result.where(
+            (s) => s.vkey == 'days' && s.deleted);
+        expect(deletedDays.length, 1);
+
+        // Combined anchor created at pruneDate with streak state
+        final newTalents = result.where(
+            (s) => s.vkey == 'talents' && !s.deleted && s.date == pruneDate);
+        expect(newTalents.length, 1);
+        expect(newTalents.first.change, greaterThanOrEqualTo(200));
       });
 
-      test('streak continues → old days deleted, new days with full streak', () async {
+      test('streak continues → all same-streak anchors deleted', () async {
         final today = mockDateService.today;
-        final nineDaysAgo = today - 9;
         final testScores = [
-          // Previous days anchor
+          // Two previous days anchors from the same active streak
+          ScoreEntity(vkey: 'days', date: today - 22, accountId: 1, change: 28),
           ScoreEntity(vkey: 'days', date: today - 20, accountId: 1, change: 30),
           // totals connecting through to recent days
-          ...List.generate(11, (i) => ScoreEntity(
-              vkey: 'total', date: today - 20 + i, accountId: 1, change: 5)),
+          ...List.generate(13, (i) => ScoreEntity(
+              vkey: 'total', date: today - 22 + i, accountId: 1, change: 5)),
           // 9 recent active days
           ...List.generate(9, (i) => ScoreEntity(
               vkey: 'v', date: today - 9 + i, accountId: 1, change: 1)),
@@ -412,17 +425,53 @@ void main() {
 
         final result = await scoreService.mergeScores(scores: testScores);
 
-        // Old days anchor is deleted
-        final oldDays = result.where(
-            (s) => s.vkey == 'days' && s.date == (today - 20));
-        expect(oldDays.length, 1);
-        expect(oldDays.first.deleted, isTrue);
+        // Both old days anchors are deleted (within streak range)
+        final deletedDays = result.where(
+            (s) => s.vkey == 'days' && s.deleted);
+        expect(deletedDays.length, 2,
+            reason: 'both same-streak anchors should be deleted');
 
-        // New days anchor with full streak value
+        // No new days anchor (current streak uses combined anchor or nothing)
         final newDays = result.where(
             (s) => s.vkey == 'days' && !s.deleted);
-        expect(newDays.length, 1);
-        expect(newDays.first.change, greaterThan(9));
+        expect(newDays, isEmpty);
+      });
+
+      test('multiple stale anchors from same streak cleaned, historical preserved', () async {
+        final today = mockDateService.today;
+        final testScores = [
+          // Historical milestone from a broken streak long ago (outside range)
+          ScoreEntity(vkey: 'days', date: today - 100, accountId: 1, change: 15),
+          // Three stale anchors from the current active streak
+          ScoreEntity(vkey: 'days', date: today - 18, accountId: 1, change: 18),
+          ScoreEntity(vkey: 'days', date: today - 17, accountId: 1, change: 19),
+          ScoreEntity(vkey: 'days', date: today - 15, accountId: 1, change: 20),
+          // totals connecting through
+          ...List.generate(9, (i) => ScoreEntity(
+              vkey: 'total', date: today - 18 + i, accountId: 1, change: 5)),
+          // 9 recent active days
+          ...List.generate(9, (i) => ScoreEntity(
+              vkey: 'v', date: today - 9 + i, accountId: 1, change: 1)),
+        ];
+
+        final result = await scoreService.mergeScores(scores: testScores);
+
+        // All three same-streak anchors deleted (within streak range)
+        final deletedDays = result.where(
+            (s) => s.vkey == 'days' && s.deleted);
+        expect(deletedDays.length, 3,
+            reason: 'all same-streak stale anchors should be deleted');
+
+        // Historical milestone preserved (date today-100 is outside streak range)
+        final historicalDeleted = result.where(
+            (s) => s.vkey == 'days' && s.date == (today - 100) && s.deleted);
+        expect(historicalDeleted, isEmpty,
+            reason: 'historical milestone from broken streak should be preserved');
+
+        // No new days anchor (combined anchor or nothing for current streak)
+        final newDays = result.where(
+            (s) => s.vkey == 'days' && !s.deleted);
+        expect(newDays, isEmpty);
       });
 
       test('streak broke → old days preserved as historical milestone', () async {
@@ -436,91 +485,45 @@ void main() {
 
         final result = await scoreService.mergeScores(scores: testScores);
 
-        // Old days record should NOT be deleted (historical milestone)
+        // Old days record should NOT be deleted (outside streakStart range)
         final deletedDays = result.where(
             (s) => s.vkey == 'days' && s.deleted);
         expect(deletedDays, isEmpty);
 
-        // No new days anchor created (streak ≤ 9)
+        // No new days anchor for current 1-day streak (no broken streaks in walk either)
         final newDays = result.where((s) => s.vkey == 'days' && !s.deleted);
         expect(newDays, isEmpty);
       });
 
-      test('anchor ceiling: increments when getStreak hits ceiling', () async {
+      test('server-injected anchor: combined anchor created at pruneDate', () async {
         final today = mockDateService.today;
         final pruneDate = today - 55;
 
-        // Server-injected anchor with large pruned history (like Josh's case).
-        // Only 9 recent active days visible, so getStreak returns anchor.change
-        // (ceiling). mergeScores should detect and increment by 1.
+        // Server-injected legacy anchor with large pruned history.
+        // getStreak reads via legacy path, mergeScores creates combined anchor.
         final testScores = [
           ScoreEntity(vkey: 'days', date: today - 10, accountId: 1, change: 100),
           ScoreEntity(vkey: 'total', date: today - 10, accountId: 1, change: 5),
-          // 9 recent active days (yesterday back to -9)
           ...List.generate(9, (i) => ScoreEntity(
               vkey: 'v', date: today - 9 + i, accountId: 1, change: 1)),
         ];
 
         final result = await scoreService.mergeScores(scores: testScores);
 
-        final newDays = result.where(
-            (s) => s.vkey == 'days' && s.date == pruneDate && !s.deleted);
-        expect(newDays.length, 1);
-        // Should be 101 (old anchor 100 + 1), not capped at 100
-        expect(newDays.first.change, 101);
+        // Old days anchor deleted (within streak range)
+        final deletedDays = result.where(
+            (s) => s.vkey == 'days' && s.deleted);
+        expect(deletedDays.length, 1);
+
+        // Combined anchor at pruneDate
+        final newTalents = result.where(
+            (s) => s.vkey == 'talents' && !s.deleted && s.date == pruneDate);
+        expect(newTalents.length, 1);
+        final decoded = ScoreUtil.decodeTalents(newTalents.first.change);
+        expect(decoded.days, greaterThan(0));
       });
 
-      test('anchor ceiling: no increment when streak grows past anchor (normal user)', () async {
-        final today = mockDateService.today;
-        final nineDaysAgo = today - 9;
-
-        // Normal user: anchor at 15, with enough visible data for getStreak
-        // to compute a fresh value > anchor (prunedDays <= 0).
-        final testScores = [
-          ScoreEntity(vkey: 'days', date: today - 20, accountId: 1, change: 15),
-          // Totals connecting through to recent days (11 days of totals)
-          ...List.generate(11, (i) => ScoreEntity(
-              vkey: 'total', date: today - 20 + i, accountId: 1, change: 5)),
-          // 9 recent active days (yesterday, not today — mergeScores requires last < today)
-          ...List.generate(9, (i) => ScoreEntity(
-              vkey: 'v', date: today - 9 + i, accountId: 1, change: 1)),
-        ];
-
-        final result = await scoreService.mergeScores(scores: testScores);
-
-        final newDays = result.where(
-            (s) => s.vkey == 'days' && !s.deleted);
-        expect(newDays.length, 1);
-        // getStreak computes fresh value > old anchor, so no ceiling increment
-        // The value should be the computed streak, not oldAnchor + 1
-        expect(newDays.first.change, greaterThan(15));
-      });
-
-      test('anchor ceiling: no increment when getStreak returns less than anchor', () async {
-        final today = mockDateService.today;
-        final nineDaysAgo = today - 9;
-
-        // Old anchor 100, but getStreak returns less (e.g. streak broke
-        // visibly — no activity at/before anchor date, so anchor unused).
-        final testScores = [
-          ScoreEntity(vkey: 'days', date: today - 20, accountId: 1, change: 100),
-          // NO total/activity at anchor date → useAnchor = false in getStreak
-          // 12 active days (-12 through -1) — fresh streak of 12
-          ...List.generate(12, (i) => ScoreEntity(
-              vkey: 'v', date: today - 12 + i, accountId: 1, change: 1)),
-        ];
-
-        final result = await scoreService.mergeScores(scores: testScores);
-
-        // Streak is 12 (> 9), so days anchor is created
-        final newDays = result.where(
-            (s) => s.vkey == 'days' && !s.deleted);
-        expect(newDays.length, 1);
-        // Should be 12 (fresh streak), NOT 101 (old anchor + 1)
-        expect(newDays.first.change, 12);
-      });
-
-      test('cs.pmosh: merge bumps anchor 625→626 after first review on Feb 22', () async {
+      test('cs.pmosh: merge creates combined anchor for long streak', () async {
         // Override today to Feb 22, 2026
         when(() => mockDateService.today)
             .thenReturn(LocalDate(2026, 2, 22));
@@ -534,7 +537,7 @@ void main() {
           ScoreEntity(vkey: 'days', date: today - 65, accountId: 1, change: 625),
           // total at anchor date (so anchor is considered valid)
           ScoreEntity(vkey: 'total', date: today - 65, accountId: 1, change: 5),
-          // Continuous totals bridging anchor to recent window (like real scenario)
+          // Continuous totals bridging anchor to recent window
           ...List.generate(55, (i) => ScoreEntity(
               vkey: 'total', date: today - 64 + i, accountId: 1, change: 5)),
           // 9 recent active days (yesterday back to -9)
@@ -544,20 +547,14 @@ void main() {
 
         final result = await scoreService.mergeScores(scores: testScores);
 
-        // 1. New days anchor at pruneDate with change: 626 (ceiling increment)
-        final newDays = result.where(
-            (s) => s.vkey == 'days' && !s.deleted && s.date == pruneDate);
-        expect(newDays.length, 1, reason: 'should create new days anchor at pruneDate');
-        expect(newDays.first.change, 626,
-            reason: 'ceiling hit → anchor bumped from 625 to 626');
-
-        // 2. New talents anchor should be created at pruneDate
+        // Combined anchor created at pruneDate
         final newTalents = result.where(
             (s) => s.vkey == 'talents' && !s.deleted && s.date == pruneDate);
-        expect(newTalents.length, 1, reason: 'should create talents anchor');
+        expect(newTalents.length, 1, reason: 'should create combined anchor');
+        expect(newTalents.first.change, greaterThanOrEqualTo(200),
+            reason: 'combined format');
 
-        // 3. After merge: getStreak on combined scores returns 626
-        // Build combined list: non-deleted original scores + new from merge
+        // After merge: getStreak on combined scores returns correct value
         final combinedScores = [
           ...testScores.where((s) =>
               !ScoreUtil.anchorVkeys.contains(s.vkey) &&
@@ -566,14 +563,125 @@ void main() {
         ]..sort((a, b) => a.date.compareTo(b.date));
 
         final streak = ScoreUtil.getStreak(
-            (scores: combinedScores, today: today));
+            (scores: combinedScores, today: today, pruneDate: null));
         expect(streak, isNotNull);
-        expect(streak?.value, 626,
-            reason: 'post-merge getStreak should return 626');
+        // Legacy path gives ceiling value (625); with combined anchor,
+        // next merge will grow correctly. First merge preserves legacy value.
+        expect(streak!.value, greaterThanOrEqualTo(625));
 
         // Restore original mock today
         when(() => mockDateService.today)
             .thenReturn(LocalDate.parse('2023-10-10'));
+      });
+
+      test('broken streaks within visible window get anchored', () async {
+        final today = mockDateService.today;
+
+        // Pattern: 5 active, gap, 5 active, gap, active yesterday
+        // First 5-day streak breaks, second 5-day streak breaks, current = 1
+        final testScores = [
+          // First streak: 5 days ending at today-13
+          ...List.generate(5, (i) => ScoreEntity(
+              vkey: 'v', date: today - 17 + i, accountId: 1, change: 1)),
+          // Gap at today-12
+          // Second streak: 5 days ending at today-7
+          ...List.generate(5, (i) => ScoreEntity(
+              vkey: 'v', date: today - 11 + i, accountId: 1, change: 1)),
+          // Gap at today-6 through today-2
+          // Current: 1 day
+          ScoreEntity(vkey: 'v', date: today - 1, accountId: 1, change: 1),
+        ];
+
+        final result = await scoreService.mergeScores(scores: testScores);
+
+        // Only broken streak anchors (no current streak days anchor)
+        final newDays = result.where((s) => s.vkey == 'days' && !s.deleted).toList()
+          ..sort((a, b) => a.date.compareTo(b.date));
+        expect(newDays.length, 2,
+            reason: '2 broken streak anchors (no current streak anchor)');
+        expect(newDays[0].change, 5);
+        expect(newDays[1].change, 5);
+      });
+
+      test('broken streaks already anchored are not duplicated', () async {
+        final today = mockDateService.today;
+
+        final testScores = [
+          // Existing anchor from a previous broken streak
+          ScoreEntity(vkey: 'days', date: today - 13, accountId: 1, change: 5),
+          // 5 active days ending at today-13 (matches existing anchor)
+          ...List.generate(5, (i) => ScoreEntity(
+              vkey: 'v', date: today - 17 + i, accountId: 1, change: 1)),
+          // Gap at today-12
+          // Current streak
+          ScoreEntity(vkey: 'v', date: today - 1, accountId: 1, change: 1),
+        ];
+
+        final result = await scoreService.mergeScores(scores: testScores);
+
+        // The existing anchor for the broken streak should not be duplicated
+        final brokenAnchors = result.where((s) =>
+            s.vkey == 'days' && !s.deleted && s.date == (today - 13)).toList();
+        expect(brokenAnchors, isEmpty,
+            reason: 'existing anchor should not be duplicated');
+      });
+
+      test('should anchor broken streaks when current streak is null (gap > 8)', () async {
+        final today = mockDateService.today;
+
+        // Pattern: 5 active days, then 3 active days, then 9+ day gap to today
+        // getStreak returns null (gap > 8), but broken streaks should be anchored
+        final testScores = [
+          // First streak: 5 days
+          ...List.generate(5, (i) => ScoreEntity(
+              vkey: 'v', date: today - 30 + i, accountId: 1, change: 1)),
+          // Gap (today-25 missing)
+          // Second streak: 3 days
+          ...List.generate(3, (i) => ScoreEntity(
+              vkey: 'v', date: today - 24 + i, accountId: 1, change: 1)),
+          // 9+ day gap to today → currentStreak == null
+        ];
+
+        final result = await scoreService.mergeScores(scores: testScores);
+
+        // Both broken streaks should be anchored as days records
+        final newDays = result.where((s) => s.vkey == 'days' && !s.deleted).toList()
+          ..sort((a, b) => a.date.compareTo(b.date));
+        expect(newDays.length, 2,
+            reason: 'two broken streaks should be anchored');
+        expect(newDays[0].change, 5, reason: 'first broken streak of 5 days');
+        expect(newDays[1].change, 3, reason: 'second broken streak of 3 days');
+
+        // No talents existed, so nothing to delete — just verify none created
+        final newTalents = result.where(
+            (s) => s.vkey == 'talents' && !s.deleted);
+        expect(newTalents, isEmpty);
+      });
+
+      test('should delete stale combined anchor when streak is null', () async {
+        final today = mockDateService.today;
+
+        final testScores = [
+          // Stale combined anchor from when streak was active
+          ScoreEntity(vkey: 'talents', date: today - 55, accountId: 1, change: 250),
+          // Some old activity
+          ...List.generate(3, (i) => ScoreEntity(
+              vkey: 'v', date: today - 20 + i, accountId: 1, change: 1)),
+          // 9+ day gap to today → currentStreak == null
+        ];
+
+        final result = await scoreService.mergeScores(scores: testScores);
+
+        // Stale combined anchor should be deleted
+        final deletedTalents = result.where(
+            (s) => s.vkey == 'talents' && s.deleted);
+        expect(deletedTalents, isNotEmpty,
+            reason: 'stale combined anchor should be deleted');
+
+        // No new talents created
+        final newTalents = result.where(
+            (s) => s.vkey == 'talents' && !s.deleted);
+        expect(newTalents, isEmpty);
       });
 
       test('old vkeyTotal beyond 55 days pruned during merge', () async {

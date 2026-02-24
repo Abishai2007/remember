@@ -8,8 +8,8 @@ rectangle "Individual Scores" as ind {
 
 rectangle "Merged Data" as merged {
   card "**total** scores\n(daily aggregates)" as total
-  card "**days** anchor\n(full streak value)" as days
-  card "**talents** anchor\n(talent count + date)" as talents
+  card "**combined anchor**\n(talents vkey at pruneDate)" as combined
+  card "**days** anchors\n(broken streak milestones)" as days
 }
 
 rectangle "Pruned" as pruned {
@@ -18,27 +18,24 @@ rectangle "Pruned" as pruned {
 }
 
 verse -down-> total : mergeScores\n(aggregate per day)
-verse -down-> days : mergeScores\n(if streak > 9)
-verse -down-> talents : mergeScores\n(_computeMergeTalents)
+verse -down-> combined : mergeScores\n(anchorSnapshot from getStreak)
+verse -down-> days : mergeScores\n(broken streak milestones)
 total -down-> oldtotal : mergeScores\n(> 55 days)
 verse -down-> oldverse : obsoleteScoreKeys\n(> 120 days)
 
-note bottom of days
-  days.change = full streak count
-  Recreated at pruneDate (today-55)
-  each merge cycle (rolling)
-  Only most recent deleted;
-  older preserved as milestones
-  **Ceiling fix**: incremented
-  if getStreak == old anchor
+note bottom of combined
+  talents.change = combined encoding
+  days*100 + talents*10 + counter
+  >= 200 = combined format
+  < 200 = legacy (talent count)
+  Recreated at pruneDate each merge
 end note
 
-note bottom of talents
-  talents.change = encoded
-  100 + talents*10 + counter
-  Range: 100-175 (new format)
-  0-99 = old format (auto-detected)
-  Recreated at pruneDate each merge
+note bottom of days
+  days.change = streak count at break
+  Historical milestones only
+  (not for current active streak)
+  Preserved indefinitely (cap 7)
 end note
 
 note bottom of total

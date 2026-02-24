@@ -7,36 +7,33 @@ endif
 
 :nineDaysAgo = today - 9;
 :pruneDate = today - 55;
-:currentStreak = getStreak(scores, today);
+:currentStreak = getStreak(scores, today, pruneDate);
 
 :Mark individual scores <= nineDaysAgo\nas **deleted** (except preserved vkeys);
 :Create **total** scores per day\nfor deleted scores (if not already exists);
 
-if (currentStreak != null\nAND currentStreak.value > 9?) then (yes)
-  :Delete most recent **days** anchor\n(preserve older as milestones,\ncap at 7 records);
+if (currentStreak != null?) then (yes)
+  :streakStart = today - streak.value - talentCap;
 
-  if (currentStreak.value ==\noldDays.last.change?) then (yes)
-    :streakChange = old + 1;
+  :Delete **days** anchors within streak range\n(>= streakStart);
+  :Preserve historical **days** outside range\n(cap at 6 records);
+  :Delete old **talents** anchors;
+
+  if (anchorSnapshot != null AND\nencodeCombined >= 200?) then (yes)
+    :Create **combined anchor**\nat pruneDate\nchange = encodeCombined(\n  snapshot.days,\n  snapshot.talents,\n  snapshot.counter);
     note right
-      **Anchor ceiling fix**
-      getStreak hit the ceiling
-      (prunedDays > 0)
+      Combined encoding:
+      days*100 + talents*10 + counter
+      e.g. 12943 = 129d, 4t, c3
     end note
   else (no)
-    :streakChange = currentStreak.value;
+    :No combined anchor\n(streak too short at pruneDate);
   endif
 
-  :Compute **talents** via\n_computeMergeTalents\n→ (talents, counter);
-  :Create new **days** anchor\nat **pruneDate**\nwith change = streakChange;
-  :Create **talents** anchor\nat **pruneDate**\nwith change = encodeTalents(\ntalents, counter);
-  note right
-    Base-100 encoding:
-    100 + talents*10 + counter
-    Range: 100–175
-  end note
+  :Anchor **broken streaks** from walk\nas standalone **days** records\n(if not already anchored);
 else (no)
-  :Old **days** preserved\nas historical milestone;
-  note right: No new days/talents created
+  :Delete old **talents** anchors\n(stale combined anchor);
+  :Anchor **broken streaks** from\ngetStreak result (value=0)\nas standalone **days** records;
 endif
 
 :Prune **total** scores older than 55 days;

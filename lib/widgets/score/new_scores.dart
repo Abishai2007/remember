@@ -74,7 +74,7 @@ class _NewScoresState extends State<NewScores> {
       _lastStreakItems = items;
       _lastStreakToday = today;
       _streakFuture =
-          compute(ScoreUtil.getStreak, (scores: items, today: today));
+          compute(ScoreUtil.getStreak, (scores: items, today: today, pruneDate: null));
     }
     return _streakFuture!;
   }
