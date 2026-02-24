@@ -192,6 +192,7 @@
   "Scores.goal.message": "You've reached your daily target!",
   "Scores.highest.title": "Milestones",
   "Scores.highest.subtitle": "Days with the most words recalled",
+  "Scores.longest.subtitle": "Longest streaks",
   "Scores.newest.calendar": "words recalled in the last 28 days",
   "Scores.newest.summary": "words recalled in 7 days",
   "Scores.newest.title": "Activity",

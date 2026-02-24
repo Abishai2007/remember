@@ -65,6 +65,8 @@ void main() {
       settings = MockSettings();
       when(() => settings.deviceId).thenReturn(0);
       when(() => settings.putDate(any(), any())).thenAnswer((_) async {});
+      when(() => settings.putAccountDate(any(), any(), any()))
+          .thenAnswer((_) async {});
       I.registerSingleton<Settings>(settings);
       dateService = MockDateService();
       I.registerSingleton<DateService>(dateService);
@@ -163,8 +165,9 @@ void main() {
           Stream.fromIterable(
               [Account.fromEntity(AccountEntity('test', id: 1))]));
 
-      // Setup: Settings has no previous score date
-      when(() => settings.getDate(Settings.SCORE_DATE)).thenReturn(null);
+      // Setup: Settings has no previous score date for this account
+      when(() => settings.getAccountDate(any(), Settings.SCORE_DATE))
+          .thenReturn(null);
 
       // Setup: Score service returns merged scores
       final mergedScores = testScores.slice(0, 3);
@@ -185,8 +188,8 @@ void main() {
         verify(() => scoreService.mergeScores(scores: any(named: 'scores')))
             .called(1);
 
-        // Verify that settings were updated with the new date
-        verify(() => settings.putDate(Settings.SCORE_DATE, dateService.today))
+        // Verify that settings were updated with the new date (account-scoped)
+        verify(() => settings.putAccountDate(1, Settings.SCORE_DATE, dateService.today))
             .called(1);
       });
 
@@ -199,8 +202,8 @@ void main() {
         () async {
       when(() => currentAccount.dailyGoal).thenReturn(100);
 
-      // Setup: Settings has today's date, meaning merge already ran today
-      when(() => settings.getDate(Settings.SCORE_DATE))
+      // Setup: Settings has today's date for this account, meaning merge already ran today
+      when(() => settings.getAccountDate(any(), Settings.SCORE_DATE))
           .thenReturn(dateService.today);
 
       // Create a new ScoresBloc to trigger the _scoresSubscription
@@ -214,11 +217,70 @@ void main() {
             () => scoreService.mergeScores(scores: any(named: 'scores')));
 
         // Verify that settings were not updated
-        verifyNever(() => settings.putDate(Settings.SCORE_DATE, any()));
+        verifyNever(() => settings.putAccountDate(any(), Settings.SCORE_DATE, any()));
       });
 
       // Cleanup
       await testBloc.close();
+    });
+
+    test(
+        'merges scores for both accounts when switching on the same day',
+        () async {
+      when(() => currentAccount.dailyGoal).thenReturn(100);
+
+      // Account 1 already merged today
+      when(() => settings.getAccountDate(1, Settings.SCORE_DATE))
+          .thenReturn(dateService.today);
+      // Account 2 has never merged
+      when(() => settings.getAccountDate(2, Settings.SCORE_DATE))
+          .thenReturn(null);
+
+      // Start with account 1 — should skip merge
+      when(() => currentAccount.id).thenReturn(1);
+      when(() => currentAccount.selected()).thenAnswer((_) =>
+          Stream.fromIterable(
+              [Account.fromEntity(AccountEntity('test', id: 1))]));
+
+      final mergedScores = testScores.slice(0, 3);
+      when(() => scoreService.mergeScores(scores: any(named: 'scores')))
+          .thenAnswer((_) => Future.value(mergedScores));
+
+      final bloc1 = ScoresBloc();
+
+      await expectLater(
+          bloc1.stream,
+          emitsInOrder([
+            isA<EntitiesLoadInProgress<ScoreEntity>>(),
+            isA<EntitiesLoadSuccess<ScoreEntity>>(),
+          ]));
+
+      // Account 1 was already merged — mergeScores should not have been called
+      verifyNever(() => scoreService.mergeScores(scores: any(named: 'scores')));
+      await bloc1.close();
+
+      // Now switch to account 2
+      when(() => currentAccount.id).thenReturn(2);
+      when(() => currentAccount.selected()).thenAnswer((_) =>
+          Stream.fromIterable(
+              [Account.fromEntity(AccountEntity('test2', id: 2))]));
+
+      final bloc2 = ScoresBloc();
+
+      await expectLater(
+          bloc2.stream,
+          emitsInOrder([
+            isA<EntitiesLoadInProgress<ScoreEntity>>(),
+            isA<EntitiesLoadSuccess<ScoreEntity>>(),
+          ]));
+
+      // Account 2 should have merged
+      verify(() => scoreService.mergeScores(scores: any(named: 'scores')))
+          .called(1);
+      verify(() => settings.putAccountDate(2, Settings.SCORE_DATE, dateService.today))
+          .called(1);
+
+      await bloc2.close();
     });
   });
 }

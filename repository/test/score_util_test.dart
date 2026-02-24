@@ -169,13 +169,251 @@ void main() {
         expect(result[1].date, today, reason: 'Second item should be second highest score day');
         expect(result[1].change, 25, reason: 'Second item should have combined score');
       });
+
+      test('streakMilestones should return days anchors sorted by highest change', () {
+        final today = testToday;
+        final scores = [
+          createScore(date: today, vkey: 'verse1', change: 10),
+          createScore(date: today - 60, vkey: ScoreUtil.vkeyDays, change: 89),
+          createScore(date: today - 120, vkey: ScoreUtil.vkeyDays, change: 156),
+          createScore(date: today - 90, vkey: ScoreUtil.vkeyDays, change: 45),
+          createScore(date: today - 55, vkey: ScoreUtil.vkeyTalents, change: 140),
+          createScore(date: today - 30, vkey: ScoreUtil.vkeyDays, change: 200, deleted: true),
+        ];
+
+        final result = ScoreUtil.streakMilestones(scores);
+
+        expect(result.length, 3, reason: 'Should exclude deleted and non-days anchors');
+        expect(result[0].change, 156, reason: 'Sorted highest first');
+        expect(result[1].change, 89);
+        expect(result[2].change, 45);
+      });
+
+      test('streakMilestones caps at 7', () {
+        final scores = [
+          for (int i = 0; i < 9; i++)
+            createScore(
+              date: testToday - (i * 30 + 60),
+              vkey: ScoreUtil.vkeyDays,
+              change: 100 - i * 10,
+            ),
+        ];
+
+        final result = ScoreUtil.streakMilestones(scores);
+
+        expect(result.length, 7, reason: 'Should cap at 7 milestones');
+        expect(result[0].change, 100, reason: 'Sorted highest first');
+        expect(result[6].change, 40, reason: 'Lowest kept');
+      });
+
+      test('streakMilestones with today replaces stale anchor with live streak',
+          () {
+        final today = testToday;
+        // Build scores oldest-first (as getStreak expects)
+        final scores = [
+          // Old historical anchor well outside current streak window
+          createScore(
+              date: today - 100, vkey: ScoreUtil.vkeyDays, change: 30),
+          // Active scoring days (oldest to newest)
+          for (int i = 3; i >= 0; i--)
+            createScore(date: today - i, vkey: 'verse1', change: 10),
+          // Stale anchor from a previous merge (says streak was 3)
+          createScore(
+              date: today - 1, vkey: ScoreUtil.vkeyDays, change: 3),
+        ];
+
+        // Verify getStreak returns the live value
+        final streak =
+            ScoreUtil.getStreak((scores: scores, today: today, pruneDate: null));
+        expect(streak, isNotNull, reason: 'Streak should be found');
+
+        final result = ScoreUtil.streakMilestones(scores, today: today);
+
+        // Stale anchor (change=3) should be replaced by live streak
+        expect(result.any((d) => d.change == 3), false,
+            reason: 'Stale anchor should be removed');
+        expect(result.any((d) => d.date == today && d.change == streak!.value),
+            true,
+            reason: 'Live streak should be injected');
+        expect(result.any((d) => d.change == 30), true,
+            reason: 'Old historical anchor should be kept');
+      });
+
+      test('streakMilestones includes broken streaks from removal window', () {
+        final today = testToday;
+        // Build a scenario with a broken streak inside the removal window:
+        // Days 20..18 ago: active (3-day streak, not enough for a talent),
+        // then 2-day gap at days 17-16 (unbridgeable with 0 talents), then
+        // days 15..0: active (16-day current streak).
+        final scores = [
+          // Old historical anchor well outside current streak window
+          createScore(
+              date: today - 200, vkey: ScoreUtil.vkeyDays, change: 50),
+          // First streak block: days 20 down to 18 (3 active days)
+          for (int i = 20; i >= 18; i--)
+            createScore(date: today - i, vkey: 'verse1', change: 10),
+          // Gap at days 17-16 (no scores) — breaks the first streak
+          // Second streak block: days 15 down to 0 (16 active days)
+          for (int i = 15; i >= 0; i--)
+            createScore(date: today - i, vkey: 'verse1', change: 10),
+          // Stale persisted anchor inside the window
+          createScore(
+              date: today - 5, vkey: ScoreUtil.vkeyDays, change: 9),
+        ];
+
+        final streak =
+            ScoreUtil.getStreak((scores: scores, today: today, pruneDate: null));
+        expect(streak, isNotNull);
+        expect(streak!.brokenStreaks, isNotEmpty,
+            reason: 'Should have a broken streak from the first block');
+
+        final result = ScoreUtil.streakMilestones(scores, today: today);
+
+        // Stale anchor should be removed
+        expect(result.any((d) => d.change == 9), false,
+            reason: 'Stale anchor should be removed');
+        // Live current streak should be present
+        expect(result.any((d) => d.date == today), true,
+            reason: 'Live streak should be injected');
+        // Broken streak should be present
+        expect(
+            result.any((d) =>
+                d.change == streak.brokenStreaks[0].change &&
+                d.date == streak.brokenStreaks[0].date),
+            true,
+            reason: 'Broken streak from removal window should be included');
+        // Old historical anchor should be kept
+        expect(result.any((d) => d.change == 50), true,
+            reason: 'Old historical anchor should be kept');
+      });
+
+      test(
+          'streakMilestones includes broken streaks beyond walk window gap', () {
+        final today = testToday;
+        // Build a scenario where an old broken streak is separated from the
+        // current streak by a gap larger than _maxConsecutiveRest (7):
+        // Days 30..28 ago: active (3-day broken streak)
+        // Days 27..18 ago: 10-day gap (> 7, unbridgeable by walk)
+        // Days 17..0: active (18-day current streak)
+        final scores = [
+          for (int i = 30; i >= 28; i--)
+            createScore(date: today - i, vkey: 'verse1', change: 10),
+          // 10-day gap (days 27..18) — exceeds _maxConsecutiveRest
+          for (int i = 17; i >= 0; i--)
+            createScore(date: today - i, vkey: 'verse1', change: 10),
+        ];
+
+        final result = ScoreUtil.streakMilestones(scores, today: today);
+
+        // Should have the current streak
+        expect(result.any((d) => d.date == today), true,
+            reason: 'Live streak should be present');
+        // Should have the old broken streak (3 days ending at today-28)
+        expect(result.any((d) => d.change == 3), true,
+            reason:
+                'Broken streak beyond walk window should be discovered from active dates');
+      });
+
+      test(
+          'streakMilestones does not duplicate broken streak straddling coverage boundary',
+          () {
+        final today = testToday;
+        // Scenario: a broken streak straddles the coverage boundary
+        // (streakStart = today - 22 - 7 = today - 29).
+        // Days 38..26 ago: active (13-day block, earns 2 talents)
+        // Days 25..22 ago: gap (4 days, needs 4 talents but only 2 → break)
+        // Days 21..0: active (22-day current streak)
+        // brokenStreaks = [DayScore(today-26, 13)] covering today-38..today-26.
+        // Without the fix, pre-walk scan filters dates < streakStart (today-29),
+        // picking up today-38..today-30 as a 9-day cluster — a duplicate.
+        final scores = [
+          for (int i = 38; i >= 26; i--)
+            createScore(date: today - i, vkey: 'verse1', change: 10),
+          // 4-day gap at days 25..22
+          for (int i = 21; i >= 0; i--)
+            createScore(date: today - i, vkey: 'verse1', change: 10),
+        ];
+
+        final streak = ScoreUtil.getStreak((scores: scores, today: today, pruneDate: null));
+        expect(streak, isNotNull);
+        expect(streak!.value, 22, reason: 'Current streak should be 22');
+        expect(streak.brokenStreaks.length, 1,
+            reason: 'Should have one broken streak');
+        expect(streak.brokenStreaks[0].change, 13,
+            reason: 'Broken streak should be 13 days');
+
+        final result = ScoreUtil.streakMilestones(scores, today: today);
+
+        // Current streak should be present
+        expect(result.any((d) => d.date == today), true,
+            reason: 'Live streak should be present');
+        // The 13-day broken streak should appear exactly once
+        final brokenEntries =
+            result.where((d) => d.change == 13);
+        expect(brokenEntries.length, 1,
+            reason:
+                'Broken streak straddling boundary should appear exactly once');
+        // No spurious 9-day cluster from pre-walk scan
+        expect(result.any((d) => d.change == 9), false,
+            reason:
+                'Should not produce a duplicate cluster from pre-walk scan');
+      });
+
+      test(
+          'streakMilestones without current streak shows historical clusters',
+          () {
+        final today = testToday;
+        // Last activity was 3 days ago → getStreak returns null (gap > 1).
+        // But there's rich history that should still produce clusters.
+        final scores = [
+          // 5-day cluster ending 10 days ago
+          for (int i = 14; i >= 10; i--)
+            createScore(date: today - i, vkey: 'verse1', change: 10),
+          // Gap at days 9..6
+          // 3-day cluster ending 3 days ago
+          for (int i = 5; i >= 3; i--)
+            createScore(date: today - i, vkey: 'verse1', change: 10),
+        ];
+
+        // Verify getStreak returns null (no current streak)
+        final streak =
+            ScoreUtil.getStreak((scores: scores, today: today, pruneDate: null));
+        expect(streak, isNull,
+            reason: 'Last activity 3 days ago → no current streak');
+
+        final result = ScoreUtil.streakMilestones(scores, today: today);
+
+        // Should find both clusters despite no current streak
+        expect(result.isNotEmpty, true,
+            reason:
+                'Should show historical clusters even without current streak');
+        expect(result.any((d) => d.change == 5), true,
+            reason: '5-day cluster should be found');
+        expect(result.any((d) => d.change == 3), true,
+            reason: '3-day cluster should be found');
+      });
+
+      test('streakMilestones without today returns persisted anchors only', () {
+        final today = testToday;
+        final scores = [
+          createScore(
+              date: today - 1, vkey: ScoreUtil.vkeyDays, change: 5),
+          createScore(date: today, vkey: 'verse1', change: 10),
+        ];
+
+        final result = ScoreUtil.streakMilestones(scores);
+
+        expect(result.length, 1);
+        expect(result[0].change, 5,
+            reason: 'Should return persisted anchor as-is');
+      });
     });
 
     // Group for all streak calculation tests
     group('getStreak', () {
       group('edge cases', () {
         test('should return null when scores list is empty', () {
-          final result = ScoreUtil.getStreak((scores: [], today: testToday));
+          final result = ScoreUtil.getStreak((scores: [], today: testToday, pruneDate: null));
           expect(result, isNull, reason: 'Empty scores list should result in null streak');
         });
 
@@ -186,7 +424,7 @@ void main() {
             createScore(date: tooOldDate, vkey: 'v1'),
           ];
 
-          final result = ScoreUtil.getStreak((scores: scores, today: testToday));
+          final result = ScoreUtil.getStreak((scores: scores, today: testToday, pruneDate: null));
           expect(result, isNull, reason: 'Outdated scores should result in null streak');
         });
 
@@ -195,7 +433,7 @@ void main() {
             createScore(date: testToday, vkey: 'v1'),
           ];
 
-          final result = ScoreUtil.getStreak((scores: scores, today: testToday));
+          final result = ScoreUtil.getStreak((scores: scores, today: testToday, pruneDate: null));
 
           expect(result, isNotNull, reason: 'Should calculate streak with just today');
           expect(result?.value, 1, reason: 'Streak should be 1 day with just today');
@@ -208,7 +446,7 @@ void main() {
             createScore(date: testToday, vkey: 'v2'),
           ];
 
-          final result = ScoreUtil.getStreak((scores: scores, today: testToday));
+          final result = ScoreUtil.getStreak((scores: scores, today: testToday, pruneDate: null));
 
           expect(result, isNotNull, reason: 'Should calculate streak with yesterday and today');
           expect(result?.value, 2, reason: 'Streak should be 2 days with yesterday and today');
@@ -224,7 +462,7 @@ void main() {
             createScore(date: testToday, vkey: 'v3'),
           ];
 
-          final result = ScoreUtil.getStreak((scores: scores, today: testToday));
+          final result = ScoreUtil.getStreak((scores: scores, today: testToday, pruneDate: null));
 
           expect(result, isNotNull);
           expect(result?.date, testToday);
@@ -240,7 +478,7 @@ void main() {
             createScore(date: testToday, vkey: 'v3'),
           ];
 
-          final result = ScoreUtil.getStreak((scores: scores, today: testToday));
+          final result = ScoreUtil.getStreak((scores: scores, today: testToday, pruneDate: null));
 
           expect(result, isNotNull);
           expect(result?.value, 2, reason: 'Streak truncated to 2 consecutive days');
@@ -258,7 +496,7 @@ void main() {
             createScore(date: testToday, vkey: 'v2'),
           ];
 
-          final result = ScoreUtil.getStreak((scores: scores, today: testToday));
+          final result = ScoreUtil.getStreak((scores: scores, today: testToday, pruneDate: null));
 
           expect(result, isNotNull);
           expect(result?.date, testToday);
@@ -306,7 +544,7 @@ void main() {
         });
 
         test('should handle multiple scores per day correctly', () {
-          final streak = ScoreUtil.getStreak((scores: multipleScoresPerDay, today: testToday));
+          final streak = ScoreUtil.getStreak((scores: multipleScoresPerDay, today: testToday, pruneDate: null));
 
           expect(streak, isNotNull, reason: 'Streak should not be null with consecutive days');
           expect(streak!.value, 4, reason: 'Should count 4 unique days, not individual scores');
@@ -324,7 +562,7 @@ void main() {
         test('should truncate streak when gap cannot be covered', () {
           // brokenStreakScores: active at today-3, today-1, today. Gap at today-2.
           // 3 active ~/ 6 = 0 talents → scan stops at gap, streak = 2
-          final streak = ScoreUtil.getStreak((scores: brokenStreakScores, today: testToday));
+          final streak = ScoreUtil.getStreak((scores: brokenStreakScores, today: testToday, pruneDate: null));
 
           expect(streak, isNotNull);
           expect(streak!.value, 2, reason: 'Streak truncated at uncoverable gap');
@@ -334,7 +572,7 @@ void main() {
         test('should exclude deleted scores from streak calculation', () {
           // After filtering deleted: active at today-3, today-1, today. Gap at today-2.
           // 3 active ~/ 6 = 0 talents → streak truncated at gap
-          final streak = ScoreUtil.getStreak((scores: deletedScoresTest, today: testToday));
+          final streak = ScoreUtil.getStreak((scores: deletedScoresTest, today: testToday, pruneDate: null));
 
           expect(streak, isNotNull);
           expect(streak!.value, 2, reason: 'Days with only deleted scores break gap, truncated');
@@ -369,38 +607,59 @@ void main() {
       });
     });
 
-    group('encodeTalents / decodeTalents', () {
-      test('old format: 0-9 decoded as (talents=change, counter=0)', () {
-        for (int i = 0; i <= 9; i++) {
+    group('encodeCombined / decodeTalents', () {
+      test('legacy format: 0-7 decoded as (days=0, talents=change, counter=0)', () {
+        for (int i = 0; i <= ScoreUtil.talentCap; i++) {
           final r = ScoreUtil.decodeTalents(i);
+          expect(r.days, 0);
           expect(r.talents, i);
           expect(r.counter, 0);
         }
       });
 
-      test('new format decode', () {
-        expect(ScoreUtil.decodeTalents(100), (talents: 0, counter: 0));
-        expect(ScoreUtil.decodeTalents(103), (talents: 0, counter: 3));
-        expect(ScoreUtil.decodeTalents(135), (talents: 3, counter: 5));
-        expect(ScoreUtil.decodeTalents(170), (talents: 7, counter: 0));
-        expect(ScoreUtil.decodeTalents(175), (talents: 7, counter: 5));
+      test('legacy format: values 8-9 capped at talentCap', () {
+        for (final v in [8, 9]) {
+          final r = ScoreUtil.decodeTalents(v);
+          expect(r.days, 0, reason: 'change=$v');
+          expect(r.talents, ScoreUtil.talentCap, reason: 'change=$v');
+          expect(r.counter, 0, reason: 'change=$v');
+        }
       });
 
-      test('encode', () {
-        expect(ScoreUtil.encodeTalents(0, 0), 100);
-        expect(ScoreUtil.encodeTalents(0, 3), 103);
-        expect(ScoreUtil.encodeTalents(3, 5), 135);
-        expect(ScoreUtil.encodeTalents(7, 0), 170);
-        expect(ScoreUtil.encodeTalents(7, 5), 175);
+      test('boundary: 10 decodes as combined', () {
+        // 10 = encodeCombined(0, 1, 0) → combined format
+        final r = ScoreUtil.decodeTalents(10);
+        expect(r.days, 0);
+        expect(r.talents, 1);
+        expect(r.counter, 0);
       });
 
-      test('roundtrip for all valid values', () {
-        for (int t = 0; t <= 7; t++) {
-          for (int c = 0; c < 6; c++) {
-            final encoded = ScoreUtil.encodeTalents(t, c);
-            final decoded = ScoreUtil.decodeTalents(encoded);
-            expect(decoded.talents, t, reason: 'talents for ($t, $c)');
-            expect(decoded.counter, c, reason: 'counter for ($t, $c)');
+      test('combined format decode (>= 10)', () {
+        expect(ScoreUtil.decodeTalents(10), (days: 0, talents: 1, counter: 0));
+        expect(ScoreUtil.decodeTalents(200), (days: 2, talents: 0, counter: 0));
+        expect(ScoreUtil.decodeTalents(1000), (days: 10, talents: 0, counter: 0));
+        expect(ScoreUtil.decodeTalents(1035), (days: 10, talents: 3, counter: 5));
+        expect(ScoreUtil.decodeTalents(12943), (days: 129, talents: 4, counter: 3));
+        expect(ScoreUtil.decodeTalents(57074), (days: 570, talents: 7, counter: 4));
+      });
+
+      test('encodeCombined', () {
+        expect(ScoreUtil.encodeCombined(10, 0, 0), 1000);
+        expect(ScoreUtil.encodeCombined(10, 3, 5), 1035);
+        expect(ScoreUtil.encodeCombined(129, 4, 3), 12943);
+        expect(ScoreUtil.encodeCombined(570, 7, 4), 57074);
+      });
+
+      test('combined roundtrip for all valid talent/counter combinations', () {
+        for (int d in [2, 10, 50, 100, 500]) {
+          for (int t = 0; t <= 7; t++) {
+            for (int c = 0; c < 6; c++) {
+              final encoded = ScoreUtil.encodeCombined(d, t, c);
+              final decoded = ScoreUtil.decodeTalents(encoded);
+              expect(decoded.days, d, reason: 'days for ($d, $t, $c)');
+              expect(decoded.talents, t, reason: 'talents for ($d, $t, $c)');
+              expect(decoded.counter, c, reason: 'counter for ($d, $t, $c)');
+            }
           }
         }
       });
@@ -410,7 +669,7 @@ void main() {
       test('A → streak 1, 0 talents', () {
         final r = ScoreUtil.getStreak((
           scores: patternScores('A', testToday),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r?.value, 1);
         expect(r?.talents, 0);
@@ -419,7 +678,7 @@ void main() {
       test('AAAAA → streak 5, 0 talents', () {
         final r = ScoreUtil.getStreak((
           scores: patternScores('AAAAA', testToday),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r?.value, 5);
         expect(r?.talents, 0);
@@ -428,7 +687,7 @@ void main() {
       test('AAAAAA → streak 6, 1 talent', () {
         final r = ScoreUtil.getStreak((
           scores: patternScores('AAAAAA', testToday),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r?.value, 6);
         expect(r?.talents, 1);
@@ -437,7 +696,7 @@ void main() {
       test('AAAAAAAAAAA → streak 11, 1 talent', () {
         final r = ScoreUtil.getStreak((
           scores: patternScores('AAAAAAAAAAA', testToday),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r?.value, 11);
         expect(r?.talents, 1);
@@ -446,7 +705,7 @@ void main() {
       test('AAAAAAAAAAAA → streak 12, 2 talents', () {
         final r = ScoreUtil.getStreak((
           scores: patternScores('AAAAAAAAAAAA', testToday),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r?.value, 12);
         expect(r?.talents, 2);
@@ -455,7 +714,7 @@ void main() {
       test('42×A → streak 42, 7 talents (cap)', () {
         final r = ScoreUtil.getStreak((
           scores: patternScores('A' * 42, testToday),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r?.value, 42);
         expect(r?.talents, 7);
@@ -464,7 +723,7 @@ void main() {
       test('48×A → streak 48, 7 talents (still capped)', () {
         final r = ScoreUtil.getStreak((
           scores: patternScores('A' * 48, testToday),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r?.value, 48);
         expect(r?.talents, 7);
@@ -475,7 +734,7 @@ void main() {
       test('AAAAAARA → streak 7, 0 talents, 1 bridged', () {
         final r = ScoreUtil.getStreak((
           scores: patternScores('AAAAAARA', testToday),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r?.value, 7);
         expect(r?.talents, 0);
@@ -486,7 +745,7 @@ void main() {
       test('AAAAAA·R·AAAAAA → streak 12, 1 talent', () {
         final r = ScoreUtil.getStreak((
           scores: patternScores('${'A' * 6}R${'A' * 6}', testToday),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r?.value, 12);
         expect(r?.talents, 1);
@@ -495,7 +754,7 @@ void main() {
       test('AAAAAAAAAAAA·R·A → streak 13, 1 talent', () {
         final r = ScoreUtil.getStreak((
           scores: patternScores('${'A' * 12}RA', testToday),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r?.value, 13);
         expect(r?.talents, 1);
@@ -504,7 +763,7 @@ void main() {
       test('AAAAAAAAAAAA·R·AAAAAA → streak 18, 2 talents', () {
         final r = ScoreUtil.getStreak((
           scores: patternScores('${'A' * 12}R${'A' * 6}', testToday),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r?.value, 18);
         expect(r?.talents, 2);
@@ -514,7 +773,7 @@ void main() {
         // 7 active, 1 rest, 1 active. Earn at day 6, spend on R.
         final r = ScoreUtil.getStreak((
           scores: patternScores('AAAAAAARA', testToday),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r?.value, 8);
         expect(r?.talents, 0);
@@ -524,7 +783,7 @@ void main() {
         // 12 active, 2 rest, 1 active. Earn 2, spend 2.
         final r = ScoreUtil.getStreak((
           scores: patternScores('AAAAAAAAAAAARRA', testToday),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r?.value, 13);
         expect(r?.talents, 0);
@@ -534,7 +793,7 @@ void main() {
         // earn 1, spend 1, earn 1, spend 1.
         final r = ScoreUtil.getStreak((
           scores: patternScores('${'A' * 6}R${'A' * 6}RA', testToday),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r?.value, 13);
         expect(r?.talents, 0);
@@ -545,7 +804,7 @@ void main() {
         final p = '${'A' * 36}${'R' * 6}A';
         final r = ScoreUtil.getStreak((
           scores: patternScores(p, testToday),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r?.value, 37);
         expect(r?.talents, 0);
@@ -557,7 +816,7 @@ void main() {
         // 5 active < 6 needed, no talent → break at R.
         final r = ScoreUtil.getStreak((
           scores: patternScores('${'A' * 5}R${'A' * 6}', testToday),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r?.value, 6);
         expect(r?.talents, 1);
@@ -566,7 +825,7 @@ void main() {
       test('AAA·R·AAA·R·AAAAAA → streak 6, 1 talent', () {
         final r = ScoreUtil.getStreak((
           scores: patternScores('${'A' * 3}R${'A' * 3}R${'A' * 6}', testToday),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r?.value, 6);
         expect(r?.talents, 1);
@@ -576,7 +835,7 @@ void main() {
         // Earn 1 at day 6, spend on first R, second R breaks.
         final r = ScoreUtil.getStreak((
           scores: patternScores('AAAAAARRA', testToday),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r?.value, 1);
         expect(r?.talents, 0);
@@ -586,7 +845,7 @@ void main() {
         // earn 1, spend, 5<6 no earn, break at second R; last 6.
         final r = ScoreUtil.getStreak((
           scores: patternScores('${'A' * 6}R${'A' * 5}R${'A' * 6}', testToday),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r?.value, 6);
         expect(r?.talents, 1);
@@ -596,7 +855,7 @@ void main() {
         // 5<6, break at R; only last day.
         final r = ScoreUtil.getStreak((
           scores: patternScores('AAAAARA', testToday),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r?.value, 1);
         expect(r?.talents, 0);
@@ -606,7 +865,7 @@ void main() {
         // All early gaps unbridgeable.
         final r = ScoreUtil.getStreak((
           scores: patternScores('ARARAR' 'AAAAAA', testToday),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r?.value, 6);
         expect(r?.talents, 1);
@@ -617,7 +876,7 @@ void main() {
       test('AAAAAA, last score yesterday → streak 6, 1 talent', () {
         final r = ScoreUtil.getStreak((
           scores: patternScores('AAAAAA', testToday - 1),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r?.value, 6);
         expect(r?.talents, 1);
@@ -626,7 +885,7 @@ void main() {
       test('AAAAAA, last score 2 days ago → streak 6, 0 talents', () {
         final r = ScoreUtil.getStreak((
           scores: patternScores('AAAAAA', testToday - 2),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r?.value, 6);
         expect(r?.talents, 0);
@@ -635,7 +894,7 @@ void main() {
       test('AAAAA, last score 2 days ago → null', () {
         final r = ScoreUtil.getStreak((
           scores: patternScores('AAAAA', testToday - 2),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r, isNull);
       });
@@ -643,7 +902,7 @@ void main() {
       test('AAAAAAAAAAAA, last score 3 days ago → streak 12, 0 talents', () {
         final r = ScoreUtil.getStreak((
           scores: patternScores('AAAAAAAAAAAA', testToday - 3),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r?.value, 12);
         expect(r?.talents, 0);
@@ -652,9 +911,62 @@ void main() {
       test('AAAAAA, last score 9 days ago → null (early exit)', () {
         final r = ScoreUtil.getStreak((
           scores: patternScores('AAAAAA', testToday - 9),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r, isNull);
+      });
+    });
+
+    group('getStreak — pruneDate skips early exit', () {
+      test('gap > 8 with pruneDate returns value=0 and broken streaks', () {
+        // Two streaks separated by a gap, then 10+ day gap to today.
+        // Without pruneDate: returns null (early exit).
+        // With pruneDate: walks, discovers broken streaks, returns value=0.
+        final scores = [
+          ...List.generate(5, (i) => createScore(
+              date: testToday - 30 + i, vkey: 'v$i')),
+          // gap at testToday-25
+          ...List.generate(3, (i) => createScore(
+              date: testToday - 24 + i, vkey: 'v${5 + i}')),
+          // 12+ day gap to today
+        ];
+
+        // Without pruneDate: null
+        final withoutPrune = ScoreUtil.getStreak((
+          scores: scores, today: testToday, pruneDate: null,
+        ));
+        expect(withoutPrune, isNull, reason: 'gap > 8 without pruneDate → null');
+
+        // With pruneDate: value=0 with broken streaks
+        final withPrune = ScoreUtil.getStreak((
+          scores: scores, today: testToday, pruneDate: testToday - 55,
+        ));
+        expect(withPrune, isNotNull, reason: 'pruneDate skips early exit');
+        expect(withPrune!.value, 0, reason: 'no active streak');
+        expect(withPrune.talents, 0);
+        expect(withPrune.brokenStreaks.length, 2,
+            reason: 'two broken streaks discovered');
+        expect(withPrune.brokenStreaks[0].change, 5,
+            reason: 'first broken streak of 5 days');
+        expect(withPrune.brokenStreaks[1].change, 3,
+            reason: 'second broken streak of 3 days');
+      });
+
+      test('gap > talents with pruneDate returns broken streaks including final', () {
+        // Active streak that can't bridge to today (gap > talents).
+        // With pruneDate: final streak added to brokenStreaks.
+        final scores = List.generate(6, (i) => createScore(
+            date: testToday - 10 + i, vkey: 'v$i'));
+        // Last active at testToday-5, gap of 4 to today, 1 talent < 4
+
+        final withPrune = ScoreUtil.getStreak((
+          scores: scores, today: testToday, pruneDate: testToday - 55,
+        ));
+        expect(withPrune, isNotNull);
+        expect(withPrune!.value, 0);
+        expect(withPrune.brokenStreaks.length, 1);
+        expect(withPrune.brokenStreaks[0].change, 6,
+            reason: 'final streak added as broken');
       });
     });
 
@@ -664,7 +976,7 @@ void main() {
         final p = '${'A' * 42}${'R' * 8}${'A' * 5}';
         final r = ScoreUtil.getStreak((
           scores: patternScores(p, testToday),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         // Only the 5 active after the break survive.
         expect(r?.value, 5);
@@ -674,7 +986,7 @@ void main() {
       test('48×A, last score 9+ days ago → null', () {
         final r = ScoreUtil.getStreak((
           scores: patternScores('A' * 48, testToday - 9),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r, isNull);
       });
@@ -684,7 +996,7 @@ void main() {
         // all fit within the scan window.
         final r = ScoreUtil.getStreak((
           scores: patternScores('A' * 200, testToday),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r, isNotNull);
         expect(r!.value, 200);
@@ -696,7 +1008,7 @@ void main() {
         // earliest 9 days are unreachable → streak = 201, not 210.
         final r = ScoreUtil.getStreak((
           scores: patternScores('A' * 210, testToday),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r, isNotNull);
         expect(r!.value, 201);
@@ -709,7 +1021,7 @@ void main() {
         final pattern = '${'A' * 42}R${'A' * 42}R${'A' * 42}R${'A' * 72}';
         final r = ScoreUtil.getStreak((
           scores: patternScores(pattern, testToday),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r, isNotNull);
         expect(r!.value, 198); // Only active days count
@@ -730,7 +1042,7 @@ void main() {
           createScore(date: testToday - 1, vkey: 'v1'),
           createScore(date: testToday, vkey: 'v0'),
         ];
-        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday, pruneDate: null));
         expect(r?.value, 16);
         expect(r?.talents, 2);
       });
@@ -747,7 +1059,7 @@ void main() {
           createScore(date: testToday - 1, vkey: 'v1'),
           createScore(date: testToday, vkey: 'v0'),
         ];
-        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday, pruneDate: null));
         expect(r?.value, 6);
         expect(r?.talents, 1);
       });
@@ -755,7 +1067,7 @@ void main() {
       test('only total scores, last score yesterday → streak valid', () {
         final scores = List.generate(5, (i) =>
             createScore(date: testToday - (5 - i), vkey: 'total', change: 3));
-        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday, pruneDate: null));
         expect(r?.value, 5);
         expect(r?.talents, 0);
       });
@@ -771,7 +1083,7 @@ void main() {
           createScore(date: testToday - 1, vkey: 'v1'),
           createScore(date: testToday, vkey: 'v0'),
         ];
-        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday, pruneDate: null));
         expect(r?.value, 48);
         expect(r?.talents, 7);
       });
@@ -779,7 +1091,7 @@ void main() {
       test('total entries count as active days for talent earning', () {
         final scores = List.generate(12, (i) =>
             createScore(date: testToday - (11 - i), vkey: 'total', change: 5));
-        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday, pruneDate: null));
         expect(r?.value, 12);
         expect(r?.talents, 2);
       });
@@ -799,7 +1111,7 @@ void main() {
           createScore(date: testToday - 1, vkey: 'v1'),
           createScore(date: testToday, vkey: 'v0'),
         ];
-        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday, pruneDate: null));
         expect(r?.value, 31);
         expect(r?.talents, 6);
       });
@@ -819,7 +1131,7 @@ void main() {
           createScore(date: testToday - 1, vkey: 'v1'),
           createScore(date: testToday, vkey: 'v0'),
         ];
-        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday, pruneDate: null));
         expect(r?.value, 31);
         expect(r?.talents, 5);
       });
@@ -835,7 +1147,7 @@ void main() {
           createScore(date: testToday - 1, vkey: 'v1'),
           createScore(date: testToday, vkey: 'v0'),
         ];
-        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday, pruneDate: null));
         // Only the 6 actual activity scores count
         expect(r?.value, 6);
         expect(r?.talents, 1);
@@ -845,7 +1157,7 @@ void main() {
         final scores = [
           createScore(date: testToday - 2, vkey: 'days', change: 21),
         ];
-        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday, pruneDate: null));
         expect(r, isNull);
       });
 
@@ -862,7 +1174,7 @@ void main() {
           createScore(date: testToday - 1, vkey: 'v1'),
           createScore(date: testToday, vkey: 'v0'),
         ];
-        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday, pruneDate: null));
         expect(r?.value, 2); // Only last 2 days survive
         expect(r?.talents, 0);
       });
@@ -877,7 +1189,7 @@ void main() {
           createScore(date: testToday - 1, vkey: 'total', change: 5),
           createScore(date: testToday, vkey: 'v0'),
         ];
-        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday, pruneDate: null));
         expect(r?.value, 16);
         expect(r?.talents, 2);
       });
@@ -892,7 +1204,7 @@ void main() {
           createScore(date: testToday - 1, vkey: 'talents', change: 7),
           createScore(date: testToday, vkey: 'v0'),
         ];
-        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday, pruneDate: null));
         expect(r?.value, 43);
         expect(r?.talents, 7);
       });
@@ -908,7 +1220,7 @@ void main() {
           for (int i = 6; i >= 0; i--)
             createScore(date: testToday - i, vkey: 'v0'),
         ];
-        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday, pruneDate: null));
         // prunedDays = 50 - 6 visible dates (t-6..t-1, excludes today) = 44
         // Walk from t-8: 2 rest days (spend talents 2→0), then 7 active days
         // streak = 44 + 2 (rest, bridged) + 5 (active t-6..t-2) = 51
@@ -916,6 +1228,27 @@ void main() {
         // Talents after walk: earned 1 during active days (counter rolled over)
         expect(r?.value, 51);
         expect(r?.talents, 1);
+      });
+
+      test('combined anchor: walk continues from anchor date', () {
+        // Combined anchor at t-6 encodes full state (days, talents, counter).
+        // Walk from anchor.date+1 continues the streak.
+        final anchorDate = testToday - 6;
+        final scores = [
+          createScore(date: anchorDate, vkey: 'talents',
+              change: ScoreUtil.encodeCombined(50, 3, 0)),
+          // Activity from anchorDate+1 through testToday
+          for (int i = 5; i >= 1; i--)
+            createScore(date: testToday - i, vkey: 'v0'),
+          createScore(date: testToday, vkey: 'v0'),
+        ];
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday, pruneDate: null));
+        // Combined: days=50, talents=3, counter=0
+        // Walk t-5..t-0: 6 active → counter 0→6=earn(t=4), counter=0
+        // streak = 50+6 = 56
+        expect(r, isNotNull);
+        expect(r?.value, 56);
+        expect(r?.talents, 4);
       });
 
       test('non-streak highscore dates do not corrupt prunedDays', () {
@@ -933,7 +1266,7 @@ void main() {
           createScore(date: testToday - 1, vkey: 'v1'),
           createScore(date: testToday, vkey: 'v0'),
         ];
-        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday, pruneDate: null));
         expect(r?.value, 31);
         // No talents anchor → fallback: prunedDays=28, 28~/6=4 talents, counter=4
         // Walk t-2..t0: 3 active, counter 4→6 earn(t=5) then 0→1
@@ -942,18 +1275,15 @@ void main() {
     });
 
     group('getStreak — walkStart adjustment (no double-counting)', () {
-      test('talents anchor at pruneDate, totals after → correct streak without double-counting', () {
-        // Simulates post-merge state with anchor at pruneDate (t-55).
+      test('combined anchor at pruneDate, totals after → correct streak without double-counting', () {
+        // Simulates post-merge state with combined anchor at pruneDate (t-55).
         // Totals exist from t-54 to t-10, recent activity t-9..t-0.
-        // Without walkStart adjustment, the walk would re-process talent
-        // earn/spend for totals that the anchor already accounts for.
+        // Combined anchor seeds directly: days=100, talents=3, counter=2.
+        // Walk starts at anchor.date+1.
         final pruneDate = testToday - 55;
         final scores = [
-          createScore(date: pruneDate, vkey: 'days', change: 100),
-          // talents(3, counter=2) encoded as 132
-          createScore(date: pruneDate, vkey: 'talents', change: 132),
-          // Activity at pruneDate (directConnection)
-          createScore(date: pruneDate, vkey: 'total', change: 5),
+          // Combined anchor: encodeCombined(100, 3, 2) = 10032
+          createScore(date: pruneDate, vkey: 'talents', change: ScoreUtil.encodeCombined(100, 3, 2)),
           // Totals from t-54 to t-10 (45 days)
           for (int i = 54; i >= 10; i--)
             createScore(date: testToday - i, vkey: 'total', change: 5),
@@ -961,27 +1291,23 @@ void main() {
           for (int i = 9; i >= 0; i--)
             createScore(date: testToday - i, vkey: 'v$i'),
         ];
-        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
-        // visibleStreakDates (from walkStart=t-54, excludes today): 54 dates
-        // prunedDays = 100 - 54 = 46
-        // Seed: talents=3, counter=2
-        // Walk t-54..t-0: 55 active days
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday, pruneDate: null));
+        // Combined: days=100, talents=3, counter=2
+        // Walk from t-54..t-0: 55 active days
         //   counter 2→6 at day 4 → earn (t=4), then 51 more:
         //   8 full cycles (48 days, 8 earns → t=12 but capped at 7),
         //   then 3 more → counter=3
-        // streak = 46 + 55 = 101, talents = 7
-        expect(r?.value, 101);
+        // streak = 100 + 55 = 155, talents = 7
+        expect(r?.value, 155);
         expect(r?.talents, 7);
       });
 
-      test('talents anchor at pruneDate with rest days → correct bridging', () {
-        // Anchor at pruneDate, some rest days after anchor in visible window
+      test('combined anchor at pruneDate with rest days → correct bridging', () {
+        // Combined anchor at pruneDate, some rest days after anchor in visible window
         final pruneDate = testToday - 20;
         final scores = [
-          createScore(date: pruneDate, vkey: 'days', change: 50),
-          // talents(2, counter=0) encoded as 120
-          createScore(date: pruneDate, vkey: 'talents', change: 120),
-          createScore(date: pruneDate, vkey: 'total', change: 5),
+          // Combined anchor: encodeCombined(50, 2, 0) = 5020
+          createScore(date: pruneDate, vkey: 'talents', change: ScoreUtil.encodeCombined(50, 2, 0)),
           // Activity t-19..t-14 (6 days)
           for (int i = 19; i >= 14; i--)
             createScore(date: testToday - i, vkey: 'total', change: 5),
@@ -990,22 +1316,15 @@ void main() {
           for (int i = 12; i >= 0; i--)
             createScore(date: testToday - i, vkey: 'v$i'),
         ];
-        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
-        // walkStart adjusted to pruneDate+1 = t-19
-        // visibleStreakDates (from t-19, excludes today): 18 (6 totals + 12 recent, not t-13)
-        // prunedDays = 50 - 18 = 32
-        // Seed: talents=2, counter=0
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday, pruneDate: null));
+        // Combined: days=50, talents=2, counter=0
         // Walk t-19..t-0: 6 active, rest, 13 active
         //   counter 0→6 at t-14 → earn (t=3), reset
         //   t-13 rest → spend (t=2), counter=0
         //   t-12..t-0: 13 active, counter 0→6 at t-7 → earn (t=3),
         //   then 6 more → counter=6 → earn (t=4), counter=0, then 1 more → counter=1
-        //   Actually: 13 active → 6(earn t=3)+6(earn t=4)+1 → counter=1, talents=4
-        // streak = 32 + 6 + 13 = 51 (active) + bridged dates
-        // Wait, rest days don't add to streakValue. Only active days increment it.
-        // Walk: 6 active (streak 32→38), rest (bridge), 13 active (streak 38→51)
-        // talents = 4, bridgedDates = {t-13}
-        expect(r?.value, 51);
+        // streak = 50 + 6 + 13 = 69, talents = 4, bridgedDates = {t-13}
+        expect(r?.value, 69);
         expect(r?.talents, 4);
         expect(r?.bridgedDates, {(testToday - 13).formatIso()});
       });
@@ -1037,7 +1356,7 @@ void main() {
           createScore(date: testToday - 1, vkey: 'v1'),
           createScore(date: testToday, vkey: 'v0'),
         ];
-        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday, pruneDate: null));
         // 11 visible active dates, prunedDays = max(0, 10-11) = 0
         // Walk: 11 active days, counter reaches 6 at day 6 (earn, t=2),
         //   resets, 5 more → counter=5
@@ -1088,7 +1407,7 @@ void main() {
           createScore(date: testToday - 1, vkey: 'v1'),
           createScore(date: testToday, vkey: 'v0'),
         ];
-        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday, pruneDate: null));
         // visibleStreakDates excludes today: 10 (t-10..t-1), prunedDays = 16-10 = 6
         // Seed: streakValue=6, talents=1, counter=0
         // Walk t-10..t-0: 11 active
@@ -1114,7 +1433,7 @@ void main() {
           createScore(date: testToday - 1, vkey: 'v1'),
           createScore(date: testToday, vkey: 'v0'),
         ];
-        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday, pruneDate: null));
         // visibleStreakDates excludes today: 6 (t-6..t-1), prunedDays = 10-6 = 4
         // Seed: streakValue=4, talents=3, counter=0
         // Walk t-6..t-0: 7 active
@@ -1140,7 +1459,7 @@ void main() {
           createScore(date: testToday - 1, vkey: 'v1'),
           createScore(date: testToday, vkey: 'v0'),
         ];
-        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday, pruneDate: null));
         // Anchor at t-12, no activity at/before anchor, gap to first activity = 6
         // talents(3) < gap(6) → NOT bridgeable → anchor ignored
         // Only 6 recent active days
@@ -1164,7 +1483,7 @@ void main() {
           createScore(date: testToday - 1, vkey: 'v1'),
           createScore(date: testToday, vkey: 'v0'),
         ];
-        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday, pruneDate: null));
         // visibleStreakDates excludes today: 6 dates (t-5..t-0 excluded today)
         // prunedDays = 10-6 = 4
         // Seed: streakValue=4, talents=7, counter=0
@@ -1174,40 +1493,37 @@ void main() {
         expect(r?.talents, 7);
       });
 
-      test('encoded talents anchor (new format) seeds counter correctly', () {
-        // Anchor at t-8 with days=20, talents encoded as 23 (2 talents, counter 3)
-        // 8 active days at t-7..t-0
-        // visibleStreakDates = 7 (t-7..t-1, excluding today)
-        // prunedDays = 20 - 7 = 13 → streakValue = 13
-        // Seed: talents=2, counter=3 (decoded from 123: 100+2*10+3)
-        // Walk 8 active: counter 3→4→5→6=earn(t=3) at day 4, reset,
-        //   then 4 more → counter=4
-        // streak = 13 + 8 = 21, talents = 3
+      test('combined anchor seeds counter correctly', () {
+        // Combined anchor at t-8: days=20, talents=2, counter=3
+        // encodeCombined(20, 2, 3) = 2023
+        // Walk from t-7..t-0: 8 active days
+        //   counter 3→6 at day 3 → earn (t=3), reset
+        //   then 5 more → counter=5
+        // streak = 20 + 8 = 28, talents = 3
         final scores = [
-          createScore(date: testToday - 8, vkey: 'days', change: 20),
-          createScore(date: testToday - 8, vkey: 'talents', change: 123),
+          createScore(date: testToday - 8, vkey: 'talents',
+              change: ScoreUtil.encodeCombined(20, 2, 3)),
           for (int i = 7; i >= 0; i--)
             createScore(date: testToday - i, vkey: 'v$i'),
         ];
-        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
-        expect(r?.value, 21);
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday, pruneDate: null));
+        expect(r?.value, 28);
         expect(r?.talents, 3);
       });
 
-      test('encoded counter=0 vs old format produce same result', () {
-        // Old format talents=3 (change=3) should give same result as
-        // new format talents=3,counter=0 (change=130: 100+3*10+0)
-        for (final change in [3, 130]) {
-          final scores = [
-            createScore(date: testToday - 8, vkey: 'days', change: 20),
-            createScore(date: testToday - 8, vkey: 'talents', change: change),
-            for (int i = 7; i >= 0; i--)
-              createScore(date: testToday - i, vkey: 'v$i'),
-          ];
-          final r = ScoreUtil.getStreak((scores: scores, today: testToday));
-          expect(r?.value, 21, reason: 'change=$change');
-          expect(r?.talents, 4, reason: 'change=$change');
-        }
+      test('legacy path: days + talents anchors compute correctly', () {
+        // Legacy: days=20, talents=3 at t-8, 8 active at t-7..t-0
+        // prunedDays = 20 - 7 = 13, seed talents=3, counter=0
+        // Walk 8 active: earn at day 6 (t=4), streak = 13 + 8 = 21
+        final legacyScores = [
+          createScore(date: testToday - 8, vkey: 'days', change: 20),
+          createScore(date: testToday - 8, vkey: 'talents', change: 3),
+          for (int i = 7; i >= 0; i--)
+            createScore(date: testToday - i, vkey: 'v$i'),
+        ];
+        final r = ScoreUtil.getStreak((scores: legacyScores, today: testToday, pruneDate: null));
+        expect(r?.value, 21);
+        expect(r?.talents, 4);
       });
 
       test('only days+talents anchors, no active scores → uses anchor value', () {
@@ -1216,7 +1532,7 @@ void main() {
           createScore(date: testToday - 1, vkey: 'days', change: 5),
           createScore(date: testToday - 1, vkey: 'talents', change: 0),
         ];
-        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday, pruneDate: null));
         // No active dates → lastDate is null → return null
         expect(r, isNull);
       });
@@ -1226,7 +1542,7 @@ void main() {
       test('all scores deleted → null', () {
         final r = ScoreUtil.getStreak((
           scores: [createScore(date: testToday, vkey: 'v0', deleted: true)],
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r, isNull);
       });
@@ -1236,21 +1552,21 @@ void main() {
           createScore(date: testToday, vkey: 'v1', change: 10),
           createScore(date: testToday, vkey: 'v2', change: 15),
         ];
-        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday, pruneDate: null));
         expect(r?.value, 1);
         expect(r?.talents, 0);
       });
 
       test('last score was yesterday → streak still valid', () {
         final scores = patternScores('AAAAAA', testToday - 1);
-        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday, pruneDate: null));
         expect(r?.value, 6);
         expect(r?.talents, 1);
       });
 
       test('last score 2 days ago, 0 talents → null', () {
         final scores = patternScores('AAAAA', testToday - 2);
-        final r = ScoreUtil.getStreak((scores: scores, today: testToday));
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday, pruneDate: null));
         expect(r, isNull);
       });
     });
@@ -1259,7 +1575,7 @@ void main() {
       test('no bridged dates when streak has no gaps', () {
         final r = ScoreUtil.getStreak((
           scores: patternScores('AAAAAA', testToday),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r?.bridgedDates, isEmpty);
       });
@@ -1268,7 +1584,7 @@ void main() {
         // AAAAAARA: 6 active, rest at t-1, active today
         final r = ScoreUtil.getStreak((
           scores: patternScores('AAAAAARA', testToday),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r?.bridgedDates, {(testToday - 1).formatIso()});
       });
@@ -1277,7 +1593,7 @@ void main() {
         // AAAAAAAAAAAARRA: 12 active, 2 rest, 1 active
         final r = ScoreUtil.getStreak((
           scores: patternScores('AAAAAAAAAAAARRA', testToday),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r?.bridgedDates.length, 2);
         expect(r?.bridgedDates.contains((testToday - 2).formatIso()), isTrue);
@@ -1288,7 +1604,7 @@ void main() {
         // AAAAAARRA: earn 1, spend on first R (bridged), break on second R, last A survives
         final r = ScoreUtil.getStreak((
           scores: patternScores('AAAAAARRA', testToday),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r?.value, 1);
         // The first R was bridged before the streak broke — crown should persist
@@ -1299,7 +1615,7 @@ void main() {
         // AAAAAA, last score 2 days ago → gapToToday = 1, 1 trailing bridged
         final r = ScoreUtil.getStreak((
           scores: patternScores('AAAAAA', testToday - 2),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r?.bridgedDates, {(testToday - 1).formatIso()});
       });
@@ -1308,7 +1624,7 @@ void main() {
         // AAAAAAAAAAAA, last score 3 days ago → gapToToday = 2, 2 bridged
         final r = ScoreUtil.getStreak((
           scores: patternScores('AAAAAAAAAAAA', testToday - 3),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r?.bridgedDates.length, 2);
         expect(r?.bridgedDates.contains((testToday - 2).formatIso()), isTrue);
@@ -1320,11 +1636,69 @@ void main() {
         // (lastDate = t-1, diff = 1, gapToToday = 0)
         final r = ScoreUtil.getStreak((
           scores: patternScores('AAAAAARA', testToday - 1),
-          today: testToday,
+          today: testToday, pruneDate: null,
         ));
         expect(r?.value, 7);
         expect(r?.talents, 0);
         expect(r?.bridgedDates, {(testToday - 2).formatIso()});
+      });
+    });
+
+    group('getStreak brokenStreaks', () {
+      test('no broken streaks when streak is continuous', () {
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('AAAAAA', testToday),
+          today: testToday, pruneDate: null,
+        ));
+        expect(r?.brokenStreaks, isEmpty);
+      });
+
+      test('single broken streak captured before reset', () {
+        // AAAAA R AAAAAA: 5 active, no talent → break at R, then 6 active
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('${'A' * 5}R${'A' * 6}', testToday),
+          today: testToday, pruneDate: null,
+        ));
+        expect(r?.value, 6);
+        expect(r?.brokenStreaks.length, 1);
+        expect(r?.brokenStreaks[0].change, 5);
+        // Last active date of the broken streak is 7 days ago (5th active day)
+        expect(r?.brokenStreaks[0].date, testToday - 7);
+      });
+
+      test('multiple broken streaks captured', () {
+        // AAA R AAA R AAAAAA: breaks twice, final streak = 6
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('${'A' * 3}R${'A' * 3}R${'A' * 6}', testToday),
+          today: testToday, pruneDate: null,
+        ));
+        expect(r?.value, 6);
+        expect(r?.brokenStreaks.length, 2);
+        expect(r?.brokenStreaks[0].change, 3);
+        expect(r?.brokenStreaks[1].change, 3);
+      });
+
+      test('broken streak with talent-bridged gap then break', () {
+        // AAAAAA R AAAAA R AAAAAA: earn 1 talent, bridge first R,
+        // 5 more active (no new talent), break at second R, then 6 active
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('${'A' * 6}R${'A' * 5}R${'A' * 6}', testToday),
+          today: testToday, pruneDate: null,
+        ));
+        expect(r?.value, 6);
+        // The 11-day streak (6+bridge+5) breaks at second R
+        expect(r?.brokenStreaks.length, 1);
+        expect(r?.brokenStreaks[0].change, 11);
+      });
+
+      test('broken streak of zero not captured', () {
+        // RR AAAAAA: two rest days at start (streakValue=0), then 6 active
+        final r = ScoreUtil.getStreak((
+          scores: patternScores('RRAAAAAA', testToday),
+          today: testToday, pruneDate: null,
+        ));
+        expect(r?.value, 6);
+        expect(r?.brokenStreaks, isEmpty);
       });
     });
 
@@ -1451,7 +1825,7 @@ void main() {
           createScore(date: LocalDate(2026, 2, 22), vkey: 'v_today'),
         ];
 
-        final r = ScoreUtil.getStreak((scores: scores, today: today));
+        final r = ScoreUtil.getStreak((scores: scores, today: today, pruneDate: null));
 
         // visibleStreakDates excludes today: 63 dates (Dec 21–Feb 21)
         // prunedDays = 625 − 63 = 562
@@ -1477,7 +1851,7 @@ void main() {
                 date: LocalDate(2025, 12, 21) + i, vkey: 'v$i'),
         ];
 
-        final r = ScoreUtil.getStreak((scores: scores, today: today));
+        final r = ScoreUtil.getStreak((scores: scores, today: today, pruneDate: null));
 
         // lastDate = Feb 21, gapToToday = 22−21−1 = 0 → no bridging needed
         expect(r, isNotNull);

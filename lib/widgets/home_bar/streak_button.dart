@@ -30,7 +30,7 @@ class _StreakButtonState extends State<StreakButton> {
       _lastItems = items;
       _lastToday = today;
       _streakFuture =
-          compute(ScoreUtil.getStreak, (scores: items, today: today));
+          compute(ScoreUtil.getStreak, (scores: items, today: today, pruneDate: null));
     }
     return _streakFuture!;
   }

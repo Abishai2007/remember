@@ -197,6 +197,14 @@ class Settings {
     return put(key, value.formatIso());
   }
 
+  LocalDate? getAccountDate(int accountId, String key) {
+    return getDate('${key}_$accountId');
+  }
+
+  Future<void> putAccountDate(int accountId, String key, LocalDate value) {
+    return putDate('${key}_$accountId', value);
+  }
+
   Voice? getVoice(Locale locale) {
     final key = 'voice_$locale';
     final name = get(key);

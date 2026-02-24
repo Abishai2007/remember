@@ -14,54 +14,58 @@ if (lastDate == null?) then (yes)
   stop
 endif
 
-if (today - lastDate > 8?) then (yes)
+if (today - lastDate > 8\nAND pruneDate == null?) then (yes)
   :return **null** (gap too large);
   stop
 endif
 
 :Find most recent **days** anchor;
 :Find most recent **talents** anchor;
-note right
-  Decode talents anchor:
-  decodeTalents(change)
-  → (talents, counter)
-end note
 
-if (anchor exists AND\nanchor.change > 0 AND\n(activity at/before anchor date\nOR gap to first activity\n≤ talent anchor budget)?) then (yes)
-  :useAnchor = true;
-else (no)
-  :useAnchor = false;
-endif
-
-:walkStart = scan backward from lastDate\n(stop at 8+ consecutive rest or 200 days);
-
-if (useAnchor?) then (yes)
+if (talents.change >= 200?) then (yes)
+  :== Combined anchor path ==;
+  :decode = decodeTalents(change)\n→ (days, talents, counter);
+  :streakValue = decode.days;
+  :talents = decode.talents;
+  :counter = decode.counter;
+  :walkStart = anchor.date + 1;
+  note right
+    Combined anchor seeds directly.
+    No backward scan needed.
+  end note
+elseif (days anchor exists AND\nanchor.change > 0 AND\n(activity at/before anchor date\nOR gap ≤ talent budget)?) then (yes)
+  :== Legacy anchor path ==;
+  :walkStart = scan backward from lastDate;
   :visibleStreakDates = activeDates\nwhere date >= walkStart;
-  :prunedDays = anchor.change\n  - visibleStreakDates;
+  :prunedDays = anchor.change - visibleStreakDates;
   if (prunedDays > 0?) then (yes)
     if (talentsAnchorDate exists?) then (yes)
       :walkStart = talentsAnchorDate + 1;
-      note right
-        Avoid double-counting:
-        walk only dates AFTER anchor
-      end note
-      :recompute visibleStreakDates\nand prunedDays with new walkStart;
+      :recompute prunedDays;
     endif
     :streakValue = prunedDays;
     if (talents anchor exists?) then (yes)
-      :talents = decoded.talents;
-      :counter = decoded.counter;
-      note right: Seeded from encoded\nanchor (both count + counter)
+      :talents = min(change, 7);
+      :counter = 0;
     else (no)
       :talents = min(prunedDays / 6, 7);
       :counter = prunedDays % 6;
-      note right: Fallback for legacy data\n(kept for 1 release)
     endif
   else (no)
-    :streakValue = 0, talents = 0\ncounter = 0;
+    :streakValue = 0, talents = 0;
   endif
 else (no)
-  :streakValue = 0, talents = 0\ncounter = 0;
+  :== No anchor ==;
+  :walkStart = scan backward from lastDate;
+  :streakValue = 0, talents = 0, counter = 0;
+endif
+
+:seedSnapshot = (streakValue, talents, counter);
+:snapshot = null, brokeSincePrune = false;
+
+if (pruneDate != null AND\npruneDate < walkStart?) then (yes)
+  :snapshot = seedSnapshot;
+  note right: Pre-walk snapshot
 endif
 
 :Walk forward from **walkStart** to **lastDate**;
@@ -80,14 +84,25 @@ while (d <= lastDate?) is (yes)
       :counter = 0;
       :record bridged date;
     else (no)
+      :record brokenStreak;
+      if (d > pruneDate?) then (yes)
+        :brokeSincePrune = true;
+      endif
       :streakValue = 0\ntalents = 0, counter = 0;
       note right: Streak breaks
     endif
+  endif
+  if (d == pruneDate AND\nsnapshot == null?) then (yes)
+    :snapshot = (streakValue, talents, counter);
   endif
   :d = d + 1;
 endwhile (no)
 
 if (streakValue == 0?) then (yes)
+  if (pruneDate != null AND\nbrokenStreaks not empty?) then (yes)
+    :return **(lastDate, value=0,\ntalents=0, brokenStreaks)**;
+    stop
+  endif
   :return **null**;
   stop
 endif
@@ -95,6 +110,11 @@ endif
 :gapToToday = today - lastDate - 1;
 if (gapToToday > 0?) then (yes)
   if (gapToToday > talents?) then (yes)
+    if (pruneDate != null?) then (yes)
+      :add final streak to brokenStreaks;
+      :return **(lastDate, value=0,\ntalents=0, brokenStreaks)**;
+      stop
+    endif
     :return **null**;
     stop
   endif
@@ -102,6 +122,8 @@ if (gapToToday > 0?) then (yes)
   :record bridged dates;
 endif
 
-:return **(lastDate, streakValue,\ntalents, bridgedDates)**;
+:anchorSnapshot = brokeSincePrune ? null : snapshot;
+
+:return **(lastDate, streakValue,\ntalents, bridgedDates,\nbrokenStreaks, anchorSnapshot)**;
 stop
 @enduml
