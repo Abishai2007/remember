@@ -1003,28 +1003,47 @@ void main() {
         expect(r.talents, 7);
       });
 
-      test('210×A truncated to 201 by backward scan limit', () {
-        // _findEarliestStart scans ≤200 days back from lastDate, so the
-        // earliest 9 days are unreachable → streak = 201, not 210.
+      test('210×A — prune cap follows active streak to root', () {
+        // No anchor: prune cap (55) kicks in, but the day at the cap
+        // boundary is active, so _findEarliestStart rescans from there
+        // and follows the contiguous streak to its root → 210.
         final r = ScoreUtil.getStreak((
           scores: patternScores('A' * 210, testToday),
           today: testToday, pruneDate: null,
         ));
         expect(r, isNotNull);
-        expect(r!.value, 201);
+        expect(r!.value, 210);
         expect(r.talents, 7);
       });
 
-      test('200×A with 3 bridged gaps → long streak preserved', () {
-        // 42A R 42A R 42A R 72A = 198 active + 3 rest = 201 days total
-        // Fits within 200-day scan. Earns 7 by day 42, spends/earns back.
+      test('no anchor + gap past prune boundary → walkStart capped', () {
+        // 80 active days with a gap one day past the prune boundary.
+        // Pattern: 23A (old) + R (gap at today-56, beyond boundary) + 56A (recent).
+        // The boundary date (today-55) is reliable; today-56 is not, so the
+        // gap there stops the consecutive-only walk.
+        final pattern = '${'A' * 23}R${'A' * 56}';
+        final r = ScoreUtil.getStreak((
+          scores: patternScores(pattern, testToday),
+          today: testToday,
+          pruneDate: null,
+        ));
+        expect(r, isNotNull);
+        expect(r!.value, 56);
+        expect(r.talents, 7);
+      });
+
+      test('200×A with 3 bridged gaps → capped by consecutive-only walk', () {
+        // 42A R 42A R 42A R 72A = 201 days total.
+        // Prune cap (55) hits inside last 72A block. Consecutive-only walk
+        // extends back to first gap at day 73 → walkStart = today-72.
+        // Forward walk covers 72 active days.
         final pattern = '${'A' * 42}R${'A' * 42}R${'A' * 42}R${'A' * 72}';
         final r = ScoreUtil.getStreak((
           scores: patternScores(pattern, testToday),
           today: testToday, pruneDate: null,
         ));
         expect(r, isNotNull);
-        expect(r!.value, 198); // Only active days count
+        expect(r!.value, 72);
         expect(r.talents, 7);
       });
     });

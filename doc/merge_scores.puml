@@ -16,10 +16,10 @@ if (currentStreak != null?) then (yes)
   :streakStart = today - streak.value - talentCap;
 
   :Delete **days** anchors within streak range\n(>= streakStart);
-  :Preserve historical **days** outside range\n(cap at 6 records);
+  :Preserve historical **days** outside range\n(cap at 7 records);
   :Delete old **talents** anchors;
 
-  if (anchorSnapshot != null AND\nencodeCombined >= 200?) then (yes)
+  if (anchorSnapshot != null AND\nencodeCombined >= 10?) then (yes)
     :Create **combined anchor**\nat pruneDate\nchange = encodeCombined(\n  snapshot.days,\n  snapshot.talents,\n  snapshot.counter);
     note right
       Combined encoding:

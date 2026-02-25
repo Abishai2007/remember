@@ -24,7 +24,7 @@
 - The `talents.change` field uses **combined encoding** to store streak days, talent count, and the
   6-day earning counter: `change = days * 100 + talents * 10 + counter`.
   - Example: `12943` → 129 days, 4 talents, counter 3.
-  - Minimum for a meaningful anchor: `200` (2 days, 0 talents, 0 counter) in practice.
+  - Minimum for a meaningful anchor: `10` (0 days, 1 talent, 0 counter) in practice.
   - Legacy format (0–9): auto-detected as raw talent count capped at 7, counter assumed 0.
 - Standalone `days` anchors (`vkeyDays`) are used **only for historical broken streak milestones**,
   not for the current active streak (which is in the combined anchor).
@@ -51,12 +51,12 @@ The streak state is stored in a single `talents.change` value:
 
 `getStreak()` has two paths based on anchor format:
 
-**Combined anchor path** (talents.change ≥ 200):
+**Combined anchor path** (talents.change ≥ 10):
 1. Decode the combined anchor: `(days, talents, counter)`.
 2. Seed directly: `streakValue = days`, `talents = decoded.talents`, `counter = decoded.counter`.
 3. Walk forward from `anchor.date + 1` to `lastDate`.
 
-**Legacy anchor path** (separate days + optional talents < 200):
+**Legacy anchor path** (separate days + optional talents < 10):
 1. Extract `days` anchor and optional `talents` anchor.
 2. Determine if anchor connects to visible activity (activity at/before anchor date, OR gap to
    first visible activity ≤ talent budget).
@@ -72,8 +72,8 @@ enabling `mergeScores` to create the combined anchor without a separate talent w
 
 - **Current streak anchors**: All `days` records within the current streak range
   (`today - streakValue - talentCap`) are deleted. Historical milestones (outside this range)
-  are preserved, capped at 6 records.
-- **Combined anchor**: If `anchorSnapshot` from `getStreak` encodes to ≥ 200, a combined anchor
+  are preserved, capped at 7 records.
+- **Combined anchor**: If `anchorSnapshot` from `getStreak` encodes to ≥ 10, a combined anchor
   (`vkeyTalents`) is created at `pruneDate` with the encoded value. This replaces both old
   separate `days` and `talents` anchors for the active streak.
 - **Broken streak milestones**: `getStreak` reports `brokenStreaks` found during the forward walk.
@@ -124,14 +124,14 @@ Data created before v6.8.2+1667 (#659) has no 'talents' records. The new system 
   migration point: `getStreak` uses the legacy path, captures the snapshot at pruneDate,
   and `mergeScores` writes the combined anchor.
 
-### From legacy talents (separate days + talents < 200)
+### From legacy talents (separate days + talents < 10)
 
-Data from builds 1667–1689 has separate `days` and `talents` anchors with legacy encoding (0–99):
+Data from builds 1667–1689 has separate `days` and `talents` anchors with legacy encoding (0–9):
 
 - **First merge on new code**: `getStreak` recognizes legacy anchors via the legacy path,
   produces the correct streak result with snapshot, and `mergeScores` writes a combined
   anchor at pruneDate. Old `days` anchors within the streak range are deleted.
-- **Next merge onwards**: `getStreak` uses the combined anchor path (≥ 200), seeding directly.
+- **Next merge onwards**: `getStreak` uses the combined anchor path (≥ 10), seeding directly.
 
 ## Diagrams
 
@@ -253,14 +253,14 @@ Talents are earned/spent sequentially: 6 consecutive A → earn 1; R → spend 1
 ### mergeScores — combined anchor
 
 - merge creates combined anchor at pruneDate when streak crosses prune barrier
-- long streak (70+ days) creates combined anchor with encoded value ≥ 200
+- long streak (70+ days) creates combined anchor with encoded value ≥ 10
 - combined anchor decoded has days > 0, talents count, and counter
-- short streak within visible window: no anchors needed (encoded < 200)
+- short streak within visible window: no anchors needed (encoded < 10)
 
 ### mergeScores — days lifecycle
 
 - streak continues: all days anchors within streak range deleted; historical milestones
-  (outside range) preserved, capped at 6 records; combined anchor at pruneDate replaces
+  (outside range) preserved, capped at 7 records; combined anchor at pruneDate replaces
   separate days+talents for the current streak
 - streak broke: old days records preserved as historical milestones, no new days created
 - broken streaks discovered during walk get standalone days anchors

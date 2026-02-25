@@ -219,10 +219,10 @@ abstract class ScoreUtil {
   /// Equal to [talentCap] because a longer gap is unbridgeable.
   static const _maxConsecutiveRest = talentCap;
 
-  /// Maximum days to scan backward when finding the earliest streak start.
-  /// Must exceed the score retention period (120 days in [obsoleteScoreKeys])
-  /// to ensure all retained scores are considered.
-  static const _maxBackwardScan = 200;
+  /// Reliable data window matching mergeScores pruneDate (today - 55).
+  /// Beyond this, vkeyTotal scores are pruned, so streak reconstruction
+  /// from raw data alone is unreliable.
+  static const pruneWindow = 55;
 
   /// Hard cutoff on today.diff(lastDate): larger values can never be bridged.
   /// Equal to [talentCap] + 1 because trailing gap = diff − 1.
@@ -244,7 +244,7 @@ abstract class ScoreUtil {
   }
 
   /// Encode combined anchor: days*100 + talents*10 + counter.
-  /// Minimum for merged streaks (streak > 9): 1000, never overlaps legacy 0–199.
+  /// Minimum encoded value is 10 (0 days, 1 talent, counter 0); never overlaps legacy 0–9.
   static int encodeCombined(int days, int talents, int counter) {
     assert(days >= 0, 'encodeCombined: days must be >= 0 (got $days)');
     assert(talents >= 0 && talents <= talentCap,
@@ -264,21 +264,13 @@ abstract class ScoreUtil {
     final scores = args.scores.where((s) => !s.deleted).toList();
     if (scores.isEmpty) return null;
 
-    // Extract active dates (vkeyTotal survives merge, so all active days present)
+    // Extract active dates and last active date (scores sorted oldest-first)
     final activeDates = <LocalDate>{};
-
+    LocalDate? lastDate;
     for (final s in scores) {
       if (!anchorVkeys.contains(s.vkey)) {
         activeDates.add(s.date);
-      }
-    }
-
-    // Find last active date (scores are sorted oldest-first)
-    LocalDate? lastDate;
-    for (int i = scores.length - 1; i >= 0; i--) {
-      if (!anchorVkeys.contains(scores[i].vkey)) {
-        lastDate = scores[i].date;
-        break;
+        lastDate = s.date;
       }
     }
     if (lastDate == null) return null;
@@ -321,6 +313,9 @@ abstract class ScoreUtil {
               talentsChange != null ? min(talentsChange, talentCap) : null,
               activeDates);
 
+      // No prune cap needed: legacy anchor's daysAnchor.change provides the
+      // authoritative streak length, so _findEarliestStart only determines
+      // which visible dates fall within the walk window.
       walkStart = _findEarliestStart(lastDate, activeDates);
 
       if (useAnchor) {
@@ -349,7 +344,10 @@ abstract class ScoreUtil {
       }
     } else {
       // ── No anchor: walk from earliest visible activity ──
-      walkStart = _findEarliestStart(lastDate, activeDates);
+      // Beyond pruneWindow, gaps are unreliable (pruned data vs real rest),
+      // so _findEarliestStart only follows consecutive activity past that bound.
+      walkStart = _findEarliestStart(lastDate, activeDates,
+          earliest: args.today - pruneWindow);
     }
 
     // Save seed for pre-walk snapshot (used when pruneDate < walkStart)
@@ -479,20 +477,28 @@ abstract class ScoreUtil {
 
   /// Scan backward from [lastDate] to find the earliest date that could be
   /// part of the streak. Stops at [_maxConsecutiveRest]+1 consecutive rest
-  /// days (unbridgeable gap).
+  /// days (unbridgeable gap). If [earliest] is set, dates before it only
+  /// follow consecutive activity (gaps are unreliable beyond that bound).
   static LocalDate _findEarliestStart(
-      LocalDate lastDate, Set<LocalDate> activeDates) {
-    LocalDate earliest = lastDate;
+      LocalDate lastDate, Set<LocalDate> activeDates,
+      {LocalDate? earliest}) {
+    LocalDate result = lastDate;
     int consecutiveRest = 0;
-    for (LocalDate d = lastDate - 1; lastDate.diff(d) <= _maxBackwardScan; d = d - 1) {
+    for (LocalDate d = lastDate - 1; lastDate.diff(d) <= 999; d = d - 1) {
+      if (earliest != null && d < earliest) {
+        // Beyond reliable window — only follow consecutive activity
+        if (!activeDates.contains(d)) break;
+        result = d;
+        continue;
+      }
       if (activeDates.contains(d)) {
         consecutiveRest = 0;
-        earliest = d;
+        result = d;
       } else {
         consecutiveRest++;
         if (consecutiveRest > _maxConsecutiveRest) break;
       }
     }
-    return earliest;
+    return result;
   }
 }

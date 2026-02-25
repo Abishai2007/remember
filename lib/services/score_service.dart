@@ -127,7 +127,7 @@ class ScoreService {
       final today = I<DateService>().today;
       final nineDaysAgo = today - 9;
       // Prune boundary: 49-day visible window + 6-day margin
-      final pruneDate = today - 55;
+      final pruneDate = today - ScoreUtil.pruneWindow;
 
       final currentStreak = await compute(  // get the streak before old scores are deleted
           ScoreUtil.getStreak, (scores: scores, today: today, pruneDate: pruneDate));
@@ -187,11 +187,11 @@ class ScoreService {
             }
           }
 
-          // Cap historical at 6 (+ 1 new = 7 total milestones)
-          if (historical.length > 6) {
+          // Cap historical at 7 records
+          if (historical.length > 7) {
             final sorted = [...historical]
               ..sort((a, b) => a.change.compareTo(b.change));
-            for (int i = 0; i < sorted.length - 6; i++) {
+            for (int i = 0; i < sorted.length - 7; i++) {
               updatedScores.add(sorted[i].copyWith(deleted: true));
             }
           }

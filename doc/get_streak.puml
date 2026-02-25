@@ -22,7 +22,7 @@ endif
 :Find most recent **days** anchor;
 :Find most recent **talents** anchor;
 
-if (talents.change >= 200?) then (yes)
+if (talents.change >= 10?) then (yes)
   :== Combined anchor path ==;
   :decode = decodeTalents(change)\n→ (days, talents, counter);
   :streakValue = decode.days;
@@ -57,6 +57,15 @@ elseif (days anchor exists AND\nanchor.change > 0 AND\n(activity at/before ancho
 else (no)
   :== No anchor ==;
   :walkStart = scan backward from lastDate;
+  :reliableStart = today - pruneWindow;
+  if (walkStart < reliableStart?) then (yes)
+    if (activeDates contains reliableStart?) then (yes)
+      :Walk back through **consecutive**\nactivity only (gaps unreliable\nbeyond prune window);
+      :walkStart = earliest consecutive\nactive date from reliableStart;
+    else (no)
+      :walkStart = reliableStart;
+    endif
+  endif
   :streakValue = 0, talents = 0, counter = 0;
 endif
 
