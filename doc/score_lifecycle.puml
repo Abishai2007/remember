@@ -26,8 +26,8 @@ verse -down-> oldverse : obsoleteScoreKeys\n(> 120 days)
 note bottom of combined
   talents.change = combined encoding
   days*100 + talents*10 + counter
-  >= 200 = combined format
-  < 200 = legacy (talent count)
+  >= 10 = combined format
+  < 10 = legacy (talent count)
   Recreated at pruneDate each merge
 end note
 
