@@ -56,16 +56,18 @@ elseif (days anchor exists AND\nanchor.change > 0 AND\n(activity at/before ancho
   endif
 else (no)
   :== No anchor ==;
-  :walkStart = scan backward from lastDate;
-  :reliableStart = today - pruneWindow;
-  if (walkStart < reliableStart?) then (yes)
-    if (activeDates contains reliableStart?) then (yes)
-      :Walk back through **consecutive**\nactivity only (gaps unreliable\nbeyond prune window);
-      :walkStart = earliest consecutive\nactive date from reliableStart;
-    else (no)
-      :walkStart = reliableStart;
-    endif
-  endif
+  :walkStart = scan backward from lastDate\n(earliest = today - pruneWindow);
+  note right
+    Beyond earliest, only consecutive
+    activity is followed (gaps may be
+    pruned data vs real rest).
+    **Known limitation**: a talent-bridgeable
+    gap at the earliest boundary is treated
+    as a scan stop, potentially missing
+    pre-boundary streak days. Narrow edge
+    case: requires no prior anchor AND a
+    bridgeable gap at exactly this position.
+  end note
   :streakValue = 0, talents = 0, counter = 0;
 endif
 

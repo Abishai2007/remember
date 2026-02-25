@@ -68,14 +68,46 @@ The streak state is stored in a single `talents.change` value:
 Both paths capture a **snapshot** of `(days, talents, counter)` at `pruneDate` during the walk,
 enabling `mergeScores` to create the combined anchor without a separate talent walk.
 
+**Snapshot invalidation** (`brokeSincePrune`): If the streak breaks at any point after pruneDate
+during the walk, the snapshot is invalidated (`anchorSnapshot = null`). This prevents anchoring
+a state that was already broken. Consequence: no combined anchor is created that cycle.
+
+### Anchor-less window
+
+When the walk region contains isolated activity days (short streaks that break) between pruneDate
+and the main streak's start, `brokeSincePrune` blocks anchor creation for multiple merge cycles.
+The anchor is only created once pruneDate advances past all internal break points and enters the
+main streak's continuous region.
+
+**Example**: Main streak starts Feb 8. Isolated activity on Jan 16, Jan 24, Feb 1, Feb 3 (each
+breaks immediately). With pruneDate = Jan 1 (today = Feb 25), the walk encounters breaks after
+pruneDate on Jan 17, Jan 25, Feb 2, Feb 4. No anchor is created until pruneDate reaches ~Feb 8
+(today ~Apr 4), a gap of ~5 weeks.
+
+**Why this is safe**: During the anchor-less window, the streak is recalculated from raw data
+(totals) each merge cycle. The totals being pruned are for dates that produced only isolated
+1-day streaks — they never contributed to the main streak. The system self-heals when pruneDate
+reaches the main streak's start. The key invariant is that `_maxConsecutiveRest == talentCap`,
+so any gap that the backward scan cannot cross is also unbridgeable by talents. The streak
+boundary always aligns with the scan boundary.
+
+**When it could matter**: If a talent-bridgeable gap (1–7 rest days) falls exactly at the
+`earliest` boundary (today - pruneWindow) in the no-anchor path, `_findEarliestStart` breaks
+the scan at that gap even though talents could bridge it. This is a narrow edge case: it
+requires no prior anchor AND a bridgeable gap at exactly the right position. In practice, a
+previous merge would have created an anchor (the combined anchor path bypasses the backward
+scan entirely), and the boundary shifts daily.
+
 ### Days lifecycle during merge
 
 - **Current streak anchors**: All `days` records within the current streak range
   (`today - streakValue - talentCap`) are deleted. Historical milestones (outside this range)
   are preserved, capped at 7 records.
-- **Combined anchor**: If `anchorSnapshot` from `getStreak` encodes to ≥ 10, a combined anchor
-  (`vkeyTalents`) is created at `pruneDate` with the encoded value. This replaces both old
-  separate `days` and `talents` anchors for the active streak.
+- **Combined anchor**: If `anchorSnapshot` from `getStreak` is non-null and encodes to ≥ 10,
+  a combined anchor (`vkeyTalents`) is created at `pruneDate` with the encoded value. This
+  replaces both old separate `days` and `talents` anchors for the active streak. The snapshot
+  is null when `brokeSincePrune` is true (see above) or when the snapshot captures `(0,0,0)`
+  at pruneDate (encoding 0 < 10, meaning no streak state at pruneDate).
 - **Broken streak milestones**: `getStreak` reports `brokenStreaks` found during the forward walk.
   Each is anchored as a standalone `days` record (if not already anchored).
 - **Streak broke**: Previous `days` records stay as historical milestones.
@@ -83,7 +115,9 @@ enabling `mergeScores` to create the combined anchor without a separate talent w
 ### vkeyTotal pruning
 
 Old `vkeyTotal` records beyond the visible window (49 days + 6-day margin = 55 days) are marked
-as deleted during merge. The combined anchor recovers the pruned streak data.
+as deleted during merge. The combined anchor recovers the pruned streak data when present.
+During the anchor-less window (see above), totals within the visible window provide sufficient
+data for correct streak calculation.
 
 ### obsoleteScoreKeys protection
 
@@ -98,7 +132,7 @@ Special vkeys (non-activity score types) are categorized via three constant sets
 - `anchorVkeys = {days, talents}` — skipped in aggregation (`scoreDays`) and active date detection.
 - `preservedOnMerge = {total, days}` — not deleted with old individual scores during merge.
   'days' survives for historical milestone records. 'talents' is deleted and recreated each
-  merge cycle.
+  merge cycle (when anchor creation succeeds; see "Anchor-less window" above).
 
 A safety test enforces `anchorVkeys ∪ preservedOnMerge == specialVkeys`. This creates a forced
 decision chain when adding a new special vkey:
@@ -256,6 +290,8 @@ Talents are earned/spent sequentially: 6 consecutive A → earn 1; R → spend 1
 - long streak (70+ days) creates combined anchor with encoded value ≥ 10
 - combined anchor decoded has days > 0, talents count, and counter
 - short streak within visible window: no anchors needed (encoded < 10)
+- streak with isolated breaks between pruneDate and main streak: no anchor created
+  (`brokeSincePrune` invalidates snapshot; self-heals when pruneDate advances past breaks)
 
 ### mergeScores — days lifecycle
 
