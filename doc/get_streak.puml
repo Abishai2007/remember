@@ -48,8 +48,12 @@ elseif (days anchor exists AND\nanchor.change > 0 AND\n(activity at/before ancho
       :talents = min(change, 7);
       :counter = 0;
     else (no)
-      :talents = min(prunedDays / 6, 7);
-      :counter = prunedDays % 6;
+      if (prunedDays >= 42?) then (yes)
+        :talents = 7, counter = 0;
+      else (no)
+        :talents = prunedDays / 6;
+        :counter = prunedDays % 6;
+      endif
     endif
   else (no)
     :streakValue = 0, talents = 0;
@@ -75,8 +79,17 @@ endif
 :snapshot = null, brokeSincePrune = false;
 
 if (pruneDate != null AND\npruneDate < walkStart?) then (yes)
-  :snapshot = seedSnapshot;
-  note right: Pre-walk snapshot
+  :gap = walkStart - pruneDate - 1;
+  :adjDays = max(0, seed.days - gap);
+  :snapshot = (adjDays,\nrecompute talents/counter\nfrom adjDays);
+  note right
+    Pre-walk snapshot adjustment.
+    seedSnapshot.days is relative to
+    walkStart, not pruneDate. Subtract
+    the calendar gap and recompute
+    talents/counter from adjDays so
+    the anchor encodes state at pruneDate.
+  end note
 endif
 
 :Walk forward from **walkStart** to **lastDate**;

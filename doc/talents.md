@@ -60,13 +60,31 @@ The streak state is stored in a single `talents.change` value:
 1. Extract `days` anchor and optional `talents` anchor.
 2. Determine if anchor connects to visible activity (activity at/before anchor date, OR gap to
    first visible activity ≤ talent budget).
-3. If valid, compute `prunedDays = anchor.change - visibleActiveDays`. Seed the walk with
-   `streakValue = prunedDays`. For talents: prefer the `talents` anchor (capped at 7); fall back
-   to `prunedDays / 6` if no talents anchor exists.
-4. Walk the visible window normally.
+3. If valid, compute `prunedDays = anchor.change - visibleActiveDays`. If a `talents` anchor
+   exists, adjust `walkStart = talentsAnchorDate + 1` and recompute `prunedDays` so that
+   `prunedDays` represents streak days **before walkStart** (i.e., before `talentsAnchorDate + 1`).
+   Seed the walk with `streakValue = prunedDays`. For talents: prefer the `talents` anchor
+   (capped at 7); fall back to `prunedDays / 6` if no talents anchor exists (with a special case:
+   when `prunedDays >= 42`, talents = 7 and counter = 0 to avoid a stale counter).
+4. Walk the visible window normally from `walkStart`.
 
 Both paths capture a **snapshot** of `(days, talents, counter)` at `pruneDate` during the walk,
 enabling `mergeScores` to create the combined anchor without a separate talent walk.
+
+**Pre-walk snapshot adjustment** (legacy path): When `pruneDate < walkStart` (i.e.,
+`pruneDate < talentsAnchorDate + 1`), the seed's `days` is `prunedDays`, which is relative to
+`walkStart`, not `pruneDate`. Without adjustment, `mergeScores` would place an anchor at
+`pruneDate` with inflated days, and the next load would double-count the gap.
+
+The fix subtracts the calendar gap between `pruneDate` and `walkStart` from the seed days:
+`adjDays = max(0, seedSnapshot.days - (walkStart.diff(pruneDate) - 1))`. Talents and counter
+are then recomputed from `adjDays` (as if the streak were purely consecutive), ensuring the
+snapshot is self-consistent and relative to `pruneDate`.
+
+Example (Santiago's case without fix): `daysAnchor.change = 129`, `talentsAnchorDate = Feb 16`,
+`pruneDate = Jan 2`. `prunedDays = 120` (relative to Feb 17). Without adjustment, anchor at
+Jan 2 with `days = 120` → next load walks Jan 3 → Feb 25 = 174 (inflated). With the fix,
+`adjDays = 120 - 45 = 75`, correctly reflecting the streak state at Jan 2.
 
 **Snapshot invalidation** (`brokeSincePrune`): If the streak breaks at any point after pruneDate
 during the walk, the snapshot is invalidated (`anchorSnapshot = null`). This prevents anchoring

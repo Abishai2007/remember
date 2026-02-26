@@ -1,4 +1,4 @@
-import 'dart:math' show min;
+import 'dart:math' show max, min;
 
 import 'package:app_core/app_core.dart';
 import 'package:collection/collection.dart';
@@ -360,9 +360,21 @@ abstract class ScoreUtil {
     ({int days, int talents, int counter})? snapshot;
     bool brokeSincePrune = false;
 
-    // Pre-walk snapshot if pruneDate is before walkStart
+    // Pre-walk snapshot if pruneDate is before walkStart.
+    // seedSnapshot.days covers streak days before walkStart; subtract the
+    // gap so the anchor at pruneDate encodes the state at that earlier date.
     if (args.pruneDate != null && args.pruneDate! < walkStart) {
-      snapshot = seedSnapshot;
+      final gap = walkStart.diff(args.pruneDate!) - 1;
+      final adjDays = max(0, seedSnapshot.days - gap);
+      snapshot = (
+        days: adjDays,
+        talents: adjDays >= talentDivisor * talentCap
+            ? talentCap
+            : adjDays ~/ talentDivisor,
+        counter: adjDays >= talentDivisor * talentCap
+            ? 0
+            : adjDays % talentDivisor,
+      );
     }
 
     for (LocalDate d = walkStart; d <= lastDate; d = d + 1) {
