@@ -1,4 +1,4 @@
-import 'dart:math' show min;
+import 'dart:math' show max, min;
 
 import 'package:app_core/app_core.dart';
 import 'package:collection/collection.dart';
@@ -333,12 +333,10 @@ abstract class ScoreUtil {
           if (talentsChange != null) {
             talents = min(talentsChange, talentCap);
             counter = 0;
-          } else if (prunedDays >= talentDivisor * talentCap) {
-            talents = talentCap;
-            counter = 0;
           } else {
-            talents = prunedDays ~/ talentDivisor;
-            counter = prunedDays % talentDivisor;
+            final derived = _deriveTalents(prunedDays);
+            talents = derived.talents;
+            counter = derived.counter;
           }
         }
       }
@@ -360,9 +358,18 @@ abstract class ScoreUtil {
     ({int days, int talents, int counter})? snapshot;
     bool brokeSincePrune = false;
 
-    // Pre-walk snapshot if pruneDate is before walkStart
+    // Pre-walk snapshot if pruneDate is before walkStart.
+    // seedSnapshot.days covers streak days before walkStart; subtract the
+    // gap so the anchor at pruneDate encodes the state at that earlier date.
     if (args.pruneDate != null && args.pruneDate! < walkStart) {
-      snapshot = seedSnapshot;
+      final gap = walkStart.diff(args.pruneDate!) - 1;
+      final adjDays = max(0, seedSnapshot.days - gap);
+      // Recompute talents/counter from adjDays (not from seedSnapshot) because
+      // at pruneDate the legacy talents anchor doesn't exist yet — it's at
+      // talentsAnchorDate which is after pruneDate. The best approximation is
+      // to derive from the adjusted day count assuming consecutive activity.
+      final derived = _deriveTalents(adjDays);
+      snapshot = (days: adjDays, talents: derived.talents, counter: derived.counter);
     }
 
     for (LocalDate d = walkStart; d <= lastDate; d = d + 1) {
@@ -473,6 +480,17 @@ abstract class ScoreUtil {
     if (firstAfter == null) return false;
     final gap = firstAfter.diff(anchor.date) - 1; // rest days between
     return gap <= talents;
+  }
+
+  /// Derive talents and counter from a consecutive active day count.
+  /// When days >= talentDivisor * talentCap (42), talents are capped and
+  /// counter resets to 0 (the exact position within the earning cycle is
+  /// unknown for pruned data, so we don't carry a stale counter).
+  static ({int talents, int counter}) _deriveTalents(int days) {
+    if (days >= talentDivisor * talentCap) {
+      return (talents: talentCap, counter: 0);
+    }
+    return (talents: days ~/ talentDivisor, counter: days % talentDivisor);
   }
 
   /// Scan backward from [lastDate] to find the earliest date that could be

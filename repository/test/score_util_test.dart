@@ -1347,6 +1347,54 @@ void main() {
         expect(r?.talents, 4);
         expect(r?.bridgedDates, {(testToday - 13).formatIso()});
       });
+
+      test('legacy anchor with pruneDate before walkStart → snapshot adjusts days for gap', () {
+        // Simulates Santiago's scenario: recent anchor (t-10) with days=129,
+        // talents=7 and pruneDate=t-55. Since anchor is recent, walkStart=t-9
+        // which is AFTER pruneDate, triggering the pre-walk snapshot adjustment.
+        //
+        // Legacy path: walkStart = talentsAnchorDate+1 = t-9
+        //   visibleStreakDates = 9 (t-9..t-1, today excluded by < filter)
+        //   prunedDays = 129 - 9 = 120 → seed (days=120, talents=7, counter=0)
+        // Pre-walk snapshot: pruneDate(t-55) < walkStart(t-9) → fires
+        //   gap = (t-9).diff(t-55) - 1 = 45
+        //   adjDays = 120 - 45 = 75 → talents=7 (75>=42), counter=0
+        // Walk t-9..t-1: 9 active → streak = 120 + 9 = 129
+        final anchorDate = testToday - 10;
+        final pruneDate = testToday - 55;
+        final scores = [
+          createScore(date: anchorDate, vkey: 'days', change: 129),
+          createScore(date: anchorDate, vkey: 'talents', change: 7),
+          // Totals from t-9 to t-1 (9 days)
+          for (int i = 9; i >= 1; i--)
+            createScore(date: testToday - i, vkey: 'total', change: 5),
+        ];
+        final r = ScoreUtil.getStreak((scores: scores, today: testToday, pruneDate: pruneDate));
+        expect(r?.value, 129);
+        expect(r?.talents, 7);
+
+        // Verify the anchorSnapshot encodes correctly: when used as combined
+        // anchor at pruneDate, a subsequent getStreak should also produce 129.
+        final snap = r!.anchorSnapshot!;
+        final encoded = ScoreUtil.encodeCombined(snap.days, snap.talents, snap.counter);
+        expect(encoded >= 10, isTrue, reason: 'combined anchor must be >= 10');
+        // snapshot.days should be 75 (120 - 45 gap adjustment)
+        expect(snap.days, 75);
+
+        // Simulate next-day load with combined anchor at pruneDate.
+        // After merge, old individual scores are replaced by totals, and the
+        // combined anchor replaces legacy days+talents anchors.
+        final nextScores = [
+          createScore(date: pruneDate, vkey: 'talents', change: encoded),
+          // Totals from t-54 to t-1 (54 days)
+          for (int i = 54; i >= 1; i--)
+            createScore(date: testToday - i, vkey: 'total', change: 5),
+        ];
+        final r2 = ScoreUtil.getStreak((scores: nextScores, today: testToday, pruneDate: null));
+        // Combined: days=75 + walk 54 days = 129
+        expect(r2?.value, 129, reason: 'combined anchor re-read must match original streak');
+        expect(r2?.talents, 7);
+      });
     });
 
     group('getStreak — merged days/talents interaction', () {
