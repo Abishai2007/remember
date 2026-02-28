@@ -103,7 +103,8 @@ abstract class ScoreUtil {
   /// Capped at 7 (matching storage cap in mergeScores).
   static List<DayScore> streakMilestones(Iterable<ScoreEntity> scores,
       {LocalDate? today}) {
-    final scoresList = scores.toList();
+    final scoresList = scores.toList()
+      ..sort((a, b) => a.date.compareTo(b.date));
     final days = scoresList
         .where((s) => s.vkey == vkeyDays && !s.deleted)
         .map((s) => DayScore(s.date, s.change))
@@ -263,6 +264,8 @@ abstract class ScoreUtil {
       ({List<ScoreEntity> scores, LocalDate today, LocalDate? pruneDate}) args) {
     final scores = args.scores.where((s) => !s.deleted).toList();
     if (scores.isEmpty) return null;
+    assert(scores.isSorted((a, b) => a.date.compareTo(b.date)),
+        'scores must be sorted oldest-first');
 
     // Extract active dates and last active date (scores sorted oldest-first)
     final activeDates = <LocalDate>{};
@@ -304,40 +307,21 @@ abstract class ScoreUtil {
       counter = decoded.counter;
       walkStart = talentsAnchorDate + 1;
     } else if (daysAnchor != null && daysAnchor.change > 0) {
-      // ── Legacy anchor: days ± optional legacy talents (<10) ──
-      final connectDate = talentsAnchorDate ?? daysAnchor.date;
-      final useAnchor =
-          activeDates.any((d) => d <= connectDate) ||
-          _anchorBridgeable(
-              DayScore(connectDate, daysAnchor.change),
-              talentsChange != null ? min(talentsChange, talentCap) : null,
-              activeDates);
-
-      // No prune cap needed: legacy anchor's daysAnchor.change provides the
-      // authoritative streak length, so _findEarliestStart only determines
-      // which visible dates fall within the walk window.
+      // ── Legacy days anchor ──
+      // Connected anchor: always has a total at the anchor date, so the
+      // backward scan reaches it → walkStart <= daysAnchor.date.
+      // Broken streak milestone: gap too large → walkStart > daysAnchor.date.
       walkStart = _findEarliestStart(lastDate, activeDates);
 
-      if (useAnchor) {
-        var visibleStreakDates =
+      if (walkStart <= daysAnchor.date) {
+        final visibleStreakDates =
             activeDates.where((d) => d >= walkStart && d < args.today).length;
-        var prunedDays = daysAnchor.change - visibleStreakDates;
+        final prunedDays = daysAnchor.change - visibleStreakDates;
         if (prunedDays > 0) {
-          if (talentsAnchorDate != null) {
-            walkStart = talentsAnchorDate + 1;
-            visibleStreakDates =
-                activeDates.where((d) => d >= walkStart && d < args.today).length;
-            prunedDays = daysAnchor.change - visibleStreakDates;
-          }
           streakValue = prunedDays;
-          if (talentsChange != null) {
-            talents = min(talentsChange, talentCap);
-            counter = 0;
-          } else {
-            final derived = _deriveTalents(prunedDays);
-            talents = derived.talents;
-            counter = derived.counter;
-          }
+          final derived = _deriveTalents(prunedDays);
+          talents = derived.talents;
+          counter = derived.counter;
         }
       }
     } else {
@@ -463,23 +447,6 @@ abstract class ScoreUtil {
       lastDate = sorted[i];
     }
     days.add(DayScore(lastDate, clusterLen));
-  }
-
-  /// Whether the gap from the anchor date to the first visible activity
-  /// can be bridged by the talent anchor's talent count.
-  static bool _anchorBridgeable(
-      DayScore anchor, int? talents, Set<LocalDate> activeDates) {
-    if (talents == null || talents <= 0) return false;
-    // Find earliest visible activity after the anchor
-    LocalDate? firstAfter;
-    for (final d in activeDates) {
-      if (d > anchor.date && (firstAfter == null || d < firstAfter)) {
-        firstAfter = d;
-      }
-    }
-    if (firstAfter == null) return false;
-    final gap = firstAfter.diff(anchor.date) - 1; // rest days between
-    return gap <= talents;
   }
 
   /// Derive talents and counter from a consecutive active day count.

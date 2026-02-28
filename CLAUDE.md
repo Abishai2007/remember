@@ -27,6 +27,7 @@ Requires environment variables per workflow:
 
 ## 🏗️ Architecture
 **Triple-layer**: `lib/` (UI+BLoCs) + `repository/` (Data) + `app_core/` (Utils)
+**Server**: Django at `/Users/pes/PycharmProjects/rm_replication` (`main/models.py` — Score ordering: `-date, vkey`)
 **State**: BLoC + GetIt DI (`I<Service>()`)
 **Data**: Auto-select Hive/HTTP/Replication by auth mode
 **Entities**: VerseEntity, TagEntity, ScoreEntity, AccountEntity

@@ -226,7 +226,7 @@ void main() {
                 vkey: 'total', date: pruneDate + i, accountId: 1, change: 5)),
             ...List.generate(9, (i) => ScoreEntity(
                 vkey: 'v', date: today - 9 + i, accountId: 1, change: 1)),
-          ];
+          ]..sort((a, b) => a.date.compareTo(b.date));
 
           final result = await scoreService.mergeScores(scores: testScores);
 
@@ -421,7 +421,7 @@ void main() {
           // 9 recent active days
           ...List.generate(9, (i) => ScoreEntity(
               vkey: 'v', date: today - 9 + i, accountId: 1, change: 1)),
-        ];
+        ]..sort((a, b) => a.date.compareTo(b.date));
 
         final result = await scoreService.mergeScores(scores: testScores);
 
@@ -452,7 +452,7 @@ void main() {
           // 9 recent active days
           ...List.generate(9, (i) => ScoreEntity(
               vkey: 'v', date: today - 9 + i, accountId: 1, change: 1)),
-        ];
+        ]..sort((a, b) => a.date.compareTo(b.date));
 
         final result = await scoreService.mergeScores(scores: testScores);
 
@@ -615,7 +615,7 @@ void main() {
           // Gap at today-12
           // Current streak
           ScoreEntity(vkey: 'v', date: today - 1, accountId: 1, change: 1),
-        ];
+        ]..sort((a, b) => a.date.compareTo(b.date));
 
         final result = await scoreService.mergeScores(scores: testScores);
 
