@@ -119,15 +119,22 @@ abstract class ScoreUtil {
 
       final streak = getStreak((scores: scoresList, today: today, pruneDate: null));
       if (streak != null) {
+        // Remove stale anchors in the streak's coverage window.
+        // When value=0, this equals today - talentCap, covering the walk's
+        // backward reach (dead streaks have lastDate within talentCap+1 of today).
         final streakStart = today - streak.value - talentCap;
         days.removeWhere((d) => d.date >= streakStart);
-        days.add(DayScore(today, streak.value));
+
+        // Add live streak entry only if alive
+        if (streak.value > 0) {
+          days.add(DayScore(today, streak.value));
+        }
+
+        // Add broken streaks (available for both alive and dead)
         days.addAll(streak.brokenStreaks);
 
         // Find active dates before the coverage boundary to capture older
         // broken streaks that fall outside getStreak's backward walk window.
-        // The coverage boundary is the earliest date already covered by
-        // brokenStreaks or the current streak removal window.
         var coverageBoundary = streakStart;
         for (final bs in streak.brokenStreaks) {
           final bsStart = bs.date - bs.change + 1;
@@ -135,7 +142,7 @@ abstract class ScoreUtil {
         }
         _addClusters(days, activeDates.where((d) => d < coverageBoundary));
       } else {
-        // No current streak — scan ALL active dates for historical clusters
+        // No streak data at all — scan ALL active dates for historical clusters
         _addClusters(days, activeDates);
       }
     }
@@ -225,10 +232,6 @@ abstract class ScoreUtil {
   /// from raw data alone is unreliable.
   static const pruneWindow = 55;
 
-  /// Hard cutoff on today.diff(lastDate): larger values can never be bridged.
-  /// Equal to [talentCap] + 1 because trailing gap = diff − 1.
-  static const _maxGapToToday = talentCap + 1;
-
   /// Decode a talents.change value into (days, talents, counter).
   /// Legacy format (change < 10): raw talent count (0–7), days and counter unknown.
   /// Combined format (change >= 10): days*100 + talents*10 + counter.
@@ -278,8 +281,8 @@ abstract class ScoreUtil {
     }
     if (lastDate == null) return null;
 
-    // Early exit: gap to today can never be bridged
-    if (args.pruneDate == null && args.today.diff(lastDate) > _maxGapToToday) return null;
+    // No early exit for gap-to-today: the walk must always run so display
+    // calls collect bridgedDates and pruneDate calls capture brokenStreaks.
 
     // Extract anchors (most recent of each type)
     DayScore? daysAnchor;
@@ -391,9 +394,9 @@ abstract class ScoreUtil {
     }
 
     if (streakValue == 0) {
-      if (args.pruneDate != null && brokenStreaks.isNotEmpty) {
+      if (bridgedDates.isNotEmpty || brokenStreaks.isNotEmpty) {
         return (date: lastDate, value: 0, talents: 0,
-            bridgedDates: <String>{}, brokenStreaks: brokenStreaks,
+            bridgedDates: bridgedDates, brokenStreaks: brokenStreaks,
             anchorSnapshot: null);
       }
       return null;
@@ -403,13 +406,12 @@ abstract class ScoreUtil {
     final gapToToday = args.today.diff(lastDate) - 1;
     if (gapToToday > 0) {
       if (gapToToday > talents) {
-        if (args.pruneDate != null) {
-          brokenStreaks.add(DayScore(lastDate, streakValue));
-          return (date: lastDate, value: 0, talents: 0,
-              bridgedDates: <String>{}, brokenStreaks: brokenStreaks,
-              anchorSnapshot: null);
-        }
-        return null;
+        brokenStreaks.add(DayScore(lastDate, streakValue));
+        // Streak is dead but preserve bridgedDates from the walk so the
+        // calendar can still show crown icons for historical rest days.
+        return (date: lastDate, value: 0, talents: 0,
+            bridgedDates: bridgedDates, brokenStreaks: brokenStreaks,
+            anchorSnapshot: null);
       }
       for (int i = 1; i <= gapToToday; i++) {
         bridgedDates.add((lastDate + i).formatIso());
