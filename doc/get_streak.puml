@@ -33,29 +33,29 @@ if (talents.change >= 10?) then (yes)
     Combined anchor seeds directly.
     No backward scan needed.
   end note
-elseif (days anchor exists AND\nanchor.change > 0 AND\n(activity at/before anchor date\nOR gap ≤ talent budget)?) then (yes)
-  :== Legacy anchor path ==;
+elseif (days anchor exists AND\nanchor.change > 0?) then (yes)
+  :== Legacy days anchor path ==;
   :walkStart = scan backward from lastDate;
-  :visibleStreakDates = activeDates\nwhere date >= walkStart;
-  :prunedDays = anchor.change - visibleStreakDates;
-  if (prunedDays > 0?) then (yes)
-    if (talentsAnchorDate exists?) then (yes)
-      :walkStart = talentsAnchorDate + 1;
-      :recompute prunedDays;
-    endif
-    :streakValue = prunedDays;
-    if (talents anchor exists?) then (yes)
-      :talents = min(change, 7);
-      :counter = 0;
+  if (walkStart <= daysAnchor.date?) then (yes)
+    note right
+      **Connected**: backward scan reached
+      the anchor date (total exists there).
+      Seed from pruned history.
+    end note
+    :visibleStreakDates = activeDates\nwhere date >= walkStart\nAND date < today;
+    :prunedDays = anchor.change - visibleStreakDates;
+    if (prunedDays > 0?) then (yes)
+      :streakValue = prunedDays;
+      :derive talents from prunedDays\n(min(prunedDays / 6, 7));
     else (no)
-      if (prunedDays >= 42?) then (yes)
-        :talents = 7, counter = 0;
-      else (no)
-        :talents = prunedDays / 6;
-        :counter = prunedDays % 6;
-      endif
+      :streakValue = 0, talents = 0;
     endif
-  else (no)
+  else (walkStart > anchor date)
+    note right
+      **Disconnected**: large gap between
+      anchor and current activity.
+      Anchor is a broken streak milestone.
+    end note
     :streakValue = 0, talents = 0;
   endif
 else (no)
