@@ -26,8 +26,9 @@
   - Example: `12943` → 129 days, 4 talents, counter 3.
   - Minimum for a meaningful anchor: `10` (0 days, 1 talent, 0 counter) in practice.
   - Legacy format (0–9): auto-detected as raw talent count capped at 7, counter assumed 0.
-- Standalone `days` anchors (`vkeyDays`) are used **only for historical broken streak milestones**,
-  not for the current active streak (which is in the combined anchor).
+- Standalone `days` anchors (`vkeyDays`) are used for historical broken streak milestones.
+  During migration (before the first merge on new code), a legacy `days` anchor may also seed
+  the current active streak via the legacy path; after migration it is replaced by a combined anchor.
 - The combined anchor captures the walk state (days, talents, counter) at pruneDate during
   `getStreak`, allowing `mergeScores` to create the anchor without a separate talent walk.
 
@@ -63,9 +64,9 @@ The streak state is stored in a single `talents.change` value:
    reaches it. A broken streak milestone has a large gap → backward scan stops before the anchor
    date → `walkStart > daysAnchor.date` → anchor ignored.
 3. If connected, compute `prunedDays = anchor.change - visibleActiveDays` (dates in walk window
-   before today). Seed the walk with `streakValue = prunedDays`. Derive talents from prunedDays:
-   `talents = min(prunedDays ~/ 6, 7)`, `counter = prunedDays % 6` (with cap: when
-   `prunedDays >= 42`, talents = 7 and counter = 0).
+   before today). Seed the walk with `streakValue = prunedDays`. Derive talents and counter via
+   `_deriveTalents(prunedDays)`: when `prunedDays < 42`, `talents = prunedDays ~/ 6`,
+   `counter = prunedDays % 6`; when `prunedDays >= 42`, `talents = 7`, `counter = 0` (capped).
 4. Walk the visible window normally from `walkStart`.
 
 Both paths capture a **snapshot** of `(days, talents, counter)` at `pruneDate` during the walk,

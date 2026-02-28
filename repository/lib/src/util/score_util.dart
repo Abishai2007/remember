@@ -103,7 +103,8 @@ abstract class ScoreUtil {
   /// Capped at 7 (matching storage cap in mergeScores).
   static List<DayScore> streakMilestones(Iterable<ScoreEntity> scores,
       {LocalDate? today}) {
-    final scoresList = scores.toList();
+    final scoresList = scores.toList()
+      ..sort((a, b) => a.date.compareTo(b.date));
     final days = scoresList
         .where((s) => s.vkey == vkeyDays && !s.deleted)
         .map((s) => DayScore(s.date, s.change))
@@ -263,6 +264,8 @@ abstract class ScoreUtil {
       ({List<ScoreEntity> scores, LocalDate today, LocalDate? pruneDate}) args) {
     final scores = args.scores.where((s) => !s.deleted).toList();
     if (scores.isEmpty) return null;
+    assert(scores.isSorted((a, b) => a.date.compareTo(b.date)),
+        'scores must be sorted oldest-first');
 
     // Extract active dates and last active date (scores sorted oldest-first)
     final activeDates = <LocalDate>{};

@@ -220,7 +220,7 @@ void main() {
           // Stale anchor from a previous merge (says streak was 3)
           createScore(
               date: today - 1, vkey: ScoreUtil.vkeyDays, change: 3),
-        ];
+        ]..sort((a, b) => a.date.compareTo(b.date));
 
         // Verify getStreak returns the live value
         final streak =
@@ -259,7 +259,7 @@ void main() {
           // Stale persisted anchor inside the window
           createScore(
               date: today - 5, vkey: ScoreUtil.vkeyDays, change: 9),
-        ];
+        ]..sort((a, b) => a.date.compareTo(b.date));
 
         final streak =
             ScoreUtil.getStreak((scores: scores, today: today, pruneDate: null));
@@ -1122,7 +1122,6 @@ void main() {
         // Walk 7 active (t-6..t-0): counter 0→6 earn(t=5), streak = 24+7 = 31
         final scores = [
           createScore(date: testToday - 6, vkey: 'days', change: 30),
-          createScore(date: testToday - 6, vkey: 'talents', change: 5),
           createScore(date: testToday - 6, vkey: 'total', change: 5),
           createScore(date: testToday - 5, vkey: 'v5'),
           createScore(date: testToday - 4, vkey: 'v4'),
