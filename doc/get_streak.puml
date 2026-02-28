@@ -14,10 +14,12 @@ if (lastDate == null?) then (yes)
   stop
 endif
 
-if (today - lastDate > 8\nAND pruneDate == null?) then (yes)
-  :return **null** (gap too large);
-  stop
-endif
+note right
+  No early exit for gap-to-today:
+  the walk always runs so display
+  calls collect bridgedDates and
+  pruneDate calls capture brokenStreaks.
+end note
 
 :Find most recent **days** anchor;
 :Find most recent **talents** anchor;
@@ -127,6 +129,15 @@ if (streakValue == 0?) then (yes)
     :return **(lastDate, value=0,\ntalents=0, brokenStreaks)**;
     stop
   endif
+  if (bridgedDates or brokenStreaks\nnot empty?) then (yes)
+    :return **(lastDate, value=0,\ntalents=0, bridgedDates,\nbrokenStreaks)**;
+    note right
+      Dead streak: preserve bridgedDates
+      for calendar crowns and brokenStreaks
+      for accurate milestones.
+    end note
+    stop
+  endif
   :return **null**;
   stop
 endif
@@ -134,12 +145,17 @@ endif
 :gapToToday = today - lastDate - 1;
 if (gapToToday > 0?) then (yes)
   if (gapToToday > talents?) then (yes)
+    :add final streak to brokenStreaks;
     if (pruneDate != null?) then (yes)
-      :add final streak to brokenStreaks;
       :return **(lastDate, value=0,\ntalents=0, brokenStreaks)**;
       stop
     endif
-    :return **null**;
+    :return **(lastDate, value=0,\ntalents=0, bridgedDates,\nbrokenStreaks)**;
+    note right
+      Streak dead: trailing gap exceeds
+      talents. Preserve bridgedDates from
+      the walk for calendar crowns.
+    end note
     stop
   endif
   :talents -= gapToToday;

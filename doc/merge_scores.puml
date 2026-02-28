@@ -13,6 +13,11 @@ endif
 :Create **total** scores per day\nfor deleted scores (if not already exists);
 
 if (currentStreak != null?) then (yes)
+  note right
+    Includes dead streaks (value=0)
+    that preserve bridgedDates and
+    brokenStreaks for display.
+  end note
   :streakStart = today - streak.value - talentCap;
 
   :Delete **days** anchors within streak range\n(>= streakStart);

@@ -231,15 +231,29 @@ Talents are earned/spent sequentially: 6 consecutive A → earn 1; R → spend 1
 
 - AAAAAA, last score yesterday → streak 6, 1 talent (no gap to today)
 - AAAAAA, last score 2 days ago → streak 6, 0 talents (1 gap day to today, spend 1)
-- AAAAA, last score 2 days ago → null (0 talents, can't bridge gap to today)
+- AAAAA, last score 2 days ago → value=0 (0 talents, can't bridge gap to today)
 - AAAAAAAAAAAA, last score 3 days ago → streak 12, 0 talents (earn 2, spend 2 gap days)
-- AAAAAA, last score 9 days ago → null (gap > 8, early exit)
+- AAAAAA, last score 9 days ago → value=0 (walk runs, trailing gap unbridgeable)
+
+### getStreak — dead streak preservation
+
+When the streak is dead (can't bridge to today), `getStreak` returns `value=0` with
+preserved `bridgedDates` and `brokenStreaks` instead of `null`. This allows the calendar
+to show crown icons for historical rest days and `streakMilestones` to use accurate
+broken streak data instead of crude cluster reconstruction.
+
+- AAAAAARA, last score 2 days ago → value=0, bridgedDates contains the R date,
+  brokenStreaks=[(lastDate, 7)] (walk bridges R, trailing gap kills streak)
+- AAA\_AAA, last score 3 days ago → value=0, brokenStreaks=[(d-5, 3), (d-2, 3)]
+- A, last score 2 days ago → value=0, brokenStreaks=[(d-2, 1)]
+- AAAAAA, last score 9 days ago → value=0 (no early exit; walk runs and trailing gap
+  is unbridgeable)
 
 ### getStreak — hard limits
 
 - 42×A + 8 consecutive rest → always breaks (max 7 talents, 8th rest is unbridgeable;
   the >7 consecutive rest limit is a scan optimization of this fact)
-- 48×A, last score 9+ days ago → null (gap to today > 8, early exit)
+- 48×A, last score 9+ days ago → value=0 (walk runs, trailing gap unbridgeable)
 
 ### getStreak — anchor reading (legacy days anchor)
 
@@ -285,7 +299,7 @@ Talents are earned/spent sequentially: 6 consecutive A → earn 1; R → spend 1
   (derive: 21~/6=3, counter=0; walk 3 recent → counter=3, no earn)
 - 'days'(21) + total at anchor date, gap to today of 1 day → streak 21, 2 talents
   (derive: 3 talents, spend 1 on gap → 2 remaining)
-- 'days'(5) + total at anchor date, gap to today of 1 day → null
+- 'days'(5) + total at anchor date, gap to today of 1 day → value=0
   (derive: 0 talents from 5 days, can't bridge gap)
 - 'days'(42) + total at anchor date, adjacent to A → streak 43, 7 talents
   (derive: 7 capped, counter=0; 1 recent → counter=1; still 7)
@@ -298,7 +312,7 @@ Talents are earned/spent sequentially: 6 consecutive A → earn 1; R → spend 1
 - all scores deleted → null
 - multiple scores on same day → counted as 1 active day
 - last score was yesterday → streak still valid (gap to today = 0)
-- last score 2 days ago, 0 talents → null
+- last score 2 days ago, 0 talents → value=0
 
 ### mergeScores — combined anchor
 
