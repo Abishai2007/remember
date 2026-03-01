@@ -32,12 +32,10 @@ if (currentStreak != null?) then (yes)
       e.g. 12943 = 129d, 4t, c3
     end note
   else (no)
-    :No combined anchor\n(streak too short at pruneDate,\nor brokeSincePrune);
+    :No combined anchor\n(streak too short at pruneDate);
     note right
-      brokeSincePrune: streak broke
-      after pruneDate during walk.
-      Self-heals when pruneDate
-      advances past break points.
+      encoded < 10: no meaningful
+      streak state at pruneDate.
     end note
   endif
 

@@ -275,9 +275,10 @@ void main() {
           expect(talents.first.change, greaterThanOrEqualTo(200));
         });
 
-        test('short streak within visible window: no anchors', () async {
+        test('short streak within visible window: broken streak anchored', () async {
           final today = mockDateService.today;
-          // 3 old days with gap → streak is 1 day (just today-1)
+          // 2 old active days + gap + 1 recent day. No-anchor path walks from
+          // boundary, capturing the 2-day broken streak at today-11.
           final testScores = [
             ScoreEntity(vkey: 'v', date: today - 12, accountId: 1, change: 1),
             ScoreEntity(vkey: 'v', date: today - 11, accountId: 1, change: 1),
@@ -286,9 +287,12 @@ void main() {
 
           final result = await scoreService.mergeScores(scores: testScores);
 
-          // No anchors needed (streak entirely within visible window)
+          // Broken streak from the old 2-day block gets anchored
           final days = result.where((s) => s.vkey == 'days' && !s.deleted);
-          expect(days, isEmpty);
+          expect(days.length, 1);
+          expect(days.first.change, 2);
+          expect(days.first.date, today - 11);
+          // No talents anchor (streak entirely in visible window)
           final talents = result.where((s) => s.vkey == 'talents' && !s.deleted);
           expect(talents, isEmpty);
         });
