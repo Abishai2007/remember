@@ -13,27 +13,40 @@
 ## Talent Meaning
 
 - The name refers to the parable of the talents (Matthew 25:14-30)
-- A talent is earned after 6 consecutive (sic!) days of reviews.
+- A talent is earned after 6 consecutive active days (no bridged days in between) of reviews.
 - A user cannot have more than 7 talents at any point in time.
 - A talent is automatically used to bridge a day without reviews.
-- The 6-day period for earning a talent starts the day after losing or earning a talent.
+- The 6-day earning counter resets to 0 whenever a talent is earned or spent (bridge used).
+  The next earning period starts the day after the reset event.
+- If a bridge day falls mid-earning-cycle (e.g. counter=3), the talent is spent and the
+  counter resets to 0. The 6 consecutive days must be uninterrupted.
 
 ## Talent Scores
 
-- After the 9-day period, talents can be merged to a combined anchor at `pruneDate` (today-55).
 - The `talents.change` field uses **combined encoding** to store streak days, talent count, and the
   6-day earning counter: `change = days * 100 + talents * 10 + counter`.
-  - Example: `12943` → 129 days, 4 talents, counter 3.
-  - Minimum for a meaningful anchor: `10` (0 days, 1 talent, 0 counter) in practice.
-  - Legacy format (0–9): auto-detected as raw talent count capped at 7, counter assumed 0.
+    - `days` = number of **active (review) days** in the streak, excluding bridged rest days.
+    - Example: `12943` → 129 active days, 4 talents, counter 3.
+    - Minimum for a meaningful anchor: `10` (0 days, 1 talent, 0 counter) in practice.
+    - Legacy format (0–9): auto-detected as raw talent count capped at 7, counter assumed 0.
+    - `counter` range is 0–5: number of consecutive active days completed in the current
+      earning cycle. When counter reaches 5, the next active day earns a talent and resets
+      counter to 0. talents=7 → counter stays 0 (cap reached).
 - Standalone `days` anchors (`vkeyDays`) are used for historical broken streak milestones.
   During migration (before the first merge on new code), a legacy `days` anchor may also seed
-  the current active streak via the legacy path; after migration it is replaced by a combined anchor.
+  the current active streak via the legacy path; after migration it is replaced by a combined
+  anchor.
 - The combined anchor captures the walk state (days, talents, counter) at pruneDate during
-  `getStreak`, allowing `mergeScores` to create the anchor without a separate talent walk.
+  `getStreak`, allowing `mergeScores` to create the anchor without a separate talent walk. E.g.
+    - before merge: AAAAAARAAAAAAAA|AAAARR
+    - after merge: talents=1412 (days=14, talents=1 (remaining), counter=2)|AAAARR
 
-**Invariant**: `getStreak(allRawScores) == getStreak(merged + recentRawScores)` must hold for any
-sequence of active/rest days, regardless of where the merge boundary falls.
+**Invariants**:
+- `getStreak(allRawScores) == getStreak(merged + recentRawScores)` must hold for any
+  sequence of active/rest days, regardless of where the merge boundary falls.
+- `getStreak(allRawScores).bridgedDates == getStreak(merged + recentRawScores).bridgedDates`
+  — the same invariant applies to bridged day detection, since bridged dates are computed
+  during the same forward walk.
 
 ### Combined encoding (talents.change)
 
@@ -46,71 +59,87 @@ The streak state is stored in a single `talents.change` value:
 - The legacy format (0–7) was used in pre-talent builds. The offset encoding (100–175) was
   never published and doesn't exist in production data.
 
+### Forward Walk Starting Points
+
+`getStreak` performs a single forward walk that returns streak value, talents, bridged dates,
+broken streaks, and anchor snapshot as `StreakResult`. There is no backward scan.
+Starting points:
+
+1. Combined 'talents' anchor exists → walk from `anchor.date + 1`, seeded with decoded state.
+2. No talents anchor, but a consecutive streak (no gaps, since no talents are available to
+   bridge) of active dates reaches boundary (pruneDate if set, otherwise today-55) → walk
+   from the beginning of that streak. Found by checking sorted active dates for consecutive
+   days back from boundary (simple date arithmetic, not a gap-tolerant scan).
+3. No talents anchor, no consecutive streak reaching boundary → walk from boundary.
+
+### Streak Indicators
+
+- Shown on score screen's calendar view and on DUE box.
+- Method: `getStreak()` does a forward walk seeded by the combined anchor, returning the
+  current streak length and talent state.
+
+### Talent Icons
+
+- The score screen's calendar view marks bridged (rest) days with crown icons.
+- Uses `getStreak().bridgedDates` — bridged days are recorded during the same forward walk
+  that computes the streak. No separate walk needed.
+
+### Streak Milestones
+
+- Every streak (broken or current) has a 'days' anchor with its last day as its date.
+- Anchor value = number of active days within this streak.
+- The first new score of today (successful review) creates a new anchor (today = last day of the
+  current streak) and removes all previous 'days' anchors whose date falls within the current
+  streak's date range (`today - streakValue - talentCap` to `today`). Both changes can be
+  undone (Undo entries).
+- The scores screen's streak milestones list retrieves all 'days' scores and presents the 7 longest.
+- method: streakMilestones() (uses getStreak for live + broken streak data)
+
 ## Data Normalization
 
 ### Anchor reading in getStreak
 
-`getStreak()` has two paths based on anchor format:
+`getStreak()` has three paths (no backward scan in any path):
 
 **Combined anchor path** (talents.change ≥ 10):
+
 1. Decode the combined anchor: `(days, talents, counter)`.
 2. Seed directly: `streakValue = days`, `talents = decoded.talents`, `counter = decoded.counter`.
 3. Walk forward from `anchor.date + 1` to `lastDate`.
 
 **Legacy days anchor path** (days anchor with change > 0, no combined talents anchor):
-1. Scan backward from `lastDate` to find `walkStart` via `_findEarliestStart`.
-2. **Connectivity check**: `walkStart <= daysAnchor.date`. A connected legacy anchor always has a
-   `total` at the anchor date (the rolling merge placed both together), so the backward scan
-   reaches it. A broken streak milestone has a large gap → backward scan stops before the anchor
-   date → `walkStart > daysAnchor.date` → anchor ignored.
-3. If connected, compute `prunedDays = anchor.change - visibleActiveDays` (dates in walk window
-   before today). Seed the walk with `streakValue = prunedDays`. Derive talents and counter via
-   `_deriveTalents(prunedDays)`: when `prunedDays < 42`, `talents = prunedDays ~/ 6`,
-   `counter = prunedDays % 6`; when `prunedDays >= 42`, `talents = 7`, `counter = 0` (capped).
-4. Walk the visible window normally from `walkStart`.
 
-Both paths capture a **snapshot** of `(days, talents, counter)` at `pruneDate` during the walk,
+1. Connectivity: `activeDates.contains(anchor.date)` — connected anchors always have a
+   total at their date; stale anchors do not.
+2. Stale check: `anchor.change > visibleAll` (visible active dates from boundary to today).
+   An outdated mid-streak checkpoint has change ≤ visible activity and would incorrectly
+   narrow the walk.
+3. If connected and not stale: `walkStart = anchor.date`. Compute `prunedDays =
+   anchor.change - visibleStreakDates` (active dates in `[walkStart, today)`). If
+   `prunedDays > 0`, seed `streakValue` and derive talents from prunedDays.
+4. If disconnected or stale: fall through to no-anchor path.
+
+**No anchor path**:
+
+1. Check if a consecutive streak (no gaps) of active dates reaches boundary
+   (pruneDate if set, otherwise today-55). If so, walk from the beginning of that streak
+   (those pre-boundary days earn talents).
+2. Otherwise walk from boundary.
+
+All paths capture a **snapshot** of `(days, talents, counter)` at `pruneDate` during the walk,
 enabling `mergeScores` to create the combined anchor without a separate talent walk.
 
-**Pre-walk snapshot adjustment**: When `pruneDate < walkStart`, the seed's `days` is
-`prunedDays`, which is relative to `walkStart`, not `pruneDate`. Without adjustment,
-`mergeScores` would place an anchor at `pruneDate` with inflated days, and the next load would
-double-count the gap.
+**Pre-walk snapshot adjustment**: When `pruneDate` falls before the walk start (e.g. legacy
+anchor is after pruneDate), the seed's `days` is relative to the anchor, not pruneDate. The
+fix subtracts the calendar gap: `adjDays = max(0, seedDays - (anchorDate.diff(pruneDate)))`.
+Talents and counter are recomputed from `adjDays` (as if the streak were purely consecutive),
+ensuring the snapshot is self-consistent and relative to `pruneDate`.
 
-The fix subtracts the calendar gap between `pruneDate` and `walkStart` from the seed days:
-`adjDays = max(0, seedSnapshot.days - (walkStart.diff(pruneDate) - 1))`. Talents and counter
-are then recomputed from `adjDays` (as if the streak were purely consecutive), ensuring the
-snapshot is self-consistent and relative to `pruneDate`.
-
-**Snapshot invalidation** (`brokeSincePrune`): If the streak breaks at any point after pruneDate
-during the walk, the snapshot is invalidated (`anchorSnapshot = null`). This prevents anchoring
-a state that was already broken. Consequence: no combined anchor is created that cycle.
-
-### Anchor-less window
-
-When the walk region contains isolated activity days (short streaks that break) between pruneDate
-and the main streak's start, `brokeSincePrune` blocks anchor creation for multiple merge cycles.
-The anchor is only created once pruneDate advances past all internal break points and enters the
-main streak's continuous region.
-
-**Example**: Main streak starts Feb 8. Isolated activity on Jan 16, Jan 24, Feb 1, Feb 3 (each
-breaks immediately). With pruneDate = Jan 1 (today = Feb 25), the walk encounters breaks after
-pruneDate on Jan 17, Jan 25, Feb 2, Feb 4. No anchor is created until pruneDate reaches ~Feb 8
-(today ~Apr 4), a gap of ~5 weeks.
-
-**Why this is safe**: During the anchor-less window, the streak is recalculated from raw data
-(totals) each merge cycle. The totals being pruned are for dates that produced only isolated
-1-day streaks — they never contributed to the main streak. The system self-heals when pruneDate
-reaches the main streak's start. The key invariant is that `_maxConsecutiveRest == talentCap`,
-so any gap that the backward scan cannot cross is also unbridgeable by talents. The streak
-boundary always aligns with the scan boundary.
-
-**When it could matter**: If a talent-bridgeable gap (1–7 rest days) falls exactly at the
-`earliest` boundary (today - pruneWindow) in the no-anchor path, `_findEarliestStart` breaks
-the scan at that gap even though talents could bridge it. This is a narrow edge case: it
-requires no prior anchor AND a bridgeable gap at exactly the right position. In practice, a
-previous merge would have created an anchor (the combined anchor path bypasses the backward
-scan entirely), and the boundary shifts daily.
+**Snapshot and breaks**: The snapshot is always preserved, even if the streak breaks after
+pruneDate during the walk. The walk from the anchor correctly handles any subsequent breaks
+(resetting counters, recording brokenStreaks). The anchor preserves earning history from before
+the visible window — without it, pruned days that contributed to talent earning would be lost,
+causing crowns to disappear from bridged rest days.
 
 ### Days lifecycle during merge
 
@@ -120,8 +149,8 @@ scan entirely), and the boundary shifts daily.
 - **Combined anchor**: If `anchorSnapshot` from `getStreak` is non-null and encodes to ≥ 10,
   a combined anchor (`vkeyTalents`) is created at `pruneDate` with the encoded value. This
   replaces both old separate `days` and `talents` anchors for the active streak. The snapshot
-  is null when `brokeSincePrune` is true (see above) or when the snapshot captures `(0,0,0)`
-  at pruneDate (encoding 0 < 10, meaning no streak state at pruneDate).
+  is null when it captures `(0,0,0)` at pruneDate (encoding 0 < 10, meaning no streak state
+  at pruneDate).
 - **Broken streak milestones**: `getStreak` reports `brokenStreaks` found during the forward walk.
   Each is anchored as a standalone `days` record (if not already anchored).
 - **Streak broke**: Previous `days` records stay as historical milestones.
@@ -161,7 +190,8 @@ decision chain when adding a new special vkey:
 
 Data created before v6.8.5+1679 (#659) has no 'talents' records. The new system must handle this:
 
-- **'days' values are compatible.** On pre-talent versions, all streak days were consecutive active days
+- **'days' values are compatible.** On pre-talent versions, all streak days were consecutive active
+  days
   (gaps were impossible), so the 'days' change value already equals the active day count.
 - **Talents are derivable from legacy 'days'.** Since all merged days were consecutive,
   `talents = min(days.change ~/ 6, 7)` and `counter = 0` (let the walk recalculate).
@@ -176,8 +206,8 @@ Data created before v6.8.5+1679 (#659) has no 'talents' records. The new system 
 
 Data from builds 1679–1689 has separate `days` and `talents` anchors with legacy encoding (0–9).
 The legacy `talents` anchor is no longer used for seeding; only the `days` anchor matters.
-Since the `days` anchor has a `total` at the same date (placed together during merge), the
-backward scan reaches it and the connectivity check passes.
+The `days` anchor is within the visible window (placed during a recent merge), so the legacy
+days anchor path seeds from it directly.
 
 - **First merge on new code**: `getStreak` enters the legacy days anchor path (no combined
   anchor exists), seeds from the `days` anchor with derived talents, captures the snapshot at
@@ -187,9 +217,12 @@ backward scan reaches it and the connectivity check passes.
 
 ## Diagrams
 
-- [get_streak.puml](get_streak.puml) — `getStreak` calculation flow (dual-path: combined anchor vs legacy, forward walk, snapshot capture)
-- [merge_scores.puml](merge_scores.puml) — `mergeScores` flow (score aggregation, combined anchor creation, broken streak milestones)
-- [score_lifecycle.puml](score_lifecycle.puml) — Score data lifecycle (individual scores → combined anchor at pruneDate → pruning)
+- [get_streak.puml](get_streak.puml) — `getStreak` calculation flow (dual-path: combined anchor vs
+  legacy, forward walk, snapshot capture)
+- [merge_scores.puml](merge_scores.puml) — `mergeScores` flow (score aggregation, combined anchor
+  creation, broken streak milestones)
+- [score_lifecycle.puml](score_lifecycle.puml) — Score data lifecycle (individual scores → combined
+  anchor at pruneDate → pruning)
 
 ## Test Cases
 
@@ -257,21 +290,21 @@ broken streak data instead of crude cluster reconstruction.
 
 ### getStreak — anchor reading (legacy days anchor)
 
-- days(30) at t-3, total at t-3, total at t-2, activity at t-1 and t-0 → streak 30, 5 talents
-  (walkStart reaches t-3 via total, prunedDays=26, walk adds 4, earns 1 talent)
-- days(15) at t-1, total at t-1, activity at t-0 → streak 15, 2 talents
-  (prunedDays=13, walk adds 2 visible days)
+- days(30) at t-3, total at t-3, total at t-2, activity at t-1 and t-0 → streak 31, 5 talents
+  (prunedDays=27, derive 4t c=3; walk 4 days from anchor.date, counter 3→6 earn t=5)
+- days(15) at t-1, total at t-1, activity at t-0 → streak 16, 2 talents
+  (prunedDays=14, derive 2t c=2; walk 2 days from anchor.date, counter 2→4)
 - days(12) at t-8, total at t-8, 6-day gap, activity at t-1 and t-0 → streak 2, 0 talents
-  (walkStart=t-8 reaches anchor, anchor seeds 1 talent, walk hits gap, streak breaks at gap)
-- stale anchor (walkStart > daysAnchor.date) → anchor ignored, only visible activity counted
+  (anchor within window, seed 1 talent; walk hits 6-day gap → streak breaks, resets to 2)
+- anchor outside visible window → ignored, falls through to no-anchor path
 - anchor-only scores (no activity) → null
 
 ### getStreak — disconnected days anchor (broken streak milestone)
 
 - days(1) + total at t-11, activity at t-0 → streak 1, 0 talents
-  (gap=10 days, walkStart=t-0, walkStart > anchor date → anchor ignored)
+  (anchor outside visible window → ignored; no-anchor path, only recent activity)
 - days(5) + total at t-20, activity at t-2..t-0 → streak 3, 0 talents
-  (walkStart=t-2, walkStart > anchor date → anchor ignored, only recent activity)
+  (anchor outside visible window → ignored; no-anchor path, only recent activity)
 
 ### getStreak — combined anchor
 
@@ -279,32 +312,33 @@ broken streak data instead of crude cluster reconstruction.
   (seed days=50, talents=3, counter=0; walk 6 active → earn at day 6, t=4)
 - Combined anchor encodeCombined(100, 3, 2) at pruneDate, totals + recent → streak 155, 7 talents
   (seed days=100, walk 55 active → earn to cap)
-- Combined anchor encodeCombined(50, 2, 0) at t-20, activity + rest + activity → streak 69, 4 talents
+- Combined anchor encodeCombined(50, 2, 0) at t-20, activity + rest + activity → streak 69, 4
+  talents
   (seed days=50, walk 6 active, rest (bridge), 13 active → earn/spend)
 - Combined anchor encodeCombined(20, 2, 3), 8 active → streak 28, 3 talents
   (seed counter=3, walk counter 3→6 at day 3 → earn)
 
-### getStreak — walkStart adjustment (no double-counting)
+### getStreak — anchor seeding (no double-counting)
 
 - Combined anchor at pruneDate(t-55), totals t-54..t-10, activity t-9..t-0 → streak 155, 7t
-  (walk from anchor.date+1, 55 active → earns to cap)
+  (seed from anchor, walk forward 55 active → earns to cap)
 - Combined anchor at t-20, totals t-19..t-14, rest t-13, activity t-12..t-0 → streak 69, 4t
-  (walk from anchor.date+1, 6+rest+13 = 19 active + 1 bridged)
+  (seed from anchor, walk forward: 6+rest+13 = 19 active + 1 bridged)
 
 ### getStreak — migration (legacy days anchor, no talents anchor)
 
 - 'days'(30) + total at anchor date, adjacent to AAAAAA → streak 36, 6 talents
-  (walkStart reaches anchor, derive: 30~/6=5 talents, counter=0; walk 6 recent → earn 1)
+  (anchor within window, seed: derive 30~/6=5 talents, counter=0; walk 6 → earn 1)
 - 'days'(21) + total at anchor date, adjacent to AAA → streak 24, 3 talents
-  (derive: 21~/6=3, counter=0; walk 3 recent → counter=3, no earn)
+  (seed: derive 21~/6=3, counter=0; walk 3 → counter=3, no earn)
 - 'days'(21) + total at anchor date, gap to today of 1 day → streak 21, 2 talents
-  (derive: 3 talents, spend 1 on gap → 2 remaining)
+  (seed: derive 3 talents, spend 1 on trailing gap → 2 remaining)
 - 'days'(5) + total at anchor date, gap to today of 1 day → value=0
-  (derive: 0 talents from 5 days, can't bridge gap)
+  (seed: derive 0 talents from 5 days, can't bridge gap)
 - 'days'(42) + total at anchor date, adjacent to A → streak 43, 7 talents
-  (derive: 7 capped, counter=0; 1 recent → counter=1; still 7)
+  (seed: derive 7 capped, counter=0; walk 1 → counter=1; still 7)
 - 'days'(625) + total at anchor date, 63 continuous days after → streak 626, 7 talents
-  (large legacy anchor, walkStart reaches anchor via totals, prunedDays=562)
+  (anchor within window, seed days=625 derive 7t; walk 63 active days)
 - no 'days', no 'talents', AAAAAA in unmerged window → streak 6, 1 talent (fresh start)
 
 ### getStreak — edge cases
@@ -319,9 +353,8 @@ broken streak data instead of crude cluster reconstruction.
 - merge creates combined anchor at pruneDate when streak crosses prune barrier
 - long streak (70+ days) creates combined anchor with encoded value ≥ 10
 - combined anchor decoded has days > 0, talents count, and counter
-- short streak within visible window: no anchors needed (encoded < 10)
-- streak with isolated breaks between pruneDate and main streak: no anchor created
-  (`brokeSincePrune` invalidates snapshot; self-heals when pruneDate advances past breaks)
+- short streak within visible window: broken streak anchored (the old block gets a days anchor)
+- streak with breaks after pruneDate: anchor still created (walk from anchor handles breaks correctly)
 
 ### mergeScores — days lifecycle
 

@@ -29,8 +29,7 @@ note bottom of combined
   >= 10 = combined format
   < 10 = legacy (talent count)
   Recreated at pruneDate each merge
-  (when snapshot valid; see
-  brokeSincePrune in getStreak)
+  (when snapshot encodes to >= 10)
 end note
 
 note bottom of days

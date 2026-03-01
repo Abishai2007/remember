@@ -6,7 +6,7 @@ if (scores empty?) then (yes)
   stop
 endif
 
-:Extract **activeDates** (excluding anchor vkeys);
+:Extract **activeDates** (excluding anchor vkeys\nand future-dated scores);
 :Find **lastDate** (most recent active date);
 
 if (lastDate == null?) then (yes)
@@ -31,63 +31,54 @@ if (talents.change >= 10?) then (yes)
   :talents = decode.talents;
   :counter = decode.counter;
   :walkStart = anchor.date + 1;
-  note right
-    Combined anchor seeds directly.
-    No backward scan needed.
-  end note
 elseif (days anchor exists AND\nanchor.change > 0?) then (yes)
   :== Legacy days anchor path ==;
-  :walkStart = scan backward from lastDate;
-  if (walkStart <= daysAnchor.date?) then (yes)
-    note right
-      **Connected**: backward scan reached
-      the anchor date (total exists there).
-      Seed from pruned history.
-    end note
-    :visibleStreakDates = activeDates\nwhere date >= walkStart\nAND date < today;
-    :prunedDays = anchor.change - visibleStreakDates;
+  if (activity at anchor.date\nAND change > visibleAll?) then (yes)
+    :walkStart = anchor.date;
+    :visibleDates = active in\n[walkStart, today);
+    :prunedDays = anchor.change\n- visibleDates;
     if (prunedDays > 0?) then (yes)
       :streakValue = prunedDays;
-      :derive talents from prunedDays\n(min(prunedDays / 6, 7));
-    else (no)
-      :streakValue = 0, talents = 0;
+      :derive talents from prunedDays;
     endif
-  else (walkStart > anchor date)
+  else (stale or disconnected)
     note right
-      **Disconnected**: large gap between
-      anchor and current activity.
-      Anchor is a broken streak milestone.
+      No activity at anchor date,
+      or change ≤ visible activity
+      → fall through to no-anchor.
     end note
     :streakValue = 0, talents = 0;
+    :walkStart = consecutive start\nfrom boundary;
   endif
 else (no)
   :== No anchor ==;
-  :walkStart = scan backward from lastDate\n(earliest = today - pruneWindow);
   note right
-    Beyond earliest, only consecutive
-    activity is followed (gaps may be
-    pruned data vs real rest).
-    **Known limitation**: a talent-bridgeable
-    gap at the earliest boundary is treated
-    as a scan stop, potentially missing
-    pre-boundary streak days. Narrow edge
-    case: requires no prior anchor AND a
-    bridgeable gap at exactly this position.
+    boundary = pruneDate ?? today-55
   end note
+  if (consecutive streak\nreaches boundary?) then (yes)
+    :walkStart = beginning of streak;
+    note right
+      Found via sorted active dates:
+      simple date arithmetic,
+      no gap-tolerant scan.
+    end note
+  else (no)
+    :walkStart = boundary;
+  endif
   :streakValue = 0, talents = 0, counter = 0;
 endif
 
 :seedSnapshot = (streakValue, talents, counter);
-:snapshot = null, brokeSincePrune = false;
+:snapshot = null;
 
 if (pruneDate != null AND\npruneDate < walkStart?) then (yes)
-  :gap = walkStart - pruneDate - 1;
+  :gap = anchorDate - pruneDate;
   :adjDays = max(0, seed.days - gap);
   :snapshot = (adjDays,\nrecompute talents/counter\nfrom adjDays);
   note right
     Pre-walk snapshot adjustment.
     seedSnapshot.days is relative to
-    walkStart, not pruneDate. Subtract
+    anchor date, not pruneDate. Subtract
     the calendar gap and recompute
     talents/counter from adjDays so
     the anchor encodes state at pruneDate.
@@ -111,9 +102,6 @@ while (d <= lastDate?) is (yes)
       :record bridged date;
     else (no)
       :record brokenStreak;
-      if (d > pruneDate?) then (yes)
-        :brokeSincePrune = true;
-      endif
       :streakValue = 0\ntalents = 0, counter = 0;
       note right: Streak breaks
     endif
@@ -125,10 +113,6 @@ while (d <= lastDate?) is (yes)
 endwhile (no)
 
 if (streakValue == 0?) then (yes)
-  if (pruneDate != null AND\nbrokenStreaks not empty?) then (yes)
-    :return **(lastDate, value=0,\ntalents=0, brokenStreaks)**;
-    stop
-  endif
   if (bridgedDates or brokenStreaks\nnot empty?) then (yes)
     :return **(lastDate, value=0,\ntalents=0, bridgedDates,\nbrokenStreaks)**;
     note right
@@ -146,10 +130,6 @@ endif
 if (gapToToday > 0?) then (yes)
   if (gapToToday > talents?) then (yes)
     :add final streak to brokenStreaks;
-    if (pruneDate != null?) then (yes)
-      :return **(lastDate, value=0,\ntalents=0, brokenStreaks)**;
-      stop
-    endif
     :return **(lastDate, value=0,\ntalents=0, bridgedDates,\nbrokenStreaks)**;
     note right
       Streak dead: trailing gap exceeds
@@ -162,8 +142,6 @@ if (gapToToday > 0?) then (yes)
   :record bridged dates;
 endif
 
-:anchorSnapshot = brokeSincePrune ? null : snapshot;
-
-:return **(lastDate, streakValue,\ntalents, bridgedDates,\nbrokenStreaks, anchorSnapshot)**;
+:return **(lastDate, streakValue,\ntalents, bridgedDates,\nbrokenStreaks, snapshot)**;
 stop
 @enduml

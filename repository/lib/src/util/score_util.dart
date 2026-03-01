@@ -223,9 +223,6 @@ abstract class ScoreUtil {
   /// Upper bound on total talents regardless of active-day count.
   static const talentCap = 7;
 
-  /// Backward scan stops after this many consecutive rest days.
-  /// Equal to [talentCap] because a longer gap is unbridgeable.
-  static const _maxConsecutiveRest = talentCap;
 
   /// Reliable data window matching mergeScores pruneDate (today - 55).
   /// Beyond this, vkeyTotal scores are pruned, so streak reconstruction
@@ -270,11 +267,12 @@ abstract class ScoreUtil {
     assert(scores.isSorted((a, b) => a.date.compareTo(b.date)),
         'scores must be sorted oldest-first');
 
-    // Extract active dates and last active date (scores sorted oldest-first)
+    // Extract active dates and last active date (scores sorted oldest-first).
+    // Ignore future-dated scores to prevent them from corrupting the streak.
     final activeDates = <LocalDate>{};
     LocalDate? lastDate;
     for (final s in scores) {
-      if (!anchorVkeys.contains(s.vkey)) {
+      if (!anchorVkeys.contains(s.vkey) && s.date <= args.today) {
         activeDates.add(s.date);
         lastDate = s.date;
       }
@@ -284,11 +282,12 @@ abstract class ScoreUtil {
     // No early exit for gap-to-today: the walk must always run so display
     // calls collect bridgedDates and pruneDate calls capture brokenStreaks.
 
-    // Extract anchors (most recent of each type)
+    // Extract anchors (most recent of each type, ignoring future-dated)
     DayScore? daysAnchor;
     int? talentsChange;
     LocalDate? talentsAnchorDate;
     for (final s in scores) {
+      if (s.date > args.today) continue;
       if (s.vkey == vkeyDays) {
         daysAnchor = DayScore(s.date, s.change);
       } else if (s.vkey == vkeyTalents) {
@@ -302,6 +301,8 @@ abstract class ScoreUtil {
     int talents = 0;
     int counter = 0;
 
+    final boundary = args.pruneDate ?? args.today - pruneWindow;
+
     if (talentsChange != null && talentsChange >= 10 && talentsAnchorDate != null) {
       // ── Combined anchor: seed directly, walk from anchor + 1 ──
       final decoded = decodeTalents(talentsChange);
@@ -311,12 +312,16 @@ abstract class ScoreUtil {
       walkStart = talentsAnchorDate + 1;
     } else if (daysAnchor != null && daysAnchor.change > 0) {
       // ── Legacy days anchor ──
-      // Connected anchor: always has a total at the anchor date, so the
-      // backward scan reaches it → walkStart <= daysAnchor.date.
-      // Broken streak milestone: gap too large → walkStart > daysAnchor.date.
-      walkStart = _findEarliestStart(lastDate, activeDates);
-
-      if (walkStart <= daysAnchor.date) {
+      // Connectivity: connected anchors always have a total (activity) at
+      // their date. Stale anchors (no activity at anchor date) are rejected;
+      // without this, derived talents from high change values would
+      // incorrectly bridge gaps.
+      final connected = activeDates.contains(daysAnchor.date);
+      if (connected &&
+          daysAnchor.change >
+              activeDates.where((d) => d >= boundary && d < args.today).length) {
+        // Anchor carries pruned days; seed and walk from anchor date.
+        walkStart = daysAnchor.date;
         final visibleStreakDates =
             activeDates.where((d) => d >= walkStart && d < args.today).length;
         final prunedDays = daysAnchor.change - visibleStreakDates;
@@ -326,13 +331,13 @@ abstract class ScoreUtil {
           talents = derived.talents;
           counter = derived.counter;
         }
+      } else {
+        // Not connected or stale → no-anchor walk.
+        walkStart = _findConsecutiveStart(boundary, activeDates);
       }
     } else {
-      // ── No anchor: walk from earliest visible activity ──
-      // Beyond pruneWindow, gaps are unreliable (pruned data vs real rest),
-      // so _findEarliestStart only follows consecutive activity past that bound.
-      walkStart = _findEarliestStart(lastDate, activeDates,
-          earliest: args.today - pruneWindow);
+      // ── No anchor ──
+      walkStart = _findConsecutiveStart(boundary, activeDates);
     }
 
     // Save seed for pre-walk snapshot (used when pruneDate < walkStart)
@@ -343,8 +348,6 @@ abstract class ScoreUtil {
     final brokenStreaks = <DayScore>[];
     LocalDate lastActiveDate = walkStart;
     ({int days, int talents, int counter})? snapshot;
-    bool brokeSincePrune = false;
-
     // Pre-walk snapshot if pruneDate is before walkStart.
     // seedSnapshot.days covers streak days before walkStart; subtract the
     // gap so the anchor at pruneDate encodes the state at that earlier date.
@@ -378,9 +381,6 @@ abstract class ScoreUtil {
           // Streak breaks — save milestone, reset counters
           if (streakValue > 0) {
             brokenStreaks.add(DayScore(lastActiveDate, streakValue));
-          }
-          if (args.pruneDate != null && d > args.pruneDate!) {
-            brokeSincePrune = true;
           }
           streakValue = 0;
           talents = 0;
@@ -419,17 +419,13 @@ abstract class ScoreUtil {
       talents -= gapToToday;
     }
 
-    // Invalidate snapshot if streak broke after pruneDate — the snapshot
-    // represents a now-broken streak and should not seed a combined anchor.
-    final anchorSnapshot = brokeSincePrune ? null : snapshot;
-
     return (
       date: lastDate,
       value: streakValue,
       talents: talents,
       bridgedDates: bridgedDates,
       brokenStreaks: brokenStreaks,
-      anchorSnapshot: anchorSnapshot,
+      anchorSnapshot: snapshot,
     );
   }
 
@@ -462,29 +458,15 @@ abstract class ScoreUtil {
     return (talents: days ~/ talentDivisor, counter: days % talentDivisor);
   }
 
-  /// Scan backward from [lastDate] to find the earliest date that could be
-  /// part of the streak. Stops at [_maxConsecutiveRest]+1 consecutive rest
-  /// days (unbridgeable gap). If [earliest] is set, dates before it only
-  /// follow consecutive activity (gaps are unreliable beyond that bound).
-  static LocalDate _findEarliestStart(
-      LocalDate lastDate, Set<LocalDate> activeDates,
-      {LocalDate? earliest}) {
-    LocalDate result = lastDate;
-    int consecutiveRest = 0;
-    for (LocalDate d = lastDate - 1; lastDate.diff(d) <= 999; d = d - 1) {
-      if (earliest != null && d < earliest) {
-        // Beyond reliable window — only follow consecutive activity
-        if (!activeDates.contains(d)) break;
-        result = d;
-        continue;
-      }
-      if (activeDates.contains(d)) {
-        consecutiveRest = 0;
-        result = d;
-      } else {
-        consecutiveRest++;
-        if (consecutiveRest > _maxConsecutiveRest) break;
-      }
+  /// Find the earliest date of a consecutive active streak reaching [boundary].
+  /// Walks backward from [boundary] through consecutive active dates.
+  /// If [boundary] itself is not active, returns [boundary] (walk starts there).
+  static LocalDate _findConsecutiveStart(
+      LocalDate boundary, Set<LocalDate> activeDates) {
+    if (!activeDates.contains(boundary)) return boundary;
+    var result = boundary;
+    for (var d = boundary - 1; activeDates.contains(d); d = d - 1) {
+      result = d;
     }
     return result;
   }
