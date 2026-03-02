@@ -12,16 +12,19 @@ rectangle "Merged Data" as merged {
   card "**days** anchors\n(broken streak milestones)" as days
 }
 
-rectangle "Pruned" as pruned {
-  card "totals > 55 days\n(deleted)" as oldtotal
-  card "verse scores > 120 days\n(deleted)" as oldverse
+rectangle "Client Pruned" as cpruned {
+  card "scores > 120 days\n(hard-deleted from Hive)" as oldclient
+}
+
+rectangle "Server Pruned" as spruned {
+  card "scores > 63 days\n(hard-deleted from DB)" as oldserver
 }
 
 verse -down-> total : mergeScores\n(aggregate per day)
 verse -down-> combined : mergeScores\n(anchorSnapshot from getStreak)
 verse -down-> days : mergeScores\n(broken streak milestones)
-total -down-> oldtotal : mergeScores\n(> 55 days)
-verse -down-> oldverse : obsoleteScoreKeys\n(> 120 days)
+total -down-> oldclient : obsoleteScoreKeys\n(> 120 days, not top-7\nhighscore date, not anchor)
+total -down-> oldserver : purge_scores\n(> 63 days, not top-7\nhighscore date, not anchor)
 
 note bottom of combined
   talents.change = combined encoding
@@ -43,5 +46,21 @@ note bottom of total
   total.change = daily point sum
   Survives merge (preservedOnMerge)
   Used by getStreak as active days
+  Purged only beyond 120d (client)
+  or 63d (server) if not on
+  a top-7 highscore date
+end note
+
+note bottom of oldclient
+  Client: obsoleteScoreKeys
+  Preserves top-7 highscore dates
+  + all anchor vkeys (days, talents)
+end note
+
+note bottom of oldserver
+  Server: purge_scores
+  Preserves top-7 highscore dates
+  + top-7 streaks + latest streak
+  + all talents anchors
 end note
 @enduml
