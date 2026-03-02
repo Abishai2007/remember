@@ -227,9 +227,15 @@ class ScoreService {
         }
       }
 
-      // Prune old vkeyTotal beyond visible window
+      // Prune old vkeyTotal beyond visible window (exempt top-7 high-score dates)
+      final highScoreDates =
+          ScoreUtil.highScores(scores).map((d) => d.date).toSet();
       final prunedTotals = scores
-          .where((s) => s.vkey == ScoreUtil.vkeyTotal && !s.deleted && s.date < pruneDate)
+          .where((s) =>
+              s.vkey == ScoreUtil.vkeyTotal &&
+              !s.deleted &&
+              s.date < pruneDate &&
+              !highScoreDates.contains(s.date))
           .map((s) => s.copyWith(deleted: true))
           .toList();
       updatedScores.addAll(prunedTotals);

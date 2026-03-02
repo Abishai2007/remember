@@ -158,7 +158,8 @@ causing crowns to disappear from bridged rest days.
 ### vkeyTotal pruning
 
 Old `vkeyTotal` records beyond the visible window (49 days + 6-day margin = 55 days) are marked
-as deleted during merge. The combined anchor recovers the pruned streak data when present.
+as deleted during merge, **except** dates in the top-7 high scores (preserved for the high scores
+display). The combined anchor recovers the pruned streak data when present.
 During the anchor-less window (see above), totals within the visible window provide sufficient
 data for correct streak calculation.
 
@@ -366,7 +367,7 @@ broken streak data instead of crude cluster reconstruction.
 
 ### mergeScores — vkeyTotal pruning
 
-- totals older than 55 days (49-day visible window + 6-day margin) marked deleted during merge
+- totals older than 55 days marked deleted during merge (top-7 high-score dates exempt)
 - recent totals within the window are preserved
 - combined anchor recovers streak data from pruned totals via anchor reading in `getStreak`
 
