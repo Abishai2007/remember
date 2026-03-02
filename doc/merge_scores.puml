@@ -45,7 +45,6 @@ else (no)
   :Anchor **broken streaks** from\ngetStreak result (value=0)\nas standalone **days** records;
 endif
 
-:Prune **total** scores older than 55 days;
 :return updated scores;
 stop
 @enduml

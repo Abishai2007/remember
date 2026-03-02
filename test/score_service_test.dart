@@ -688,12 +688,12 @@ void main() {
         expect(newTalents, isEmpty);
       });
 
-      test('old vkeyTotal beyond 55 days pruned during merge', () async {
+      test('old vkeyTotal preserved during merge (not pruned)', () async {
         final today = mockDateService.today;
         final testScores = [
-          // Old totals beyond 55-day window
+          // Old totals beyond 55-day window — should NOT be pruned
+          ScoreEntity(vkey: 'total', date: today - 80, accountId: 1, change: 3),
           ScoreEntity(vkey: 'total', date: today - 60, accountId: 1, change: 5),
-          ScoreEntity(vkey: 'total', date: today - 58, accountId: 1, change: 3),
           // Recent total within window
           ScoreEntity(vkey: 'total', date: today - 50, accountId: 1, change: 4),
           // Recent activity
@@ -702,19 +702,14 @@ void main() {
 
         final result = await scoreService.mergeScores(scores: testScores);
 
-        // Old totals should be pruned (marked deleted)
-        final prunedOld = result.where(
+        // Old totals should NOT be pruned (obsoleteScoreKeys handles 120-day cleanup)
+        final pruned60 = result.where(
             (s) => s.vkey == 'total' && s.date == (today - 60) && s.deleted);
-        expect(prunedOld.length, 1, reason: 'total at -60 should be pruned');
+        expect(pruned60, isEmpty, reason: 'total at -60 should be preserved');
 
-        final prunedOld2 = result.where(
-            (s) => s.vkey == 'total' && s.date == (today - 58) && s.deleted);
-        expect(prunedOld2.length, 1, reason: 'total at -58 should be pruned');
-
-        // Recent total should NOT be pruned
-        final keptRecent = result.where(
-            (s) => s.vkey == 'total' && s.date == (today - 50) && s.deleted);
-        expect(keptRecent, isEmpty, reason: 'total at -50 should be kept');
+        final pruned80 = result.where(
+            (s) => s.vkey == 'total' && s.date == (today - 80) && s.deleted);
+        expect(pruned80, isEmpty, reason: 'total at -80 should be preserved');
       });
     });
   });

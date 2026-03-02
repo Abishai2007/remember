@@ -227,13 +227,6 @@ class ScoreService {
         }
       }
 
-      // Prune old vkeyTotal beyond visible window
-      final prunedTotals = scores
-          .where((s) => s.vkey == ScoreUtil.vkeyTotal && !s.deleted && s.date < pruneDate)
-          .map((s) => s.copyWith(deleted: true))
-          .toList();
-      updatedScores.addAll(prunedTotals);
-
       return updatedScores;
     }
     return [];
