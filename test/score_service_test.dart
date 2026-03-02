@@ -688,65 +688,28 @@ void main() {
         expect(newTalents, isEmpty);
       });
 
-      test('old vkeyTotal beyond 55 days pruned during merge', () async {
+      test('old vkeyTotal preserved during merge (not pruned)', () async {
         final today = mockDateService.today;
-        // 8 recent high-scoring totals fill the top-7, so old low-scoring
-        // totals are not protected and get pruned.
         final testScores = [
-          // Old totals beyond 55-day window (low scores, not in top 7)
-          ScoreEntity(vkey: 'total', date: today - 60, accountId: 1, change: 1),
-          ScoreEntity(vkey: 'total', date: today - 58, accountId: 1, change: 1),
-          // 8 recent totals within window that outrank the old ones
-          for (int i = 50; i >= 43; i--)
-            ScoreEntity(vkey: 'total', date: today - i, accountId: 1, change: 10),
+          // Old totals beyond 55-day window — should NOT be pruned
+          ScoreEntity(vkey: 'total', date: today - 80, accountId: 1, change: 3),
+          ScoreEntity(vkey: 'total', date: today - 60, accountId: 1, change: 5),
+          // Recent total within window
+          ScoreEntity(vkey: 'total', date: today - 50, accountId: 1, change: 4),
           // Recent activity
           ScoreEntity(vkey: 'v', date: today - 1, accountId: 1, change: 1),
         ];
 
         final result = await scoreService.mergeScores(scores: testScores);
 
-        // Old low-scoring totals should be pruned
-        final prunedOld = result.where(
+        // Old totals should NOT be pruned (obsoleteScoreKeys handles 120-day cleanup)
+        final pruned60 = result.where(
             (s) => s.vkey == 'total' && s.date == (today - 60) && s.deleted);
-        expect(prunedOld.length, 1, reason: 'total at -60 should be pruned');
+        expect(pruned60, isEmpty, reason: 'total at -60 should be preserved');
 
-        final prunedOld2 = result.where(
-            (s) => s.vkey == 'total' && s.date == (today - 58) && s.deleted);
-        expect(prunedOld2.length, 1, reason: 'total at -58 should be pruned');
-
-        // Recent total should NOT be pruned
-        final keptRecent = result.where(
-            (s) => s.vkey == 'total' && s.date == (today - 50) && s.deleted);
-        expect(keptRecent, isEmpty, reason: 'total at -50 should be kept');
-      });
-
-      test('top-7 high-score totals exempt from pruning', () async {
-        final today = mockDateService.today;
-        final testScores = [
-          // Old total beyond 55-day window but highest score → exempt
-          ScoreEntity(vkey: 'total', date: today - 80, accountId: 1, change: 99),
-          // Old total beyond 55-day window, low score → pruned
-          ScoreEntity(vkey: 'total', date: today - 70, accountId: 1, change: 1),
-          // 7 recent totals within window that outrank the low-score old total
-          for (int i = 50; i >= 44; i--)
-            ScoreEntity(vkey: 'total', date: today - i, accountId: 1, change: 10),
-          // Recent activity
-          ScoreEntity(vkey: 'v', date: today - 1, accountId: 1, change: 1),
-        ];
-
-        final result = await scoreService.mergeScores(scores: testScores);
-
-        // High-scoring old total should be preserved (in top 7)
-        final preserved = result.where(
+        final pruned80 = result.where(
             (s) => s.vkey == 'total' && s.date == (today - 80) && s.deleted);
-        expect(preserved, isEmpty,
-            reason: 'top high-score total should NOT be pruned');
-
-        // Low-scoring old total should still be pruned (not in top 7)
-        final pruned = result.where(
-            (s) => s.vkey == 'total' && s.date == (today - 70) && s.deleted);
-        expect(pruned.length, 1,
-            reason: 'low-score old total should be pruned');
+        expect(pruned80, isEmpty, reason: 'total at -80 should be preserved');
       });
     });
   });

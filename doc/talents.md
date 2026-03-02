@@ -155,13 +155,11 @@ causing crowns to disappear from bridged rest days.
   Each is anchored as a standalone `days` record (if not already anchored).
 - **Streak broke**: Previous `days` records stay as historical milestones.
 
-### vkeyTotal pruning
+### vkeyTotal retention
 
-Old `vkeyTotal` records beyond the visible window (49 days + 6-day margin = 55 days) are marked
-as deleted during merge, **except** dates in the top-7 high scores (preserved for the high scores
-display). The combined anchor recovers the pruned streak data when present.
-During the anchor-less window (see above), totals within the visible window provide sufficient
-data for correct streak calculation.
+`vkeyTotal` records are **not pruned** during merge — they are lightweight (one per active day)
+and needed for high-score display. The 120-day `obsoleteScoreKeys` handles hard cleanup,
+with its own top-7 high-score exemption.
 
 ### obsoleteScoreKeys protection
 
@@ -365,11 +363,10 @@ broken streak data instead of crude cluster reconstruction.
 - streak broke: old days records preserved as historical milestones, no new days created
 - broken streaks discovered during walk get standalone days anchors
 
-### mergeScores — vkeyTotal pruning
+### mergeScores — vkeyTotal retention
 
-- totals older than 55 days marked deleted during merge (top-7 high-score dates exempt)
-- recent totals within the window are preserved
-- combined anchor recovers streak data from pruned totals via anchor reading in `getStreak`
+- totals are preserved during merge (not pruned); `obsoleteScoreKeys` handles 120-day cleanup
+- combined anchor recovers streak data via anchor reading in `getStreak`
 
 ### Merge invariant: getStreak(raw) == getStreak(merged + recent)
 
