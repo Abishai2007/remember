@@ -147,7 +147,7 @@ void main() {
       for (var i = 0; i < tipFinder.evaluate().length; i++) {
         final trailingIconFinder = find.descendant(
           of: tipFinder.at(i),
-          matching: find.byIcon(Icons.close_rounded),
+          matching: find.byIcon(Icons.do_not_disturb_on_outlined),
         );
         await tester.tap(trailingIconFinder);
       }

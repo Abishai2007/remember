@@ -33,10 +33,8 @@ class FileImportService {
   Future<List<VerseEntity>> decodeCsv(String text, List<TagEntity> newTags) async {
     // Normalize line endings to \n for consistent CSV parsing
     // This handles mixed line endings (\r\n, \r, \n) while preserving \n inside CSV quoted fields
-    final rows = const CsvToListConverter()
-        .convert<String>(text.replaceAll('\r\n', '\n').replaceAll('\r', '\n'),
-                 shouldParseNumbers: false,
-                 eol: '\n');
+    final rows = const CsvDecoder()
+        .convert(text.replaceAll('\r\n', '\n').replaceAll('\r', '\n'));
 
     // Process in batches to avoid blocking main thread
     List<VerseEntity> verses = [];
@@ -52,7 +50,7 @@ class FileImportService {
       // Filter out empty/invalid rows (e.g., from trailing blank lines)
       verses.addAll(batch
           .where((row) => row.length >= 2 && row[0].toString().isNotEmpty)
-          .map((row) => decodeVerse(row, newTags)));
+          .map((row) => decodeVerse(row.map((v) => v.toString()).toList(), newTags)));
     }
 
     return verses;

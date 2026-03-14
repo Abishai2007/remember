@@ -57,7 +57,7 @@ class TipTile extends StatelessWidget {
           child: Tooltip(
             message: L10n.of(context).t8('Tip.hide'),
             child: IconButton(
-                icon: const Icon(Icons.close_rounded),
+                icon: const Icon(Icons.do_not_disturb_on_outlined),
                 onPressed: () => I<Settings>().putBool(tip.settingKey, false)),
           )),
     );
