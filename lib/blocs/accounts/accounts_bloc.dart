@@ -55,6 +55,7 @@ class AccountsBloc extends EntitiesBloc<AccountEntity, AccountEntity> {
       TtsHandler().stop();
       I<UndoBloc>().add(UndoCleared());
       I<SubscriptionUpdatesBloc>().add(const SubscriptionUpdatesCleared());
+      I<FilteredVersesBloc>().add(FiltersReset());
       if (!kIsWeb &&
           state != null &&
           I<AuthBloc>().state is AccessRemote) {

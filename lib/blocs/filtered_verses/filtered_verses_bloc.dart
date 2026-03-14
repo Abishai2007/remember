@@ -95,6 +95,8 @@ class FilteredVersesBloc
       yield* _mapFilteredVersesReloadedToState();
     } else if (event is DateChanged) {
       yield* _mapDateChangedToState(event);
+    } else if (event is FiltersReset) {
+      yield* _mapFiltersResetToState();
     } else if (event is TaggingFailed) {
       yield FilterFailure();
     }
@@ -154,6 +156,18 @@ class FilteredVersesBloc
     final state = this.state;
     if (state is FilteredVersesSuccess) {
       yield state.copyWith(isUpdating: true);
+    }
+  }
+
+  Stream<FilteredVersesState> _mapFiltersResetToState() async* {
+    final tagged = _versesBloc.state;
+    if (tagged is TaggedVersesSuccess) {
+      yield await compute(_filteredVersesLoadSuccess, (
+        tagged: tagged,
+        queryFilter: const QueryFilter(),
+        reviewedTodayFilter: ReviewedTodayFilter(DateService().today),
+        sharedFilter: const SharedFilter(),
+      ));
     }
   }
 

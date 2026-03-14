@@ -74,6 +74,9 @@ class SharedFilterUpdated extends FilterUpdated {
 }
 
 
+class FiltersReset extends FilteredVersesEvent {}
+
+
 class TaggedVersesLoaded extends FilteredVersesEvent {
   final List<Verse> verses;
 
