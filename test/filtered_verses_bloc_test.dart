@@ -32,7 +32,7 @@ void main() {
         .thenAnswer((_) => Future.value(false));
     I.registerSingleton<HomeWidgetService>(homeWidgetService);
     I.registerSingleton<CurrentAccount>(CurrentAccount());
-    I.registerSingleton(DateService());
+    I.registerSingleton<DateService>(DateService());
 
     testVerses = [
       Verse(
