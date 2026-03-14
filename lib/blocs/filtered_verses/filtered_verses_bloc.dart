@@ -31,7 +31,7 @@ class FilteredVersesBloc
         .startWith(_versesBloc.state)
         .listen(_versesBlocUpdated);
     _todaySubscription =
-        DateService().todayStream.skip(1).listen((today) async {
+        I<DateService>().todayStream.skip(1).listen((today) async {
       add(DateChanged(today));
     });
     if (!kIsWeb) {
@@ -61,7 +61,7 @@ class FilteredVersesBloc
     if (versesBloc.state is TaggedVersesSuccess) {
       return FilteredVersesSuccess(
         (versesBloc.state as TaggedVersesSuccess).verses,
-        reviewedTodayFilter: ReviewedTodayFilter(DateService().today),
+        reviewedTodayFilter: ReviewedTodayFilter(I<DateService>().today),
       );
     } else if (versesBloc.state is TaggedVersesInProgress) {
       return FilterInProgress();
@@ -113,7 +113,7 @@ class FilteredVersesBloc
             ? QueryFilter(event.query)
             : state.queryFilter,
         reviewedTodayFilter: event is ReviewedTodayFilterUpdated
-            ? ReviewedTodayFilter(DateService().today, event.value)
+            ? ReviewedTodayFilter(I<DateService>().today, event.value)
             : state.reviewedTodayFilter,
         sharedFilter: event is SharedFilterUpdated
             ? SharedFilter(event.value)
@@ -142,7 +142,7 @@ class FilteredVersesBloc
             : const QueryFilter(),
         reviewedTodayFilter: state is FilteredVersesSuccess
             ? state.reviewedTodayFilter
-            : ReviewedTodayFilter(DateService().today),
+            : ReviewedTodayFilter(I<DateService>().today),
         sharedFilter: state is FilteredVersesSuccess
             ? state.sharedFilter
             : const SharedFilter(),
@@ -165,7 +165,7 @@ class FilteredVersesBloc
       yield await compute(_filteredVersesLoadSuccess, (
         tagged: tagged,
         queryFilter: const QueryFilter(),
-        reviewedTodayFilter: ReviewedTodayFilter(DateService().today),
+        reviewedTodayFilter: ReviewedTodayFilter(I<DateService>().today),
         sharedFilter: const SharedFilter(),
       ));
     }
