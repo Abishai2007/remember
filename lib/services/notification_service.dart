@@ -45,7 +45,7 @@ class NotificationService {
             macOS: initializationSettingsMacOS,
           );
           
-          await _notification.initialize(initializationSettings).timeout(
+          await _notification.initialize(settings: initializationSettings).timeout(
             TimeoutConstants.shortTimeout,
           );
         },
@@ -101,14 +101,15 @@ class NotificationService {
           icon: 'ic_notification'),
     );
     await _notification.zonedSchedule(
-        REMINDER_ID, title, message, _nextInstanceOfTime(h, m), details,
+        id: REMINDER_ID, title: title, body: message,
+        scheduledDate: _nextInstanceOfTime(h, m), notificationDetails: details,
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         matchDateTimeComponents: DateTimeComponents.time);
   }
 
   Future<void> cancelDailyReminder() async {
     await _init;
-    await _notification.cancel(REMINDER_ID);
+    await _notification.cancel(id: REMINDER_ID);
   }
 
   Future<void> show() async {
@@ -123,8 +124,8 @@ class NotificationService {
     const NotificationDetails platformChannelSpecifics =
         NotificationDetails(android: androidPlatformChannelSpecifics);
     await _notification.show(
-        0, 'plain title', 'plain body', platformChannelSpecifics,
-        payload: 'item x');
+        id: 0, title: 'plain title', body: 'plain body',
+        notificationDetails: platformChannelSpecifics, payload: 'item x');
   }
 
   Future<void> scheduleInstantReminder() async {
@@ -134,11 +135,11 @@ class NotificationService {
     await _ensureTimezoneConfigured();
 
     await _notification.zonedSchedule(
-        REMINDER_ID,
-        'scheduled title',
-        'scheduled body',
-        tz.TZDateTime.now(tz.local).add(const Duration(seconds: 15)),
-        const NotificationDetails(
+        id: REMINDER_ID,
+        title: 'scheduled title',
+        body: 'scheduled body',
+        scheduledDate: tz.TZDateTime.now(tz.local).add(const Duration(seconds: 15)),
+        notificationDetails: const NotificationDetails(
             android: AndroidNotificationDetails(
                 'your channel id', 'your channel name',
                 channelDescription: 'your channel description')),
