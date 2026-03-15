@@ -360,6 +360,7 @@
   "User.sent.step3": "이메일의 링크를 클릭하세요",
   "User.sent.title": "이메일 전송됨",
   "User.sent.wait": "몇 분 정도 걸릴 수 있습니다",
+  "User.sent.rateLimited": "이메일이 이미 발송되었습니다. 문제가 지속되면 support@remem.me로 문의하세요",
   "User.register.success.summary": "이제 이메일 주소와 암호를 사용하여 기억하기에 로그인할 수 있습니다 ('#1' 버튼).",
   "User.register.success.title": "등록 완료",
   "User.register.title": "remem.me에 등록",

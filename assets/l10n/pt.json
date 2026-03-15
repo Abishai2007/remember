@@ -360,6 +360,7 @@
   "User.sent.step3": "Clique no link no e-mail",
   "User.sent.title": "E-mail enviado",
   "User.sent.wait": "Isso pode levar alguns minutos",
+  "User.sent.rateLimited": "Um e-mail já foi enviado anteriormente. Se o problema persistir, escreva para support@remem.me",
   "User.register.success.summary": "Agora você pode fazer login no Remember Me usando seu endereço de e-mail e senha (botão '#1').",
   "User.register.success.title": "Registro concluído",
   "User.register.title": "Registre-se em remem.me",

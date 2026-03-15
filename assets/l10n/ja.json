@@ -360,6 +360,7 @@
   "User.sent.step3": "メール内のリンクをクリック",
   "User.sent.title": "メール送信完了",
   "User.sent.wait": "数分かかる場合があります",
+  "User.sent.rateLimited": "メールはすでに送信済みです。問題が解決しない場合は support@remem.me までご連絡ください",
   "User.register.success.summary": "この画面左上のホームボタンをタップ（またはクリック）して、右上の「ログイン」をタップし、登録したメールアドレスとパスワードを入力して Remember Me にログインしてください。",
   "User.register.success.title": "登録が完了しました。",
   "User.register.title": "Rememembr Me に登録する",

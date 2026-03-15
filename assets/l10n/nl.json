@@ -360,6 +360,7 @@
   "User.sent.step3": "Klik op de link in de e-mail",
   "User.sent.title": "E-mail verzonden",
   "User.sent.wait": "Dit kan enkele minuten duren",
+  "User.sent.rateLimited": "Er is al eerder een e-mail verzonden. Als het probleem aanhoudt, schrijf naar support@remem.me",
   "User.register.success.summary": "U kunt nu inloggen bij Remember Me met uw e-mailadres en wachtwoord (knop '#1').",
   "User.register.success.title": "Registratie voltooid",
   "User.register.title": "Registreren op remem.me",

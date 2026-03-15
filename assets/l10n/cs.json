@@ -360,6 +360,7 @@
   "User.sent.step3": "Klikněte na odkaz v e-mailu",
   "User.sent.title": "E-mail odeslán",
   "User.sent.wait": "Může to trvat několik minut",
+  "User.sent.rateLimited": "E-mail již byl odeslán dříve. Pokud problém přetrvává, napište na support@remem.me",
   "User.register.success.summary": "Nyní se můžete přihlásit k Remember Me pomocí e-mailu a hesla (tlačítko '#1').",
   "User.register.success.title": "Registrace dokončena",
   "User.register.title": "Zaregistrujte se na remem.me",

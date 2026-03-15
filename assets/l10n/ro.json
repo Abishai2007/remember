@@ -360,6 +360,7 @@
   "User.sent.step3": "Faceți clic pe linkul din e-mail",
   "User.sent.title": "E-mail trimis",
   "User.sent.wait": "Acest lucru poate dura câteva minute",
+  "User.sent.rateLimited": "Un e-mail a fost deja trimis anterior. Dacă problema persistă, scrieți la support@remem.me",
   "User.register.success.summary": "Acum vă puteți autentifica în Remember Me folosind adresa de email și parola (butonul '#1').",
   "User.register.success.title": "Înregistrare completă",
   "User.register.title": "Înregistrez pe remem.me",

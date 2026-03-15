@@ -97,6 +97,24 @@ void main() {
       expect(feedback.messages['messages'], isNotEmpty);
     });
 
+    test('rate limited (429) returns EmailSentInfo with rateLimited flag',
+        () async {
+      final errorBody = jsonEncode({
+        'messages': ['Too many activation emails sent']
+      });
+      when(() => mockHttpClient.post(any(),
+              body: any(named: 'body'), headers: any(named: 'headers')))
+          .thenAnswer((_) async => http.Response(errorBody, 429));
+
+      final result = await service.register(
+          email: 'test@example.com', password: 'pass');
+
+      expect(result, isA<EmailSentInfo>());
+      final info = result as EmailSentInfo;
+      expect(info.rateLimited, isTrue);
+      expect(info.credentials['email'], 'test@example.com');
+    });
+
     test('validation error (400) returns SignUpFeedback with parsed messages',
         () async {
       final errorBody = jsonEncode({
@@ -208,6 +226,23 @@ void main() {
 
       final decoded = jsonDecode(capturedBody!);
       expect(decoded['email'], 'user@example.com');
+    });
+
+    test('rate limited (429) returns EmailSentInfo with rateLimited flag',
+        () async {
+      final errorBody = jsonEncode({
+        'messages': ['Too many password reset requests']
+      });
+      when(() => mockHttpClient.post(any(),
+              body: any(named: 'body'), headers: any(named: 'headers')))
+          .thenAnswer((_) async => http.Response(errorBody, 429));
+
+      final result =
+          await service.forgotPassword(email: 'test@example.com');
+
+      expect(result, isA<EmailSentInfo>());
+      final info = result as EmailSentInfo;
+      expect(info.rateLimited, isTrue);
     });
 
     test('error response returns ForgotPasswordFeedback', () async {

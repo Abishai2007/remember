@@ -135,6 +135,11 @@ class PasswordResetConfirmation extends StartDialogState {
 }
 
 class EmailSentInfo extends StartDialogState {
+  final bool rateLimited;
+
   const EmailSentInfo(super.credentials,
-      {super.dialogId = 'email-sent'});
+      {super.dialogId = 'email-sent', this.rateLimited = false});
+
+  @override
+  List<Object?> get props => super.props + [rateLimited];
 }

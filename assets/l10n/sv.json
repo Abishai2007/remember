@@ -360,6 +360,7 @@
   "User.sent.step3": "Klicka på länken i e-postmeddelandet",
   "User.sent.title": "E-post skickat",
   "User.sent.wait": "Detta kan ta några minuter",
+  "User.sent.rateLimited": "Ett e-postmeddelande har redan skickats tidigare. Om problemet kvarstår, skriv till support@remem.me",
   "User.register.success.summary": "Du kan nu logga in på Remember Me med din e-postadress och lösenord (knapp '#1').",
   "User.register.success.title": "Registrering slutförd",
   "User.register.title": "Registrera dig med remem.me",

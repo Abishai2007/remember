@@ -360,6 +360,7 @@
   "User.sent.step3": "Щракнете върху връзката в имейла",
   "User.sent.title": "Имейлът е изпратен",
   "User.sent.wait": "Това може да отнеме няколко минути",
+  "User.sent.rateLimited": "Имейлът вече беше изпратен по-рано. Ако проблемът продължава, пишете на support@remem.me",
   "User.register.success.summary": "Вече можете да влезете в Запомни ме с имейл адрес и парола (бутон '#1').",
   "User.register.success.title": "Регистрацията е завършена",
   "User.register.title": "Регистрирайте се в remem.me",

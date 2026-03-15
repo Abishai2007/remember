@@ -360,6 +360,7 @@
   "User.sent.step3": "ای میل میں لنک پر کلک کریں",
   "User.sent.title": "ای میل بھیج دیا گیا",
   "User.sent.wait": "اس میں کچھ منٹ لگ سکتے ہیں",
+  "User.sent.rateLimited": "ای میل پہلے ہی بھیجا جا چکا ہے۔ اگر مسئلہ برقرار رہے تو support@remem.me پر لکھیں",
   "User.register.success.summary": "اب آپ ریمیمبر میں اپنے ای میل ایڈریس اور پاس ورڈ کے ساتھ لاگ ان کرسکتے ہیں۔ (بٹن '#1')",
   "User.register.success.title": "رجسٹریشن مکمل ہوگیا",
   "User.register.title": "ریمیمبر میں رجسٹر کریں",
