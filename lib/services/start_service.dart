@@ -54,6 +54,11 @@ class StartService {
         return EmailSentInfo(
           {'email': email, 'password': password, 'passwordRepeat': passwordRepeat ?? ''},
         );
+      } else if (response.statusCode == 429) {
+        return EmailSentInfo(
+          {'email': email, 'password': password, 'passwordRepeat': passwordRepeat ?? ''},
+          rateLimited: true,
+        );
       } else {
         var messages = {
           'messages': [L10n.current.t8('Server.error.summary')]
@@ -150,6 +155,11 @@ class StartService {
       if ([200].contains(response.statusCode)) {
         return EmailSentInfo(
           {'email': email},
+        );
+      } else if (response.statusCode == 429) {
+        return EmailSentInfo(
+          {'email': email},
+          rateLimited: true,
         );
       } else {
         var messages = {

@@ -360,6 +360,7 @@
   "User.sent.step3": "點擊郵件中的連結",
   "User.sent.title": "郵件已發送",
   "User.sent.wait": "這可能需要幾分鐘",
+  "User.sent.rateLimited": "郵件已發送過。如果問題持續存在，請發送郵件至 support@remem.me",
   "User.register.success.summary": "您現在可以用您的電子郵件地址和密碼登錄到記住我（'#1'按鈕）。",
   "User.register.success.title": "註冊完成",
   "User.register.title": "在remem.me上註冊",

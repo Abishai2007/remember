@@ -84,15 +84,15 @@ void main() {
       I.registerSingleton<OrderedVersesKnownBloc>(versesKnownBloc);
       when(() => versesNewBloc.state).thenReturn(OrderInProgress());
       when(() => versesNewBloc.stream).thenAnswer((_) => Stream.fromIterable([
-        const OrderSuccess(VerseOrder.ALPHABET, [], isUpdating: false),
+        const OrderSuccess(VerseOrder.ALPHABET_ASC, [], isUpdating: false),
       ]));
       when(() => versesDueBloc.state).thenReturn(OrderInProgress());
       when(() => versesDueBloc.stream).thenAnswer((_) => Stream.fromIterable([
-        OrderSuccess(VerseOrder.ALPHABET, _testVerses(), isUpdating: false),
+        OrderSuccess(VerseOrder.ALPHABET_ASC, _testVerses(), isUpdating: false),
       ]));
       when(() => versesKnownBloc.state).thenReturn(OrderInProgress());
       when(() => versesKnownBloc.stream).thenAnswer((_) => Stream.fromIterable([
-        const OrderSuccess(VerseOrder.ALPHABET, [], isUpdating: false),
+        const OrderSuccess(VerseOrder.ALPHABET_ASC, [], isUpdating: false),
       ]));
     });
 
@@ -294,15 +294,15 @@ void main() {
       I.registerSingleton<OrderedVersesKnownBloc>(versesKnownBloc);
       when(() => versesNewBloc.state).thenReturn(OrderInProgress());
       when(() => versesNewBloc.stream).thenAnswer((_) => Stream.fromIterable([
-        const OrderSuccess(VerseOrder.ALPHABET, [], isUpdating: false),
+        const OrderSuccess(VerseOrder.ALPHABET_ASC, [], isUpdating: false),
       ]));
       when(() => versesDueBloc.state).thenReturn(OrderInProgress());
       when(() => versesDueBloc.stream).thenAnswer((_) => Stream.fromIterable([
-        const OrderSuccess(VerseOrder.ALPHABET, [], isUpdating: false),
+        const OrderSuccess(VerseOrder.ALPHABET_ASC, [], isUpdating: false),
       ]));
       when(() => versesKnownBloc.state).thenReturn(OrderInProgress());
       when(() => versesKnownBloc.stream).thenAnswer((_) => Stream.fromIterable([
-        OrderSuccess(VerseOrder.ALPHABET, _testVerses(), isUpdating: false),
+        OrderSuccess(VerseOrder.ALPHABET_ASC, _testVerses(), isUpdating: false),
       ]));
     });
 

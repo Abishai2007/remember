@@ -25,7 +25,7 @@ class TotalScores extends StatelessWidget {
           );
         } else if (state is TaggedVersesSuccess) {
           final knownVerses = VerseUtil
-              .mapVersesToBoxKnown((verses: state.verses, order: VerseOrder.ALPHABET, today: DateService().today));
+              .mapVersesToBoxKnown((verses: state.verses, order: VerseOrder.ALPHABET_ASC, today: DateService().today));
           final levelScores = ScoreService().scoreLevels(knownVerses);
           final totalScore = ScoreService().totalScore(levelScores);
 

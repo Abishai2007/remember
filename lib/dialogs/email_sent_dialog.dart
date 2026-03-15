@@ -6,11 +6,13 @@ import 'package:app_core/app_core.dart';
 class EmailSentDialog extends StatelessWidget {
   final String email;
   final String titleL10nKey;
+  final bool rateLimited;
 
   const EmailSentDialog({
     super.key,
     required this.email,
     required this.titleL10nKey,
+    this.rateLimited = false,
   });
 
   @override
@@ -52,6 +54,30 @@ class EmailSentDialog extends StatelessWidget {
                 ],
               ),
             ),
+            if (rateLimited) ...[
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.errorContainer,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.info_outline_rounded, size: 20,
+                        color: theme.colorScheme.onErrorContainer),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(l10n.t8('User.sent.rateLimited'),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onErrorContainer,
+                          )),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 24),
             // Instructions
             Text(l10n.t8('User.sent.summary'),

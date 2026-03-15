@@ -360,6 +360,7 @@
   "User.sent.step3": "Kattintson az e-mailben található linkre",
   "User.sent.title": "E-mail elküldve",
   "User.sent.wait": "Ez néhány percig tarthat",
+  "User.sent.rateLimited": "Az e-mail már korábban elküldésre került. Ha a probléma továbbra is fennáll, írjon a support@remem.me címre",
   "User.register.success.summary": "Most már bejelentkezhet a Remember Me szolgáltatásba az email címe és jelszó segítségével (a '#1' gombbal).",
   "User.register.success.title": "Regisztráció befejezve",
   "User.register.title": "Regisztráció a remem.me címre",

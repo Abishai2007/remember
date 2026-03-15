@@ -33,13 +33,13 @@ class AccountEntity extends Entity {
   final Canon canon;
   @HiveField(18)
   final FontType fontType;
-  @HiveField(10, defaultValue: VerseOrder.DATE)
+  @HiveField(10, defaultValue: VerseOrder.DATE_DESC)
   final VerseOrder orderNew;
-  @HiveField(11, defaultValue: VerseOrder.LEVEL)
+  @HiveField(11, defaultValue: VerseOrder.LEVEL_ASC)
   final VerseOrder orderDue;
-  @HiveField(12, defaultValue: VerseOrder.RANDOM)
+  @HiveField(12, defaultValue: VerseOrder.CANON_ASC)
   final VerseOrder orderKnown;
-  @HiveField(13, defaultValue: VerseOrder.CANON)
+  @HiveField(13, defaultValue: VerseOrder.CANON_ASC)
   final VerseOrder orderAll;
   @HiveField(14, defaultValue: [])
   final List<int> importedDecks;
@@ -57,10 +57,10 @@ class AccountEntity extends Entity {
       this.defaultSource,
       this.canon = Canon.protestant,
       this.fontType = FontType.Serif,
-      this.orderNew = VerseOrder.CANON,
-      this.orderDue = VerseOrder.LEVEL,
-      this.orderKnown = VerseOrder.DATE,
-      this.orderAll = VerseOrder.CANON,
+      this.orderNew = VerseOrder.DATE_DESC,
+      this.orderDue = VerseOrder.LEVEL_ASC,
+      this.orderKnown = VerseOrder.CANON_ASC,
+      this.orderAll = VerseOrder.CANON_ASC,
       this.importedDecks = const [],
       super.id,
       super.modified,

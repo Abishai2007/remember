@@ -233,26 +233,26 @@ class HomeScreenTestHelper {
     
     // NEW
     when(() => versesNewBloc.state)
-        .thenReturn(const OrderSuccess(VerseOrder.CANON, []));
+        .thenReturn(const OrderSuccess(VerseOrder.CANON_ASC, []));
     when(() => versesNewBloc.box).thenReturn(VerseBox.NEW);
     when(() => versesNewBloc.stream).thenAnswer((_) => Stream.fromIterable([
-          const OrderSuccess(VerseOrder.ALPHABET, []),
+          const OrderSuccess(VerseOrder.ALPHABET_ASC, []),
         ]));
 
     // DUE
     when(() => versesDueBloc.state).thenReturn(
-        OrderSuccess(VerseOrder.DATE, testVerses.sublist(0, 1)));
+        OrderSuccess(VerseOrder.DATE_ASC, testVerses.sublist(0, 1)));
     when(() => versesDueBloc.box).thenReturn(VerseBox.DUE);
     when(() => versesDueBloc.stream).thenAnswer((_) => Stream.fromIterable([
-          OrderSuccess(VerseOrder.ALPHABET, testVerses.sublist(0, 1)),
+          OrderSuccess(VerseOrder.ALPHABET_ASC, testVerses.sublist(0, 1)),
         ]));
 
     // KNOWN
     when(() => versesKnownBloc.state).thenReturn(
-        OrderSuccess(VerseOrder.LEVEL, testVerses.sublist(1, 3)));
+        OrderSuccess(VerseOrder.LEVEL_ASC, testVerses.sublist(1, 3)));
     when(() => versesKnownBloc.box).thenReturn(VerseBox.KNOWN);
     when(() => versesKnownBloc.stream).thenAnswer((_) => Stream.fromIterable([
-          OrderSuccess(VerseOrder.ALPHABET, testVerses.sublist(1, 3)),
+          OrderSuccess(VerseOrder.ALPHABET_ASC, testVerses.sublist(1, 3)),
         ]));
 
     // ALL
@@ -260,7 +260,7 @@ class HomeScreenTestHelper {
         .thenReturn(OrderSuccess(VerseOrder.RANDOM, testVerses));
     when(() => versesAllBloc.box).thenReturn(VerseBox.ALL);
     when(() => versesAllBloc.stream).thenAnswer((_) => Stream.fromIterable([
-          OrderSuccess(VerseOrder.ALPHABET, testVerses),
+          OrderSuccess(VerseOrder.ALPHABET_ASC, testVerses),
         ]));
   }
 

@@ -189,9 +189,9 @@ class HomeWidgetService {
       await box.put('date', today);
       
       final verses = (box.get('verses') ?? []).cast<Verse>();
-      final orderDue = box.get('orderDue') as VerseOrder? ?? VerseOrder.DATE;
-      final orderKnown = box.get('orderKnown') as VerseOrder? ?? VerseOrder.DATE;
-      final orderNew = box.get('orderNew') as VerseOrder? ?? VerseOrder.DATE;
+      final orderDue = box.get('orderDue') as VerseOrder? ?? VerseOrder.LEVEL_ASC;
+      final orderKnown = box.get('orderKnown') as VerseOrder? ?? VerseOrder.CANON_ASC;
+      final orderNew = box.get('orderNew') as VerseOrder? ?? VerseOrder.DATE_DESC;
       final topicPreferred = box.get('topicPreferred') as bool? ?? false;
       final emptyMessage = box.get('emptyMessage') as String? ?? '';
       

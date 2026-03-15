@@ -97,14 +97,14 @@ void main() {
   group('BoxFab FlashcardLoaded quizzing parameter', () {
     setUp(() {
       when(() => versesDueBloc.state)
-          .thenReturn(OrderSuccess(VerseOrder.DATE, _dueVerses));
+          .thenReturn(OrderSuccess(VerseOrder.DATE_ASC, _dueVerses));
       when(() => versesDueBloc.stream).thenAnswer((_) => Stream.fromIterable([
-            OrderSuccess(VerseOrder.ALPHABET, _dueVerses),
+            OrderSuccess(VerseOrder.ALPHABET_ASC, _dueVerses),
           ]));
       when(() => versesKnownBloc.state)
-          .thenReturn(OrderSuccess(VerseOrder.LEVEL, _knownVerses));
+          .thenReturn(OrderSuccess(VerseOrder.LEVEL_ASC, _knownVerses));
       when(() => versesKnownBloc.stream).thenAnswer((_) => Stream.fromIterable([
-            OrderSuccess(VerseOrder.ALPHABET, _knownVerses),
+            OrderSuccess(VerseOrder.ALPHABET_ASC, _knownVerses),
           ]));
     });
 

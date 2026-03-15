@@ -360,6 +360,7 @@
   "User.sent.step3": "Нажмите на ссылку в письме",
   "User.sent.title": "Письмо отправлено",
   "User.sent.wait": "Это может занять несколько минут",
+  "User.sent.rateLimited": "Письмо уже было отправлено ранее. Если проблема не исчезнет, напишите на support@remem.me",
   "User.register.success.summary": "Теперь вы можете войти в Remember Me, используя свой адрес электронной почты и пароль (кнопка '#1').",
   "User.register.success.title": "Регистрация завершена",
   "User.register.title": "Зарегистрироваться в remem.me",

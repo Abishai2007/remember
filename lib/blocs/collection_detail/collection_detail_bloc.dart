@@ -134,8 +134,8 @@ class CollectionDetailBloc
     final pattern = RegExp(r'\d+');
     return verses.every(
             (verse) => verse.topic != null && pattern.hasMatch(verse.topic!))
-        ? VerseOrder.TOPIC
-        : VerseOrder.CANON;
+        ? VerseOrder.TOPIC_ASC
+        : VerseOrder.CANON_ASC;
   }
 
   Stream<CollectionDetailState> mapCollectionDetailDismissedToState() async* {

@@ -207,6 +207,7 @@ class _StartScreenState extends State<StartScreen> {
         dialog: EmailSentDialog(
           email: state.credentials['email']!,
           titleL10nKey: 'User.sent.title',
+          rateLimited: state.rateLimited,
         ));
   }
 
