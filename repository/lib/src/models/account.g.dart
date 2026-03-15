@@ -31,9 +31,9 @@ class AccountEntityAdapter extends TypeAdapter<AccountEntity> {
       canon: fields[9] == null ? Canon.protestant : fields[9] as Canon,
       fontType: fields[18] == null ? FontType.Serif : fields[18] as FontType,
       orderNew:
-          fields[10] == null ? VerseOrder.DATE_DESC : fields[10] as VerseOrder,
+          fields[10] == null ? VerseOrder.CANON_ASC : fields[10] as VerseOrder,
       orderDue:
-          fields[11] == null ? VerseOrder.LEVEL_ASC : fields[11] as VerseOrder,
+          fields[11] == null ? VerseOrder.DATE_ASC : fields[11] as VerseOrder,
       orderKnown:
           fields[12] == null ? VerseOrder.CANON_ASC : fields[12] as VerseOrder,
       orderAll:

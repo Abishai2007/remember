@@ -18,7 +18,7 @@ class OrderedVersesDueBloc extends OrderedVersesBloc {
   @override
   VerseOrder get currentOrder {
     final account = I<CurrentAccount>().state;
-    return account?.orderDue ?? VerseOrder.LEVEL_ASC;
+    return account?.orderDue ?? VerseOrder.DATE_ASC;
   }
 
   @override

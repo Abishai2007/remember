@@ -120,8 +120,8 @@ class _EditAccountScreenState
       topicPreferred: _topicPreferred ?? false,
       canon: _canon!,
       fontType: _fontType ?? FontType.Serif,
-      orderNew: VerseOrder.DATE_DESC,
-      orderDue: VerseOrder.LEVEL_ASC,
+      orderNew: VerseOrder.CANON_ASC,
+      orderDue: VerseOrder.DATE_ASC,
       orderKnown: VerseOrder.CANON_ASC,
       orderAll: VerseOrder.CANON_ASC,
     );
