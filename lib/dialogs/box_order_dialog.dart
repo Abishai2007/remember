@@ -29,24 +29,28 @@ class BoxOrderDialog extends StatelessWidget {
       data: AppTheme.current(context),
       child: SimpleDialog(
         title: Text(L10n.of(context).t8('VerseOrder.title')),
-        children: _options
-            .where((o) => o.$1 != 'LEVEL' || tab != VerseBox.NEW)
-            .map((o) => _option(context, o.$1, o.$2))
-            .toList(),
+        children: [
+          RadioGroup<String>(
+            groupValue: prevOrder?.base ?? '',
+            onChanged: (base) { if (base != null) _onTap(context, base); },
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: _options
+                  .where((o) => o.$1 != 'LEVEL' || tab != VerseBox.NEW)
+                  .map((o) => _option(context, o.$1, o.$2))
+                  .toList(),
+            ),
+          ),
+        ],
       ),
     );
   }
 
   Widget _option(BuildContext ctx, String base, String l10nKey) {
-    final selectedBase = prevOrder?.base;
-    final isSelected = selectedBase == base;
+    final isSelected = prevOrder?.base == base;
 
     return ListTile(
-      leading: Radio<String>(
-        value: base,
-        groupValue: selectedBase,
-        onChanged: (_) => _onTap(ctx, base),
-      ),
+      leading: Radio<String>(value: base),
       title: Text(L10n.of(ctx).t8(l10nKey)),
       trailing: isSelected && base != 'RANDOM'
           ? Icon(
