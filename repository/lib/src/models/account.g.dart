@@ -35,7 +35,7 @@ class AccountEntityAdapter extends TypeAdapter<AccountEntity> {
       orderDue:
           fields[11] == null ? VerseOrder.LEVEL_ASC : fields[11] as VerseOrder,
       orderKnown:
-          fields[12] == null ? VerseOrder.RANDOM : fields[12] as VerseOrder,
+          fields[12] == null ? VerseOrder.CANON_ASC : fields[12] as VerseOrder,
       orderAll:
           fields[13] == null ? VerseOrder.CANON_ASC : fields[13] as VerseOrder,
       importedDecks: fields[14] == null ? [] : (fields[14] as List).cast<int>(),

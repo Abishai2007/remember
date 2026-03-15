@@ -37,7 +37,7 @@ class AccountEntity extends Entity {
   final VerseOrder orderNew;
   @HiveField(11, defaultValue: VerseOrder.LEVEL_ASC)
   final VerseOrder orderDue;
-  @HiveField(12, defaultValue: VerseOrder.RANDOM)
+  @HiveField(12, defaultValue: VerseOrder.CANON_ASC)
   final VerseOrder orderKnown;
   @HiveField(13, defaultValue: VerseOrder.CANON_ASC)
   final VerseOrder orderAll;

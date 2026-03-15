@@ -26,17 +26,17 @@ class VerseOrderAdapter extends TypeAdapter<VerseOrder> {
       case 5:
         return VerseOrder.RANDOM;
       case 6:
-        return VerseOrder.ID;
-      case 7:
         return VerseOrder.ALPHABET_DESC;
-      case 8:
+      case 7:
         return VerseOrder.CANON_DESC;
-      case 9:
+      case 8:
         return VerseOrder.TOPIC_DESC;
-      case 10:
+      case 9:
         return VerseOrder.DATE_DESC;
-      case 11:
+      case 10:
         return VerseOrder.LEVEL_DESC;
+      case 11:
+        return VerseOrder.ID;
       default:
         return VerseOrder.ALPHABET_ASC;
     }
@@ -57,17 +57,17 @@ class VerseOrderAdapter extends TypeAdapter<VerseOrder> {
         writer.writeByte(4);
       case VerseOrder.RANDOM:
         writer.writeByte(5);
-      case VerseOrder.ID:
-        writer.writeByte(6);
       case VerseOrder.ALPHABET_DESC:
-        writer.writeByte(7);
+        writer.writeByte(6);
       case VerseOrder.CANON_DESC:
-        writer.writeByte(8);
+        writer.writeByte(7);
       case VerseOrder.TOPIC_DESC:
-        writer.writeByte(9);
+        writer.writeByte(8);
       case VerseOrder.DATE_DESC:
-        writer.writeByte(10);
+        writer.writeByte(9);
       case VerseOrder.LEVEL_DESC:
+        writer.writeByte(10);
+      case VerseOrder.ID:
         writer.writeByte(11);
     }
   }

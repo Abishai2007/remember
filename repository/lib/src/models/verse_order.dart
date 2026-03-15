@@ -17,17 +17,17 @@ enum VerseOrder {
   @HiveField(5)
   RANDOM,
   @HiveField(6)
-  ID,
-  @HiveField(7)
   ALPHABET_DESC,
-  @HiveField(8)
+  @HiveField(7)
   CANON_DESC,
-  @HiveField(9)
+  @HiveField(8)
   TOPIC_DESC,
-  @HiveField(10)
+  @HiveField(9)
   DATE_DESC,
-  @HiveField(11)
+  @HiveField(10)
   LEVEL_DESC,
+  @HiveField(11) // internal: not user-selectable, not synced to server
+  ID,
 }
 
 extension VerseOrderX on VerseOrder {
