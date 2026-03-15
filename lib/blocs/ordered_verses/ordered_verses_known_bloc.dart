@@ -21,7 +21,7 @@ class OrderedVersesKnownBloc extends OrderedVersesBloc {
   @override
   VerseOrder get currentOrder {
     final account = I<CurrentAccount>().state;
-    return account?.orderKnown ?? VerseOrder.DATE; // Default to DATE if account is null
+    return account?.orderKnown ?? VerseOrder.CANON_ASC;
   }
 
   @override

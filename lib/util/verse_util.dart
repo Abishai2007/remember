@@ -198,21 +198,33 @@ abstract class VerseUtil {
   }
 
   static int Function(Verse, Verse) compare(VerseOrder order) {
-    // move to service
     switch (order) {
-      case VerseOrder.ALPHABET:
-        return (a, b) => _or(a, b, order, VerseOrder.TOPIC, VerseOrder.DATE);
-      case VerseOrder.CANON:
-        return (a, b) => _or(a, b, order, VerseOrder.ALPHABET, VerseOrder.DATE);
-      case VerseOrder.TOPIC:
+      case VerseOrder.ALPHABET_ASC:
+        return (a, b) => _or(a, b, order, VerseOrder.TOPIC_ASC, VerseOrder.DATE_ASC);
+      case VerseOrder.ALPHABET_DESC:
+        return (a, b) => _or(a, b, order, VerseOrder.TOPIC_DESC, VerseOrder.DATE_DESC);
+      case VerseOrder.CANON_ASC:
+        return (a, b) => _or(a, b, order, VerseOrder.ALPHABET_ASC, VerseOrder.DATE_ASC);
+      case VerseOrder.CANON_DESC:
+        return (a, b) => _or(a, b, order, VerseOrder.ALPHABET_DESC, VerseOrder.DATE_DESC);
+      case VerseOrder.TOPIC_ASC:
         return (a, b) =>
-            _or(a, b, order, VerseOrder.CANON, VerseOrder.ALPHABET);
-      case VerseOrder.DATE:
-        return (a, b) => _or(a, b, order, VerseOrder.LEVEL, VerseOrder.CANON,
-            VerseOrder.ALPHABET);
-      case VerseOrder.LEVEL:
-        return (a, b) => _or(a, b, order, VerseOrder.DATE, VerseOrder.CANON,
-            VerseOrder.ALPHABET);
+            _or(a, b, order, VerseOrder.CANON_ASC, VerseOrder.ALPHABET_ASC);
+      case VerseOrder.TOPIC_DESC:
+        return (a, b) =>
+            _or(a, b, order, VerseOrder.CANON_DESC, VerseOrder.ALPHABET_DESC);
+      case VerseOrder.DATE_ASC:
+        return (a, b) => _or(a, b, order, VerseOrder.LEVEL_ASC, VerseOrder.CANON_ASC,
+            VerseOrder.ALPHABET_ASC);
+      case VerseOrder.DATE_DESC:
+        return (a, b) => _or(a, b, order, VerseOrder.LEVEL_DESC, VerseOrder.CANON_DESC,
+            VerseOrder.ALPHABET_DESC);
+      case VerseOrder.LEVEL_ASC:
+        return (a, b) => _or(a, b, order, VerseOrder.DATE_ASC, VerseOrder.CANON_ASC,
+            VerseOrder.ALPHABET_ASC);
+      case VerseOrder.LEVEL_DESC:
+        return (a, b) => _or(a, b, order, VerseOrder.DATE_DESC, VerseOrder.CANON_DESC,
+            VerseOrder.ALPHABET_DESC);
       default:
         return _compare(order);
     }
@@ -220,23 +232,40 @@ abstract class VerseUtil {
 
   static int Function(Verse, Verse) _compare(VerseOrder order) {
     switch (order) {
-      case VerseOrder.ALPHABET:
+      case VerseOrder.ALPHABET_ASC:
         return (a, b) => TextUtil.compareDiacriticInsensitive(a.reference, b.reference);
-      case VerseOrder.CANON:
+      case VerseOrder.CANON_ASC:
         return (a, b) => (a.rank ?? 0).compareTo(b.rank ?? 0);
-      case VerseOrder.TOPIC:
+      case VerseOrder.TOPIC_ASC:
         return (a, b) => compareInitialNumbers(a.topic ?? '', b.topic ?? '');
-      case VerseOrder.DATE:
+      case VerseOrder.DATE_ASC:
         final zero = LocalDate(2001, 1, 1);
         return (a, b) => a.due == null && b.due == null
-            ? -a.id.compareTo(b.id)
+            ? a.id.compareTo(b.id)
             : (a.due ?? zero).compareTo(b.due ?? zero);
-      case VerseOrder.LEVEL:
+      case VerseOrder.LEVEL_ASC:
         return (a, b) => a.level.compareTo(b.level);
       case VerseOrder.RANDOM:
         return (a, b) => Random().nextInt(2) * 2 - 1;
       case VerseOrder.ID:
         return (a, b) => -a.id.compareTo(b.id);
+      case VerseOrder.DATE_DESC:
+        final far = LocalDate(9999, 12, 31);
+        return (a, b) => a.due == null && b.due == null
+            ? -a.id.compareTo(b.id)
+            : (b.due ?? far).compareTo(a.due ?? far);
+      case VerseOrder.ALPHABET_DESC:
+        final cmp = _compare(VerseOrder.ALPHABET_ASC);
+        return (a, b) => -cmp(a, b);
+      case VerseOrder.CANON_DESC:
+        final cmp = _compare(VerseOrder.CANON_ASC);
+        return (a, b) => -cmp(a, b);
+      case VerseOrder.TOPIC_DESC:
+        final cmp = _compare(VerseOrder.TOPIC_ASC);
+        return (a, b) => -cmp(a, b);
+      case VerseOrder.LEVEL_DESC:
+        final cmp = _compare(VerseOrder.LEVEL_ASC);
+        return (a, b) => -cmp(a, b);
     }
   }
 

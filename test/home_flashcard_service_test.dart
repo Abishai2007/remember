@@ -59,19 +59,19 @@ void main() {
 
       final newBloc = MockOrderedVersesNewBloc();
       when(() => newBloc.state)
-          .thenReturn(const OrderSuccess(VerseOrder.DATE, []));
+          .thenReturn(const OrderSuccess(VerseOrder.DATE_ASC, []));
       when(() => newBloc.stream).thenAnswer((_) => NeverStream());
       I.registerSingleton<OrderedVersesNewBloc>(newBloc);
 
       final dueBloc = MockOrderedVersesDueBloc();
       when(() => dueBloc.state)
-          .thenReturn(const OrderSuccess(VerseOrder.DATE, []));
+          .thenReturn(const OrderSuccess(VerseOrder.DATE_ASC, []));
       when(() => dueBloc.stream).thenAnswer((_) => NeverStream());
       I.registerSingleton<OrderedVersesDueBloc>(dueBloc);
 
       final knownBloc = MockOrderedVersesKnownBloc();
       when(() => knownBloc.state)
-          .thenReturn(OrderSuccess(VerseOrder.LEVEL, verses));
+          .thenReturn(OrderSuccess(VerseOrder.LEVEL_ASC, verses));
       when(() => knownBloc.stream).thenAnswer((_) => NeverStream());
       I.registerSingleton<OrderedVersesKnownBloc>(knownBloc);
 
@@ -113,19 +113,19 @@ void main() {
       // BLoC returns verses that do NOT contain the requested id
       final dueBloc = MockOrderedVersesDueBloc();
       when(() => dueBloc.state)
-          .thenReturn(OrderSuccess(VerseOrder.DATE, verses));
+          .thenReturn(OrderSuccess(VerseOrder.DATE_ASC, verses));
       when(() => dueBloc.stream).thenAnswer((_) => NeverStream());
       I.registerSingleton<OrderedVersesDueBloc>(dueBloc);
 
       final newBloc = MockOrderedVersesNewBloc();
       when(() => newBloc.state)
-          .thenReturn(const OrderSuccess(VerseOrder.DATE, []));
+          .thenReturn(const OrderSuccess(VerseOrder.DATE_ASC, []));
       when(() => newBloc.stream).thenAnswer((_) => NeverStream());
       I.registerSingleton<OrderedVersesNewBloc>(newBloc);
 
       final knownBloc = MockOrderedVersesKnownBloc();
       when(() => knownBloc.state)
-          .thenReturn(const OrderSuccess(VerseOrder.DATE, []));
+          .thenReturn(const OrderSuccess(VerseOrder.DATE_ASC, []));
       when(() => knownBloc.stream).thenAnswer((_) => NeverStream());
       I.registerSingleton<OrderedVersesKnownBloc>(knownBloc);
 

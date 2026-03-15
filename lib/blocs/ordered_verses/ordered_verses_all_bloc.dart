@@ -18,7 +18,7 @@ class OrderedVersesAllBloc extends OrderedVersesBloc {
   @override
   VerseOrder get currentOrder {
     final account = I<CurrentAccount>().state;
-    return account?.orderAll ?? VerseOrder.CANON; // Default to CANON if account is null
+    return account?.orderAll ?? VerseOrder.CANON_ASC;
   }
 
   @override

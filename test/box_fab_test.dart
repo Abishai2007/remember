@@ -122,24 +122,24 @@ void main() {
   group('BoxFab actions', () {
     setUp(() {
       when(() => versesNewBloc.state)
-          .thenReturn(OrderSuccess(VerseOrder.CANON, _newVerses));
+          .thenReturn(OrderSuccess(VerseOrder.CANON_ASC, _newVerses));
       when(() => versesNewBloc.stream).thenAnswer((_) => Stream.fromIterable([
-            OrderSuccess(VerseOrder.ALPHABET, _newVerses),
+            OrderSuccess(VerseOrder.ALPHABET_ASC, _newVerses),
           ]));
       when(() => versesDueBloc.state)
-          .thenReturn(OrderSuccess(VerseOrder.DATE, _dueVerses));
+          .thenReturn(OrderSuccess(VerseOrder.DATE_ASC, _dueVerses));
       when(() => versesDueBloc.stream).thenAnswer((_) => Stream.fromIterable([
-            OrderSuccess(VerseOrder.ALPHABET, _dueVerses),
+            OrderSuccess(VerseOrder.ALPHABET_ASC, _dueVerses),
           ]));
       when(() => versesKnownBloc.state)
-          .thenReturn(OrderSuccess(VerseOrder.LEVEL, _knownVerses));
+          .thenReturn(OrderSuccess(VerseOrder.LEVEL_ASC, _knownVerses));
       when(() => versesKnownBloc.stream).thenAnswer((_) => Stream.fromIterable([
-            OrderSuccess(VerseOrder.ALPHABET, _knownVerses),
+            OrderSuccess(VerseOrder.ALPHABET_ASC, _knownVerses),
           ]));
       when(() => versesAllBloc.state)
           .thenReturn(OrderSuccess(VerseOrder.RANDOM, _allVerses));
       when(() => versesAllBloc.stream).thenAnswer((_) => Stream.fromIterable([
-            OrderSuccess(VerseOrder.ALPHABET, _allVerses),
+            OrderSuccess(VerseOrder.ALPHABET_ASC, _allVerses),
           ]));
     });
 
@@ -222,9 +222,9 @@ void main() {
       when(() => tabBloc.state)
           .thenReturn(const TabState(true, VerseBox.KNOWN));
       when(() => versesKnownBloc.state)
-          .thenReturn(OrderSuccess(VerseOrder.LEVEL, manyKnownVerses));
+          .thenReturn(OrderSuccess(VerseOrder.LEVEL_ASC, manyKnownVerses));
       when(() => versesKnownBloc.stream).thenAnswer((_) => Stream.fromIterable([
-            OrderSuccess(VerseOrder.ALPHABET, manyKnownVerses),
+            OrderSuccess(VerseOrder.ALPHABET_ASC, manyKnownVerses),
           ]));
       when(() => I<CurrentAccount>().inverseLimit).thenReturn(5);
 
@@ -283,9 +283,9 @@ void main() {
       when(() => tabBloc.state)
           .thenReturn(const TabState(true, VerseBox.KNOWN));
       when(() => versesKnownBloc.state)
-          .thenReturn(OrderSuccess(VerseOrder.LEVEL, manyKnownVerses));
+          .thenReturn(OrderSuccess(VerseOrder.LEVEL_ASC, manyKnownVerses));
       when(() => versesKnownBloc.stream).thenAnswer((_) => Stream.fromIterable([
-            OrderSuccess(VerseOrder.ALPHABET, manyKnownVerses),
+            OrderSuccess(VerseOrder.ALPHABET_ASC, manyKnownVerses),
           ]));
       when(() => I<CurrentAccount>().inverseLimit).thenReturn(5);
 
@@ -329,7 +329,7 @@ void main() {
     testWidgets('Hides action buttons when NEW is empty', (tester) async {
       when(() => tabBloc.state).thenReturn(const TabState(true, VerseBox.NEW));
       when(() => versesNewBloc.state)
-          .thenReturn(const OrderSuccess(VerseOrder.CANON, []));
+          .thenReturn(const OrderSuccess(VerseOrder.CANON_ASC, []));
       await tester.pumpWidget(_boilerplate(const BoxFabRow()));
       final fabAddFinder = find.byType(BoxFabAdd);
       final fabPlayFinder = find.byType(BoxFabTts);
@@ -342,7 +342,7 @@ void main() {
     testWidgets('Displays action buttons when NEW has verses', (tester) async {
       when(() => tabBloc.state).thenReturn(const TabState(true, VerseBox.NEW));
       when(() => versesNewBloc.state)
-          .thenReturn(OrderSuccess(VerseOrder.CANON, _newVerses));
+          .thenReturn(OrderSuccess(VerseOrder.CANON_ASC, _newVerses));
       await tester.pumpWidget(_boilerplate(const BoxFabRow()));
       final fabAddFinder = find.byType(BoxFabAdd);
       final fabPlayFinder = find.byType(BoxFabTts);
@@ -355,7 +355,7 @@ void main() {
     testWidgets('Hides action buttons when DUE is empty', (tester) async {
       when(() => tabBloc.state).thenReturn(const TabState(true, VerseBox.DUE));
       when(() => versesDueBloc.state)
-          .thenReturn(const OrderSuccess(VerseOrder.CANON, []));
+          .thenReturn(const OrderSuccess(VerseOrder.CANON_ASC, []));
       await tester.pumpWidget(_boilerplate(const BoxFabRow()));
       final fabReviewFinder = find.byType(BoxFabReview);
       final fabPlayFinder = find.byType(BoxFabTts);
@@ -368,7 +368,7 @@ void main() {
     testWidgets('Displays action buttons when DUE has verses', (tester) async {
       when(() => tabBloc.state).thenReturn(const TabState(true, VerseBox.DUE));
       when(() => versesDueBloc.state)
-          .thenReturn(OrderSuccess(VerseOrder.CANON, _dueVerses));
+          .thenReturn(OrderSuccess(VerseOrder.CANON_ASC, _dueVerses));
       await tester.pumpWidget(_boilerplate(const BoxFabRow()));
       final fabReviewFinder = find.byType(BoxFabReview);
       final fabPlayFinder = find.byType(BoxFabTts);
@@ -382,7 +382,7 @@ void main() {
       when(() => tabBloc.state)
           .thenReturn(const TabState(true, VerseBox.KNOWN));
       when(() => versesKnownBloc.state)
-          .thenReturn(const OrderSuccess(VerseOrder.CANON, []));
+          .thenReturn(const OrderSuccess(VerseOrder.CANON_ASC, []));
       await tester.pumpWidget(_boilerplate(const BoxFabRow()));
       final fabInverseFinder = find.byType(BoxFabInverse);
       final fabPlayFinder = find.byType(BoxFabTts);
@@ -397,7 +397,7 @@ void main() {
       when(() => tabBloc.state)
           .thenReturn(const TabState(true, VerseBox.KNOWN));
       when(() => versesKnownBloc.state)
-          .thenReturn(OrderSuccess(VerseOrder.CANON, _knownVerses));
+          .thenReturn(OrderSuccess(VerseOrder.CANON_ASC, _knownVerses));
       await tester.pumpWidget(_boilerplate(const BoxFabRow()));
       final fabInverseFinder = find.byType(BoxFabInverse);
       final fabPlayFinder = find.byType(BoxFabTts);
@@ -410,7 +410,7 @@ void main() {
     testWidgets('Hides action buttons when ALL is empty', (tester) async {
       when(() => tabBloc.state).thenReturn(const TabState(true, VerseBox.ALL));
       when(() => versesAllBloc.state)
-          .thenReturn(const OrderSuccess(VerseOrder.CANON, []));
+          .thenReturn(const OrderSuccess(VerseOrder.CANON_ASC, []));
       await tester.pumpWidget(_boilerplate(const BoxFabRow()));
       final fabAddFinder = find.byType(BoxFabAdd);
       final fabReviewFinder = find.byType(BoxFabReview);
@@ -425,7 +425,7 @@ void main() {
     testWidgets('Displays action buttons when ALL has verses', (tester) async {
       when(() => tabBloc.state).thenReturn(const TabState(true, VerseBox.ALL));
       when(() => versesAllBloc.state)
-          .thenReturn(OrderSuccess(VerseOrder.CANON, _allVerses));
+          .thenReturn(OrderSuccess(VerseOrder.CANON_ASC, _allVerses));
       await tester.pumpWidget(_boilerplate(const BoxFabRow()));
       final fabAddFinder = find.byType(BoxFabAdd);
       final fabReviewFinder = find.byType(BoxFabReview);
@@ -449,7 +449,7 @@ void main() {
       when(() => versesAllBloc.state)
           .thenReturn(OrderSuccess(VerseOrder.RANDOM, _allVerses));
       when(() => versesAllBloc.stream).thenAnswer((_) => Stream.fromIterable([
-            OrderSuccess(VerseOrder.ALPHABET, _allVerses),
+            OrderSuccess(VerseOrder.ALPHABET_ASC, _allVerses),
           ]));
     });
 

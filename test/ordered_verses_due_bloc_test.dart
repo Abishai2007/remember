@@ -40,7 +40,7 @@ void main() {
 
     // Setup Current Account
     final account = MockAccount();
-    when(() => account.orderDue).thenReturn(VerseOrder.ALPHABET);
+    when(() => account.orderDue).thenReturn(VerseOrder.ALPHABET_ASC);
     final currentAccount = MockCurrentAccount();
     when(() => currentAccount.id).thenReturn(1);
     when(() => currentAccount.topicPreferred).thenReturn(false);
@@ -164,12 +164,12 @@ void main() {
         isA<OrderSuccess>().having(
           (state) => state.order,
           'order',
-          equals(VerseOrder.ALPHABET)
+          equals(VerseOrder.ALPHABET_ASC)
         ),
         isA<OrderSuccess>().having(
           (state) => state.order,
           'order',
-          equals(VerseOrder.ALPHABET)
+          equals(VerseOrder.ALPHABET_ASC)
         ),
       ],
     );

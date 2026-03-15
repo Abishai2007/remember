@@ -5,17 +5,61 @@ part 'verse_order.g.dart';
 @HiveType(typeId: 8)
 enum VerseOrder {
   @HiveField(0)
-  ALPHABET,
+  ALPHABET_ASC,
   @HiveField(1)
-  CANON,
+  CANON_ASC,
   @HiveField(2)
-  TOPIC,
+  TOPIC_ASC,
   @HiveField(3)
-  DATE,
+  DATE_ASC,
   @HiveField(4)
-  LEVEL,
+  LEVEL_ASC,
   @HiveField(5)
   RANDOM,
   @HiveField(6)
   ID,
+  @HiveField(7)
+  ALPHABET_DESC,
+  @HiveField(8)
+  CANON_DESC,
+  @HiveField(9)
+  TOPIC_DESC,
+  @HiveField(10)
+  DATE_DESC,
+  @HiveField(11)
+  LEVEL_DESC,
+}
+
+extension VerseOrderX on VerseOrder {
+  static final _baseSuffix = RegExp(r'_(ASC|DESC)$');
+
+  /// The base option name (e.g. 'ALPHABET', 'DATE')
+  String get base => name.replaceAll(_baseSuffix, '');
+
+  /// The sensible default direction for each base option
+  static VerseOrder defaultFor(String base) => switch (base) {
+        'RANDOM' => VerseOrder.RANDOM,
+        _ => VerseOrder.values.firstWhere(
+              (v) => v.name == '${base}_ASC',
+              orElse: () => VerseOrder.CANON_ASC,
+            ),
+      };
+
+  /// The opposite direction
+  VerseOrder get toggled => switch (this) {
+        VerseOrder.ALPHABET_ASC => VerseOrder.ALPHABET_DESC,
+        VerseOrder.ALPHABET_DESC => VerseOrder.ALPHABET_ASC,
+        VerseOrder.CANON_ASC => VerseOrder.CANON_DESC,
+        VerseOrder.CANON_DESC => VerseOrder.CANON_ASC,
+        VerseOrder.TOPIC_ASC => VerseOrder.TOPIC_DESC,
+        VerseOrder.TOPIC_DESC => VerseOrder.TOPIC_ASC,
+        VerseOrder.DATE_ASC => VerseOrder.DATE_DESC,
+        VerseOrder.DATE_DESC => VerseOrder.DATE_ASC,
+        VerseOrder.LEVEL_ASC => VerseOrder.LEVEL_DESC,
+        VerseOrder.LEVEL_DESC => VerseOrder.LEVEL_ASC,
+        VerseOrder.RANDOM => VerseOrder.RANDOM,
+        VerseOrder.ID => VerseOrder.ID,
+      };
+
+  bool get isAscending => name.endsWith('_ASC');
 }

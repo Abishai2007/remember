@@ -106,9 +106,9 @@ void main() {
     // context
     versesBloc = MockOrderedVersesBloc();
     when(() => versesBloc.state)
-        .thenReturn(const OrderSuccess(VerseOrder.CANON, []));
+        .thenReturn(const OrderSuccess(VerseOrder.CANON_ASC, []));
     when(() => versesBloc.stream).thenAnswer((_) => Stream.fromIterable([
-          const OrderSuccess(VerseOrder.ALPHABET, []),
+          const OrderSuccess(VerseOrder.ALPHABET_ASC, []),
         ]));
   });
 
@@ -123,7 +123,7 @@ void main() {
 
     testWidgets('Shows Tip.new.action', (tester) async {
       when(() => versesBloc.stream).thenAnswer((_) => Stream.fromIterable([
-            OrderSuccess(VerseOrder.ALPHABET, verses()),
+            OrderSuccess(VerseOrder.ALPHABET_ASC, verses()),
           ]));
       await tester.pumpWidget(boilerplate(const OrderedVerses()));
       await tester.pumpAndSettle();
@@ -150,7 +150,7 @@ void main() {
 
     testWidgets('Shows Tip.new.empty', (tester) async {
       when(() => versesBloc.stream).thenAnswer((_) => Stream.fromIterable([
-            const OrderSuccess(VerseOrder.ALPHABET, []),
+            const OrderSuccess(VerseOrder.ALPHABET_ASC, []),
           ]));
       await tester.pumpWidget(boilerplate(const OrderedVerses()));
       await tester.pumpAndSettle();
@@ -183,7 +183,7 @@ void main() {
 
     testWidgets('Shows Tip.due.action', (tester) async {
       when(() => versesBloc.stream).thenAnswer((_) => Stream.fromIterable([
-            OrderSuccess(VerseOrder.ALPHABET, verses()),
+            OrderSuccess(VerseOrder.ALPHABET_ASC, verses()),
           ]));
       await tester.pumpWidget(boilerplate(const OrderedVerses()));
       await tester.pumpAndSettle();
@@ -210,7 +210,7 @@ void main() {
 
     testWidgets('Shows Tip.due.empty', (tester) async {
       when(() => versesBloc.stream).thenAnswer((_) => Stream.fromIterable([
-            const OrderSuccess(VerseOrder.ALPHABET, []),
+            const OrderSuccess(VerseOrder.ALPHABET_ASC, []),
           ]));
       await tester.pumpWidget(boilerplate(const OrderedVerses()));
       await tester.pumpAndSettle();
@@ -237,7 +237,7 @@ void main() {
       when(() => settings.getBool(Settings.TIP_DUE_DONE)).thenReturn(true);
       when(() => versesBloc.box).thenReturn(VerseBox.DUE);
       when(() => versesBloc.stream).thenAnswer((_) => Stream.fromIterable([
-            OrderSuccess(VerseOrder.ALPHABET, verses()),
+            OrderSuccess(VerseOrder.ALPHABET_ASC, verses()),
           ]));
     });
 
@@ -302,7 +302,7 @@ void main() {
 
     testWidgets('Shows Tip.known.action', (tester) async {
       when(() => versesBloc.stream).thenAnswer((_) => Stream.fromIterable([
-            OrderSuccess(VerseOrder.ALPHABET, verses()),
+            OrderSuccess(VerseOrder.ALPHABET_ASC, verses()),
           ]));
       await tester.pumpWidget(boilerplate(const OrderedVerses()));
       await tester.pumpAndSettle();
@@ -330,7 +330,7 @@ void main() {
 
     testWidgets('Shows Tip.known.empty', (tester) async {
       when(() => versesBloc.stream).thenAnswer((_) => Stream.fromIterable([
-            const OrderSuccess(VerseOrder.ALPHABET, []),
+            const OrderSuccess(VerseOrder.ALPHABET_ASC, []),
           ]));
       await tester.pumpWidget(boilerplate(const OrderedVerses()));
       await tester.pumpAndSettle();
