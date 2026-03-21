@@ -159,7 +159,7 @@ class CurrentAccount extends Cubit<Account?> {
   }
 
   VerseOrder get orderNew {
-    return state?.orderNew ?? VerseOrder.CANON_ASC;
+    return state?.orderNew ?? VerseOrder.DATE_DESC;
   }
 
   VerseOrder get orderDue {

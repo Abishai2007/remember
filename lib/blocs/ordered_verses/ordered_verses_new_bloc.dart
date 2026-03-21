@@ -20,7 +20,7 @@ class OrderedVersesNewBloc extends OrderedVersesBloc {
   @override
   VerseOrder get currentOrder {
     final account = I<CurrentAccount>().state;
-    return account?.orderNew ?? VerseOrder.CANON_ASC;
+    return account?.orderNew ?? VerseOrder.DATE_DESC;
   }
 
   @override

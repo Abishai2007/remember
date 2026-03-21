@@ -33,7 +33,7 @@ class AccountEntity extends Entity {
   final Canon canon;
   @HiveField(18)
   final FontType fontType;
-  @HiveField(10, defaultValue: VerseOrder.CANON_ASC)
+  @HiveField(10, defaultValue: VerseOrder.DATE_DESC)
   final VerseOrder orderNew;
   @HiveField(11, defaultValue: VerseOrder.DATE_ASC)
   final VerseOrder orderDue;
@@ -57,7 +57,7 @@ class AccountEntity extends Entity {
       this.defaultSource,
       this.canon = Canon.protestant,
       this.fontType = FontType.Serif,
-      this.orderNew = VerseOrder.CANON_ASC,
+      this.orderNew = VerseOrder.DATE_DESC,
       this.orderDue = VerseOrder.DATE_ASC,
       this.orderKnown = VerseOrder.CANON_ASC,
       this.orderAll = VerseOrder.CANON_ASC,
