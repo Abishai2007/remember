@@ -131,6 +131,10 @@ android/.../MainActivity.kt                    # Clean bridge
 **NEVER**: Block main thread >16ms, sync I/O without timeout, large collections without batching, platform channels without fallback, hardcoded user messages in widgets
 **ALWAYS**: Use LazyBox repos, PlatformChannelGuard, compute for heavy work, yield in loops, timeout async ops, silent widget failures
 
+## 📝 Git Commits
+- **One-line commit messages only** — no multi-line bodies, no "Co-Authored-By" or similar trailers
+- Follow existing style: `#issue: Short description`
+
 ## 🧪 Testing
 
 ### Core Patterns
@@ -169,6 +173,9 @@ setUpAll(() async {
 **Image Caching**: `CachedNetworkImage` has minimal web support and doesn't cache on web platforms. On web, relies on browser cache with HTTP `Cache-Control` headers. Badge image fade-in on navigation is expected behavior on web due to widget recreation clearing Flutter's image references (browser cache intact but Flutter doesn't reuse it).
 
 **Navigation Reloading**: Collection detail pages intentionally reload on back navigation to refresh verse data after flashcard sessions (verses can be modified/removed). This is necessary for data consistency.
+
+## Deep Linking
+See `doc/deep_linking.md`. Key points: domain is `web.remem.me`, alpha flavor (`me.remem.app.test`) is NOT in `assetlinks.json` so deep links don't work for alpha builds.
 
 ## Dependencies
 State: `flutter_bloc ^9.0.0`, `get_it ^8.0.3`  
