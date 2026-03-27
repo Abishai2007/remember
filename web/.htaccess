@@ -20,6 +20,9 @@
 RewriteEngine On
 RewriteBase /
 RewriteRule ^index\.html$ - [L]
+RewriteRule ^robots\.txt$ https://my.remem.me/robots.txt [P,L]
+RewriteRule ^sitemap\.xml$ https://rpl.remem.me/v1/collections/sitemap.xml [P,L]
+RewriteRule ^llms\.txt$ https://www.remem.me/llms.txt [P,L]
 RewriteRule ^collections/sitemap.xml$ https://rpl.remem.me/v1/collections/sitemap.xml [P,L]  # P -> handled by mod_proxy / [R=301,L]
 RewriteRule ^collections/(.*)feed.xml$ https://rpl.remem.me/v1/collections/$1feed.xml [P,L]  # P -> handled by mod_proxy / [R=301,L]
 
