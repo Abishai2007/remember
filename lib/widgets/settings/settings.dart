@@ -9,4 +9,5 @@ export 'setting_switch.dart';
 export 'setting_multi.dart';
 export 'tip_tile.dart';
 export 'tip_row.dart';
+export 'review_schedule_configurator.dart';
 
