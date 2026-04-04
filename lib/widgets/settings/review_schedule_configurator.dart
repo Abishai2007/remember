@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 const double _kMinFrequency = 1.25;
 const double _kMaxFrequency = 3.0;
 const int _kFrequencyDivisions = 35; // step = 0.05
-const int _kMinReviewLimit = 7;
+const int _kMinReviewLimit = 1;
 const int _kLevelCount = 12;
 
 class ReviewScheduleConfigurator extends StatefulWidget {
@@ -43,11 +43,9 @@ class _ReviewScheduleConfiguratorState
   @override
   void initState() {
     super.initState();
-    _frequency = widget.initialFrequency.clamp(
-        _kMinFrequency, _kMaxFrequency);
-    // Snap to nearest 0.05
+    _frequency = widget.initialFrequency.clamp(_kMinFrequency, _kMaxFrequency);
     _frequency = (_frequency * 20).round() / 20;
-    _limit = widget.initialLimit.clamp(0, MAX_REVIEW_LIMIT);
+    _limit = widget.initialLimit.clamp(_kMinReviewLimit, MAX_REVIEW_LIMIT);
   }
 
   String _frequencyLabel(BuildContext context) {
@@ -59,48 +57,43 @@ class _ReviewScheduleConfiguratorState
     return l10n.t8('Frequency.veryRarely');
   }
 
-  /// Convert review limit to a 0-1 slider position.
-  /// Left (0.0) = most restrictive (_kMinReviewLimit), right (1.0) = unlimited (0).
-  /// Uses sqrt scale for better low-end granularity.
   double _limitToSlider(int limit) {
-    if (limit <= 0) return 1.0; // unlimited = far right
     final clamped = limit.clamp(_kMinReviewLimit, MAX_REVIEW_LIMIT);
-    final normalized = sqrt(
+    return sqrt(
         (clamped - _kMinReviewLimit) / (MAX_REVIEW_LIMIT - _kMinReviewLimit));
-    return normalized * 0.95; // reserve top 5% for "unlimited" snap
   }
 
-  /// Convert 0-1 slider position back to review limit.
   int _sliderToLimit(double value) {
-    if (value > 0.95) return 0; // unlimited
-    final normalized = value / 0.95;
     final range = MAX_REVIEW_LIMIT - _kMinReviewLimit;
-    return (normalized * normalized * range + _kMinReviewLimit)
+    return (value * value * range + _kMinReviewLimit)
         .round()
         .clamp(_kMinReviewLimit, MAX_REVIEW_LIMIT);
   }
 
   List<_LevelInterval> _computeIntervals() {
-    return List.generate(_kLevelCount, (i) {
+    final intervals = <_LevelInterval>[];
+    for (var i = 0; i < _kLevelCount; i++) {
       final level = i + 1;
       final raw = pow(_frequency, level - 1).truncate();
-      final capped = min(raw, MAX_REVIEW_LIMIT);
-      final limited =
-          _limit > 0 && _limit < capped ? _limit : capped;
-      return _LevelInterval(level, limited, _limit > 0 && raw > _limit);
-    });
+      final effective = min(raw, _limit);
+      intervals.add(_LevelInterval(level, effective));
+      if (raw >= _limit) break;
+    }
+    return intervals;
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = L10n.of(context);
+    final theme = Theme.of(context);
     final intervals = _computeIntervals();
 
-    final hasFrequencyError = widget.frequencyErrors != null &&
-        widget.frequencyErrors!.isNotEmpty;
+    final hasFrequencyError =
+        widget.frequencyErrors != null && widget.frequencyErrors!.isNotEmpty;
     final hasLimitError =
         widget.limitErrors != null && widget.limitErrors!.isNotEmpty;
+
+    final valueStyle = theme.textTheme.titleMedium;
 
     return Column(mainAxisSize: MainAxisSize.min, children: [
       // Hidden form fields for form save integration
@@ -122,109 +115,110 @@ class _ReviewScheduleConfiguratorState
       ),
 
       // Frequency slider
-      Row(children: [
-        Icon(Icons.date_range_rounded,
-            size: 20, color: theme.colorScheme.onSurface.withValues(alpha: 0.7)),
-        const SizedBox(width: 8),
-        Tooltip(
-          message: l10n.t8('Account.reviewBase.summary'),
-          child: Text(_frequencyLabel(context),
-              style: theme.textTheme.bodyMedium),
+      InputDecorator(
+        decoration: DefaultInputDecoration(
+          iconData: Icons.date_range_rounded,
+          labelText: '${l10n.t8('Account.reviewBase.title')}: '
+              '${_frequencyLabel(context)}',
+          helperText: l10n.t8('Account.reviewBase.summary'),
+        ).copyWith(
+          suffixIcon: Padding(
+            padding: const EdgeInsets.only(top: 12, right: 12),
+            child: Text(_frequency.toStringAsFixed(2), style: valueStyle),
+          ),
+          suffixIconConstraints:
+              const BoxConstraints(minWidth: 0, minHeight: 0),
+          errorText:
+              hasFrequencyError ? widget.frequencyErrors!.join('\n') : null,
         ),
-        const Spacer(),
-        Text(_frequency.toStringAsFixed(2),
-            style: theme.textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.bold)),
-      ]),
-      Slider(
-        value: _frequency,
-        min: _kMinFrequency,
-        max: _kMaxFrequency,
-        divisions: _kFrequencyDivisions,
-        onChanged: (v) {
-          setState(() {
-            _frequency = (v * 20).round() / 20;
-            _frequencyFieldKey.currentState?.didChange(_frequency);
-          });
-        },
-      ),
-      if (hasFrequencyError)
-        Padding(
-          padding: const EdgeInsets.only(left: 28),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Text(widget.frequencyErrors!.join('\n'),
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: theme.colorScheme.error)),
+        child: SliderTheme(
+          data: SliderTheme.of(context).copyWith(
+            overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
+          ),
+          child: Slider(
+            value: _frequency,
+            min: _kMinFrequency,
+            max: _kMaxFrequency,
+            divisions: _kFrequencyDivisions,
+            onChanged: (v) {
+              setState(() {
+                _frequency = (v * 20).round() / 20;
+                _frequencyFieldKey.currentState?.didChange(_frequency);
+              });
+            },
           ),
         ),
+      ),
+      const SizedBox(height: 16.0),
 
       // Review limit slider
-      Row(children: [
-        Icon(Icons.event_rounded,
-            size: 20, color: theme.colorScheme.onSurface.withValues(alpha: 0.7)),
-        const SizedBox(width: 8),
-        Tooltip(
-          message: l10n.t8('Account.reviewLimit.summary'),
-          child: Text(l10n.t8('Account.reviewLimit.title'),
-              style: theme.textTheme.bodyMedium),
+      InputDecorator(
+        decoration: DefaultInputDecoration(
+          iconData: Icons.event_rounded,
+          labelText: '${l10n.t8('Account.reviewLimit.title')} '
+              '(${l10n.t8('Days.label')})',
+          helperText: l10n.t8('Account.reviewLimit.summary'),
+        ).copyWith(
+          suffixIcon: Padding(
+            padding: const EdgeInsets.only(top: 12, right: 12),
+            child: Text('$_limit', style: valueStyle),
+          ),
+          suffixIconConstraints:
+              const BoxConstraints(minWidth: 0, minHeight: 0),
+          errorText: hasLimitError ? widget.limitErrors!.join('\n') : null,
         ),
-        const Spacer(),
-        Text(
-            _limit == 0 ? '∞' : '${_limit}d',
-            style: theme.textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.bold)),
-      ]),
-      Slider(
-        value: _limitToSlider(_limit),
-        min: 0.0,
-        max: 1.0,
-        divisions: 100,
-        onChanged: (v) {
-          setState(() {
-            _limit = _sliderToLimit(v);
-            _limitFieldKey.currentState?.didChange(_limit);
-          });
-        },
-      ),
-      if (hasLimitError)
-        Padding(
-          padding: const EdgeInsets.only(left: 28),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Text(widget.limitErrors!.join('\n'),
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: theme.colorScheme.error)),
+        child: SliderTheme(
+          data: SliderTheme.of(context).copyWith(
+            overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
+          ),
+          child: Slider(
+            value: _limitToSlider(_limit),
+            min: 0.0,
+            max: 1.0,
+            divisions: 100,
+            onChanged: (v) {
+              setState(() {
+                _limit = _sliderToLimit(v);
+                _limitFieldKey.currentState?.didChange(_limit);
+              });
+            },
           ),
         ),
+      ),
 
       // Preview chart
       SizedBox(
-        height: 140,
-        child: _buildChart(context, intervals, theme),
+        height: 180,
+        child: _buildChart(context, intervals),
       ),
     ]);
   }
 
-  Widget _buildChart(
-      BuildContext context, List<_LevelInterval> intervals, ThemeData theme) {
+  Widget _buildChart(BuildContext context, List<_LevelInterval> intervals) {
+    final l10n = L10n.of(context);
+    final theme = Theme.of(context);
     final primaryColor = theme.colorScheme.primary;
-    final cappedColor = theme.colorScheme.tertiary;
     final textColor = theme.colorScheme.onSurface;
 
-    final maxInterval = intervals
-        .map((e) => e.days)
-        .reduce((a, b) => a > b ? a : b);
-    final effectiveMaxY =
-        max((_limit > 0 ? max(_limit, maxInterval) : maxInterval) * 1.1, 10.0);
+    final maxInterval =
+        intervals.map((e) => e.days).reduce((a, b) => a > b ? a : b);
+
+    // Sqrt scale: compresses high values while keeping low ones visible.
+    final useSqrt = maxInterval > 20;
+    double toY(int days) => useSqrt ? sqrt(days.toDouble()) : days.toDouble();
+    int fromY(double y) => useSqrt ? (y * y).round() : y.round();
+
+    final rawMaxY = toY(maxInterval);
+    // Add extra top padding for bar labels
+    final effectiveMaxY = max(rawMaxY * 1.25, useSqrt ? 2.0 : 10.0);
 
     final barGroups = intervals.map((iv) {
       return BarChartGroupData(
         x: iv.level,
         barRods: [
           BarChartRodData(
-            toY: iv.days.toDouble(),
-            color: iv.isCapped ? cappedColor : primaryColor,
+            toY: toY(iv.days),
+            color: primaryColor,
             width: 14,
             borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(3),
@@ -232,6 +226,7 @@ class _ReviewScheduleConfiguratorState
             ),
           ),
         ],
+        showingTooltipIndicators: [0],
       );
     }).toList();
 
@@ -241,20 +236,18 @@ class _ReviewScheduleConfiguratorState
         maxY: effectiveMaxY,
         minY: 0,
         barTouchData: BarTouchData(
-          enabled: true,
+          enabled: false,
           touchTooltipData: BarTouchTooltipData(
             tooltipBorder: BorderSide.none,
-            tooltipPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-            tooltipMargin: 4,
-            getTooltipColor: (_) =>
-                theme.colorScheme.surface.withValues(alpha: 0.9),
+            tooltipPadding: EdgeInsets.zero,
+            tooltipMargin: 2,
+            getTooltipColor: (_) => Colors.transparent,
             getTooltipItem: (group, groupIndex, rod, rodIndex) {
               return BarTooltipItem(
-                '${rod.toY.round()}d',
+                fromY(rod.toY).toString(),
                 TextStyle(
-                  color: theme.colorScheme.onSurface,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 11,
+                  color: textColor.withValues(alpha: 0.7),
+                  fontSize: 10,
                 ),
               );
             },
@@ -262,9 +255,13 @@ class _ReviewScheduleConfiguratorState
         ),
         titlesData: FlTitlesData(
           bottomTitles: AxisTitles(
+            axisNameWidget: Text(l10n.t8('Verse.level'),
+                style: TextStyle(
+                    color: textColor.withValues(alpha: 0.5), fontSize: 11)),
+            axisNameSize: 18,
             sideTitles: SideTitles(
               showTitles: true,
-              reservedSize: 24,
+              reservedSize: 20,
               getTitlesWidget: (value, meta) {
                 return Padding(
                   padding: const EdgeInsets.only(top: 4),
@@ -280,63 +277,29 @@ class _ReviewScheduleConfiguratorState
             ),
           ),
           leftTitles: AxisTitles(
-            sideTitles: SideTitles(
-              showTitles: true,
-              reservedSize: 40,
-              maxIncluded: false,
-              minIncluded: false,
-              getTitlesWidget: (value, meta) {
-                if (value == 0) return const SizedBox.shrink();
-                return Padding(
-                  padding: const EdgeInsets.only(right: 4),
-                  child: Text(
-                    value.toInt().toString(),
-                    style: TextStyle(
-                      color: textColor.withValues(alpha: 0.6),
-                      fontSize: 11,
-                    ),
-                    textAlign: TextAlign.right,
-                  ),
-                );
-              },
-            ),
+            axisNameWidget: Text(l10n.t8('Days.label'),
+                style: TextStyle(
+                    color: textColor.withValues(alpha: 0.5), fontSize: 11)),
+            axisNameSize: 18,
+            sideTitles: const SideTitles(showTitles: false),
           ),
-          topTitles: const AxisTitles(
-              sideTitles: SideTitles(showTitles: false)),
-          rightTitles: const AxisTitles(
-              sideTitles: SideTitles(showTitles: false)),
+          topTitles:
+              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          rightTitles:
+              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
         ),
         borderData: FlBorderData(
           show: true,
           border: Border(
-            bottom: BorderSide(
-                color: textColor.withValues(alpha: 0.12), width: 1),
-            left: BorderSide(
-                color: textColor.withValues(alpha: 0.12), width: 1),
+            bottom:
+                BorderSide(color: textColor.withValues(alpha: 0.12), width: 1),
+            left: BorderSide.none,
           ),
         ),
-        gridData: FlGridData(
-          show: true,
-          drawVerticalLine: false,
-          getDrawingHorizontalLine: (value) => FlLine(
-            color: textColor.withValues(alpha: 0.08),
-            strokeWidth: 1,
-            dashArray: [5, 5],
-          ),
-        ),
-        extraLinesData: _limit > 0
-            ? ExtraLinesData(horizontalLines: [
-                HorizontalLine(
-                  y: _limit.toDouble(),
-                  color: cappedColor.withValues(alpha: 0.7),
-                  strokeWidth: 2,
-                  dashArray: [5, 5],
-                ),
-              ])
-            : null,
+        gridData: const FlGridData(show: false),
         barGroups: barGroups,
       ),
-      duration: const Duration(milliseconds: 150),
+      duration: Duration.zero,
     );
   }
 }
@@ -344,7 +307,6 @@ class _ReviewScheduleConfiguratorState
 class _LevelInterval {
   final int level;
   final int days;
-  final bool isCapped;
 
-  const _LevelInterval(this.level, this.days, this.isCapped);
+  const _LevelInterval(this.level, this.days);
 }
