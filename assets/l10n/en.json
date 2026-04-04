@@ -112,6 +112,7 @@
   "Days.today": "today",
   "Days.tomorrow": "tomorrow",
   "Days.yesterday": "yesterday",
+  "Days.label": "days",
   "Deck.image": "Image",
   "Deck.name": "Collection's name",
   "Deck.preview": "Preview collection",

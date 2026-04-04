@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:remem_me/widgets/loading_indicator.dart';
+import 'package:remem_me/widgets/settings/review_schedule_configurator.dart';
 import 'package:repository/repository.dart';
 
 import '../widgets/form/form.dart';
@@ -30,8 +31,6 @@ class _EditAccountScreenState
   Canon? _canon;
   FontType? _fontType;
 
-
-  Map<double, String>? _frequencyMap;
   Map<Canon, String>? _canonMap;
 
   @override
@@ -170,29 +169,14 @@ class _EditAccountScreenState
             ]),
             onSaved: (value) => _dailyGoal = value),
         SizedBox(height: spacing),
-        DropdownInput<double>(
-            l10nKey: 'Account.reviewBase.title',
-            l10nKeySummary: 'Account.reviewBase.summary',
-            iconData: Icons.date_range_rounded,
-            items: _frequencyMap!,
-            initialValue: widget.entity?.reviewFrequency ?? 2.0,
-            validator: Validators.compose([
-              Validators.error<double?>(
-                  errors['review_frequency'], _reviewFrequency),
-              Validators.required<double?>(ctx)
-            ]),
-            onSaved: (value) => _reviewFrequency = value),
-        SizedBox(height: spacing),
-        IntegerInput(
-            l10nKey: 'Account.reviewLimit.title',
-            l10nKeySummary: 'Account.reviewLimit.summary',
-            iconData: Icons.event_rounded,
-            initialValue: widget.entity?.reviewLimit ?? 128,
-            validator: Validators.compose([
-              Validators.error<int?>(errors['review_limit'], _reviewLimit),
-              Validators.maximum(ctx, MAX_REVIEW_LIMIT),
-            ]),
-            onSaved: (value) => _reviewLimit = value),
+        ReviewScheduleConfigurator(
+            initialFrequency: widget.entity?.reviewFrequency ?? 2.0,
+            initialLimit: widget.entity?.reviewLimit ?? 128,
+            onFrequencySaved: (value) => _reviewFrequency = value,
+            onLimitSaved: (value) => _reviewLimit = value,
+            frequencyErrors: errors['review_frequency'],
+            limitErrors: errors['review_limit'],
+        ),
         SizedBox(height: spacing),
         IntegerInput(
             l10nKey: 'Account.reviewBatch.title',
@@ -265,14 +249,6 @@ class _EditAccountScreenState
   }
 
   void _options() {
-    _frequencyMap = {
-      1.25: L10n.of(context).t8('Frequency.veryOften'),
-      1.5: L10n.of(context).t8('Frequency.often'),
-      2.0: L10n.of(context).t8('Frequency.normally'),
-      2.5: L10n.of(context).t8('Frequency.rarely'),
-      3.0: L10n.of(context).t8('Frequency.veryRarely')
-    };
-
     _canonMap = {
       Canon.protestant: L10n.of(context).t8('Canon.protestant'),
       Canon.lutheran: L10n.of(context).t8('Canon.lutheran'),
