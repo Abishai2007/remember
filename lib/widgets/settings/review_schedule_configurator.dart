@@ -60,6 +60,7 @@ class _ReviewScheduleConfiguratorState
     super.dispose();
   }
 
+  // Thresholds are midpoints between the 5 preset values (1.25, 1.5, 2.0, 2.5, 3.0)
   String _frequencyLabel(BuildContext context) {
     final l10n = L10n.of(context);
     if (_frequency < 1.40) return l10n.t8('Frequency.veryOften');
@@ -282,6 +283,8 @@ class _ReviewScheduleConfiguratorState
         alignment: BarChartAlignment.spaceEvenly,
         maxY: effectiveMaxY,
         minY: 0,
+        // enabled: false disables user touch; showingTooltipIndicators on
+        // each bar group forces permanent labels. The tooltip config styles them.
         barTouchData: BarTouchData(
           enabled: false,
           touchTooltipData: BarTouchTooltipData(

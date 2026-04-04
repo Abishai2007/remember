@@ -6,11 +6,13 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const WEB_URL = 'https://web.remem.me';
 const APP_LOCALES = [
   'en',  // fallback locale
+  'ar',
   'bg',
   'cs',
   'de',
   'es',
   'fr',
+  'he',
   'hu',
   'it',
   'ja',
