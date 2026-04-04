@@ -311,6 +311,34 @@ void main() {
       expect(VerseUtil.rank("יוחנן 3:16", books), 58003016);
       expect(VerseUtil.rank("רומיים 8:28", books), 60008028);
     });
+
+    test('Hebrew disambiguation: JOS vs JUD (יהו prefix)', () async {
+      expect(VerseUtil.book("יהוש 1:1", books).key, 'JOS');     // Joshua abbreviation
+      expect(VerseUtil.book("יהושע 1:1", books).key, 'JOS');    // Joshua full
+      expect(VerseUtil.book("יהוד 1:1", books).key, 'JUD');     // Jude abbreviation
+      expect(VerseUtil.book("יהודה 1:1", books).key, 'JUD');    // Jude full
+    });
+
+    test('Hebrew disambiguation: NEH vs NAM (נח prefix)', () async {
+      expect(VerseUtil.book("נחמ 1:1", books).key, 'NEH');      // Nehemiah abbreviation
+      expect(VerseUtil.book("נחמיה 1:1", books).key, 'NEH');    // Nehemiah full
+      expect(VerseUtil.book("נח 1:1", books).key, 'NAM');       // Nahum abbreviation
+      expect(VerseUtil.book("נחום 1:1", books).key, 'NAM');     // Nahum full
+    });
+
+    test('Hebrew disambiguation: OBA vs HEB (עב/עו prefix)', () async {
+      expect(VerseUtil.book("עו 1:1", books).key, 'OBA');       // Obadiah official abbreviation
+      expect(VerseUtil.book("עובדיה 1:1", books).key, 'OBA');   // Obadiah full
+      expect(VerseUtil.book("עבר 1:1", books).key, 'HEB');      // Hebrews abbreviation
+      expect(VerseUtil.book("עברים 1:1", books).key, 'HEB');    // Hebrews full
+    });
+
+    test('Hebrew disambiguation: PHP vs PHM (פיל prefix)', () async {
+      expect(VerseUtil.book("פיליפ 1:1", books).key, 'PHP');    // Philippians abbreviation
+      expect(VerseUtil.book("פיליפי 4:13", books).key, 'PHP');  // Philippians full
+      expect(VerseUtil.book("פילימ 1:1", books).key, 'PHM');    // Philemon abbreviation
+      expect(VerseUtil.book("פילימון 1:1", books).key, 'PHM');  // Philemon full
+    });
   });
 
   group('VerseUtil Arabic books', () {
