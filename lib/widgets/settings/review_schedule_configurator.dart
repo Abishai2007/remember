@@ -3,12 +3,14 @@ import 'dart:math';
 import 'package:app_core/app_core.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 const double _kMinFrequency = 1.25;
 const double _kMaxFrequency = 3.0;
 const int _kFrequencyDivisions = 35; // step = 0.05
 const int _kMinReviewLimit = 1;
 const int _kLevelCount = 12;
+const double _kSliderWidth = 150.0;
 
 class ReviewScheduleConfigurator extends StatefulWidget {
   final double initialFrequency;
@@ -37,8 +39,8 @@ class _ReviewScheduleConfiguratorState
     extends State<ReviewScheduleConfigurator> {
   late double _frequency;
   late int _limit;
-  final _frequencyFieldKey = GlobalKey<FormFieldState<double>>();
-  final _limitFieldKey = GlobalKey<FormFieldState<int>>();
+  late TextEditingController _frequencyController;
+  late TextEditingController _limitController;
 
   @override
   void initState() {
@@ -46,6 +48,16 @@ class _ReviewScheduleConfiguratorState
     _frequency = widget.initialFrequency.clamp(_kMinFrequency, _kMaxFrequency);
     _frequency = (_frequency * 20).round() / 20;
     _limit = widget.initialLimit.clamp(_kMinReviewLimit, MAX_REVIEW_LIMIT);
+    _frequencyController =
+        TextEditingController(text: _frequency.toStringAsFixed(2));
+    _limitController = TextEditingController(text: '$_limit');
+  }
+
+  @override
+  void dispose() {
+    _frequencyController.dispose();
+    _limitController.dispose();
+    super.dispose();
   }
 
   String _frequencyLabel(BuildContext context) {
@@ -70,6 +82,31 @@ class _ReviewScheduleConfiguratorState
         .clamp(_kMinReviewLimit, MAX_REVIEW_LIMIT);
   }
 
+  void _onFrequencyTextChanged(String text) {
+    final parsed = double.tryParse(text);
+    if (parsed == null) return;
+    final clamped = parsed.clamp(_kMinFrequency, _kMaxFrequency);
+    final snapped = (clamped * 20).round() / 20;
+    setState(() => _frequency = snapped);
+  }
+
+  void _onFrequencyTextSubmitted(String text) {
+    // Re-format the text field to the canonical value
+    _frequencyController.text = _frequency.toStringAsFixed(2);
+  }
+
+  void _onLimitTextChanged(String text) {
+    final parsed = int.tryParse(text);
+    if (parsed == null) return;
+    setState(() {
+      _limit = parsed.clamp(_kMinReviewLimit, MAX_REVIEW_LIMIT);
+    });
+  }
+
+  void _onLimitTextSubmitted(String text) {
+    _limitController.text = '$_limit';
+  }
+
   List<_LevelInterval> _computeIntervals() {
     final intervals = <_LevelInterval>[];
     for (var i = 0; i < _kLevelCount; i++) {
@@ -82,10 +119,33 @@ class _ReviewScheduleConfiguratorState
     return intervals;
   }
 
+  Widget _buildSlider({
+    required double value,
+    required double min,
+    required double max,
+    int? divisions,
+    required ValueChanged<double> onChanged,
+  }) {
+    return SizedBox(
+      width: _kSliderWidth,
+      child: SliderTheme(
+        data: SliderTheme.of(context).copyWith(
+          overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
+        ),
+        child: Slider(
+          value: value,
+          min: min,
+          max: max,
+          divisions: divisions,
+          onChanged: onChanged,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
-    final theme = Theme.of(context);
     final intervals = _computeIntervals();
 
     final hasFrequencyError =
@@ -93,96 +153,85 @@ class _ReviewScheduleConfiguratorState
     final hasLimitError =
         widget.limitErrors != null && widget.limitErrors!.isNotEmpty;
 
-    final valueStyle = theme.textTheme.titleMedium;
-
     return Column(mainAxisSize: MainAxisSize.min, children: [
-      // Hidden form fields for form save integration
-      Offstage(
-        child: Column(children: [
-          FormField<double>(
-            key: _frequencyFieldKey,
-            initialValue: _frequency,
-            onSaved: (_) => widget.onFrequencySaved(_frequency),
-            builder: (state) => const SizedBox.shrink(),
+      // Frequency: TextFormField with slider as prefix
+      Focus(
+        onFocusChange: (hasFocus) {
+          if (!hasFocus) _onFrequencyTextSubmitted(_frequencyController.text);
+        },
+        child: TextFormField(
+          controller: _frequencyController,
+          textAlign: TextAlign.end,
+          decoration: DefaultInputDecoration(
+            iconData: Icons.date_range_rounded,
+            labelText: '${l10n.t8('Account.reviewBase.title')}: '
+                '${_frequencyLabel(context)}',
+            helperText: l10n.t8('Account.reviewBase.summary'),
+          ).copyWith(
+            counterText: '',
+            prefix: _buildSlider(
+              value: _frequency,
+              min: _kMinFrequency,
+              max: _kMaxFrequency,
+              divisions: _kFrequencyDivisions,
+              onChanged: (v) {
+                final snapped = (v * 20).round() / 20;
+                setState(() => _frequency = snapped);
+                _frequencyController.text = snapped.toStringAsFixed(2);
+              },
+            ),
+            errorText:
+                hasFrequencyError ? widget.frequencyErrors!.join('\n') : null,
           ),
-          FormField<int>(
-            key: _limitFieldKey,
-            initialValue: _limit,
-            onSaved: (_) => widget.onLimitSaved(_limit),
-            builder: (state) => const SizedBox.shrink(),
-          ),
-        ]),
-      ),
-
-      // Frequency slider
-      InputDecorator(
-        decoration: DefaultInputDecoration(
-          iconData: Icons.date_range_rounded,
-          labelText: '${l10n.t8('Account.reviewBase.title')}: '
-              '${_frequencyLabel(context)}',
-          helperText: l10n.t8('Account.reviewBase.summary'),
-        ).copyWith(
-          suffixIcon: Padding(
-            padding: const EdgeInsets.only(top: 12, right: 12),
-            child: Text(_frequency.toStringAsFixed(2), style: valueStyle),
-          ),
-          suffixIconConstraints:
-              const BoxConstraints(minWidth: 0, minHeight: 0),
-          errorText:
-              hasFrequencyError ? widget.frequencyErrors!.join('\n') : null,
-        ),
-        child: SliderTheme(
-          data: SliderTheme.of(context).copyWith(
-            overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
-          ),
-          child: Slider(
-            value: _frequency,
-            min: _kMinFrequency,
-            max: _kMaxFrequency,
-            divisions: _kFrequencyDivisions,
-            onChanged: (v) {
-              setState(() {
-                _frequency = (v * 20).round() / 20;
-                _frequencyFieldKey.currentState?.didChange(_frequency);
-              });
-            },
-          ),
+          keyboardType:
+              const TextInputType.numberWithOptions(decimal: true),
+          maxLength: 4,
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*$')),
+          ],
+          onChanged: _onFrequencyTextChanged,
+          onFieldSubmitted: _onFrequencyTextSubmitted,
+          onSaved: (_) => widget.onFrequencySaved(_frequency),
         ),
       ),
       const SizedBox(height: 16.0),
 
-      // Review limit slider
-      InputDecorator(
-        decoration: DefaultInputDecoration(
-          iconData: Icons.event_rounded,
-          labelText: '${l10n.t8('Account.reviewLimit.title')} '
-              '(${l10n.t8('Days.label')})',
-          helperText: l10n.t8('Account.reviewLimit.summary'),
-        ).copyWith(
-          suffixIcon: Padding(
-            padding: const EdgeInsets.only(top: 12, right: 12),
-            child: Text('$_limit', style: valueStyle),
+      // Limit: TextFormField with slider as prefix
+      Focus(
+        onFocusChange: (hasFocus) {
+          if (!hasFocus) _onLimitTextSubmitted(_limitController.text);
+        },
+        child: TextFormField(
+          controller: _limitController,
+          textAlign: TextAlign.end,
+          decoration: DefaultInputDecoration(
+            iconData: Icons.event_rounded,
+            labelText: '${l10n.t8('Account.reviewLimit.title')} '
+                '(${l10n.t8('Days.label')})',
+            helperText: l10n.t8('Account.reviewLimit.summary'),
+          ).copyWith(
+            counterText: '',
+            prefix: _buildSlider(
+              value: _limitToSlider(_limit),
+              min: 0.0,
+              max: 1.0,
+              divisions: 100,
+              onChanged: (v) {
+                final limit = _sliderToLimit(v);
+                setState(() => _limit = limit);
+                _limitController.text = '$limit';
+              },
+            ),
+            errorText: hasLimitError ? widget.limitErrors!.join('\n') : null,
           ),
-          suffixIconConstraints:
-              const BoxConstraints(minWidth: 0, minHeight: 0),
-          errorText: hasLimitError ? widget.limitErrors!.join('\n') : null,
-        ),
-        child: SliderTheme(
-          data: SliderTheme.of(context).copyWith(
-            overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
-          ),
-          child: Slider(
-            value: _limitToSlider(_limit),
-            min: 0.0,
-            max: 1.0,
-            divisions: 100,
-            onChanged: (v) {
-              setState(() {
-                _limit = _sliderToLimit(v);
-                _limitFieldKey.currentState?.didChange(_limit);
-              });
-            },
-          ),
+          keyboardType: TextInputType.number,
+          maxLength: 3,
+          inputFormatters: [
+            FilteringTextInputFormatter.digitsOnly,
+          ],
+          onChanged: _onLimitTextChanged,
+          onFieldSubmitted: _onLimitTextSubmitted,
+          onSaved: (_) => widget.onLimitSaved(_limit),
         ),
       ),
 
@@ -203,13 +252,11 @@ class _ReviewScheduleConfiguratorState
     final maxInterval =
         intervals.map((e) => e.days).reduce((a, b) => a > b ? a : b);
 
-    // Sqrt scale: compresses high values while keeping low ones visible.
     final useSqrt = maxInterval > 20;
     double toY(int days) => useSqrt ? sqrt(days.toDouble()) : days.toDouble();
     int fromY(double y) => useSqrt ? (y * y).round() : y.round();
 
     final rawMaxY = toY(maxInterval);
-    // Add extra top padding for bar labels
     final effectiveMaxY = max(rawMaxY * 1.25, useSqrt ? 2.0 : 10.0);
 
     final barGroups = intervals.map((iv) {

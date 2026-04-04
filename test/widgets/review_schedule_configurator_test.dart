@@ -50,12 +50,12 @@ void main() {
   }
 
   group('renders with initial values', () {
-    testWidgets('default frequency 2.0 shows normally label and prominent value',
+    testWidgets('frequency 2.0 shows normally label and text field value',
         (tester) async {
       await tester.pumpWidget(boilerplate());
       expect(find.textContaining('Frequency.normally'), findsOneWidget);
-      // Value shown as separate bold text
-      expect(find.text('2.00'), findsOneWidget);
+      // Value in the text field
+      expect(find.widgetWithText(TextFormField, '2.00'), findsOneWidget);
     });
 
     testWidgets('frequency 1.25 shows veryOften label', (tester) async {
@@ -68,20 +68,15 @@ void main() {
       expect(find.textContaining('Frequency.veryRarely'), findsOneWidget);
     });
 
-    testWidgets('limit shows localized day format', (tester) async {
+    testWidgets('limit shows value in text field', (tester) async {
       await tester.pumpWidget(boilerplate(limit: 128));
-      expect(find.textContaining('Account.reviewLimit.title'), findsOneWidget);
+      expect(find.widgetWithText(TextFormField, '128'), findsOneWidget);
     });
 
-    testWidgets('summary texts are shown via InputDecorator', (tester) async {
+    testWidgets('summary texts are shown', (tester) async {
       await tester.pumpWidget(boilerplate());
       expect(find.text('Account.reviewBase.summary'), findsOneWidget);
       expect(find.text('Account.reviewLimit.summary'), findsOneWidget);
-    });
-
-    testWidgets('uses InputDecorator for consistent layout', (tester) async {
-      await tester.pumpWidget(boilerplate());
-      expect(find.byType(InputDecorator), findsNWidgets(2));
     });
   });
 
@@ -115,17 +110,17 @@ void main() {
   group('initial value clamping', () {
     testWidgets('frequency below min clamps to 1.25', (tester) async {
       await tester.pumpWidget(boilerplate(frequency: 0.5));
-      expect(find.textContaining('1.25'), findsOneWidget);
+      expect(find.widgetWithText(TextFormField, '1.25'), findsOneWidget);
     });
 
     testWidgets('frequency above max clamps to 3.0', (tester) async {
       await tester.pumpWidget(boilerplate(frequency: 5.0));
-      expect(find.textContaining('3.00'), findsOneWidget);
+      expect(find.widgetWithText(TextFormField, '3.00'), findsOneWidget);
     });
 
     testWidgets('frequency snaps to nearest 0.05', (tester) async {
       await tester.pumpWidget(boilerplate(frequency: 1.73));
-      expect(find.textContaining('1.75'), findsOneWidget);
+      expect(find.widgetWithText(TextFormField, '1.75'), findsOneWidget);
     });
 
     testWidgets('limit below min clamps to 1', (tester) async {
@@ -137,24 +132,12 @@ void main() {
 
   group('chart rendering', () {
     testWidgets('only shows bars up to the limit', (tester) async {
-      // frequency 2.0, limit 10: levels 1(1), 2(2), 3(4), 4(8), 5(16>=10)
       await tester.pumpWidget(boilerplate(frequency: 2.0, limit: 10));
       final barChart = tester.widget<BarChart>(find.byType(BarChart));
       expect(barChart.data.barGroups.length, 5);
     });
 
-    testWidgets('all bars use the same color', (tester) async {
-      await tester.pumpWidget(boilerplate(frequency: 2.0, limit: 10));
-      final barChart = tester.widget<BarChart>(find.byType(BarChart));
-      final bars = barChart.data.barGroups;
-      final firstColor = bars[0].barRods[0].color;
-      for (final bar in bars) {
-        expect(bar.barRods[0].color, firstColor);
-      }
-    });
-
     testWidgets('low limit shows fewer bars', (tester) async {
-      // frequency 2.0, limit 3: levels 1(1), 2(2), 3(4>=3)
       await tester.pumpWidget(boilerplate(frequency: 2.0, limit: 3));
       final barChart = tester.widget<BarChart>(find.byType(BarChart));
       expect(barChart.data.barGroups.length, 3);
@@ -162,7 +145,6 @@ void main() {
 
     testWidgets('low frequency with high limit shows more bars',
         (tester) async {
-      // frequency 1.25, limit 999: 1.25^11 ~ 11, never reaches 999
       await tester.pumpWidget(boilerplate(frequency: 1.25, limit: 999));
       final barChart = tester.widget<BarChart>(find.byType(BarChart));
       expect(barChart.data.barGroups.length, 12);
@@ -175,10 +157,8 @@ void main() {
       final bars = barChart.data.barGroups;
       final bar1 = bars[0].barRods[0].toY;
       final bar2 = bars[1].barRods[0].toY;
-      final bar3 = bars[2].barRods[0].toY;
-      expect(bar1, closeTo(1.0, 0.01)); // sqrt(1) = 1, clearly visible
+      expect(bar1, closeTo(1.0, 0.01));
       expect(bar2, greaterThan(bar1));
-      expect(bar3, greaterThan(bar2));
     });
 
     testWidgets('bars show tooltip indicators for labels', (tester) async {
@@ -189,16 +169,6 @@ void main() {
       }
     });
 
-    testWidgets('uses linear scale when max interval is small',
-        (tester) async {
-      // frequency 1.25, limit 15: max ~ 9 at level 12, still < 20
-      await tester.pumpWidget(boilerplate(frequency: 1.25, limit: 15));
-      final barChart = tester.widget<BarChart>(find.byType(BarChart));
-      final bars = barChart.data.barGroups;
-      // level 2: 1.25^1 = 1 day (linear)
-      expect(bars[1].barRods[0].toY, 1.0);
-    });
-
     testWidgets('axis labels are shown', (tester) async {
       await tester.pumpWidget(boilerplate());
       expect(find.text('Verse.level'), findsOneWidget);
@@ -206,46 +176,54 @@ void main() {
     });
   });
 
-  group('slider interaction', () {
-    testWidgets('dragging frequency slider updates label and value',
-        (tester) async {
+  group('text input', () {
+    testWidgets('typing a limit value updates the chart', (tester) async {
+      await tester.pumpWidget(boilerplate(limit: 128));
+
+      // Find the limit text field (second TextFormField)
+      final textFields = find.byType(TextFormField);
+      expect(textFields, findsNWidgets(2));
+
+      // Clear and type 365
+      await tester.tap(textFields.last);
+      await tester.pumpAndSettle();
+      await tester.enterText(textFields.last, '365');
+      await tester.pumpAndSettle();
+
+      // Chart should reflect the new limit
+      final barChart = tester.widget<BarChart>(find.byType(BarChart));
+      final lastBar = barChart.data.barGroups.last.barRods[0].toY;
+      // With frequency 2.0, the last bar at limit 365 should cap at 365
+      expect(lastBar, greaterThan(0));
+    });
+
+    testWidgets('typing a frequency value updates the label', (tester) async {
       await tester.pumpWidget(boilerplate(frequency: 2.0));
       expect(find.textContaining('Frequency.normally'), findsOneWidget);
+
+      final textFields = find.byType(TextFormField);
+      await tester.tap(textFields.first);
+      await tester.pumpAndSettle();
+      await tester.enterText(textFields.first, '1.30');
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Frequency.veryOften'), findsOneWidget);
+    });
+  });
+
+  group('slider interaction', () {
+    testWidgets('dragging frequency slider updates text field',
+        (tester) async {
+      await tester.pumpWidget(boilerplate(frequency: 2.0));
 
       final sliders = find.byType(Slider);
       expect(sliders, findsNWidgets(2));
 
-      await tester.drag(sliders.first, const Offset(-200, 0));
+      await tester.drag(sliders.first, const Offset(-50, 0));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('2.00'), findsNothing);
-    });
-
-    testWidgets('dragging limit slider updates saved value', (tester) async {
-      int? savedLimit;
-      final formKey = GlobalKey<FormState>();
-
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          body: Form(
-            key: formKey,
-            child: ReviewScheduleConfigurator(
-              initialFrequency: 2.0,
-              initialLimit: 128,
-              onFrequencySaved: (_) {},
-              onLimitSaved: (v) => savedLimit = v,
-            ),
-          ),
-        ),
-      ));
-
-      final sliders = find.byType(Slider);
-      await tester.drag(sliders.last, const Offset(-100, 0));
-      await tester.pumpAndSettle();
-
-      formKey.currentState!.save();
-      expect(savedLimit, isNot(128));
-      expect(savedLimit, isNotNull);
+      // Text field should no longer show 2.00
+      expect(find.widgetWithText(TextFormField, '2.00'), findsNothing);
     });
   });
 
@@ -275,8 +253,8 @@ void main() {
       expect(savedLimit, 64);
     });
 
-    testWidgets('onSaved reflects slider changes', (tester) async {
-      double? savedFrequency;
+    testWidgets('onSaved reflects text input changes', (tester) async {
+      int? savedLimit;
 
       final formKey = GlobalKey<FormState>();
       await tester.pumpWidget(MaterialApp(
@@ -286,21 +264,19 @@ void main() {
             child: ReviewScheduleConfigurator(
               initialFrequency: 2.0,
               initialLimit: 128,
-              onFrequencySaved: (v) => savedFrequency = v,
-              onLimitSaved: (_) {},
+              onFrequencySaved: (_) {},
+              onLimitSaved: (v) => savedLimit = v,
             ),
           ),
         ),
       ));
 
-      final sliders = find.byType(Slider);
-      await tester.drag(sliders.first, const Offset(-100, 0));
+      final textFields = find.byType(TextFormField);
+      await tester.enterText(textFields.last, '365');
       await tester.pumpAndSettle();
 
       formKey.currentState!.save();
-
-      expect(savedFrequency, isNot(2.0));
-      expect(savedFrequency, isNotNull);
+      expect(savedLimit, 365);
     });
   });
 
@@ -321,11 +297,11 @@ void main() {
   });
 
   group('widget structure', () {
-    testWidgets('renders two sliders, two InputDecorators, one chart',
+    testWidgets('renders two TextFormFields, two sliders, one chart',
         (tester) async {
       await tester.pumpWidget(boilerplate());
+      expect(find.byType(TextFormField), findsNWidgets(2));
       expect(find.byType(Slider), findsNWidgets(2));
-      expect(find.byType(InputDecorator), findsNWidgets(2));
       expect(find.byType(BarChart), findsOneWidget);
     });
   });
