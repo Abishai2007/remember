@@ -385,6 +385,51 @@ void main() {
     });
   });
 
+  group('VerseUtil Urdu books', () {
+    late Map<String, Book> books;
+
+    setUpAll(() async {
+      books = await BookService().loadBooks(const Locale('ur'), Canon.protestant);
+    });
+
+    test('Urdu full book names should be ranked', () async {
+      expect(VerseUtil.rank("پیدائش 1:1", books), 1001001);    // Genesis
+      expect(VerseUtil.rank("زبور 23:1", books), 19023001);     // Psalms
+      expect(VerseUtil.rank("یسعیاہ 53:5", books), 23053005);   // Isaiah
+      expect(VerseUtil.rank("متی 5:3", books), 55005003);       // Matthew (no diacritics)
+      expect(VerseUtil.rank("یوحنا 3:16", books), 58003016);    // John
+      expect(VerseUtil.rank("رومیوں 8:28", books), 60008028);   // Romans
+    });
+
+    test('Urdu abbreviations should be ranked', () async {
+      expect(VerseUtil.rank("پید 1:1", books), 1001001);       // Genesis short
+      expect(VerseUtil.rank("خر 20:1", books), 2020001);        // Exodus short
+      expect(VerseUtil.rank("زب 23:1", books), 19023001);       // Psalms short
+      expect(VerseUtil.rank("یرم 1:1", books), 24001001);       // Jeremiah short
+      expect(VerseUtil.rank("مت 5:3", books), 55005003);        // Matthew short
+      expect(VerseUtil.rank("مرق 1:1", books), 56001001);       // Mark short
+      expect(VerseUtil.rank("لوق 2:10", books), 57002010);      // Luke short
+      expect(VerseUtil.rank("یوح 3:16", books), 58003016);      // John short
+    });
+
+    test('Urdu numbered books should be ranked', () async {
+      expect(VerseUtil.rank("اول سم 1:1", books), 9001001);     // 1 Samuel
+      expect(VerseUtil.rank("دوم سم 1:1", books), 10001001);    // 2 Samuel
+      expect(VerseUtil.rank("1 کرن 13:4", books), 61013004);    // 1 Corinthians
+      expect(VerseUtil.rank("2 کرن 5:17", books), 62005017);    // 2 Corinthians
+      expect(VerseUtil.rank("۱ یوح 1:1", books), 77001001);     // 1 John (Urdu numeral)
+      expect(VerseUtil.rank("۲ یوح 1:1", books), 78001001);     // 2 John (Urdu numeral)
+      expect(VerseUtil.rank("۳ یوح 1:1", books), 79001001);     // 3 John (Urdu numeral)
+    });
+
+    test('Urdu fixed names without spaces should be ranked', () async {
+      // These had incorrect spaces in the original file
+      expect(VerseUtil.book("عزرا 7:10", books).key, 'EZR');
+      expect(VerseUtil.book("حزقیایل 37:1", books).key, 'EZK');
+      expect(VerseUtil.book("ناحوم 1:7", books).key, 'NAM');
+    });
+  });
+
   group('VerseUtil due date scheduling', () {
     final today = LocalDate(2026, 1, 1);
 
