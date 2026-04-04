@@ -111,6 +111,7 @@
   "Days.today": "今天",
   "Days.tomorrow": "明天",
   "Days.yesterday": "昨天",
+  "Days.label": "天数",
   "Deck.image": "图像",
   "Deck.name": "集合名称",
   "Deck.preview": "预览集合",
