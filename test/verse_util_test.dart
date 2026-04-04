@@ -264,6 +264,200 @@ void main() {
     });
   });
 
+  group('VerseUtil Hebrew books', () {
+    late Map<String, Book> books;
+
+    setUpAll(() async {
+      books = await BookService().loadBooks(const Locale('he'), Canon.protestant);
+    });
+
+    test('Hebrew abbreviations with chapter should be ranked', () async {
+      expect(VerseUtil.rank("בר 1", books), 1001000);    // Genesis
+      expect(VerseUtil.rank("שמ 20", books), 2020000);    // Exodus
+      expect(VerseUtil.rank("תה 23", books), 19023000);   // Psalms
+      expect(VerseUtil.rank("יש 53", books), 23053000);   // Isaiah
+      expect(VerseUtil.rank("מת 5", books), 55005000);    // Matthew
+      expect(VerseUtil.rank("יוח 3", books), 58003000);   // John
+    });
+
+    test('Hebrew partial abbreviations should be ranked', () async {
+      expect(VerseUtil.rank("בראשית 1:1", books), 1001001);   // Full name
+      expect(VerseUtil.rank("בראש 1:1", books), 1001001);     // Partial
+      expect(VerseUtil.rank("ברא 1:1", books), 1001001);      // Shorter partial
+      expect(VerseUtil.rank("בר 1:1", books), 1001001);       // Shortest abbreviation
+    });
+
+    test('Hebrew numbered books with Hebrew letters should be ranked', () async {
+      expect(VerseUtil.rank("א שמ 1:1", books), 9001001);    // 1 Samuel
+      expect(VerseUtil.rank("ב שמ 1:1", books), 10001001);   // 2 Samuel
+      expect(VerseUtil.rank("א מל 1:1", books), 11001001);   // 1 Kings
+      expect(VerseUtil.rank("ב מל 1:1", books), 12001001);   // 2 Kings
+      expect(VerseUtil.rank("א יוח 1:1", books), 77001001);  // 1 John
+      expect(VerseUtil.rank("ב יוח 1:1", books), 78001001);  // 2 John
+      expect(VerseUtil.rank("ג יוח 1:1", books), 79001001);  // 3 John
+    });
+
+    test('Hebrew numbered books with Arabic numerals should be ranked', () async {
+      expect(VerseUtil.rank("1 שמ 1:1", books), 9001001);    // 1 Samuel
+      expect(VerseUtil.rank("2 שמ 1:1", books), 10001001);   // 2 Samuel
+      expect(VerseUtil.rank("1 קו 13:4", books), 61013004);  // 1 Corinthians
+      expect(VerseUtil.rank("2 קו 5:17", books), 62005017);  // 2 Corinthians
+    });
+
+    test('Hebrew book with chapter and verse should be ranked', () async {
+      expect(VerseUtil.rank("בר 1:1", books), 1001001);
+      expect(VerseUtil.rank("תהילים 119:11", books), 19119011);
+      expect(VerseUtil.rank("ישעיה 53:5", books), 23053005);
+      expect(VerseUtil.rank("יוחנן 3:16", books), 58003016);
+      expect(VerseUtil.rank("רומיים 8:28", books), 60008028);
+    });
+
+    test('Hebrew disambiguation: JOS vs JUD (יהו prefix)', () async {
+      expect(VerseUtil.book("יהוש 1:1", books).key, 'JOS');     // Joshua abbreviation
+      expect(VerseUtil.book("יהושע 1:1", books).key, 'JOS');    // Joshua full
+      expect(VerseUtil.book("יהוד 1:1", books).key, 'JUD');     // Jude abbreviation
+      expect(VerseUtil.book("יהודה 1:1", books).key, 'JUD');    // Jude full
+    });
+
+    test('Hebrew disambiguation: NEH vs NAM (נח prefix)', () async {
+      expect(VerseUtil.book("נחמ 1:1", books).key, 'NEH');      // Nehemiah abbreviation
+      expect(VerseUtil.book("נחמיה 1:1", books).key, 'NEH');    // Nehemiah full
+      expect(VerseUtil.book("נח 1:1", books).key, 'NAM');       // Nahum abbreviation
+      expect(VerseUtil.book("נחום 1:1", books).key, 'NAM');     // Nahum full
+    });
+
+    test('Hebrew disambiguation: OBA vs HEB (עב/עו prefix)', () async {
+      expect(VerseUtil.book("עו 1:1", books).key, 'OBA');       // Obadiah official abbreviation
+      expect(VerseUtil.book("עובדיה 1:1", books).key, 'OBA');   // Obadiah full
+      expect(VerseUtil.book("עבר 1:1", books).key, 'HEB');      // Hebrews abbreviation
+      expect(VerseUtil.book("עברים 1:1", books).key, 'HEB');    // Hebrews full
+    });
+
+    test('Hebrew disambiguation: PHP vs PHM (פיל prefix)', () async {
+      expect(VerseUtil.book("פיליפ 1:1", books).key, 'PHP');    // Philippians abbreviation
+      expect(VerseUtil.book("פיליפי 4:13", books).key, 'PHP');  // Philippians full
+      expect(VerseUtil.book("פילימ 1:1", books).key, 'PHM');    // Philemon abbreviation
+      expect(VerseUtil.book("פילימון 1:1", books).key, 'PHM');  // Philemon full
+    });
+  });
+
+  group('VerseUtil Arabic books', () {
+    late Map<String, Book> books;
+
+    setUpAll(() async {
+      books = await BookService().loadBooks(const Locale('ar'), Canon.protestant);
+    });
+
+    test('Arabic abbreviations with chapter should be ranked', () async {
+      expect(VerseUtil.rank("تك 1", books), 1001000);    // Genesis
+      expect(VerseUtil.rank("خر 20", books), 2020000);    // Exodus
+      expect(VerseUtil.rank("مز 23", books), 19023000);   // Psalms
+      expect(VerseUtil.rank("اش 53", books), 23053000);   // Isaiah
+      expect(VerseUtil.rank("مت 5", books), 55005000);    // Matthew
+      expect(VerseUtil.rank("يو 3", books), 58003000);    // John
+    });
+
+    test('Arabic partial abbreviations should be ranked', () async {
+      expect(VerseUtil.rank("تكوين 1:1", books), 1001001);   // Full name
+      expect(VerseUtil.rank("تكو 1:1", books), 1001001);     // Partial
+      expect(VerseUtil.rank("تك 1:1", books), 1001001);      // Shortest
+    });
+
+    test('Arabic previously swapped entries should work correctly', () async {
+      // These were previously swapped (key=full name, value=abbreviation)
+      final jobBook = VerseUtil.book("أيوب 1:1", books);
+      expect(jobBook.key, 'JOB');
+      expect(jobBook.name, 'أيوب');
+
+      final psaBook = VerseUtil.book("مزامير 23:1", books);
+      expect(psaBook.key, 'PSA');
+      expect(psaBook.name, 'مزامير');
+
+      // Abbreviations should also work
+      expect(VerseUtil.book("أي 1:1", books).key, 'JOB');
+      expect(VerseUtil.book("مز 23:1", books).key, 'PSA');
+    });
+
+    test('Arabic numbered books with Arabic numerals should be ranked', () async {
+      expect(VerseUtil.rank("1 صم 1:1", books), 9001001);    // 1 Samuel
+      expect(VerseUtil.rank("2 صم 1:1", books), 10001001);   // 2 Samuel
+      expect(VerseUtil.rank("1 كو 13:4", books), 61013004);  // 1 Corinthians
+      expect(VerseUtil.rank("2 كو 5:17", books), 62005017);  // 2 Corinthians
+      expect(VerseUtil.rank("1 يو 1:1", books), 77001001);   // 1 John
+      expect(VerseUtil.rank("2 يو 1:1", books), 78001001);   // 2 John
+      expect(VerseUtil.rank("3 يو 1:1", books), 79001001);   // 3 John
+    });
+
+    test('Arabic numbered books with Arabic-Indic numerals should be ranked', () async {
+      expect(VerseUtil.rank("١ صم 1:1", books), 9001001);    // 1 Samuel
+      expect(VerseUtil.rank("٢ صم 1:1", books), 10001001);   // 2 Samuel
+      expect(VerseUtil.rank("١ كو 13:4", books), 61013004);  // 1 Corinthians
+      expect(VerseUtil.rank("٢ كو 5:17", books), 62005017);  // 2 Corinthians
+    });
+
+    test('Arabic book with chapter and verse should be ranked', () async {
+      expect(VerseUtil.rank("تك 1:1", books), 1001001);
+      expect(VerseUtil.rank("مزامير 119:11", books), 19119011);
+      expect(VerseUtil.rank("متى 5:3", books), 55005003);
+      expect(VerseUtil.rank("يوحنا 3:16", books), 58003016);
+      expect(VerseUtil.rank("رومية 8:28", books), 60008028);
+    });
+
+    test('Arabic Colossians vs Corinthians disambiguation', () async {
+      // كو alone should match Colossians
+      expect(VerseUtil.book("كو 3:23", books).key, 'COL');
+      // 1 كو should match 1 Corinthians
+      expect(VerseUtil.book("1 كو 13:4", books).key, '1CO');
+      // كور should match 1 Corinthians pattern (not Colossians)
+      expect(VerseUtil.book("1 كور 13:4", books).key, '1CO');
+    });
+  });
+
+  group('VerseUtil Urdu books', () {
+    late Map<String, Book> books;
+
+    setUpAll(() async {
+      books = await BookService().loadBooks(const Locale('ur'), Canon.protestant);
+    });
+
+    test('Urdu full book names should be ranked', () async {
+      expect(VerseUtil.rank("پیدائش 1:1", books), 1001001);    // Genesis
+      expect(VerseUtil.rank("زبور 23:1", books), 19023001);     // Psalms
+      expect(VerseUtil.rank("یسعیاہ 53:5", books), 23053005);   // Isaiah
+      expect(VerseUtil.rank("متی 5:3", books), 55005003);       // Matthew (no diacritics)
+      expect(VerseUtil.rank("یوحنا 3:16", books), 58003016);    // John
+      expect(VerseUtil.rank("رومیوں 8:28", books), 60008028);   // Romans
+    });
+
+    test('Urdu abbreviations should be ranked', () async {
+      expect(VerseUtil.rank("پید 1:1", books), 1001001);       // Genesis short
+      expect(VerseUtil.rank("خر 20:1", books), 2020001);        // Exodus short
+      expect(VerseUtil.rank("زب 23:1", books), 19023001);       // Psalms short
+      expect(VerseUtil.rank("یرم 1:1", books), 24001001);       // Jeremiah short
+      expect(VerseUtil.rank("مت 5:3", books), 55005003);        // Matthew short
+      expect(VerseUtil.rank("مرق 1:1", books), 56001001);       // Mark short
+      expect(VerseUtil.rank("لوق 2:10", books), 57002010);      // Luke short
+      expect(VerseUtil.rank("یوح 3:16", books), 58003016);      // John short
+    });
+
+    test('Urdu numbered books should be ranked', () async {
+      expect(VerseUtil.rank("اول سم 1:1", books), 9001001);     // 1 Samuel
+      expect(VerseUtil.rank("دوم سم 1:1", books), 10001001);    // 2 Samuel
+      expect(VerseUtil.rank("1 کرن 13:4", books), 61013004);    // 1 Corinthians
+      expect(VerseUtil.rank("2 کرن 5:17", books), 62005017);    // 2 Corinthians
+      expect(VerseUtil.rank("۱ یوح 1:1", books), 77001001);     // 1 John (Urdu numeral)
+      expect(VerseUtil.rank("۲ یوح 1:1", books), 78001001);     // 2 John (Urdu numeral)
+      expect(VerseUtil.rank("۳ یوح 1:1", books), 79001001);     // 3 John (Urdu numeral)
+    });
+
+    test('Urdu fixed names without spaces should be ranked', () async {
+      // These had incorrect spaces in the original file
+      expect(VerseUtil.book("عزرا 7:10", books).key, 'EZR');
+      expect(VerseUtil.book("حزقیایل 37:1", books).key, 'EZK');
+      expect(VerseUtil.book("ناحوم 1:7", books).key, 'NAM');
+    });
+  });
+
   group('VerseUtil due date scheduling', () {
     final today = LocalDate(2026, 1, 1);
 
