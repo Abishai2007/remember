@@ -1,0 +1,3 @@
+CFBundleDisplayName = "Remember Me";
+NSMicrophoneUsageDescription = "Denne appen bruker mikrofonen til å ta opp gjennomganger av flashkort.";
+NSPhotoLibraryUsageDescription = "Denne appen bruker filvelgeren til å importere data fra filer.";

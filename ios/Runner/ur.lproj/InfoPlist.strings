@@ -1,0 +1,3 @@
+CFBundleDisplayName = "ریمیمبر می";
+NSMicrophoneUsageDescription = "یہ ایپ فلیش کارڈ کے جائزے ریکارڈ کرنے کے لیے مائیکروفون استعمال کرتی ہے۔";
+NSPhotoLibraryUsageDescription = "یہ ایپ فائلوں سے ڈیٹا درآمد کرنے کے لیے فائل پکر استعمال کرتی ہے۔";

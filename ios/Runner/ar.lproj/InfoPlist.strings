@@ -1,0 +1,3 @@
+CFBundleDisplayName = "تذكرني";
+NSMicrophoneUsageDescription = "يستخدم هذا التطبيق الميكروفون لتسجيل مراجعات البطاقات التعليمية.";
+NSPhotoLibraryUsageDescription = "يستخدم هذا التطبيق منتقي الملفات لاستيراد البيانات من الملفات.";

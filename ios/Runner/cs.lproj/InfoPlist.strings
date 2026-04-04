@@ -1,0 +1,3 @@
+CFBundleDisplayName = "Remember Me";
+NSMicrophoneUsageDescription = "Tato aplikace používá mikrofon k nahrávání recenzí kartiček.";
+NSPhotoLibraryUsageDescription = "Tato aplikace používá výběr souborů k importu dat ze souborů.";

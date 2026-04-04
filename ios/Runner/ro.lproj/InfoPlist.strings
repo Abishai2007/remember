@@ -1,0 +1,3 @@
+CFBundleDisplayName = "Remember Me";
+NSMicrophoneUsageDescription = "Această aplicație folosește microfonul pentru a înregistra recenziile cardurilor.";
+NSPhotoLibraryUsageDescription = "Această aplicație folosește selectorul de fișiere pentru a importa date din fișiere.";
