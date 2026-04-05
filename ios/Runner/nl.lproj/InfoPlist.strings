@@ -1,0 +1,3 @@
+CFBundleDisplayName = "Remember Me";
+NSMicrophoneUsageDescription = "Deze app gebruikt de microfoon om flashcard-herhalingen op te nemen.";
+NSPhotoLibraryUsageDescription = "Deze app gebruikt de bestandskiezer om gegevens uit bestanden te importeren.";

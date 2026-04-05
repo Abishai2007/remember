@@ -1,0 +1,3 @@
+CFBundleDisplayName = "Remember Me";
+NSMicrophoneUsageDescription = "Ez az alkalmazás a mikrofont használja a tanulókártya-áttekintések rögzítéséhez.";
+NSPhotoLibraryUsageDescription = "Ez az alkalmazás a fájlválasztót használja adatok importálásához fájlokból.";

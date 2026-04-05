@@ -177,6 +177,14 @@ setUpAll(() async {
 ## Deep Linking
 See `doc/deep_linking.md`. Key points: domain is `web.remem.me`, alpha flavor (`me.remem.app.test`) is NOT in `assetlinks.json` so deep links don't work for alpha builds.
 
+## Adding a New Language
+1. Add locale code to `APP_LOCALES` in `app_core/lib/src/util/const.dart`
+2. Add `assets/l10n/{lang}.json` and `assets/l10n/{lang}_books.json`
+3. Android: Add `<locale android:name="{lang}"/>` to `android/app/src/main/res/xml/locales_config.xml`
+4. iOS: Create `ios/Runner/{lang}.lproj/InfoPlist.strings` with CFBundleDisplayName, NSMicrophoneUsageDescription, NSPhotoLibraryUsageDescription
+5. iOS: Add PBXFileReference + PBXVariantGroup child in `ios/Runner.xcodeproj/project.pbxproj`
+6. iOS: Add `"{lang}"` to `knownRegions` in `ios/Runner.xcodeproj/project.pbxproj`
+
 ## Dependencies
 State: `flutter_bloc ^9.0.0`, `get_it ^8.0.3`  
 DB: `hive_ce_flutter ^2.2.0`  

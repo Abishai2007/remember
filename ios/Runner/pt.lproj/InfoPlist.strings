@@ -1,0 +1,3 @@
+CFBundleDisplayName = "Remember Me";
+NSMicrophoneUsageDescription = "Este aplicativo usa o microfone para gravar revisões de cartões.";
+NSPhotoLibraryUsageDescription = "Este aplicativo usa o seletor de arquivos para importar dados de arquivos.";
