@@ -30,6 +30,7 @@
             android:label="@string/app_name"
             android:icon="@mipmap/ic_launcher"
             android:localeConfig="@xml/locales_config"
+            android:supportsRtl="true"
             android:usesCleartextTraffic="true">
         <receiver android:name=".StackWidgetProvider" android:exported="true">
             <intent-filter>
