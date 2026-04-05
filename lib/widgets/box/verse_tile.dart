@@ -3,6 +3,7 @@ import 'package:app_core/app_core.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/widgets/box/box.dart';
 
+import '../../blocs/current_account/current_account.dart';
 import '../../services/verse_service.dart';
 
 /// Layout for displaying a verse in a list
@@ -87,6 +88,7 @@ class _VerseDescription extends StatelessWidget {
     final source = verse.source ?? '';
     final due = fromToday.format(verse.due);
     final textTheme = Theme.of(context).textTheme;
+    final refDirection = I<CurrentAccount>().langRefDirection;
 
     return Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -98,6 +100,7 @@ class _VerseDescription extends StatelessWidget {
                 children: <Widget>[
                   Text(
                     VerseService().title(verse),
+                    textDirection: refDirection,
                     style: textTheme.titleMedium?.copyWith(height: 0.0),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -106,6 +109,7 @@ class _VerseDescription extends StatelessWidget {
                     const SizedBox(height: 2.0),
                     Text(
                       subtitle,
+                      textDirection: refDirection,
                       style: textTheme.bodyMedium?.copyWith(height: 0.0),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

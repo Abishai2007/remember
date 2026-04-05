@@ -32,6 +32,8 @@ class Scripture {
         _parseLogos(text, url);
       } else if (url.contains('/mobileRedirectBible/')) {
         _parseBibleBooster(text, url);
+      } else if (url.contains('//Arabic.Bible/')) {
+        _parseArabicBible(text, url);
       } else {
         passage = data;
       }
@@ -198,6 +200,28 @@ class Scripture {
       final rawRef = urlMatch?.group(2);
       if (rawRef != null) {
         reference = VerseService().formattedReference(rawRef);
+      }
+    }
+  }
+
+  // يوحنا الأولى ٣ : ١٦ - ١٨
+  // ١٦ بهذا قد عَرَفنا المَحَبَّةَ...
+  //
+  // https://Arabic.Bible/Read/AVD/1JN.3.16-18
+  void _parseArabicBible(String? text, String url) {
+    _log.fine('$runtimeType._parseArabicBible');
+
+    final urlMatch = RegExp(r'/Read/(\w+)/').firstMatch(url);
+    source = urlMatch?.group(1)?.toUpperCase();
+
+    if (text != null) {
+      final lines =
+          text.split('\n').where((l) => l.trim().isNotEmpty).toList();
+      if (lines.isNotEmpty) {
+        reference = lines[0].trim();
+        if (lines.length >= 2) {
+          passage = lines.skip(1).join('\n').trim();
+        }
       }
     }
   }
