@@ -14,13 +14,21 @@ class Scripture {
 
   Scripture(String data) {
     try {
-      final separator = !kIsWeb && Platform.isIOS ? '\n' : '\n\n';
-      final i = data.lastIndexOf(separator);
+      // Split text from URL: try \n\n first, fall back to \n.
+      // Validate the split produces a URL to avoid mis-splitting on
+      // \n\n within multi-paragraph passages (e.g., iOS YouVersion).
       String? text;
       var url = data;
-      if (i > -1) {
+      var i = data.lastIndexOf('\n\n');
+      if (i > -1 && data.substring(i + 2).trimLeft().startsWith('http')) {
         text = data.substring(0, i);
-        url = data.substring(i + separator.length);
+        url = data.substring(i + 2).trim();
+      } else {
+        i = data.lastIndexOf('\n');
+        if (i > -1 && data.substring(i + 1).trimLeft().startsWith('http')) {
+          text = data.substring(0, i);
+          url = data.substring(i + 1).trim();
+        }
       }
       if (url.contains('//bible.com/')) {
         _parseYouVersion(text, url);
