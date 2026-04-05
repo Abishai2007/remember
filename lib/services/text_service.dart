@@ -28,7 +28,7 @@ class TextService {
   final ja = TinySegmenter();
 
   // Languages that use comma as chapter:verse separator
-  static const _commaLanguages = {'da', 'de'};
+  static const _commaLanguages = {'da', 'de', 'he'};
 
   // Languages that use period as chapter:verse separator
   static const _periodLanguages = {'fr'};
@@ -397,8 +397,18 @@ class TextService {
   }
 
   RegExp get referenceDelimiter {
-    return languageCode == 'zh' ? referenceDelimiterZh : referenceDelimiterEn;
+    if (languageCode == 'zh') return referenceDelimiterZh;
+    if (languageCode == 'he' || languageCode == 'ar') return referenceDelimiterRtl;
+    return referenceDelimiterEn;
   }
+
+  // Reference delimiter for RTL scripts (Hebrew/Arabic):
+  // Split on whitespace boundaries between letter sequences,
+  // treating geresh/gershayim as part of the preceding token.
+  @visibleForTesting
+  static final referenceDelimiterRtl = RegExp(
+      r'(?<=[\p{L}\d׳״]\s+)(?=\S)',
+      unicode: true);
 
   @visibleForTesting
   String get languageCode {

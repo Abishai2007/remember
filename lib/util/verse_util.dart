@@ -6,6 +6,7 @@ import 'package:repository/repository.dart';
 
 import '../models/book.dart';
 import '../models/verse.dart';
+import 'numerals.dart';
 
 // Record type definitions for isolate computations
 typedef VersesParams = ({List<Verse> verses, VerseOrder order});
@@ -35,6 +36,9 @@ abstract class VerseUtil {
   // Character class for verse subdivisions (Latin, Chinese, Japanese, Korean)
   static const String subdivisionChars = r'[a-zA-Z上中下甲乙丙丁戊己庚辛壬癸ァ-ヶぁ-ゖ가-힣ㄱ-ㅎ]';
   
+  static final _westernDigits = RegExp(r'\d+');
+  static final _delimiterRegex = RegExp(delimiter);
+
   static const Set<String> singleChapterBooks = {
     'OBA',  // Obadiah
     'PHM',  // Philemon
@@ -116,13 +120,15 @@ abstract class VerseUtil {
     return level < 1 ? 0 : min(pow(reviewFrequency, level - 1).truncate(), MAX_REVIEW_LIMIT);
   }
 
-  static int rank(String reference, Map<String, Book> books) {
+  static int rank(String reference, Map<String, Book> books,
+      {String? langCode}) {
     final bk = book(reference, books);
     if (bk.index == 0) return 0;
-    
-    final ch = chapter(reference, books);
-    final vs = ch > 0 ? first(reference, books) : 0;
-    
+    final lang = langCode ?? bk.languageCode;
+
+    final ch = chapter(reference, books, langCode: lang);
+    final vs = ch > 0 ? first(reference, books, langCode: lang) : 0;
+
     return bk.index * 1000000 + ch * 1000 + vs;
   }
 
@@ -140,7 +146,8 @@ abstract class VerseUtil {
   }
 
 
-  static int chapter(String reference, Map<String, Book> books) {
+  static int chapter(String reference, Map<String, Book> books,
+      {String? langCode}) {
     final bk = book(reference, books);
 
     // Check if this is a single-chapter book
@@ -151,8 +158,16 @@ abstract class VerseUtil {
     // Strip the book name to avoid matching numbers in book names
     // (e.g., Korean "요한1서", German "1.Korinther", Dutch "2. Sam")
     final refAfterBook = _stripBookName(reference, bk);
-    final pattern = RegExp(r'\d+');
-    final match = pattern.firstMatch(refAfterBook);
+    final lang = langCode ?? bk.languageCode;
+
+    // Try locale-native numerals first, then fall back to Western digits
+    final localeMatch = Numerals.digitRegExp(lang).firstMatch(refAfterBook);
+    if (localeMatch != null) {
+      return Numerals.toInt(localeMatch.group(0)!);
+    }
+
+    // Fallback: Western digits
+    final match = _westernDigits.firstMatch(refAfterBook);
     return match == null ? 0 : int.parse(match.group(0)!);
   }
 
@@ -164,36 +179,52 @@ abstract class VerseUtil {
     return match != null ? refLower.substring(match.end) : refLower;
   }
 
-  static int first(String reference, Map<String, Book> books) {
+  static int first(String reference, Map<String, Book> books,
+      {String? langCode}) {
     final bk = book(reference, books);
+    final lang = langCode ?? bk.languageCode;
 
     // Check if this is a single-chapter book
     if (singleChapterBooks.contains(bk.key)) {
-      // For single-chapter books, use the special parsing logic
-      return _firstForSingleChapterBook(reference);
+      return _firstForSingleChapterBook(reference, lang);
     }
 
-    // Normal parsing for multi-chapter books
-    final pattern = RegExp(r'(?<=\d+\s*' + delimiter + r'\s*)\d+');
-    final match = pattern.firstMatch(reference);
-    return match == null ? 0 : int.parse(match.group(0)!);
+    // Normal parsing: find the verse number after "chapter<delimiter>"
+    return _parseVerseAfterDelimiter(reference, lang);
   }
-  
+
+  /// Parses the verse number that follows a chapter+delimiter pattern.
+  /// Uses capture groups instead of lookbehinds to support variable-length
+  /// locale-native numerals (e.g., Hebrew gematria).
+  static int _parseVerseAfterDelimiter(String reference, String? langCode) {
+    final num = Numerals.digitPattern(langCode);
+    // Match: number, delimiter, number — capture the verse (last number)
+    final pattern = RegExp('(?:$num|\\d+)\\s*$delimiter\\s*($num)');
+    final match = pattern.firstMatch(reference);
+    if (match != null) return Numerals.toInt(match.group(1)!);
+
+    // Fallback: Western digits with lookbehind
+    final fallback = RegExp(r'(?<=\d+\s*' + delimiter + r'\s*)\d+');
+    final fallbackMatch = fallback.firstMatch(reference);
+    return fallbackMatch == null ? 0 : int.parse(fallbackMatch.group(0)!);
+  }
+
   // Helper method to get verse number for single-chapter books
-  static int _firstForSingleChapterBook(String reference) {
+  static int _firstForSingleChapterBook(String reference, String? langCode) {
+    final num = Numerals.digitPattern(langCode);
     // Pattern to match: BookName Number[subdivision][range] (not BookName Number:Number)
-    // Use Unicode letter class to support all languages
-    final simplePattern = RegExp(r'\p{L}+\s+(\d+)(?:' + subdivisionChars + r')?(?:\s*' + rangeDelimiter + r'\s*\d+' + subdivisionChars + r'?)?\s*$', unicode: true);
+    final simplePattern = RegExp(
+        '\\p{L}+\\s+($num|\\d+)(?:$subdivisionChars)?'
+        '(?:\\s*$rangeDelimiter\\s*(?:$num|\\d+)$subdivisionChars?)?\\s*\$',
+        unicode: true);
     final match = simplePattern.firstMatch(reference);
-    
-    if (match != null && !reference.contains(RegExp(delimiter))) {
+
+    if (match != null && !reference.contains(_delimiterRegex)) {
       // This is "BookName Number" format - the number is the verse
-      return int.parse(match.group(1)!);
+      return Numerals.toInt(match.group(1)!);
     } else {
       // This is "BookName Chapter:Verse" format - use normal parsing
-      final pattern = RegExp(r'(?<=\d+\s*' + delimiter + r'\s*)\d+');
-      final match = pattern.firstMatch(reference);
-      return match == null ? 0 : int.parse(match.group(0)!);
+      return _parseVerseAfterDelimiter(reference, langCode);
     }
   }
 
@@ -325,62 +356,68 @@ abstract class VerseUtil {
     return verseJson;
   }
 
-  static bool hasRange(String reference, Map<String, Book> books) {
-    // First check existing pattern for multi-chapter books (strict)
-    // Pattern allows: chapter:verse[subdivision]-[verse[subdivision]] or incomplete ranges
-    // The pattern after range delimiter allows: optional digits, optional single char subdivision, optional whitespace
-    if (reference.contains(
-        RegExp(r'\d+\s*' + delimiter + r'\s*\d*' + subdivisionChars + r'?\s*' + rangeDelimiter + r'(?:\s*\d+' + subdivisionChars + r'?)?(?:\s*)$'))) {
+  static bool hasRange(String reference, Map<String, Book> books,
+      {String? langCode}) {
+    final bk = book(reference, books);
+    final lang = langCode ?? bk.languageCode;
+    final num = Numerals.digitPattern(lang);
+    // Multi-chapter: chapter:verse[subdivision]-[verse[subdivision]]
+    if (reference.contains(RegExp(
+        '(?:$num|\\d+)\\s*$delimiter\\s*(?:$num|\\d+)?$subdivisionChars?\\s*'
+        '$rangeDelimiter(?:\\s*(?:$num|\\d+)$subdivisionChars?)?(?:\\s*)\$'))) {
       return true;
     }
-    
+
     // Only if that fails, check for single-chapter book ranges (strict)
-    return _hasSingleChapterBookRange(reference, books);
+    return _hasSingleChapterBookRange(reference, bk, lang);
   }
 
-  static int last(String reference, Map<String, Book> books) {
-    // First try existing pattern for multi-chapter books (strict)
-    final pattern = RegExp(r'(?<=\d+\s*' +
-        delimiter +
-        r'\s*\d*\s*' + rangeDelimiter + r'\s*)\d+(?=' + subdivisionChars + r'*\s*$)');
+  static int last(String reference, Map<String, Book> books,
+      {String? langCode}) {
+    final bk = book(reference, books);
+    final lang = langCode ?? bk.languageCode;
+    final num = Numerals.digitPattern(lang);
+
+    // Multi-chapter: extract last verse from "chapter:verse-LAST"
+    // Use capture group: number, delimiter, number?, rangeDelimiter, (number)
+    final pattern = RegExp(
+        '(?:$num|\\d+)\\s*$delimiter\\s*(?:$num|\\d+)?\\s*'
+        '$rangeDelimiter\\s*($num|\\d+)(?=$subdivisionChars*\\s*\$)');
     final match = pattern.firstMatch(reference);
     if (match != null) {
-      return int.parse(match.group(0)!);
+      return Numerals.toInt(match.group(1)!);
     }
-    
+
     // Only if that fails, try single-chapter book pattern (strict)
-    return _lastFromSingleChapterRange(reference, books);
+    return _lastFromSingleChapterRange(reference, bk, lang);
   }
 
   /// Checks if reference is a single-chapter book range (strict detection)
-  static bool _hasSingleChapterBookRange(String reference, Map<String, Book> books) {
-    // First, extract the book from the reference
-    final bk = book(reference, books);
-    
-    // Only proceed if this is a confirmed single-chapter book
+  static bool _hasSingleChapterBookRange(
+      String reference, Book bk, String? langCode) {
     if (!singleChapterBooks.contains(bk.key)) {
       return false;
     }
-    
-    // Now check if it has a verse range pattern without chapter delimiter
-    // Pattern: "BookName Number[subdivision]-Number[subdivision]" (no colon or period)
-    final pattern = RegExp(r'\d+' + subdivisionChars + r'?\s*' + rangeDelimiter + r'\s*\d+' + subdivisionChars + r'?');
-    return pattern.hasMatch(reference) && 
-           !reference.contains(RegExp(delimiter));
+
+    final num = Numerals.digitPattern(langCode);
+    final pattern = RegExp('(?:$num|\\d+)$subdivisionChars?\\s*'
+        '$rangeDelimiter\\s*(?:$num|\\d+)$subdivisionChars?');
+    return pattern.hasMatch(reference) &&
+        !reference.contains(_delimiterRegex);
   }
 
   /// Extracts the last verse number from single-chapter book ranges
-  static int _lastFromSingleChapterRange(String reference, Map<String, Book> books) {
-    // First verify this is a single-chapter book
-    final bk = book(reference, books);
+  static int _lastFromSingleChapterRange(
+      String reference, Book bk, String? langCode) {
     if (!singleChapterBooks.contains(bk.key)) {
       return 0;
     }
-    
-    // Extract the last number after the range delimiter
-    // Pattern accounts for optional subdivision characters before the range delimiter
-    final pattern = RegExp(r'(?<=\d+' + subdivisionChars + r'?\s*' + rangeDelimiter + r'\s*)\d+');
+
+    final num = Numerals.digitPattern(langCode);
+    // Capture the number after the range delimiter
+    final pattern = RegExp(
+        '(?:$num|\\d+)$subdivisionChars?\\s*$rangeDelimiter\\s*($num|\\d+)');
     final match = pattern.firstMatch(reference);
-    return match == null ? 0 : int.parse(match.group(0)!);
+    return match == null ? 0 : Numerals.toInt(match.group(1)!);
   }
 }

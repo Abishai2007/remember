@@ -6,6 +6,7 @@ import 'package:remem_me/services/text_service.dart';
 import 'package:repository/repository.dart';
 
 import '../blocs/current_account/current_account.dart';
+import '../util/numerals.dart';
 import '../util/verse_util.dart';
 
 class VerseService {
@@ -175,6 +176,17 @@ class VerseService {
   }
 
   String? numberPart(String reference) {
+    final langCode = _account.langRef.languageCode;
+    final num = Numerals.digitPattern(langCode);
+
+    // Try locale-native pattern first: find first numeral not at position 0
+    if (langCode == 'he' || langCode == 'ar') {
+      final pattern = RegExp('(?<!^)(?:$num).+\$');
+      final match = pattern.firstMatch(reference);
+      if (match != null) return match.group(0);
+    }
+
+    // Fallback: Western digits
     final pattern = RegExp(r'(?<!^)\d+.+$');
     final match = pattern.firstMatch(reference);
     return match?.group(0);
@@ -221,7 +233,47 @@ class VerseService {
   String formattedReference(String reference) {
     final bookName = VerseUtil.book(reference, _account.books).name;
     final numbers = numberPart(reference);
-    return bookName != null ? '$bookName $numbers' : reference;
+    if (bookName == null || numbers == null) return reference;
+
+    final langCode = _account.langRef.languageCode;
+    if (langCode == 'he') {
+      return '$bookName ${_convertNumbersToHebrew(numbers)}';
+    } else if (langCode == 'ar') {
+      return '$bookName ${Numerals.toArabicIndic(numbers)}';
+    }
+    return '$bookName $numbers';
+  }
+
+  static final _digitRegex = RegExp(r'\d');
+  static final _delimiterRegex = RegExp(VerseUtil.delimiter);
+
+  /// Converts a number part like "23:4" or "119:1-8" to Hebrew gematria.
+  String _convertNumbersToHebrew(String numbers) {
+    final sep = TextService().chapterVerseSeparator;
+    final buf = StringBuffer();
+    final current = StringBuffer();
+
+    for (var i = 0; i < numbers.length; i++) {
+      final c = numbers[i];
+      if (_digitRegex.hasMatch(c)) {
+        current.write(c);
+      } else {
+        if (current.isNotEmpty) {
+          buf.write(Numerals.toHebrew(int.parse(current.toString())));
+          current.clear();
+        }
+        // Replace colon/period with the locale separator (comma for Hebrew)
+        if (_delimiterRegex.hasMatch(c)) {
+          buf.write(sep);
+        } else {
+          buf.write(c);
+        }
+      }
+    }
+    if (current.isNotEmpty) {
+      buf.write(Numerals.toHebrew(int.parse(current.toString())));
+    }
+    return buf.toString();
   }
 
   @Deprecated("Current text-to-speech engines add breathers on linebreaks")

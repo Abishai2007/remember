@@ -339,6 +339,42 @@ void main() {
       expect(VerseUtil.book("פילימ 1:1", books).key, 'PHM');    // Philemon abbreviation
       expect(VerseUtil.book("פילימון 1:1", books).key, 'PHM');  // Philemon full
     });
+
+    test('Hebrew gematria chapter and verse should be ranked', () async {
+      expect(VerseUtil.rank("בראשית א׳,ג׳", books), 1001003);
+      expect(VerseUtil.rank("תהילים קי״ט,י״א", books), 19119011);
+      expect(VerseUtil.rank("ישעיה נ״ג,ה׳", books), 23053005);
+      expect(VerseUtil.rank("יוחנן ג׳,ט״ז", books), 58003016);
+    });
+
+    test('Hebrew gematria chapter extraction', () async {
+      expect(VerseUtil.chapter("בראשית כ״ג,ד׳", books), 23);
+      expect(VerseUtil.chapter("תהילים קי״ט,א׳", books), 119);
+      expect(VerseUtil.chapter("בראשית א׳,ג׳", books), 1);
+    });
+
+    test('Hebrew gematria verse extraction', () async {
+      expect(VerseUtil.first("בראשית כ״ג,ד׳", books), 4);
+      expect(VerseUtil.first("תהילים קי״ט,י״א", books), 11);
+      expect(VerseUtil.first("בראשית א׳,ג׳", books), 3);
+    });
+
+    test('Hebrew gematria range detection', () async {
+      expect(VerseUtil.hasRange("תהילים קי״ט,א׳-ח׳", books), isTrue);
+      expect(VerseUtil.last("תהילים קי״ט,א׳-ח׳", books), 8);
+    });
+
+    test('Hebrew gematria with Western digit fallback', () async {
+      // Legacy references with Western digits should still work
+      expect(VerseUtil.rank("בראשית 1:3", books), 1001003);
+      expect(VerseUtil.chapter("בראשית 23:4", books), 23);
+      expect(VerseUtil.first("בראשית 23:4", books), 4);
+    });
+
+    test('Hebrew gematria numbered books should be ranked', () async {
+      expect(VerseUtil.rank("א שמ א׳,א׳", books), 9001001);   // 1 Samuel
+      expect(VerseUtil.rank("ב שמ א׳,א׳", books), 10001001);  // 2 Samuel
+    });
   });
 
   group('VerseUtil Arabic books', () {
@@ -401,6 +437,17 @@ void main() {
       expect(VerseUtil.rank("متى 5:3", books), 55005003);
       expect(VerseUtil.rank("يوحنا 3:16", books), 58003016);
       expect(VerseUtil.rank("رومية 8:28", books), 60008028);
+    });
+
+    test('Arabic-Indic chapter and verse should be parsed', () async {
+      expect(VerseUtil.chapter("متى ١١:٢", books), 11);
+      expect(VerseUtil.first("متى ١١:٢", books), 2);
+      expect(VerseUtil.rank("متى ١١:٢", books), 55011002);
+    });
+
+    test('Arabic-Indic range detection', () async {
+      expect(VerseUtil.hasRange("متى ٥:٣-٤", books), isTrue);
+      expect(VerseUtil.last("متى ٥:٣-٤", books), 4);
     });
 
     test('Arabic Colossians vs Corinthians disambiguation', () async {

@@ -43,7 +43,7 @@ class LanguageConfig {
 
 const REFERENCE_DEFAULTS = {
   'af': '1Joh 3:16-18',
-  'ar': 'يو 3:16',
+  'ar': '١ يو ٣:١٦-١٨', // st-takla.org uses "1 يو 3: 16", Arabic.Bible uses Arabic-Indic
   'bg': '1Йн 3:16-18',
   'bm': '1 Yuhana 3:16-18',
   'cs': '1Jan 3:16-18',
@@ -53,7 +53,7 @@ const REFERENCE_DEFAULTS = {
   'en': '1Jn 3:16-18',
   'es': '1Jn 3:16-18',
   'fr': '1Jn 3:16-18',
-  'he': 'יוחנן א 3:16',
+  'he': 'א יוח ג׳,ט״ז-י״ח', // abbreviated; full name: יוחנן א
   'hu': '1Jn 3:16-18',
   'id': '1Yo 3:16-18',
   'it': '1Gv 3:16-18',
