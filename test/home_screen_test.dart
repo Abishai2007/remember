@@ -156,6 +156,7 @@ class HomeScreenTestHelper {
     when(() => currentAccount.topicPreferred).thenReturn(false);
     when(() => currentAccount.font).thenReturn('serif');
     when(() => currentAccount.languageDirection).thenReturn(TextDirection.ltr);
+    when(() => currentAccount.langRefDirection).thenReturn(TextDirection.ltr);
 
     // Navigation
     when(() => nav.stream).thenAnswer((_) => NeverStream());
@@ -401,6 +402,7 @@ class HomeScreenTestHelper {
     when(() => testCurrentAccount.topicPreferred).thenReturn(false);
     when(() => testCurrentAccount.font).thenReturn('serif');
     when(() => testCurrentAccount.languageDirection).thenReturn(TextDirection.ltr);
+    when(() => testCurrentAccount.langRefDirection).thenReturn(TextDirection.ltr);
 
     // Setup additional services needed for AccountsBloc
     final services = _createAccountsBlocDependencies();

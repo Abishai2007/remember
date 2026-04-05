@@ -25,11 +25,13 @@ class BookService {
       String canonJson =
           await rootBundle.loadString('assets/canon/${canon.name}.json');
       Map<String, dynamic>? canonJsonMap = json.decode(canonJson);
+      final langCode = _availableCode(locale).split('_')[0];
       final books = booksJsonMap.map((key, value) {
         return MapEntry(
             key,
             Book(value[0], canonJsonMap![value[0]] ?? 0, value[1],
-                value.length > 2 ? value[2] : value[1], key));
+                value.length > 2 ? value[2] : value[1], key,
+                languageCode: langCode));
       });
       return books;
     } on FlutterError catch (e, stacktrace) {

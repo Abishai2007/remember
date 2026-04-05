@@ -69,6 +69,7 @@ void main() {
     when(() => currentAccount.id).thenReturn(1);
     when(() => currentAccount.topicPreferred).thenReturn(false);
     when(() => currentAccount.dailyGoal).thenReturn(1);
+    when(() => currentAccount.langRefDirection).thenReturn(TextDirection.ltr);
     I.registerSingleton<CurrentAccount>(currentAccount);
 
     authBloc = MockAuthBloc();
