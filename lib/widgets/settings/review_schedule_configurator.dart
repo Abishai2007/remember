@@ -4,6 +4,7 @@ import 'package:app_core/app_core.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:remem_me/util/util.dart';
 
 const double _kMinFrequency = 1.25;
 const double _kMaxFrequency = 3.0;
@@ -247,8 +248,8 @@ class _ReviewScheduleConfiguratorState
   Widget _buildChart(BuildContext context, List<_LevelInterval> intervals) {
     final l10n = L10n.of(context);
     final theme = Theme.of(context);
-    final primaryColor = theme.colorScheme.primary;
     final textColor = theme.colorScheme.onSurface;
+    final rtl = isRtl(context);
 
     final maxInterval =
         intervals.map((e) => e.days).reduce((a, b) => a > b ? a : b);
@@ -278,6 +279,15 @@ class _ReviewScheduleConfiguratorState
       );
     }).toList();
 
+    final daysAxis = AxisTitles(
+      axisNameWidget: Text(l10n.t8('Days.label'),
+          style: TextStyle(
+              color: textColor.withValues(alpha: 0.5), fontSize: 11)),
+      axisNameSize: 18,
+      sideTitles: const SideTitles(showTitles: false),
+    );
+    const hiddenAxis = AxisTitles(sideTitles: SideTitles(showTitles: false));
+
     return BarChart(
       BarChartData(
         alignment: BarChartAlignment.spaceEvenly,
@@ -299,6 +309,7 @@ class _ReviewScheduleConfiguratorState
                   color: textColor.withValues(alpha: 0.7),
                   fontSize: 10,
                 ),
+                textDirection: Directionality.of(context),
               );
             },
           ),
@@ -326,24 +337,15 @@ class _ReviewScheduleConfiguratorState
               },
             ),
           ),
-          leftTitles: AxisTitles(
-            axisNameWidget: Text(l10n.t8('Days.label'),
-                style: TextStyle(
-                    color: textColor.withValues(alpha: 0.5), fontSize: 11)),
-            axisNameSize: 18,
-            sideTitles: const SideTitles(showTitles: false),
-          ),
-          topTitles:
-              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          rightTitles:
-              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          leftTitles: rtl ? hiddenAxis : daysAxis,
+          topTitles: hiddenAxis,
+          rightTitles: rtl ? daysAxis : hiddenAxis,
         ),
         borderData: FlBorderData(
           show: true,
           border: Border(
             bottom:
                 BorderSide(color: textColor.withValues(alpha: 0.12), width: 1),
-            left: BorderSide.none,
           ),
         ),
         gridData: const FlGridData(show: false),
