@@ -7,6 +7,7 @@ import 'package:remem_me/blocs/blocs.dart';
 import 'package:remem_me/models/models.dart';
 import 'package:remem_me/widgets/animation/animation.dart';
 import 'package:remem_me/util/anr_performance_monitor.dart';
+import 'package:remem_me/util/util.dart';
 
 import '../audio/audio.dart';
 import '../widgets.dart';
@@ -269,6 +270,8 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
   }
 
   Widget _slipper(Widget child) {
+    final rtlSign = isRtl(context) ? -1.0 : 1.0;
+
     switch (_slip) {
       case Slip.downIn:
         return Opacity(
@@ -302,14 +305,14 @@ class FlashcardAnimatorState extends State<FlashcardAnimator>
         return Opacity(
             opacity: 1.0 - _slipProgress.value,
             child: Transform.translate(
-              offset: Offset(-_slipProgress.value * 400.0, 0.0),
+              offset: Offset(-_slipProgress.value * 400.0 * rtlSign, 0.0),
               child: child,
             ));
       case Slip.rightOut:
         return Opacity(
             opacity: 1.0 - _slipProgress.value,
             child: Transform.translate(
-              offset: Offset(_slipProgress.value * 400.0, 0.0),
+              offset: Offset(_slipProgress.value * 400.0 * rtlSign, 0.0),
               child: child,
             ));
     }

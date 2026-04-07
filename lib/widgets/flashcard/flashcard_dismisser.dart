@@ -14,7 +14,7 @@ class CommittedDismisser extends StatelessWidget {
       key: UniqueKey(),
       direction: DismissDirection.startToEnd,
       background: Container(
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: Icon(
             Icons.launch_rounded,
             size: 64.0,
@@ -56,7 +56,7 @@ class ReviewedDismisser extends StatelessWidget {
 
   Container _backgroundRemembered(BuildContext ctx) {
     return Container(
-        alignment: Alignment.centerLeft,
+        alignment: AlignmentDirectional.centerStart,
         child: Icon(
           Icons.done_rounded,
           size: 64.0,
@@ -66,7 +66,7 @@ class ReviewedDismisser extends StatelessWidget {
 
   Container _backgroundForgotten(BuildContext ctx) {
     return Container(
-        alignment: Alignment.centerRight,
+        alignment: AlignmentDirectional.centerEnd,
         child: Icon(
           Icons.clear_rounded,
           size: 64.0,

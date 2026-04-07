@@ -10,6 +10,9 @@ import 'package:url_launcher/url_launcher.dart';
 import '../dialogs/image_dialog.dart';
 import '../services/photos_service.dart';
 
+bool isRtl(BuildContext ctx) =>
+    Directionality.of(ctx) == TextDirection.rtl;
+
 Future<void> Function() launchDocumentation(BuildContext ctx,
     {String doc = 'docs/', String path = ''}) {
   return () async {
