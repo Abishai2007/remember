@@ -229,6 +229,10 @@ class Scripture {
         reference = lines[0].trim();
         if (lines.length >= 2) {
           passage = lines.skip(1).join('\n').trim();
+          passage = passage?.replaceAllMapped(
+            RegExp(r'(^| )([٠-٩]+)(?= )', multiLine: true),
+            (m) => '${m.group(1)}[${m.group(2)}]',
+          );
         }
       }
     }
