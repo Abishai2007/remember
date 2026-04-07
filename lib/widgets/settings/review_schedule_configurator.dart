@@ -266,7 +266,7 @@ class _ReviewScheduleConfiguratorState
         barRods: [
           BarChartRodData(
             toY: toY(iv.days),
-            color: primaryColor,
+            color: theme.colorScheme.outline,
             width: 14,
             borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(3),
