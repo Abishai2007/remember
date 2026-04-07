@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
+import 'package:remem_me/util/util.dart';
 
 // Constants for chart styling
 const double kDefaultPadding = 0.0;
@@ -140,10 +141,11 @@ class ScoreChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final textColor = Theme.of(context).colorScheme.onSurface;
     final effectiveMaxY = _calculateMaxY();
+    final rtl = isRtl(context);
 
-    // Increase right padding to accommodate the last label
+    // Increase end padding to accommodate the last label
     return Padding(
-      padding: const EdgeInsets.only(right: 32.0),
+      padding: const EdgeInsetsDirectional.only(end: 32.0),
       child: BarChart(
         BarChartData(
           alignment: BarChartAlignment.spaceEvenly, // Changed from center to spaceAround to reduce edge spacing
@@ -153,8 +155,8 @@ class ScoreChart extends StatelessWidget {
             enabled: true,
             touchTooltipData: _buildTooltipData(context),
           ),
-          titlesData: _buildTitlesData(context, textColor),
-          borderData: _buildBorderData(textColor),
+          titlesData: _buildTitlesData(context, textColor, rtl),
+          borderData: _buildBorderData(textColor, rtl),
           gridData: _buildGridData(textColor),
           extraLinesData: _buildGoalLine(context, goalColor),
           barGroups: barGroups,
@@ -197,7 +199,7 @@ class ScoreChart extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.only(top: 20, left: 68),
+      padding: const EdgeInsetsDirectional.only(top: 20, start: 68),
       child: Transform.rotate(
         angle: labelRotation * math.pi / 180,
         alignment: Alignment.bottomCenter,
@@ -233,13 +235,41 @@ class ScoreChart extends StatelessWidget {
             color: Theme.of(context).colorScheme.onSurface,
             fontWeight: FontWeight.bold,
           ),
+          textDirection: Directionality.of(context),
         );
       },
     );
   }
 
   /// Creates title configuration for the chart
-  FlTitlesData _buildTitlesData(BuildContext context, Color textColor) {
+  FlTitlesData _buildTitlesData(
+      BuildContext context, Color textColor, bool isRtl) {
+    final yAxisTitles = AxisTitles(
+      sideTitles: SideTitles(
+        showTitles: showLeftAxisTitles,
+        reservedSize: 48,
+        maxIncluded: false,
+        minIncluded: false,
+        getTitlesWidget: (value, meta) {
+          if (value == 0) return const SizedBox.shrink();
+          return Padding(
+            padding: const EdgeInsetsDirectional.only(end: 4),
+            child: Text(
+              value.toInt().toString(),
+              style: TextStyle(
+                color: textColor.withValues(alpha: 0.64),
+                fontSize: kFontSize,
+              ),
+              textAlign: isRtl ? TextAlign.left : TextAlign.right,
+            ),
+          );
+        },
+      ),
+    );
+    const hiddenAxis = AxisTitles(
+      sideTitles: SideTitles(showTitles: false),
+    );
+
     return FlTitlesData(
       show: true,
       bottomTitles: AxisTitles(
@@ -253,50 +283,24 @@ class ScoreChart extends StatelessWidget {
               _buildBottomTitle(value, meta, context, textColor),
         ),
       ),
-      leftTitles: AxisTitles(
-        sideTitles: SideTitles(
-          showTitles: showLeftAxisTitles,
-          reservedSize: 48,
-          maxIncluded: false,
-          minIncluded: false,
-          getTitlesWidget: (value, meta) {
-            if (value == 0) return const SizedBox.shrink();
-            return Padding(
-              padding: const EdgeInsets.only(right: 4),
-              child: Text(
-                value.toInt().toString(),
-                style: TextStyle(
-                  color: textColor.withValues(alpha: 0.64),
-                  fontSize: kFontSize,
-                ),
-                textAlign: TextAlign.right,
-              ),
-            );
-          },
-        ),
-      ),
-      topTitles: const AxisTitles(
-        sideTitles: SideTitles(showTitles: false),
-      ),
-      rightTitles: const AxisTitles(
-        sideTitles: SideTitles(showTitles: false),
-      ),
+      leftTitles: isRtl ? hiddenAxis : yAxisTitles,
+      topTitles: hiddenAxis,
+      rightTitles: isRtl ? yAxisTitles : hiddenAxis,
     );
   }
 
   /// Creates border configuration for the chart
-  FlBorderData _buildBorderData(Color textColor) {
+  FlBorderData _buildBorderData(Color textColor, bool isRtl) {
+    final borderSide = BorderSide(
+      color: textColor.withValues(alpha: 0.12),
+      width: 1,
+    );
     return FlBorderData(
       show: true,
       border: Border(
-        bottom: BorderSide(
-          color: textColor.withValues(alpha: 0.12),
-          width: 1,
-        ),
-        left: BorderSide(
-          color: textColor.withValues(alpha: 0.12),
-          width: 1,
-        ),
+        bottom: borderSide,
+        left: isRtl ? BorderSide.none : borderSide,
+        right: isRtl ? borderSide : BorderSide.none,
       ),
     );
   }
