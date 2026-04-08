@@ -66,6 +66,7 @@ class Settings {
   static const TIP_VERSE_LANGUAGE = 'tip_verse_language';
   static const TIP_VERSE_SELECT = 'tip_verse_select_on';
   static const TIP_VERSES_RECOVER = 'tip_verses_recover_on';
+  static const KEEP_SCREEN_ON = 'keep_screen_on';
   static const ZOOM_SCALE_FACTOR = 'zoom_scale_factor';
   static const APP_VERSION = 'app_version';
   static const VERSES_LIST_TIPS = [

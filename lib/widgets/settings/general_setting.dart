@@ -84,20 +84,17 @@ class _GeneralSettingFormState extends State<GeneralSettingForm> {
                           }),
                       const SizedBox(height: 8),
                       if (!kIsWeb && (Platform.isAndroid || Platform.isIOS))
-                        FutureBuilder(
-                            future: KeepScreenOn.isOn,
-                            builder: (context, snapshot) {
-                              return SettingSwitch(
-                                  value:
-                                      snapshot.data != null && snapshot.data!,
-                                  onChanged: (result) {
-                                    setState(() {
-                                      KeepScreenOn.turnOn(on: result);
-                                    });
-                                  },
-                                  icon: Icons.screen_lock_portrait_rounded,
-                                  l10nKey: 'Setting.general.keepScreenOn');
-                            }),
+                        SettingSwitch(
+                            value:
+                                settings.getBool(Settings.KEEP_SCREEN_ON) ??
+                                    false,
+                            onChanged: (result) {
+                              settings.putBool(Settings.KEEP_SCREEN_ON, result);
+                              KeepScreenOn.turnOn(on: result);
+                              setState(() {});
+                            },
+                            icon: Icons.screen_lock_portrait_rounded,
+                            l10nKey: 'Setting.general.keepScreenOn'),
                       SettingSlider(
                           value:
                           settings.getDouble(Settings.ZOOM_SCALE_FACTOR) ??

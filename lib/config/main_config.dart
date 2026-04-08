@@ -18,6 +18,7 @@ import 'package:remem_me/blocs/text_to_speech/tts_handler.dart';
 import 'package:remem_me/services/bible_service.dart';
 import 'package:remem_me/services/box_manager_service.dart';
 import 'package:remem_me/services/collection_service.dart';
+import 'package:keep_screen_on/keep_screen_on.dart';
 import 'package:remem_me/services/home_widget_service.dart';
 import 'package:remem_me/services/notification_service.dart';
 import 'package:remem_me/services/playback_service.dart';
@@ -74,6 +75,13 @@ Future<void> mainConfig() async {
   }
   final settings = await Settings().init();
   I.registerSingleton<Settings>(settings);
+
+  // Restore keep-screen-on preference
+  if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
+    if (settings.getBool(Settings.KEEP_SCREEN_ON) ?? false) {
+      KeepScreenOn.turnOn(on: true);
+    }
+  }
 
   // Store app version for HTTP headers
   final packageInfo = await PackageInfo.fromPlatform();

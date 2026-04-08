@@ -200,6 +200,8 @@ class TtsService {
   }
 
   /// Load available voices (async, non-blocking)
+  Future<void> refreshVoices() => _loadAvailableVoices();
+
   Future<void> _loadAvailableVoices() async {
     if (isVoiceSelectable) {
       try {
