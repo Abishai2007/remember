@@ -114,6 +114,24 @@ void main() {
     expect(query.extractText(input, false), 'First verse. Second verse.');
   });
 
+  test('BibleQuery handles zero-padded chapter format', () {
+    final paddedSite = BibleSite(
+      'Mechon Mamre',
+      'https://mechon-mamre.org/%(tag)s%(book)s%(chap)02d.htm',
+      '<A NAME="%(start)d">.*?(?=<A NAME="%(end)d">)',
+      removeClutter: {},
+      removeNumbers: {},
+      keepNumbers: {},
+      display: 'https://mechon-mamre.org/p/pt/pt%(book)s%(chap)02d.htm#%(start)d',
+    );
+    final paddedVersion = BibleVersion('MMK', 'i/t/k/k', paddedSite, {'GEN': '01'});
+
+    final query = BibleQuery('MMK', paddedVersion, 'GEN', 1, 4, 4);
+
+    expect(query.uri.toString(), 'https://mechon-mamre.org/i/t/k/k0101.htm');
+    expect(query.display.toString(), 'https://mechon-mamre.org/p/pt/pt0101.htm#4');
+  });
+
   group('BibleQuery.fromReference', () {
     late Map<String, Book> testBooks;
     late Map<String, BibleVersion> versions;
