@@ -134,11 +134,27 @@ class BibleQuery {
         : lastPlusOne
             ? last + 1
             : last;
-    return text
-        .replaceAll('%(tag)s', versionKey ?? version.tag)
-        .replaceAll('%(book)s', version.books![bookKey]!)
-        .replaceAll('%(chap)d', chapter.toString())
-        .replaceAll('%(start)d', start.toString())
-        .replaceAll('%(end)d', end.toString());
+    final values = <String, dynamic>{
+      'tag': versionKey ?? version.tag,
+      'book': version.books![bookKey]!,
+      'chap': chapter,
+      'start': start,
+      'end': end,
+    };
+    return text.replaceAllMapped(
+      RegExp(r'%\((\w+)\)(\d*)([sd])'),
+      (m) {
+        final key = m[1]!;
+        final pad = m[2]!;
+        final type = m[3]!;
+        final value = values[key];
+        if (value == null) return m[0]!;
+        if (type == 'd') {
+          final s = value.toString();
+          return pad.isNotEmpty ? s.padLeft(int.parse(pad), '0') : s;
+        }
+        return value.toString();
+      },
+    );
   }
 }
