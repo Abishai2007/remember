@@ -127,9 +127,10 @@ class _SpeechSettingFormState extends State<SpeechSettingForm> {
           tooltip: tooltip,
           currentVoice: currentVoice,
           onTap: () async {
+            await I<TtsService>().refreshVoices();
+            if (!context.mounted) return;
             final voices = I<TtsService>().voices.toList();
             if (voices.isEmpty) {
-              // Show message that no voices are available
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(t8('Setting.speech.voice.empty')),
