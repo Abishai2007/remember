@@ -1,5 +1,5 @@
 # CLAUDE.md - AI Memory
-> **Remember Me** v6.7.14+1552 | ANR prevention focus (99%+ elimination)
+> **Remember Me** v6.8.7+1703 | ANR prevention focus (99%+ elimination)
 
 ## 🚀 Commands
 ```bash
@@ -27,7 +27,7 @@ Requires environment variables per workflow:
 
 ## 🏗️ Architecture
 **Triple-layer**: `lib/` (UI+BLoCs) + `repository/` (Data) + `app_core/` (Utils)
-**Server**: Django at `/Users/pes/PycharmProjects/rm_replication` (`main/models.py` — Score ordering: `-date, vkey`)
+**Server**: Django backend `rm_replication` (separate repo, not in this directory; `main/models.py` — Score ordering: `-date, vkey`)
 **State**: BLoC + GetIt DI (`I<Service>()`)
 **Data**: Auto-select Hive/HTTP/Replication by auth mode
 **Entities**: VerseEntity, TagEntity, ScoreEntity, AccountEntity
@@ -38,7 +38,7 @@ Entity (base)
   └─ Accountable (adds accountId)
       └─ Subscribable (adds originId, originRefreshed)
           ├─ TagEntity
-          └─ VerseEntity (also has wordCount)
+          └─ VerseEntity
 ```
 
 **Subscribable Fields** (@HiveField 41, 42):
@@ -46,9 +46,8 @@ Entity (base)
 - `originRefreshed` (int?): Timestamp (ms) of last sync, null = user-customized
 - Getters: `isFromSubscription` (originId != null), `isSubscriptionControlled` (originRefreshed != null)
 
-**VerseEntity Fields** (17 total):
+**VerseEntity Fields**:
 - Subscription: `originId`, `originRefreshed` (inherited from Subscribable)
-- Metrics: `wordCount` (int, defaultValue: 0) - non-nullable, 0 = not calculated yet
 
 ### Key Services
 - `BoxManagerService`: Background Hive preloading
@@ -186,7 +185,7 @@ See `doc/deep_linking.md`. Key points: domain is `web.remem.me`, alpha flavor (`
 6. iOS: Add `"{lang}"` to `knownRegions` in `ios/Runner.xcodeproj/project.pbxproj`
 
 ## Dependencies
-State: `flutter_bloc ^9.0.0`, `get_it ^8.0.3`  
-DB: `hive_ce_flutter ^2.2.0`  
+State: `flutter_bloc ^9.0.0`, `get_it ^9.0.5`  
+DB: `hive_ce_flutter ^2.3.1`  
 Audio: `flutter_tts` (fork), `audio_service ^0.18.13`  
 Test: `bloc_test ^10.0.0`, `mocktail ^1.0.0`
